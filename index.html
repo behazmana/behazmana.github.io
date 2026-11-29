@@ -121,6 +121,11 @@ body.gallery #view :is(.note, .s-empty) { color: var(--ink); }
 body.gallery #view :is(.note, .s-empty) .muted { color: var(--muted); }
 body.gallery #view :is(.round, .chip, .filters button) { background: #2c2f23; color: #fbfaf6; }
 body.gallery #view .filters button[aria-pressed="true"] { background: #fbfaf6; color: #14150f; }
+.likeref { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; background: var(--paper); padding: 8px; }
+.likeref .art { width: 84px; aspect-ratio: 4 / 5; }
+.likeref p { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #23251b; color: #fbfaf6; }
+body.gallery .lhint .link { color: #d3e1bd; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sec-title { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .sec-title.small { font-size: var(--fs-3); margin: 28px 0 12px; }
@@ -360,6 +365,14 @@ select.input { appearance: auto; }
 :is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
 :is(.photos, .epfeed) .art .rm::before { content: ""; position: absolute; inset: -8px; }
 :is(.photos, .epfeed) .art .rm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+:is(.photos, .epfeed) .art .rm.cr { inset-inline-end: auto; inset-inline-start: 4px; }
+:is(.photos, .epfeed) .art .rm.cr svg { width: 15px; height: 15px; stroke-width: 2; }
+.crop-stage { display: grid; place-items: center; min-height: 120px; background: #14150f; padding: 0; }
+.crop-frame { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+.crop-frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+.crop-shapes { padding-inline: 0; }
+.crop-zoom { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--fs-1); }
+.crop-zoom input { flex: 1; }
 .epfeed { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .epfeed .art { aspect-ratio: 4 / 5; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .epfeed .art img { pointer-events: none; }
@@ -2973,6 +2986,7 @@ var qrcode = function() {
 }));
 
 </script>
+<script src="photo-sizes.js"></script>
 <script>
 /* ---------- the real backend (Supabase, free plan) ----------
    Leave SUPABASE_URL empty and the site runs with nothing behind it: the forms work but say plainly that nothing is sent.
@@ -3617,6 +3631,17 @@ async function loadAdminReviews() {
 /* sharing one maker: a link to the profile, and a QR code made in the browser */
 const MK_RE = /^#(maker|review)=([0-9a-fA-F-]{36})$/;
 let RV_AUTO = '';
+let PHOTO_LINK = '';
+const photoUrl = () => { const m = /^#photo=([A-Za-z0-9_./-]+)$/.exec(location.hash); return m && okPath(m[1]) ? m[1] : ''; };
+function openPhotoLink() {
+  if (!PHOTO_LINK || !REAL.loaded || cur().s !== 'shop') return;
+  const path = PHOTO_LINK; PHOTO_LINK = '';
+  Object.assign(FEED, { craft: 'all', area: '' });
+  const i = discItems().findIndex(x => x.k === 'p' && x.p === path);
+  if (i < 0) { toast('התמונה כבר לא באתר'); return; }
+  FEED.shown = Math.max(FEED.shown, i + 1); render();
+  setTimeout(() => { const t = document.getElementById('dt-' + i); if (t) { t.scrollIntoView({ block: 'center' }); dpOpen(i); } }, 60);
+}
 const mkUrl = () => { const m = MK_RE.exec(location.hash); if (m && m[1] === 'review') RV_AUTO = m[2]; return m ? m[2] : ''; };
 const reviewLink = id => `${location.origin}${location.pathname}#review=${id}`;
 const makerLink = id => `${location.origin}${location.pathname}#maker=${id}`;
@@ -3764,6 +3789,12 @@ const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_U
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
 const smallPath = p => /-2v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : '';
+const sizeTag = x => x && x.w && x.h ? `-w${x.w}h${x.h}` : '';
+/* [width, height, colour] of a photo: from the list in photo-sizes.js, or from the file name of a newer upload */
+function sizeOf(p) {
+  const known = window.PHOTO_SIZES && Object.prototype.hasOwnProperty.call(window.PHOTO_SIZES, p) ? window.PHOTO_SIZES[p] : null; if (known) return known;
+  const m = /-w(\d{2,5})h(\d{2,5})(?:-2v)?\.\w+$/.exec(String(p)); return m ? [+m[1], +m[2], ''] : null;
+}
 const bothFiles = paths => paths.flatMap(p => smallPath(p) ? [p, smallPath(p)] : [p]);   /* for deleting: both go together */
 /* lists and grids show the small copy. data-full is the way back to the full file if the small one does not load */
 const smAttrs = (p, bucket = BUCKET) => smallPath(p) ? `src="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"` : `src="${esc(photoURL(p, bucket))}"`;
@@ -3949,7 +3980,7 @@ async function loadReal() {
       .sort(byMix);
     REAL.loaded = true;
   } catch (e) { REAL.failed = true; }
-  realChanged(); if (REAL.loaded) { loadLatestReviews(); loadCaptions(); }
+  realChanged(); if (REAL.loaded) { loadLatestReviews(); loadCaptions(); openPhotoLink(); }
 }
 const realState = () => !CFG_ON ? 'ready' : REAL.loaded ? 'ready' : REAL.failed || AD.failed ? 'failed' : 'loading';
 /* A maker's phone, only when the maker chose to show it (public_makers.contact_phone). It comes from the database, so it is checked here:
@@ -4185,7 +4216,7 @@ async function cleanPhoto(file) {
       if (small && small.size >= blob.size * .8) small = null;   /* hardly lighter: not worth the room */
     }
     c.width = c.height = 0;
-    return { blob, small, shrunk: n > 0 };
+    return { blob, small, shrunk: n > 0, w, h };
   }
   throw new Error('still too big');
 }
@@ -4194,12 +4225,12 @@ async function preparePhoto(f) {
   const nm = fileLabel(f), type = typeOf(f);
   if (!type) return { note: `לא ניתן להוסיף את ${nm}. שמרו את התמונה כ-JPEG או PNG ונסו שוב.` };
   if (f.size > HARD_MAX) return { note: `${nm} גדולה מדי. בחרו תמונה קטנה יותר.` };
-  try { const r = await cleanPhoto(f); return { photo: { blob: r.blob, ...(r.small ? { small: r.small } : {}), type: 'image/jpeg', name: nm }, ...(r.shrunk ? { note: `${nm} כבדה מדי, אז הקטנו אותה קצת כדי שתעלה.` } : {}) }; }
+  try { const r = await cleanPhoto(f); return { photo: { blob: r.blob, ...(r.small ? { small: r.small } : {}), type: 'image/jpeg', name: nm, w: r.w, h: r.h }, ...(r.shrunk ? { note: `${nm} כבדה מדי, אז הקטנו אותה קצת כדי שתעלה.` } : {}) }; }
   catch (e) { return { note: `לא הצלחנו לקרוא את ${nm}, ולכן לא הוספנו אותה. שמרו אותה כ-JPEG או PNG ונסו שוב.` }; }
 }
 function clearPhotos() { JP.forEach(p => URL.revokeObjectURL(p.url)); if (JP.portrait) URL.revokeObjectURL(JP.portrait.url); JP.length = 0; delete JP.portrait; delete JP.folder; }
 /* one set of photo helpers for the join form (p = 'j') and the listing form (p = 'l') */
-const photosHTML = (L = JP, max = MAX_PHOTOS, p = 'j', label = 'העבודה שהוספתם') => L.map((x, i) => `<div class="art"><img ${x.existing ? smAttrs(x.path, LB) : `src="${esc(x.url)}"`} alt="${label}, ${i + 1}" loading="lazy" decoding="async"><button type="button" class="rm" data-act="${p}rm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button></div>`).join('')
+const photosHTML = (L = JP, max = MAX_PHOTOS, p = 'j', label = 'העבודה שהוספתם') => L.map((x, i) => `<div class="art"><img ${x.existing ? smAttrs(x.path, LB) : `src="${esc(x.url)}"`} alt="${label}, ${i + 1}" loading="lazy" decoding="async"><button type="button" class="rm" data-act="${p}rm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${p === 'j' ? `<button type="button" class="rm cr" data-act="jcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button>` : ''}</div>`).join('')
     + (L.length < max ? `<button type="button" class="add-photo" data-act="${p}pick" id="${p}-pick" aria-label="הוספת תמונה">+</button>` : '');
 const portraitHTML = () => JP.portrait
   ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
@@ -4291,7 +4322,7 @@ async function submitJoin(f) {
     for (let i = 0; i < jobs.length; i++) {
       if (jobs[i].path) continue; /* already uploaded on an earlier try */
       stage = `${i ? `תמונה ${i + 1} מתוך ${jobs.length}` : 'התמונה שלכם'} (${jobs[i].name}) לא עלתה.`; btn.textContent = `מעלים תמונה ${i + 1} מתוך ${jobs.length}`;
-      const base = jobs[i].smBase || `${JP.folder}/${i ? i : 'portrait'}-${Math.random().toString(36).slice(2, 7)}`;   /* one folder level */
+      const base = jobs[i].smBase || `${JP.folder}/${i ? i : 'portrait'}-${Math.random().toString(36).slice(2, 7)}${sizeTag(jobs[i])}`;   /* one folder level */
       const { error, path } = await uploadPhoto(BUCKET, base, jobs[i]);
       if (error) { if (isTaken(error)) delete jobs[i].smBase; throw error; } jobs[i].path = path;
     }
@@ -4329,10 +4360,10 @@ const zoomBtn = (m, p, art) => !okPath(p) ? art : `<button type="button" class="
 let VIEW = null;
 /* every finger movement in the viewer is handled here and nowhere else (touch-action: none). When the browser handled some of it (its own scrolling, or page zoom) it fought with ours and the screen jumped.
    One finger swipes between photos, two fingers zoom the photo, one finger moves a zoomed photo, a double tap zooms in and out. Only transforms change, once per frame, so nothing is laid out again */
-function viewerGestures(box, track, n, first, onIndex) {
-  const MAX = 4, slides = [...track.children]; let i = first, s = 1, x = 0, y = 0, off = 0, g = null, tap = 0, frame = 0, step = 1, size = null;
+function viewerGestures(box, track, n, first, onIndex, onDown) {
+  const MAX = 4, slides = [...track.children]; let i = first, s = 1, x = 0, y = 0, off = 0, down = 0, g = null, tap = 0, frame = 0, step = 1, size = null;
   const img = () => slides[i].querySelector('img');
-  const paint = () => { frame = 0; img().style.transform = s > 1 ? `translate3d(${x}px,${y}px,0) scale(${s})` : ''; track.style.transform = `translate3d(${i * step + off}px,0,0)`; };   /* right to left: the next photo waits on the left */
+  const paint = () => { frame = 0; img().style.transform = s > 1 ? `translate3d(${x}px,${y}px,0) scale(${s})` : down ? `translate3d(0,${down}px,0) scale(${1 - Math.min(.2, down / 1600)})` : ''; track.style.transform = `translate3d(${i * step + off}px,0,0)`; };   /* right to left: the next photo waits on the left */
   const draw = () => { if (!frame) frame = requestAnimationFrame(paint); };
   const now = () => { if (frame) cancelAnimationFrame(frame); paint(); };
   const measure = () => { const r = box.getBoundingClientRect(); step = slides[0].offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) || 1; size = { w: slides[0].offsetWidth, h: slides[0].offsetHeight, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; };
@@ -4356,13 +4387,17 @@ function viewerGestures(box, track, n, first, onIndex) {
     if (Math.abs(q.x - g.x) > 8 || Math.abs(q.y - g.y) > 8 || g.n === 2) g.moved = true;
     if (g.kind === 'pinch') zoomTo(g.s0 * q.d / g.d, q.x, q.y, g);
     else if (g.kind === 'pan') { x = g.x0 + q.x - g.x; y = g.y0 + q.y - g.y; clamp(); }
-    else { g.dx = q.x - g.x; off = (i === 0 && g.dx < 0) || (i === n - 1 && g.dx > 0) ? g.dx * .3 : g.dx; }   /* resists past the first and the last */
+    else {
+      if (!g.axis && g.moved) g.axis = onDown && q.y - g.y > Math.abs(q.x - g.x) * 1.3 ? 'down' : 'side';
+      if (g.axis === 'down') { down = Math.max(0, q.y - g.y); off = 0; } else { g.dx = q.x - g.x; off = (i === 0 && g.dx < 0) || (i === n - 1 && g.dx > 0) ? g.dx * .3 : g.dx; }   /* resists past the first and the last */
+    }
     draw();
   }, { passive: false });
   const end = e => {
     if (!g) return;
     if (e.touches.length) { grab(e.touches, true); return; }
     const was = g; g = null;
+    if (was.axis === 'down') { if (e.type === 'touchend' && down > 110) { down = 0; onDown(); } else { down = 0; glide(true); now(); } return; }
     if (was.kind === 'swipe' && was.moved) { const fast = Math.abs(was.dx) > 30 && Math.abs(was.dx) / (performance.now() - was.at) > .35; go(i + (Math.abs(was.dx) > step * .22 || fast ? Math.sign(was.dx) : 0), true); return; }
     if (s < 1.08) { glide(true); unzoom(); now(); }
     if (e.type === 'touchend' && !was.moved) {
@@ -4423,7 +4458,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה עוברת אלינו וליוצרים שמתאימים לה, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שהעברנו אליהם בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.</p></div>
-  <div class="field"><span class="lbl">במכשיר שלכם</span><p>האתר זוכר במכשיר הזה את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
+  <div class="field"><span class="lbl">במכשיר שלכם</span><p>האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 const termsSheet = () => `<div class="sheet-body">
@@ -4661,7 +4696,37 @@ async function loadFavs() {
   if (!AD.session || String(AD.session.user.id) !== uid) return;
   if (r.error || !Array.isArray(r.data)) { FAV.st = r.gone ? 'gone' : 'failed'; return; }
   FAV.ids = new Set(r.data.map(x => String(x.maker_id))); FAV.st = 'ready';
+  await moveHearts(uid, LOCAL_FAVS, FAV.ids, 'favorites', k => ({ maker_id: k }));
   favPaint(); if (cur().s === 'mine') meRedraw();
+}
+const LOCAL_LIKES = 'behazmana.localLikes', LOCAL_FAVS = 'behazmana.localFavs';
+const lsList = k => lsGet(k, Array.isArray, []).filter(x => typeof x === 'string').slice(0, 500);
+function loadLocalHearts() { LKS.set = new Set(lsList(LOCAL_LIKES)); LKS.uid = ''; FAV.ids = new Set(lsList(LOCAL_FAVS)); FAV.uid = ''; FAV.st = 'idle'; }
+/* a heart with no account: only on this phone (a preview keeps it in memory) */
+function localHeart(set, key, storeKey) {
+  const first = !set.size && !set.has(key);
+  if (set.has(key)) set.delete(key); else set.add(key);
+  if (PV === 'admin') lsSet(storeKey, [...set].slice(-500));
+  if (first && set.size) toast('נשמר בטלפון הזה');
+}
+function localHint(asHTML) {
+  const n = !AD.session && signinOK() ? LKS.set.size : 0;
+  const html = n >= 3 ? `<p class="lhint" id="lhint">שמרתם ${n} תמונות בטלפון הזה. <button type="button" class="link sm" data-act="signup">להרשמה, כדי לשמור אותן בכל מכשיר</button></p>` : '<span id="lhint" hidden></span>';
+  if (asHTML) return html;
+  const el = document.getElementById('lhint'); if (el) el.outerHTML = html;
+  return '';
+}
+/* after signing up, what was saved on the phone moves into the account. Whatever could not be saved stays on the phone for next time */
+async function moveHearts(uid, storeKey, set, table, rowOf) {
+  const local = lsList(storeKey); if (!local.length || PV !== 'admin') return;
+  const left = [];
+  for (const key of local) {
+    if (set.has(key)) continue;
+    const r = await dbq(x => x.from(table).insert({ user_id: uid, ...rowOf(key) }));
+    if (!r.error || String(r.error.code) === '23505') set.add(key); else if (String(r.error.code) !== '23503') left.push(key);
+    if (!AD.session || String(AD.session.user.id) !== uid) return;
+  }
+  lsSet(storeKey, left);
 }
 function favPaint(id) {
   document.querySelectorAll(id ? `[data-act="fav"][data-v="${CSS.escape(String(id))}"]` : '[data-act="fav"]').forEach(b => {
@@ -4672,7 +4737,8 @@ function favPaint(id) {
   });
 }
 async function favToggle(id) {
-  if (!SB || !AD.session) { openSignup(); return; }
+  if (!AD.session) { localHeart(FAV.ids, String(id), LOCAL_FAVS); favPaint(String(id)); if (cur().s === 'mine') meRedraw(); return; }
+  if (!SB) return;
   if (PV !== 'admin') { toast(PV_NOTE); return; }
   id = String(id); if (FAV.busy.has(id)) return; FAV.busy.add(id);
   const uid = String(AD.session.user.id), was = favOn(id);
@@ -4694,7 +4760,7 @@ function favBody() {
     : '<div class="s-empty"><p>עוד אין מועדפים. לחצו על הלב ליד יוצר.</p><button type="button" class="btn small" data-act="tab" data-v="makers">ליוצרים</button></div>';
 }
 function favoritesHTML() {
-  if (!AD.session) return '';
+  if (!AD.session && !FAV.ids.size) return '';
   const n = REAL.list.filter(m => favOn(m.id)).length;
   return meCard(UI.heart, 'יוצרים מועדפים', n, favBody(), 'h-fav');
 }
@@ -5032,6 +5098,7 @@ async function submitEdit(f) {
 
 /* ---------- screens ---------- */
 const head = (title, extra = '') => `<header class="top g">${S.stack.length > 1 && !gated() ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1>${title}</h1>${extra}</header>`;
+const SHUFFLE_ICON = '<path d="M4 7h3c5 0 5 10 10 10h3"/><path d="M4 17h3c2 0 3-1.5 4-3.5"/><path d="M13.5 9.5c1-1.6 2-2.5 3.500-2.5h3"/><path d="M18 4l3 3-3 3"/><path d="M18 14l3 3-3 3"/>';
 const findBtn = () => `<button class="round" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>`;
 const legalLinks = (first = '') => `<div class="links-row">${first}<button type="button" class="link" data-act="privacy">מדיניות הפרטיות</button><button type="button" class="link" data-act="terms">תנאי השימוש</button></div>`;
 const HOW = [
@@ -5161,7 +5228,7 @@ const SCREENS = {
           <span class="hint">תמונה שלכם, בסדנה או ליד עבודה.</span><span class="hint" id="j-prmsg" role="status" aria-live="polite"></span></div>
         <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם ${STAR}<span class="sr">, חובה</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${photosHTML()}</div>
           <input type="file" id="j-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות של העבודות">
-          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
+          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
         ${socFields('j', [], REAL.socials)}
         ${wsFields('j', {}, REAL.workshops)}
         <div class="field"><label for="j-story">הסיפור שלכם <span class="m">(לא חובה)</span></label><textarea class="input" id="j-story" name="story" rows="3" maxlength="1000" aria-describedby="j-story-c"></textarea>${storyHint('j-story-c', '')}</div>
@@ -5192,7 +5259,7 @@ const SCREENS = {
 };
 
 /* ---------- request targeting: lists the buyer picks from, and how they read back ---------- */
-const CITIES = [['תל אביב-יפו',32.08,34.78],['ירושלים',31.77,35.21],['חיפה',32.79,34.99],['ראשון לציון',31.97,34.80],['פתח תקווה',32.09,34.89],['אשדוד',31.80,34.65],['נתניה',32.33,34.86],['באר שבע',31.25,34.79],['בני ברק',32.08,34.83],['חולון',32.01,34.77],['רמת גן',32.07,34.82],['בת ים',32.02,34.75],['אשקלון',31.67,34.57],['רחובות',31.89,34.81],['הרצליה',32.16,34.84],['כפר סבא',32.18,34.91],['חדרה',32.43,34.92],['מודיעין-מכבים-רעות',31.90,35.01],['לוד',31.95,34.90],['רמלה',31.93,34.87],['רעננה',32.18,34.87],['הוד השרון',32.15,34.89],['רמת השרון',32.15,34.84],['גבעתיים',32.07,34.81],['קריית אתא',32.81,35.11],['קריית גת',31.61,34.76],['נהריה',33.00,35.10],['עכו',32.93,35.08],['כרמיאל',32.91,35.30],['טבריה',32.79,35.53],['נצרת',32.70,35.30],['נוף הגליל',32.70,35.33],['עפולה',32.61,35.29],['בית שאן',32.50,35.50],['צפת',32.96,35.50],['קריית שמונה',33.21,35.57],['מעלות-תרשיחא',33.02,35.27],['שדרות',31.52,34.60],['נתיבות',31.42,34.59],['אופקים',31.31,34.62],['דימונה',31.07,35.03],['ערד',31.26,35.21],['אילת',29.56,34.95],['מצפה רמון',30.61,34.80],['קריית ביאליק',32.84,35.08],['קריית מוצקין',32.84,35.07],['קריית ים',32.85,35.07],['טירת כרמל',32.76,34.97],['נשר',32.77,35.04],['יקנעם עילית',32.66,35.10],['זכרון יעקב',32.57,34.95],['פרדס חנה-כרכור',32.47,34.97],['בנימינה',32.52,34.95],['קיסריה',32.50,34.90],['קריית טבעון',32.72,35.13],['מגדל העמק',32.68,35.24],['מעלה אדומים',31.78,35.30],['בית שמש',31.75,34.99],['מבשרת ציון',31.80,35.15],['ביתר עילית',31.69,35.12],['מודיעין עילית',31.94,35.04],['אלעד',32.05,34.95],['ראש העין',32.10,34.96],['יבנה',31.88,34.74],['גדרה',31.81,34.78],['נס ציונה',31.93,34.80],['קריית אונו',32.06,34.86],['אור יהודה',32.03,34.85],['יהוד-מונוסון',32.03,34.89],['גני תקווה',32.06,34.87],['שוהם',32.00,34.95],['כוכב יאיר',32.22,34.99],['קלנסווה',32.28,34.98],['טייבה',32.27,35.01],['טירה',32.23,34.95],['אום אל-פחם',32.52,35.15],['באקה אל-גרביה',32.42,35.04],['סחנין',32.86,35.30],['שפרעם',32.81,35.17],['טמרה',32.85,35.20],['רהט',31.39,34.75],['כפר קאסם',32.11,34.98],['קדימה-צורן',32.28,34.92],['אבן יהודה',32.27,34.88],['כפר יונה',32.32,34.93],['פרדסיה',32.31,34.91],['אור עקיבא',32.51,34.92],['גבעת שמואל',32.08,34.85],['ראש פינה',32.97,35.55],['קצרין',32.99,35.69],['חצור הגלילית',32.98,35.54],['עומר',31.27,34.85],['להבים',31.37,34.82],['מיתר',31.33,34.93],['ירוחם',30.99,34.93],['קריית מלאכי',31.73,34.74],['באר יעקב',31.94,34.84],['מזכרת בתיה',31.85,34.84],['גן יבנה',31.79,34.71],['שלומי',33.07,35.15],['עתלית',32.69,34.94],['דלית אל-כרמל',32.69,35.05],['יפיע',32.69,35.28],['גבעת זאב',31.86,35.17],['אריאל',32.10,35.17],['מעלה אפרים',32.12,35.38]];
+const CITIES = [['כרמיה',31.60,34.55],['חשמונאים',31.93,35.02],['עמיקם',32.56,35.02],['באר גנים',31.71,34.60],['תל אביב-יפו',32.08,34.78],['ירושלים',31.77,35.21],['חיפה',32.79,34.99],['ראשון לציון',31.97,34.80],['פתח תקווה',32.09,34.89],['אשדוד',31.80,34.65],['נתניה',32.33,34.86],['באר שבע',31.25,34.79],['בני ברק',32.08,34.83],['חולון',32.01,34.77],['רמת גן',32.07,34.82],['בת ים',32.02,34.75],['אשקלון',31.67,34.57],['רחובות',31.89,34.81],['הרצליה',32.16,34.84],['כפר סבא',32.18,34.91],['חדרה',32.43,34.92],['מודיעין-מכבים-רעות',31.90,35.01],['לוד',31.95,34.90],['רמלה',31.93,34.87],['רעננה',32.18,34.87],['הוד השרון',32.15,34.89],['רמת השרון',32.15,34.84],['גבעתיים',32.07,34.81],['קריית אתא',32.81,35.11],['קריית גת',31.61,34.76],['נהריה',33.00,35.10],['עכו',32.93,35.08],['כרמיאל',32.91,35.30],['טבריה',32.79,35.53],['נצרת',32.70,35.30],['נוף הגליל',32.70,35.33],['עפולה',32.61,35.29],['בית שאן',32.50,35.50],['צפת',32.96,35.50],['קריית שמונה',33.21,35.57],['מעלות-תרשיחא',33.02,35.27],['שדרות',31.52,34.60],['נתיבות',31.42,34.59],['אופקים',31.31,34.62],['דימונה',31.07,35.03],['ערד',31.26,35.21],['אילת',29.56,34.95],['מצפה רמון',30.61,34.80],['קריית ביאליק',32.84,35.08],['קריית מוצקין',32.84,35.07],['קריית ים',32.85,35.07],['טירת כרמל',32.76,34.97],['נשר',32.77,35.04],['יקנעם עילית',32.66,35.10],['זכרון יעקב',32.57,34.95],['פרדס חנה-כרכור',32.47,34.97],['בנימינה',32.52,34.95],['קיסריה',32.50,34.90],['קריית טבעון',32.72,35.13],['מגדל העמק',32.68,35.24],['מעלה אדומים',31.78,35.30],['בית שמש',31.75,34.99],['מבשרת ציון',31.80,35.15],['ביתר עילית',31.69,35.12],['מודיעין עילית',31.94,35.04],['אלעד',32.05,34.95],['ראש העין',32.10,34.96],['יבנה',31.88,34.74],['גדרה',31.81,34.78],['נס ציונה',31.93,34.80],['קריית אונו',32.06,34.86],['אור יהודה',32.03,34.85],['יהוד-מונוסון',32.03,34.89],['גני תקווה',32.06,34.87],['שוהם',32.00,34.95],['כוכב יאיר',32.22,34.99],['קלנסווה',32.28,34.98],['טייבה',32.27,35.01],['טירה',32.23,34.95],['אום אל-פחם',32.52,35.15],['באקה אל-גרביה',32.42,35.04],['סחנין',32.86,35.30],['שפרעם',32.81,35.17],['טמרה',32.85,35.20],['רהט',31.39,34.75],['כפר קאסם',32.11,34.98],['קדימה-צורן',32.28,34.92],['אבן יהודה',32.27,34.88],['כפר יונה',32.32,34.93],['פרדסיה',32.31,34.91],['אור עקיבא',32.51,34.92],['גבעת שמואל',32.08,34.85],['ראש פינה',32.97,35.55],['קצרין',32.99,35.69],['חצור הגלילית',32.98,35.54],['עומר',31.27,34.85],['להבים',31.37,34.82],['מיתר',31.33,34.93],['ירוחם',30.99,34.93],['קריית מלאכי',31.73,34.74],['באר יעקב',31.94,34.84],['מזכרת בתיה',31.85,34.84],['גן יבנה',31.79,34.71],['שלומי',33.07,35.15],['עתלית',32.69,34.94],['דלית אל-כרמל',32.69,35.05],['יפיע',32.69,35.28],['גבעת זאב',31.86,35.17],['אריאל',32.10,35.17],['מעלה אפרים',32.12,35.38]];
 const normCity = t => String(t || '').replace(/["'׳״\-–.,()]/g, ' ').replace(/קרית/g, 'קריית').replace(/\s+/g, ' ').trim();
 const CITY_N = CITIES.map(([n, la, lo]) => ({ n, k: normCity(n), la, lo }));
 /* a city typeahead for every input[data-city]: a list right under the input with the cities that contain what was typed (prefix matches first). The value stays the plain city text. */
@@ -5265,7 +5332,8 @@ const todayStr = () => new Date().toLocaleDateString('en-CA');
 
 /* ---------- the request form (new and edit share one layout) ---------- */
 let PT = null;                                       // the token of the request being sent: kept across retries so a retry never saves it twice
-function postForm({ edit = false, token = '', title = '', hint, vals = null } = {}) {
+const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
+function postForm({ edit = false, token = '', title = '', hint, vals = null, like = '' } = {}) {
   let t = vals ? vals.title : title, text = vals ? vals.text : '', other = '', due = vals ? vals.due : '', contact = vals ? vals.contact : '';
   const set = vals ? new Set(vals.crafts) : new Set(hint ? [hint] : []), otherOn = vals ? set.has('other') : false;
   if (vals) { const m = POST_OTHER.exec(text); if (m) { other = m[1]; text = text.replace(POST_OTHER, '').trim(); } }
@@ -5274,6 +5342,7 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null } = 
                 <p class="order-intro">${edit ? 'אפשר לשנות הכול.' : 'כמה מילים, ונעביר ליוצרים.'}</p>
       <form class="f" data-form="${edit ? 'editreq' : 'post'}" data-v="${esc(token)}" novalidate>
         <div class="field"><label for="p-title">מה תרצו להזמין?</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" value="${esc(t)}"></div>
+        ${likeCard(like)}
         <fieldset class="field"><legend class="lbl">תחום (אפשר כמה)</legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}
             <label class="tile"><input type="checkbox" id="pc-other" name="otherOn" value="1" ${otherOn ? 'checked' : ''}><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
@@ -5302,7 +5371,8 @@ function readPost(f) {
     : String(d.due_date || '') && !(/^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date)) && String(d.due_date) >= todayStr()) ? ['p-date', 'התאריך עבר. בחרו תאריך עתידי.'] : null;
   const city = String(d.city || '').trim().slice(0, 60), delivery = fd.getAll('delivery').filter(k => DELIV[k]), occasion = OCC[d.occasion] ? String(d.occasion) : '', due_date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date || '')) ? String(d.due_date) : '';
   const body = String(d.text || '').trim();
-  return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: (body + (other ? `${body ? '\n' : ''}תחום נוסף: ${other}` : '')).slice(0, 2000), due: String(d.due || '').trim(), contact };
+  const like = String(d.like || ''), ref = okPath(like) ? `תמונה להשראה: ${photoURL(like)}` : '', words = ref ? [body.slice(0, 1750), ref].filter(Boolean).join(String.fromCharCode(10)) : body;
+  return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: (words + (other ? `${words ? '\n' : ''}תחום נוסף: ${other}` : '')).slice(0, 2000), due: String(d.due || '').trim(), contact };
 }
 function showBad(f, bad) {
   const el = f.querySelector('#' + bad[0]), err = f.querySelector('#p-err');
@@ -5408,7 +5478,7 @@ function showMe() { S.stack = [{ s: 'home' }, { s: 'mine' }]; BH = 1; replaceH(l
 /* ---------- screens added to the site ---------- */
 Object.assign(SCREENS, {
   shop: () => { const crafts = SHOP_CR;
-    return `${head('יצירות')}
+    return `${head('יצירות', `<button type="button" class="round" data-act="discshuffle" aria-label="ערבוב התמונות">${svg(SHUFFLE_ICON)}</button>${findBtn()}`)}
     <div class="stack tight g">
       ${discoverHTML()}${shopHas() ? '<div class="sec-head"><h2 class="sec-title">יצירות למכירה</h2></div>' : ''}
       ${crafts.size > 1 && shopState('all') === 'ready' ? `<div class="filters bleed" role="group" aria-label="סינון לפי תחום">${[['all', 'הכל'], ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : [])].map(([k, v]) => `<button type="button" data-act="scraft" data-v="${k}" aria-pressed="${S.scraft === k}">${v}</button>`).join('')}</div>` : ''}
@@ -5421,17 +5491,55 @@ Object.assign(SCREENS, {
   lform: p => lForm(p),
   lthanks: () => `${head('<span class="sr">היצירה</span>')}<div class="stack g"><div class="thanks zig"><span class="stamp">התקבל</span><h2 class="display">תודה.</h2><p>${PV === 'admin' ? 'היצירה פורסמה ומוצגת עכשיו באתר.' : 'ככה זה נראה ליוצר. זו תצוגה בלבד: היצירה לא פורסמה, ואף אחד אחר לא רואה אותה.'}</p><button class="btn" data-act="mtab" data-v="listings">ליצירות שלי</button><button class="btn ghost" data-act="mladd">להוסיף עוד יצירה</button></div></div>`
 });
-SCREENS.post = ({ title = '', hint } = {}) => `${head('בקשה חדשה')}
+SCREENS.post = ({ title = '', hint, like = '' } = {}) => `${head('בקשה חדשה')}
     <div class="stack tight g">
       ${CFG_ON ? '' : '<p class="note" role="note">מצב הדגמה: לא נשלח ולא נשמר דבר.</p>'}
-      ${postForm({ title, hint })}
+      ${postForm({ title, hint, like })}
     </div>`;
 /* ---------- editing my own profile ---------- */
 const EP = { m: null, works: [], portrait: '', portraitUrl: '', busy: false };
 const epImg = (x, alt) => `<img ${x.url ? `src="${esc(x.url)}"` : smAttrs(x.path)} alt="${esc(alt)}" loading="lazy" decoding="async">`;
+const CROP_ICON = '<path d="M7 2v15h15"/><path d="M2 7h15v15"/>';
+const CR = { img: null, ratio: 0, zoom: 1, x: 0, y: 0, w: 0, h: 0, k: 1, done: null, drag: null };
+const CROP_SHAPES = [['0', 'כמו המקור'], ['0.8', 'לאורך'], ['1', 'ריבוע'], ['1.25', 'לרוחב']];
+function openCrop(src, note, done) {
+  Object.assign(CR, { img: null, ratio: 0, zoom: 1, x: 0, y: 0, done, drag: null });
+  openSheet(`<div class="sheet-body crop"><h2 class="sec-title">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p class="muted" role="status">טוענים את התמונה</p></div><div class="filters crop-shapes" role="group" aria-label="צורה">${CROP_SHAPES.map(([v, l]) => `<button type="button" data-act="cropshape" data-v="${v}" aria-pressed="${v === '0'}">${l}</button>`).join('')}</div><label class="crop-zoom">הגדלה<input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></label><p class="small muted">גוררים את התמונה כדי לבחור מה יישאר.${note ? ' ' + note : ''}</p><p class="form-err" id="crop-err" role="alert" hidden></p><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>שמירה</button></div></div>`, 'חיתוך תמונה');
+  const img = new Image(); if (!/^(blob|data):/.test(src)) img.crossOrigin = 'anonymous';
+  img.onload = () => { const st = document.getElementById('crop-stage'); if (!st) return; CR.img = img; img.alt = ''; img.draggable = false; st.innerHTML = '<div class="crop-frame" id="crop-frame"></div>'; st.firstChild.appendChild(img); cropLayout(true); document.getElementById('crop-save').disabled = false; };
+  img.onerror = () => { const e = document.getElementById('crop-err'); if (e) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
+  img.src = /^(blob|data):/.test(src) ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
+}
+function cropLayout(center) {
+  const f = document.getElementById('crop-frame'), img = CR.img; if (!f || !img) return;
+  const nw = img.naturalWidth, nh = img.naturalHeight, ratio = CR.ratio || nw / nh, maxW = f.parentNode.clientWidth, maxH = Math.round(innerHeight * .46);
+  const w = Math.min(maxW, maxH * ratio), h = w / ratio, k = Math.max(w / nw, h / nh) * CR.zoom;
+  if (center) { CR.x = (w - nw * k) / 2; CR.y = (h - nh * k) / 2; }
+  else { const cx = (CR.w / 2 - CR.x) / CR.k, cy = (CR.h / 2 - CR.y) / CR.k; CR.x = w / 2 - cx * k; CR.y = h / 2 - cy * k; }   /* the middle stays in the middle while zooming */
+  Object.assign(CR, { w, h, k }); f.style.width = w + 'px'; f.style.height = h + 'px'; cropMove(CR.x, CR.y);
+}
+function cropMove(x, y) {
+  const img = CR.img; CR.x = Math.min(0, Math.max(CR.w - img.naturalWidth * CR.k, x)); CR.y = Math.min(0, Math.max(CR.h - img.naturalHeight * CR.k, y));
+  Object.assign(img.style, { width: img.naturalWidth * CR.k + 'px', height: img.naturalHeight * CR.k + 'px', transform: `translate(${CR.x}px,${CR.y}px)` });
+}
+document.addEventListener('pointerdown', e => { if (CR.img && e.target.closest && e.target.closest('#crop-frame')) { e.preventDefault(); CR.drag = { px: e.clientX, py: e.clientY, x: CR.x, y: CR.y }; } });
+document.addEventListener('pointermove', e => { if (CR.drag && document.getElementById('crop-frame')) cropMove(CR.drag.x + e.clientX - CR.drag.px, CR.drag.y + e.clientY - CR.drag.py); });
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { CR.drag = null; }));
+document.addEventListener('input', e => { if (e.target && e.target.id === 'crop-zoom') { CR.zoom = +e.target.value; cropLayout(false); } });
+async function cropSave() {
+  const img = CR.img, done = CR.done, btn = document.getElementById('crop-save'), err = document.getElementById('crop-err'); if (!img || !done || btn.disabled) return;
+  const sw = CR.w / CR.k, sh = CR.h / CR.k, out = Math.min(1, 2400 / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * out)); c.height = Math.max(1, Math.round(sh * out)); btn.disabled = true;
+  let blob = null; try { c.getContext('2d').drawImage(img, -CR.x / CR.k, -CR.y / CR.k, sw, sh, 0, 0, c.width, c.height); blob = await jpegOf(c, .92); } catch (e) { blob = null; }
+  const r = blob ? await preparePhoto(new File([blob], 'crop.jpg', { type: 'image/jpeg' })) : null;
+  const ok = r && r.photo ? await done(r.photo) : false;
+  if (!ok) { if (err) { err.textContent = 'החיתוך לא נשמר. נסו שוב.'; err.hidden = false; } btn.disabled = false; return; }
+  CR.img = null; closeSheet(true);
+}
+const PHOTO_TIP = 'לתמונה טובה: אור טבעי, עבודה אחת במרכז, רקע נקי, ובלי טקסט או מודעות על התמונה.';
 const storyHint = (id, v) => `<ul class="sthint" aria-label="מה כדאי לכתוב"><li><b>חומרים:</b> עם אילו חומרים אתם עובדים</li><li><b>התמחות:</b> במה אתם מתמחים</li><li><b>עבודות:</b> אילו עבודות אתם עושים בדרך כלל</li><li><b>מה אתם מציעים:</b> למשל הזמנה אישית, מתנות, תיקונים</li><li><b>ניסיון:</b> כמה שנים אתם בתחום ומה למדתם</li></ul><span class="hint"><b>כדאי לפרט:</b> ככה ימצאו אתכם בקלות בחיפוש, ויהיה קל יותר לחבר אתכם לקונים שמתאימים לכם.</span><span class="hint sthint-c" id="${id}" data-story-count>${storyCue(v)}</span>`;
 const storyCue = v => { const n = Array.from(String(v || '').trim()).length; return n >= 200 ? `${n} מתוך 1000. זה כבר סיפור מלא.` : n ? `${n} מתוך 1000. עוד קצת ויהיה לכם סיפור מלא.` : 'עוד לא כתבתם כלום. התחילו ממה שאתם מכינים.'; };
-const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i === 0 ? '<span class="mk1 on">מוצגת ראשונה</span>' : `<button type="button" class="mk1" data-act="epfirst" data-v="${i}" aria-label="להציג את תמונה ${i + 1} ראשונה">להציג ראשונה</button>`}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
+const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i === 0 ? '<span class="mk1 on">מוצגת ראשונה</span>' : `<button type="button" class="mk1" data-act="epfirst" data-v="${i}" aria-label="להציג את תמונה ${i + 1} ראשונה">להציג ראשונה</button>`}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
 const epPortraitHTML = () => EP.portrait ? `<div class="art">${epImg({ url: EP.portraitUrl, path: EP.portrait }, 'התמונה שלכם')}<button type="button" class="rm" data-act="epprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="eppick">החלפת תמונה</button>` : '<button type="button" class="add-photo" data-act="eppick" aria-label="הוספת תמונה שלכם">+</button>';
 function drawEP() { if (EPD) epDragEnd(false); const a = document.getElementById('ep-works'), b = document.getElementById('ep-portrait'), c = document.getElementById('ep-count'); if (a) a.innerHTML = epWorksHTML(); if (b) b.innerHTML = epPortraitHTML(); if (c) c.textContent = `${EP.works.length} מתוך ${MAX_PHOTOS} תמונות`; }
 /* dragging a photo to a new place. With a finger: hold it for a moment first, so an ordinary swipe still scrolls the page. With a mouse: just drag */
@@ -5501,7 +5609,7 @@ async function epUpload(files, asPortrait) {
     if (!asPortrait && EP.works.length >= MAX_PHOTOS) { notes.push(`אפשר עד ${MAX_PHOTOS} תמונות.`); break; }
     const r = await preparePhoto(f); if (r.note) notes.push(r.note); if (!r.photo) continue;
     if (msg) msg.textContent = 'מעלים תמונה...';
-    const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/e-${Math.random().toString(36).slice(2, 9)}`, r.photo);
+    const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/e-${Math.random().toString(36).slice(2, 9)}${sizeTag(r.photo)}`, r.photo);
     if (error) { notes.push(`${r.photo.name} לא עלתה. נסו שוב.`); continue; }
     const url = URL.createObjectURL(r.photo.blob);
     if (asPortrait) { EP.portrait = path; EP.portraitUrl = url; } else EP.works.push({ path, url });
@@ -5531,7 +5639,7 @@ SCREENS.editprofile = () => {
       ${wsFields('ep', m, m.hasWorkshops)}
       <fieldset class="field"><legend class="lbl">צבע הדף שלכם</legend><div class="colorrow">${(t => `<span class="sw" id="ep-cursw" aria-hidden="true" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b></span><span class="grow" id="ep-curname">${t.l}</span>`)(themeOf(m))}<button type="button" class="chip" data-act="epcolors" aria-expanded="false" aria-controls="ep-swatches">עוד צבעים</button></div><div class="swatches" id="ep-swatches" hidden>${Object.entries(THEMES).map(([k, t]) => `<label class="swatch"><input type="radio" name="theme" value="${k}" ${themeKey(m.theme) === k ? 'checked' : ''}><span class="sw" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b><span class="sr">${t.l}</span></span><span class="swl">${t.l}</span></label>`).join('')}</div><span class="hint">הצבע מופיע בכותרת הדף שלכם וברשימת היוצרים.</span></fieldset>
       <div class="field"><span class="lbl">התמונה שלכם</span><div class="pt-row"><div class="photos" id="ep-portrait">${epPortraitHTML()}</div></div><input type="file" id="ep-pfile" accept="image/jpeg,image/png,image/webp" hidden aria-label="בחירת תמונה שלכם"></div>
-      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">זה הסדר שבו התמונות מופיעות בדף שלכם. כדי לשנות אותו גוררים תמונה למקום אחר. בטלפון לוחצים עליה רגע ואז גוררים.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
+      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">זה הסדר שבו התמונות מופיעות בדף שלכם. כדי לשנות אותו גוררים תמונה למקום אחר. בטלפון לוחצים עליה רגע ואז גוררים.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
       <p class="form-err" id="ep-err" role="alert" hidden></p>
       <button class="btn block" type="submit">שמירת השינויים</button>
     </form></div>`;
@@ -5618,9 +5726,9 @@ SCREENS.settings = () => {
 const DISC_CSS = `.disc{column-count:2;column-gap:4px;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
 @media (min-width:700px){.disc{column-count:3}}
 .disc>*{break-inside:avoid;margin:0 0 4px;display:block;width:100%}
-.dtile{position:relative;background:#23251b;text-align:start}
+.dtile{position:relative;background:#23251b;text-align:start}.dtile img.nosize{min-height:140px}
 .dtile .dimg{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
-.dtile img{display:block;width:100%;height:auto;min-height:110px;object-fit:cover;background:var(--tone)}
+.dtile img{display:block;width:100%;height:auto;object-fit:cover;opacity:0}.dtile img.in{opacity:1}@media (prefers-reduced-motion:no-preference){.dtile img{transition:opacity .35s ease}}
 .dtile.dp-src img{visibility:hidden}
 .dtile .dheart{position:absolute;inset-block-start:0;inset-inline-end:0;width:44px;height:44px;border:0;padding:0;display:grid;place-items:center;background:none;color:#fff;cursor:pointer}
 .dtile .dheart svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
@@ -5653,6 +5761,29 @@ body.dp-open{overflow:hidden}
 .dp.full .dopen{flex:none;position:relative;z-index:2;background:none;width:min(440px,100%);margin:0 auto;padding:6px 12px 12px}
 .dp.full .dcaption{margin:0 0 2px;text-align:center;font-weight:700}.dp.full .dwho{margin:0 0 8px;font-size:var(--fs-1);text-align:center;color:#d7d9cc}
 .dp.full .dbtns{background:none;gap:6px}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
+.fcol{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dnew{position:absolute;inset-block-start:10px;inset-inline-start:8px;padding:1px 8px;font-size:11px;font-weight:700;background:#fbfaf6;color:#14150f}
+.feed .dquote{background:#23251b;color:#fbfaf6;padding:14px 12px 16px;width:100%}
+.feed .dquote .dq-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;line-height:1.25}
+.feed .dquote .dq-head .av{width:40px;height:50px}
+.feed .dquote .dq-head b{display:block}
+.feed .dquote .by{color:#b4b7a6;font-size:12px}
+.feed .dquote p{font-family:var(--body);font-size:14px;line-height:1.5;margin:0;color:#e4e6da}
+.ffilters{margin-inline:calc(0px - var(--gr)) calc(0px - var(--gl));padding-bottom:2px}
+.farea{flex:none;min-height:44px;border:0;padding:8px 12px;font:inherit;background:#2c2f23;color:#fbfaf6}
+.farea.on{background:#fbfaf6;color:#14150f}
+.fmore{margin-top:16px}
+.fend{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 12px 8px}
+.fend .say{font-family:var(--display);font-size:var(--fs-4);line-height:1.1}
+.dp.full .dtop-end{display:flex;align-items:center}.dp.full .dtop .dshare{border:0;background:none;display:grid;place-items:center;padding:0}.dp.full .dshare svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dp.full .dwant{display:block;width:100%;margin:0 0 6px;min-height:48px}
+.dp.full .dbtns .btn{font-size:var(--fs-1);min-height:44px}
+.dp.full .dmore{position:absolute;inset:0;z-index:6;overflow-y:auto;overscroll-behavior:contain;background:#0f100c;padding:calc(env(safe-area-inset-top,0px) + 10px) 6px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.dp.full .dmore[hidden]{display:none}.dp.full .dmore,.dp.full .dmore *{touch-action:pan-y}
+.dp.full .dmore h3{font-family:var(--display);font-size:var(--fs-3);margin:18px 6px 10px}.dp.full .dmore p{text-align:center;padding:24px}
+.dp.full .dback{display:block;width:calc(100% - 12px);margin:0 6px}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.dgrid button{border:0;padding:0;background:#23251b;aspect-ratio:4/5;overflow:hidden}.dgrid img{display:block;width:100%;height:100%;object-fit:cover}
 .dq-card{background:var(--paper);display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
 .dq-body{padding:16px 16px 8px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 .dq-card .face-row{gap:12px;align-items:flex-start}.dq-card .face-row .av{width:56px;height:68px}.dq-who{flex:1;min-width:0}.dq-who b{display:block;font-family:var(--display);font-size:var(--fs-3);line-height:1.1}
@@ -5676,18 +5807,21 @@ async function loadPhotoLikes() {
   if (LKS.uid !== uid) { LKS.set = new Set(); LKS.uid = uid; }
   const r = await dbq(s => s.from('photo_likes').select('maker_id,photo').eq('user_id', uid).limit(2000));
   if (!AD.session || String(AD.session.user.id) !== uid || r.error || !Array.isArray(r.data)) return;
-  LKS.set = new Set(r.data.map(x => plKey(x.maker_id, x.photo))); LKS.st = 'ready'; plPaint(); if (['liked', 'mine', 'mebuyer', 'memaker'].includes(cur().s) && !DPO) render();
+  LKS.set = new Set(r.data.map(x => plKey(x.maker_id, x.photo))); LKS.st = 'ready';
+  await moveHearts(uid, LOCAL_LIKES, LKS.set, 'photo_likes', k => { const [maker_id, photo] = k.split(plKey('', '')); return { maker_id, photo }; });
+  plPaint(); if (['liked', 'mine', 'mebuyer', 'memaker'].includes(cur().s) && !DPO) render();
 }
 function plPaint(i) {
-  const items = cur().s === 'liked' ? LKI : DISC ? DISC.items : [];
-  document.querySelectorAll(i == null ? '.dheart' : `.dheart[data-v="${i}"]`).forEach(b => {
-    const x = items[+b.dataset.v]; if (!x) return; const on = plOn(x.m.id, x.p);
+  const items = cur().s === 'liked' ? LKI : FEED.items;
+  document.querySelectorAll('.dheart').forEach(b => {
+    const x = b.dataset.v === 'dp' ? DPO && DPO.list[DPO.at] : items[+b.dataset.v]; if (!x) return; const on = plOn(x.m.id, x.p);
     b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'הסרת הלב מהתמונה' : 'לב לתמונה');
   });
 }
 async function plToggle(i) {
-  const x = tileItems()[+i]; if (!x || x.k !== 'p') return;
-  if (!SB || !AD.session) { openSignup(); return; }
+  const x = i === 'dp' ? DPO && DPO.list[DPO.at] : tileItems()[+i]; if (!x || x.k !== 'p') return;
+  if (!AD.session) { localHeart(LKS.set, plKey(x.m.id, x.p), LOCAL_LIKES); plPaint(); localHint(); return; }
+  if (!SB) return;
   if (PV !== 'admin') { toast(PV_NOTE); return; }
   const key = plKey(x.m.id, x.p); if (LKS.busy.has(key)) return; LKS.busy.add(key);
   const uid = String(AD.session.user.id), was = LKS.set.has(key);
@@ -5701,7 +5835,12 @@ async function plToggle(i) {
 const loveText = (m, p) => `היי ${firstName(m)}, ראיתי את העבודה שלך באתר בהזמנה ואהבתי.${p ? ' ' + photoURL(p) : ''}`;
 const loveHref = (m, p) => m.contact ? `${m.contact.wa}?text=${encodeURIComponent(loveText(m, p))}` : m.email ? `mailto:${m.email}?subject=${encodeURIComponent('אהבתי את העבודה שלך בבהזמנה')}&body=${encodeURIComponent(loveText(m, p))}` : '';
 const writeBtn = (m, p, cls = 'link') => loveHref(m, p) ? `<a class="${cls}" data-write href="${esc(loveHref(m, p))}" ${OUT}>לכתוב ליוצר</a>` : '';
-const photoTile = (x, i) => `<div class="dtile" id="dt-${i}" style="--i:${i % 12}"><button type="button" class="dimg" data-act="dphoto" data-v="${i}" aria-expanded="false" aria-label="${esc('הגדלת התמונה של ' + x.m.name)}"><img ${smAttrs(x.p)} alt="${esc('עבודה של ' + x.m.name)}" loading="lazy" decoding="async" draggable="false"></button>${plBtn(x, i)}<span class="dcap">${capOf(x.m.id, x.p) ? `<b>${esc(capOf(x.m.id, x.p))}</b><span>${esc(x.m.name)}</span>` : `<b>${esc(x.m.name)}</b>`}</span></div>`;
+function photoTile(x, i) {
+  const z = sizeOf(x.p), fresh = NEWPH.has(x.p), cap = capOf(x.m.id, x.p);
+  return `<div class="dtile" id="dt-${i}" style="--i:${i % 12}${z && z[2] ? `;background:#${z[2]}` : ''}"><button type="button" class="dimg" data-act="dphoto" data-v="${i}" aria-expanded="false" aria-label="${esc('הגדלת התמונה של ' + x.m.name)}"><img ${smAttrs(x.p)} ${z ? `width="${z[0]}" height="${z[1]}"` : 'class="nosize"'} alt="${esc(cap || 'עבודה של ' + x.m.name)}" loading="lazy" decoding="async" draggable="false"></button>${plBtn(x, i)}${fresh ? '<span class="dnew">חדש</span>' : ''}<span class="dcap">${cap ? `<b>${esc(cap)}</b><span>${esc(x.m.name)}</span>` : `<b>${esc(x.m.name)}</b>`}</span></div>`;
+}
+/* a photo fades in over its own colour once it has arrived */
+document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dtile')) t.classList.add('in'); }, true);
 /* the photos this person hearted (their own photo_likes rows), from the makers' real data; photos that are gone are skipped */
 let LKI = [];
 function likedItems() { const out = []; REAL.list.forEach(m => m.photos.forEach(p => { if (plOn(m.id, p)) out.push({ k: 'p', p, m }); })); return out; }
@@ -5712,7 +5851,7 @@ SCREENS.liked = () => {
   return `${head('תמונות שאהבתי')}<div class="stack tight g">${LKI.length ? `<div class="disc">${LKI.map(photoTile).join('')}</div>`
     : '<p class="empty">עוד אין. <button type="button" class="link" data-act="tab" data-v="shop">לפיד</button></p>'}</div>`;
 };
-const likedSpot = () => AD.session ? meEntry(UI.grid, 'תמונות שאהבתי', likedItems().length ? plural(likedItems().length, 'תמונה אחת', 'תמונות') : 'עוד אין', 'go', 'liked') : '';
+const likedSpot = () => AD.session || LKS.set.size ? meEntry(UI.grid, 'תמונות שאהבתי', likedItems().length ? plural(likedItems().length, 'תמונה אחת', 'תמונות') : 'עוד אין', 'go', 'liked') : '';
 /* the enlarged photo: an overlay card over the still feed (nothing underneath moves). The photo grows from its tile (FLIP) and shrinks back.
    Back button, Escape, the backdrop and the close button all collapse it. */
 let DPO = null, DPN = false;
@@ -5723,24 +5862,22 @@ const dpFrom = (r0, r1) => { const s = Math.max(r0.width / r1.width, r0.height /
 /* where the large photo (shown whole inside its box) has to move and shrink to sit exactly on the small one in the feed */
 const dpFit = (r0, box, img) => { const nw = img.naturalWidth || r0.width, nh = img.naturalHeight || r0.height, w = nw * Math.min(box.width / nw, box.height / nh);
   return `translate(${r0.left + r0.width / 2 - (box.left + box.width / 2)}px,${r0.top + r0.height / 2 - (box.top + box.height / 2)}px) scale(${r0.width / (w || 1)})`; };
+/* the photo opens over the whole screen. Sideways = the next photo in the feed, down = close. Only the photos next to the one on screen are loaded */
 function dpOpen(i) {
   if (DPO) return;
   const t = document.getElementById('dt-' + i), x = tileItems()[+i]; if (!t || !x || x.k !== 'p') return;
-  const img0 = t.querySelector('img'), r0 = img0.getBoundingClientRect();
-  const el = document.createElement('div'); el.className = 'dp'; el.id = 'dp';
-  el.classList.add('full');
+  const img0 = t.querySelector('img'), r0 = img0.getBoundingClientRect(), list = tileItems().filter(k => k.k === 'p');
+  const el = document.createElement('div'); el.className = 'dp full'; el.id = 'dp';
   el.innerHTML = `<div class="dp-back"></div><div class="dp-card" role="dialog" aria-modal="true" aria-label="${esc('עבודה של ' + x.m.name)}">
-    <div class="dtop"><button type="button" class="dclose" data-act="dpclose" aria-label="סגירה">${svg(UI.close)}</button>${plBtn(x, i)}</div>
-    <div class="dp-photo"><div class="viewer-track"><div class="viewer-slide"><img ${zoomAttrs(x.p)} alt="${esc('עבודה של ' + x.m.name)}" draggable="false"></div></div></div>
-    <div class="dopen">${capOf(x.m.id, x.p) ? `<p class="dcaption">${esc(capOf(x.m.id, x.p))}</p>` : ''}<p class="dwho">${esc(x.m.name)} · ${esc(craftsLine(x.m))}${x.m.city ? ' · ' + esc(x.m.city) : ''}</p><div class="dbtns"><button type="button" class="btn small" data-act="rmaker" data-v="${esc(x.m.id)}" data-post="${esc(x.p)}">לפרופיל</button>${writeBtn(x.m, x.p, "btn small ghost")}</div></div></div>`;
-  DPO = { el, tile: t, i, y: window.scrollY, ret: document.activeElement };
-  document.body.appendChild(el); document.body.classList.add('dp-open'); t.classList.add('dp-src');
+    <div class="dtop"><button type="button" class="dclose" data-act="dpclose" aria-label="סגירה">${svg(UI.close)}</button><span class="dtop-end"><button type="button" class="dshare" data-act="sharephoto" aria-label="שיתוף התמונה">${svg(SHARE_ICON)}</button><span id="dp-heart"></span></span></div>
+    <div class="dp-photo"></div>
+    <div class="dopen" id="dp-info"></div><div class="dmore" id="dp-more" hidden></div></div>`;
+  DPO = { el, tile: t, i: +i, first: +i, y: window.scrollY, ret: document.activeElement, list, at: Math.max(0, list.indexOf(x)), first0: img0.currentSrc || img0.src };
+  document.body.appendChild(el); document.body.classList.add('dp-open');
   img0.closest('.dimg').setAttribute('aria-expanded', 'true');
   pushH({ dp: 1 });
-  const ph = el.querySelector('.dp-photo'), big = ph.querySelector('img');
-  DPO.view = viewerGestures(ph, ph.firstElementChild, 1, 0, () => {});
-  trackPost(x.m.id, x.p, 'open');
-  sharpen(big);
+  dpBuild(DPO.at);
+  const ph = el.querySelector('.dp-photo'), big = ph.querySelectorAll('img')[DPO.at];
   if (!dpCalm() && big.animate) {
     const o = { duration: DP_MS, easing: DP_EASE, fill: 'backwards' };
     ph.classList.add('moving'); setTimeout(() => ph.classList.remove('moving'), DP_MS + 40);
@@ -5748,24 +5885,84 @@ function dpOpen(i) {
     el.querySelector('.dp-back').animate([{ opacity: 0 }, { opacity: 1 }], o);
     el.querySelector('.dopen').animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: DP_MS * 0.8 });
   }
-  const b = el.querySelector('[data-act="rmaker"]'); if (b) b.focus({ preventScroll: true });
+  DPO.first0 = '';
+  const b = el.querySelector('[data-act="wantlike"]'); if (b) b.focus({ preventScroll: true });
 }
+const SHARE_ICON = '<circle cx="18" cy="5" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.300 10.800l7.400-4.500M8.300 13.200l7.400 4.500"/>';
+function dpBuild(at) {
+  const old = DPO.el.querySelector('.dp-photo'), ph = old.cloneNode(false); old.replaceWith(ph);   /* a new box, so the finger handling is never attached twice */
+  ph.innerHTML = `<div class="viewer-track">${DPO.list.map(k => `<div class="viewer-slide"><img alt="${esc(capOf(k.m.id, k.p) || 'עבודה של ' + k.m.name)}" draggable="false"></div>`).join('')}</div>`;
+  DPO.at = at; DPO.view = viewerGestures(ph, ph.firstElementChild, DPO.list.length, at, dpShow, () => dpClose());
+}
+function dpLoad(k, sharp) {
+  const x = DPO.list[k], img = x && DPO.el.querySelectorAll('.dp-photo img')[k]; if (!img) return;
+  if (!img.getAttribute('src')) {
+    const sm = smallPath(x.p);
+    img.dataset.full = photoURL(x.p); if (sm) img.dataset.hi = '';
+    img.src = DPO.first0 && k === DPO.at ? DPO.first0 : photoURL(sm || x.p);
+    if (!sm) delete img.dataset.full;
+  }
+  if (sharp) sharpen(img);
+}
+/* a new photo is on the screen: load it and its neighbours, and write its details under it */
+function dpShow(k) {
+  if (!DPO) return;
+  const x = DPO.list[k], moved = DPO.shown !== x.p; DPO.at = k;
+  dpLoad(k, true); dpLoad(k - 1); dpLoad(k + 1);
+  [...DPO.el.querySelectorAll('.viewer-slide')].forEach((el, j) => el.setAttribute('aria-hidden', j === k ? 'false' : 'true'));
+  if (!moved) return;
+  DPO.shown = x.p; DPO.i = tileItems().indexOf(x);
+  document.querySelectorAll('.dp-src').forEach(t => t.classList.remove('dp-src'));
+  const tile = DPO.i >= 0 && document.getElementById('dt-' + DPO.i); if (tile) tile.classList.add('dp-src');
+  const m = x.m, cap = capOf(m.id, x.p), on = plOn(m.id, x.p);
+  DPO.el.querySelector('#dp-heart').innerHTML = `<button type="button" class="dheart" data-act="plike" data-v="dp" aria-pressed="${on}" aria-label="${on ? 'הסרת הלב מהתמונה' : 'לב לתמונה'}">${svg(UI.heart)}</button>`;
+  DPO.el.querySelector('#dp-info').innerHTML = `${cap ? `<p class="dcaption">${esc(cap)}</p>` : ''}<p class="dwho">${esc(m.name)} · ${esc(craftsLine(m))}${m.city ? ' · ' + esc(m.city) : ''}</p>
+    <button type="button" class="btn small dwant" data-act="wantlike">אני רוצה כזה</button>
+    <div class="dbtns"><button type="button" class="btn small ghost" data-act="rmaker" data-v="${esc(m.id)}" data-post="${esc(x.p)}">לפרופיל</button>${writeBtn(m, x.p, "btn small ghost")}<button type="button" class="btn small ghost" data-act="dpmore">עוד כמו זה</button></div>`;
+  trackPost(m.id, x.p, 'open');
+}
+/* more from the same maker, and works of the same kind by others */
+function dpMore() {
+  const box = DPO && DPO.el.querySelector('#dp-more'); if (!box) return;
+  const x = DPO.list[DPO.at], mine = worksOf(x.m).filter(p => p !== x.p).slice(0, 9).map(p => ({ p, m: x.m }));
+  const kinds = mcrafts(x.m), others = shuffled(REAL.list.filter(m => m.id !== x.m.id && mcrafts(m).some(c => kinds.includes(c))).flatMap(m => shuffled(worksOf(m)).slice(0, 3).map(p => ({ p, m })))).slice(0, 9);
+  const grid = (title, items) => items.length ? `<h3>${title}</h3><div class="dgrid">${items.map(k => `<button type="button" data-act="dpjump" data-v="${esc(k.m.id + '|' + k.p)}" aria-label="${esc('עבודה של ' + k.m.name)}"><img ${smAttrs(k.p)} alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
+  box.innerHTML = `<button type="button" class="btn small ghost dback" data-act="dpmoreclose">חזרה לתמונה</button>${grid(esc('עוד מ' + x.m.name), mine)}${grid('עבודות דומות', others)}${mine.length || others.length ? '' : '<p>עוד אין עבודות דומות.</p>'}`;
+  box.hidden = false; box.scrollTop = 0; box.querySelector('.dback').focus({ preventScroll: true });
+}
+function dpJump(v) {
+  if (!DPO) return;
+  const [mid, path] = String(v).split('|'), m = REAL.list.find(y => y.id === mid); if (!m) return;
+  let k = DPO.list.findIndex(y => y.p === path); if (k < 0) { DPO.list.splice(DPO.at + 1, 0, { k: 'p', p: path, m }); k = DPO.at + 1; }
+  DPO.el.querySelector('#dp-more').hidden = true; DPO.shown = ''; dpBuild(k);
+}
+document.addEventListener('keydown', e => { if (DPO && DPO.view && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); DPO.view.step(e.key === 'ArrowLeft' ? 1 : -1); } });
 function dpClose(now) {
   if (!DPO) return; DPN = !!now;
   if (history.state && history.state.dp) history.back(); else dpHide(now);
 }
 function dpHide(now) {
   const o = DPO; if (!o) return; DPO = null;
+  if (!o.story) {
+    if (o.i >= 0 && o.i >= FEED.shown && document.querySelector('.feed')) feedGrow(o.i + 1);
+    const last = o.i >= 0 ? document.getElementById('dt-' + o.i) : null;
+    document.querySelectorAll('.dp-src').forEach(t => t.classList.remove('dp-src'));
+    if (last) {
+      last.classList.add('dp-src'); o.tile = last;
+      if (o.i !== o.first) { window.scrollTo(0, o.y); const r = last.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) o.y = Math.max(0, o.y + r.top - Math.max(90, (innerHeight - r.height) / 2)); }
+    }
+    else now = true;   /* a photo that is not in the feed as filtered: there is no tile to shrink back into */
+  }
   const { el, tile } = o, ph = el.querySelector('.dp-photo') || el.querySelector('.dp-card'), done = () => { el.remove(); tile.classList.remove('dp-src'); };
   document.body.classList.remove('dp-open'); if (window.scrollY !== o.y) window.scrollTo(0, o.y);
   const b = tile.querySelector('.dimg'); if (b) b.setAttribute('aria-expanded', 'false');
   if (o.ret && document.contains(o.ret)) o.ret.focus({ preventScroll: true });
-  const img0 = tile.querySelector('img') || (o.story ? tile : null);
+  const img0 = o.story ? tile : tile.querySelector('img');
   if (now || dpCalm() || !ph.animate || !img0) { done(); return; }
   tile.classList.remove('dp-src');   /* the tile is back underneath at once: nothing blank is left behind the shrinking card */
   const r0 = img0.getBoundingClientRect(), r1 = ph.getBoundingClientRect(), opt = { duration: DP_MS, easing: DP_EASE, fill: 'forwards' };
   el.inert = true; el.querySelector('.dp-card').style.pointerEvents = 'none';
-  const big = o.story ? null : ph.querySelector('img');
+  const big = o.story ? null : ph.querySelectorAll('img')[o.at];
   if (big) { big.style.transition = 'none'; ph.classList.add('moving'); el.querySelector('.dtop').animate([{ opacity: 1 }, { opacity: 0 }], { ...opt, duration: DP_MS * 0.5 }); }
   const a = big ? big.animate([{ transform: big.style.transform || 'none' }, { transform: dpFit(r0, r1, big) }], opt) : ph.animate([{ transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, dpFrom(r0, r1)], opt);
   el.querySelector('.dp-back').animate([{ opacity: 1 }, { opacity: 0 }], opt);
@@ -5795,17 +5992,91 @@ function dqOpen(i) {
 }
 document.addEventListener('keydown', e => { if (DPO && e.key === 'Escape' && document.getElementById('sheet').hidden) { e.preventDefault(); dpClose(); } });
 const shuffled = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-function discItems() {
+/* ---- which photos, in what order ---- */
+const FEED = { craft: 'all', area: '', shown: 30, items: [], key: '' };
+const PAGE_OF = 30;
+/* "new" = a photo that was not there on this phone's last visit. The first visit marks nothing */
+const SEENPH_KEY = 'behazmana.seenPhotos';
+const NEWPH = new Set(); let SEENPH = null;
+function markNew(all) {
+  if (SEENPH === null) { SEENPH = new Set(lsGet(SEENPH_KEY, Array.isArray, [])); SEENPH.first = !SEENPH.size; }
+  if (!SEENPH.first) all.forEach(p => { if (!SEENPH.has(p)) NEWPH.add(p); });
+  if (PV === 'admin') lsSet(SEENPH_KEY, all.slice(0, 3000));
+}
+const worksOf = m => m.portrait ? m.photos : m.photos.slice(1);
+/* the makers take turns: whoever has had the fewest places so far goes next, and never the same maker twice in a row while anyone else is waiting.
+   A maker with something new goes first, and their new photos come before the older ones */
+function mixPhotos(list) {
+  const q = shuffled(list).map(m => { const w = shuffled(worksOf(m)); return { m, left: w.filter(p => NEWPH.has(p)).concat(w.filter(p => !NEWPH.has(p))), used: 0, fresh: w.some(p => NEWPH.has(p)) ? 0 : 1 }; }).filter(x => x.left.length).sort((a, b) => a.fresh - b.fresh);
+  const out = []; let last = null;
+  for (;;) {
+    let pick = null;
+    for (const x of q) if (x.left.length && x !== last && (!pick || x.used < pick.used)) pick = x;
+    if (!pick) pick = q.find(x => x.left.length);
+    if (!pick) return out;
+    out.push({ k: 'p', p: pick.left.shift(), m: pick.m }); pick.used++; last = pick;
+  }
+}
+function baseItems() {
   const key = REAL.list.map(m => m.id + m.photos.length).join(',');
   if (DISC && DISC.key === key) return DISC.items;
-  const per = REAL.list.map(m => shuffled((m.portrait ? m.photos : m.photos.slice(1)).map(p => ({ k: 'p', p, m })))), stories = shuffled(REAL.list.filter(m => String(m.story || '').trim().length > 30));
-  const ph = []; let any = true;   /* the makers take turns, so one name never fills the page */
-  for (let r = 0; any; r++) { any = false; shuffled(per.map((_, i) => i)).forEach(i => { if (per[i][r]) { ph.push(per[i][r]); any = true; } }); }
-  const out = [], step = Math.max(4, Math.floor(ph.length / (stories.length + 1)));
-  ph.forEach((x, i) => { out.push(x); if (stories.length && (i + 1) % step === 0) out.push({ k: 's', m: stories.shift() }); });
-  stories.forEach(m => out.push({ k: 's', m }));   /* each story appears once */
+  markNew(REAL.list.flatMap(worksOf));
+  const ph = mixPhotos(REAL.list), stories = shuffled(REAL.list.filter(m => String(m.story || '').trim().length > 30));
+  const out = [];
+  ph.forEach((x, i) => { out.push(x); if (stories.length && i % 14 === 9) out.push({ k: 's', m: stories.shift() }); });
   DISC = { key, items: out }; return out;
 }
+const AREAS = [['north', 'צפון'], ['center', 'מרכז'], ['jerusalem', 'ירושלים והסביבה'], ['south', 'דרום']];
+function areaOf(city) {
+  const c = cityPoint(city); if (!c) return '';
+  return c.la >= 32.5 ? 'north' : c.la < 31.55 || (c.la < 31.75 && c.lo < 34.8) ? 'south' : c.lo > 35.06 && c.la < 31.95 ? 'jerusalem' : 'center';
+}
+const fitsFeed = m => (FEED.craft === 'all' || (FEED.craft === 'workshops' ? m.workshops : mcrafts(m).includes(FEED.craft))) && (!FEED.area || areaOf(m.city) === FEED.area);
+/* what the feed shows now. Every tile's number is its place in this list */
+function discItems() {
+  const base = baseItems(), key = DISC.key + '|' + FEED.craft + '|' + FEED.area;
+  if (FEED.key !== key || FEED.base !== base) {
+    FEED.key = key; FEED.base = base;
+    FEED.items = FEED.craft === 'all' && !FEED.area ? base : (() => { const ph = mixPhotos(REAL.list.filter(fitsFeed)); return ph; })();
+  }
+  return FEED.items;
+}
+const storyTile = (x, i) => `<button type="button" class="dquote" id="dt-${i}" style="--i:${i % 12}" data-act="dstory" data-v="${i}" aria-haspopup="dialog"><span class="dq-head">${realAv(x.m)}<span><b>${esc(x.m.name)}</b><span class="by">${esc(craftsLine(x.m))}</span></span></span><p>${esc(excerpt(x.m.story))}</p></button>`;
+const tileHTML = (x, i) => x.k === 'p' ? photoTile(x, i) : storyTile(x, i);
+/* two columns, each new tile into the shorter one: the order reads from the top down, and adding more never moves what is already there */
+function columnsFor(items, upto) {
+  const cols = [[], []], tall = [0, 0];
+  items.slice(0, upto).forEach((x, i) => {
+    const z = x.k === 'p' ? sizeOf(x.p) : null, h = x.k === 's' ? 1.05 : z ? z[1] / z[0] : 1.25, c = tall[1] < tall[0] ? 1 : 0;
+    cols[c].push(i); tall[c] += h + .02;
+  });
+  return cols;
+}
+const feedEnd = (items) => FEED.shown < items.length
+  ? `<button type="button" class="btn block fmore" data-act="feedmore">להציג עוד</button>`
+  : `<div class="fend"><p class="say">ראיתם הכול.</p><p>לא מצאתם מה שחיפשתם? כתבו מה תרצו.</p><button type="button" class="btn" data-act="tab" data-v="post">לכתוב בקשה</button></div>`;
+function feedBody() {
+  const items = discItems();
+  if (!items.length) return '<div class="fend"><p>עוד אין תמונות בסינון הזה.</p><button type="button" class="btn" data-act="feedall">להציג הכול</button></div>';
+  const cols = columnsFor(items, FEED.shown);
+  return `<div class="feed">${cols.map(c => `<div class="fcol">${c.map(i => tileHTML(items[i], i)).join('')}</div>`).join('')}</div>${feedEnd(items)}`;
+}
+/* more tiles are added under the ones on the screen, so nothing jumps or loads again */
+function feedGrow(upto) {
+  const items = discItems(), box = document.querySelector('.feed'); FEED.shown = Math.max(FEED.shown, upto);
+  if (!box) return;
+  const cols = columnsFor(items, FEED.shown), els = box.querySelectorAll('.fcol');
+  cols.forEach((c, k) => c.forEach(i => { if (!document.getElementById('dt-' + i)) els[k].insertAdjacentHTML('beforeend', tileHTML(items[i], i)); }));
+  const end = document.querySelector('.fmore, .fend'); if (end) end.outerHTML = feedEnd(items);
+  localHint();
+}
+function feedFilters() {
+  const crafts = new Set(REAL.list.flatMap(mcrafts)), areas = new Set(REAL.list.map(m => areaOf(m.city)));
+  const chips = [['all', 'הכול'], ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : []), ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : [])];
+  return `<div class="filters bleed ffilters" role="group" aria-label="סינון התמונות"><select class="farea${FEED.area ? ' on' : ''}" data-farea aria-label="סינון לפי אזור"><option value="">כל הארץ</option>${AREAS.filter(([k]) => areas.has(k)).map(([k, l]) => `<option value="${k}" ${FEED.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${chips.map(([k, l]) => `<button type="button" data-act="fcraft" data-v="${k}" aria-pressed="${FEED.craft === k}">${l}</button>`).join('')}</div>`;
+}
+function feedSet(patch) { Object.assign(FEED, patch, { shown: PAGE_OF }); render(); window.scrollTo(0, 0); }
+document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('[data-farea]')) feedSet({ area: t.value }); });
 const excerpt = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= 110) return t; const c = t.slice(0, 110), i = c.lastIndexOf(' '); return (i > 60 ? c.slice(0, i) : c) + '…'; };
 const shopHas = () => { if (!CFG_ON) return false; const st = shopState('all'); return st === 'failed' || (st === 'ready' && shopOf('all').list.length > 0); };
 function discoverHTML() {
@@ -5814,11 +6085,7 @@ function discoverHTML() {
   if (st === 'loading') return '<p class="muted" role="status">טוענים</p>';
   if (st === 'failed') return '<p class="note">התמונות לא נטענו. נסו לרענן את הדף.</p>';
   if (!REAL.list.length) return emptyMakers();
-  const items = discItems();
-  return `<div class="dhead"><p class="muted">מהסדנאות של היוצרים. לחצו על תמונה להגדלה.</p><button type="button" class="chip" data-act="discshuffle">ערבוב</button></div>
-    <div class="disc">${items.map((x, i) => x.k === 'p'
-      ? photoTile(x, i)
-      : `<button type="button" class="dquote" id="dt-${i}" style="--i:${i % 12};background:var(--stamp);color:var(--paper)" data-act="dstory" data-v="${i}" aria-haspopup="dialog"><p>${esc(excerpt(x.m.story))}</p><span class="by" style="color:#dfe3ef">${esc(x.m.name)} · ${esc(craftsLine(x.m))}</span></button>`).join('')}</div>`;
+  return `${feedFilters()}${localHint(true)}${feedBody()}`;
 }
 /* ---------- the makers who fit a request: sort and filter by fit, distance and reviews ---------- */
 const MT = { crafts: [], city: '', sort: 'fit', dist: 0, stars: 0, only: true, open: false };
@@ -5947,7 +6214,7 @@ function buyerPageHTML(title) {
   const nNew = mode === 'maker' ? AU.inbox.list.filter(x => x.rs === 'sent' && x.rstatus !== 'closed').length : 0;
   const makerBtn = mode === 'maker' ? `<button type="button" class="mecta" data-act="go" data-v="memaker">${meIc(UI.pencil)}<span class="tx"><span class="t">אני כיוצר</span><span class="small">${CONFIG.SELLING ? 'בקשות, יצירות ופרופיל' : 'בקשות ופרופיל'}</span></span>${nNew ? `<span class="cnt" aria-label="${nNew} חדשות">${nNew}</span>` : ''}<span class="fwd" aria-hidden="true">${svg(UI.back)}</span></button>` : '';
   const reqCard = meCard(UI.mail, 'הבקשות שלי', MYREQ.length, `${myReqsList()}${MYREQ.length ? '<button class="btn block" style="margin-top:12px" data-act="tab" data-v="post">לכתוב בקשה חדשה</button>' : ''}`, 'h-mine');
-  const guest = !AD.session && signinOK() ? `<section class="mecard" aria-labelledby="h-guest"><div class="mecard-h">${meIc(UI.heart)}<h2 class="sec-title" id="h-guest">שומרים מה שאהבתם</h2></div><p class="muted">הרשמה קצרה בלי סיסמה, כדי לשמור יוצרים ותמונות.</p><div class="bgrid"><button type="button" class="btn" data-act="signup">הרשמה</button><button type="button" class="btn ghost" data-act="signin">כניסה</button></div></section>` : '';
+  const guest = !AD.session && signinOK() ? `<section class="mecard" aria-labelledby="h-guest"><div class="mecard-h">${meIc(UI.heart)}<h2 class="sec-title" id="h-guest">שומרים מה שאהבתם</h2></div><p class="muted">הלבבות נשמרים בטלפון הזה. הרשמה קצרה בלי סיסמה תשמור אותם בכל מכשיר.</p><div class="bgrid"><button type="button" class="btn" data-act="signup">הרשמה</button><button type="button" class="btn ghost" data-act="signin">כניסה</button></div></section>` : '';
   return `${head(title, gearBtn())}
     <div class="stack tight g">
       ${meHead(mode)}
@@ -6013,7 +6280,7 @@ function trackPost(mid, photo, kind) {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-  if (DPO && !DPO.story && a.closest('.dp') && a.matches('[data-write]')) { const x = tileItems()[+DPO.i]; if (x) trackPost(x.m.id, x.p, 'contact'); return; }
+  if (DPO && !DPO.story && a.closest('.dp') && a.matches('[data-write]')) { const x = DPO.list[DPO.at]; if (x) trackPost(x.m.id, x.p, 'contact'); return; }
   const c = cur(); if (c.s === 'rmaker' && c.from && a.closest('#view') && a.matches('.pcontact .pc-row:not(.nets) a, a[data-write], a[href*="wa.me"]')) trackPost(c.id, c.from, 'contact');
 }, true);
 const myPosts = mk => mk.portrait ? mk.photos : mk.photos.slice(1);
@@ -6451,7 +6718,7 @@ const ACT = {
     AD.requests = AD.requests.filter(x => x.id !== v); redrawAdmin(); toast('סימנו שהבקשה הועברה'); }
 };
 /* ---------- actions added to the site ---------- */
-const resetMe = () => { AU = freshAU(); ME.tab = 'inbox'; FAV.ids = new Set(); FAV.uid = ''; FAV.st = 'idle'; favPaint(); };
+const resetMe = () => { AU = freshAU(); ME.tab = 'inbox'; loadLocalHearts(); favPaint(); };
 const confirmSheet = (title, text, yes, v, yesLabel) => `<div class="sheet-body"><h2 class="sec-title">${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block warnbtn" data-act="${yes}" data-v="${esc(v)}">${esc(yesLabel)}</button></div></div>`;
 async function rejectListing(f, id) {
   const note = f.querySelector('#lr-note').value.trim(), err = f.querySelector('#lr-err'), l = AD.lpend.find(x => x.id === id);
@@ -6480,12 +6747,20 @@ Object.assign(ACT, {
   installadmin: () => { const d = DEFER_INSTALL; if (d && d.prompt) { d.prompt(); DEFER_INSTALL = null; } },
   clearreqs: () => openSheet(confirmSheet('למחוק את הרשימה?', 'הבקשות נשארות אצלנו, אבל כאן כבר לא תוכלו לראות מה קרה איתן.', 'clearreqsyes', '1', 'כן, למחוק'), 'מחיקת הרשימה'),
   clearreqsyes: () => { MYREQ = []; saveMyReq(); MINE = []; if (PV === 'admin') lsSet(MINE_KEY, MINE); closeSheet(true); render(); toast('הרשימה נמחקה'); },
-  discshuffle: () => { DISC = null; render(); },
+  discshuffle: () => { DISC = null; FEED.shown = PAGE_OF; render(); window.scrollTo(0, 0); },
+  fcraft: v => feedSet({ craft: v }), feedall: () => feedSet({ craft: 'all', area: '' }), feedmore: () => feedGrow(FEED.shown + PAGE_OF),
   epsee: v => { epKeep(); go('rmaker', { id: v }); },
   editprofile: () => { const m = AU.maker; if (!m) return; EP.draft = null; EP.m = m; EP.works = m.photos.map(p => ({ path: p })); EP.portrait = m.portrait || ''; EP.portraitUrl = ''; go('editprofile'); },
   eppick: () => { const i = document.getElementById('ep-pfile'); if (i) i.click(); },
   epwpick: () => { const i = document.getElementById('ep-file'); if (i) i.click(); },
   epprm: () => { EP.portrait = ''; EP.portraitUrl = ''; drawEP(); },
+  cropshape: (v, t) => { CR.ratio = +v; [...t.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === t))); cropLayout(true); }, cropsave: () => cropSave(),
+  jcrop: v => { const x = JP[+v]; if (!x) return; openCrop(x.url, '', photo => { const i = JP.indexOf(x); if (i < 0) return false; URL.revokeObjectURL(x.url); JP[i] = { ...photo, name: x.name, url: URL.createObjectURL(photo.blob) }; drawPhotos(); return true; }); },
+  epcrop: v => { const x = EP.works[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'התמונה החתוכה נחשבת חדשה, ולכן הלבבות שקיבלה יתאפסו. השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+    if (!SB || !AU.maker) return false;
+    const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/c-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
+    const i = EP.works.indexOf(x); if (error || i < 0) return false;
+    EP.works[i] = { path, url: URL.createObjectURL(photo.blob) }; setTimeout(drawEP, 60); return true; }); },
   epcolors: () => { const l = document.getElementById('ep-swatches'); if (l) epColors(l.hidden); },
   epfirst: v => { const i = +v; if (i > 0 && i < EP.works.length) { const [x] = EP.works.splice(i, 1); EP.works.unshift(x); drawEP(); } },
   epwrm: v => { EP.works.splice(+v, 1); drawEP(); },
@@ -6522,6 +6797,11 @@ Object.assign(ACT, {
   sitoggle: () => { SI.buyer = !SI.buyer; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),
   dphoto: v => dpOpen(v), dstory: v => dqOpen(v), dpclose: () => dpClose(),
+  dpmore: () => dpMore(), dpmoreclose: () => { const b = DPO && DPO.el.querySelector('#dp-more'); if (b) b.hidden = true; }, dpjump: v => dpJump(v),
+  wantlike: () => { const x = DPO && DPO.list[DPO.at]; if (!x) return; const to = { title: `משהו בסגנון העבודה של ${x.m.name}`.slice(0, 120), hint: mcrafts(x.m).find(hasCraft), like: x.p }; dpClose(true); setTimeout(() => go('post', to), 80); },
+  unlike: () => { const c = document.querySelector('.likeref'); if (c) c.remove(); },
+  sharephoto: async () => { const x = DPO && DPO.list[DPO.at]; if (!x) return; const url = `${location.origin}${location.pathname}#photo=${x.p}`;
+    try { if (navigator.share) await navigator.share({ title: `עבודה של ${x.m.name} בבהזמנה`, url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* the person closed the share sheet */ } },
   dpinfo: (v, b) => { const p = b.closest('.dopen').querySelector('.dinfo'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); },
   plike: v => plToggle(v),
   buyeracct: v => { SI.sent = 0; SI.err = ''; SI.busy = false; SI.email = v; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); sendLink(v); },
@@ -6768,6 +7048,7 @@ function returning() {
   else if (CFG_ON && isStandalone() && ownerDevice() && !location.hash && !(st && st.bz)) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = 0; replaceH(location.pathname + location.search + '#admin'); }   /* the app opened from the owner's home screen goes straight to the admin screen */
   else if (joinUrl()) gateJoin();
   else if (mkUrl()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; HN = 0; replaceH(); }
+  else if (photoUrl()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }]; BH = 1; HN = 0; replaceH(location.pathname + location.search); S.stack = [{ s: 'home' }, { s: 'shop' }]; pushH(); }
   else if (meUrl()) { S.stack = [{ s: 'home' }, { s: 'mine' }]; BH = 1; HN = 0; replaceH(); }
   else if (st && st.bz && Array.isArray(st.stack) && st.stack.length && st.stack.every(x => x && SCREENS[x.s] && x.s !== 'radmin' && !(x.s === 'join' && x.gate))) { S.stack = st.stack.map(x => ({ ...x })); HN = st.n || 0; BH = st.bh; }
   else if (returning()) { S.stack = [{ s: 'home' }]; HN = 0; BH = 1; replaceH(); S.stack = [{ s: 'home' }, { s: 'shop' }]; pushH(); }   /* someone who already has an account here opens straight on the works feed; back reaches home */
@@ -6778,8 +7059,10 @@ window.addEventListener('hashchange', () => {
   if (joinUrl() && !gated() && cur().s !== 'joined') { gateJoin(); render(true); return; }
   if (mkUrl() && !gated()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; replaceH(); render(true); return; }
   if (meUrl() && cur().s !== 'mine' && !gated()) { showMe(); return; }
+  if (photoUrl() && !gated()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }, { s: 'shop' }]; replaceH(location.pathname + location.search); render(true); openPhotoLink(); return; }
   if (CFG_ON && adminUrl() && cur().s !== 'radmin') { S.stack = [{ s: 'radmin' }]; BH = 0; replaceH(); render(true); if (isOwner() && !AD.loaded) adminLoad(); }
 });
+loadLocalHearts();
 render();
 BOOTED = true;
 loadBackend();

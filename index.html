@@ -34,6 +34,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Miriam+Libre:wght@400;700&display=swap">
+<script>
+/* ============================ PERSONAL REQUEST PAGES FOR MAKERS ============================
+   Each maker listed here gets one link for their Instagram bio:   https://behazmana.github.io/#/maker/<slug>
+   To add a maker, add ONE record between the [ ] below. Only these fields are written here:
+     slug   the end of the link: small English letters, digits and hyphens only (for example noa-ceramics)
+     id     the maker's id in the database. It is the part after #maker= in the profile link (the share button on the maker's profile)
+     type   'male', 'female' or 'studio'. It sets the Hebrew grammar. Ask the maker, never guess
+     line   OPTIONAL. A short sentence in the maker's own words. Without it, the page shows the beginning of the story in their profile
+   Everything else (name, craft, city, story, work photos, phone, email) is read live from the maker's profile, so a change there
+   shows on the page the next time it is opened. The photos are the first 3 to 6 work photos, in the maker's own order.
+   The page does not open if the maker is not approved and visible on the site, has fewer than 3 work photos, or shows neither phone nor email.
+   This file is public: do NOT write phone numbers, emails or photos here, and add a maker only with their consent.
+
+   The example below is FAKE and stays commented out. Copy the line inside the [ ] and replace every value:
+
+   { slug: 'example-fake-maker', id: '00000000-0000-4000-8000-000000000000', type: 'female', line: 'משפט לדוגמה בלבד, לא של אדם אמיתי' },
+   =========================================================================================== */
+const MAKER_PAGES = [
+];
+</script>
 <style>
 /* Look: the workshop order slip. Everything is stationery: stone-coloured ground, paper slips, olive-black ink.
    Palette from the place and the materials (Jerusalem stone, Acre clay, olive) plus ONE colour that is only Be'hazmana's: the blue of the stamp
@@ -672,6 +692,35 @@ form[data-form="join"] .tile input:not(:checked) + .face, form[data-form="editpr
 .route.declined .info { opacity: 1; color: var(--muted); }
 .note b { color: var(--ink); }
 @media (forced-colors: active) { .lcard .art, .mtabs button, .rq-head, .st { border: 2px solid ButtonText; } }
+/* a maker's personal request page (#/maker/<slug>): one quiet page, no tab bar and nothing that leads away */
+body.mp .skip { display: none; }
+.mp-head { display: flex; flex-direction: column; gap: 12px; padding-top: calc(32px + env(safe-area-inset-top, 0px)); }
+.mp-name { font-family: var(--display); font-size: var(--fs-5); line-height: .98; }
+.mp-sub { color: var(--muted); }
+.mp-say { font-size: var(--fs-3); line-height: 1.4; }
+.mp-head .btn { margin-top: 8px; }
+.mp-gal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+.mp-gal button { display: block; border: 0; padding: 0; background: none; min-width: 0; }
+.mp-gal .art { aspect-ratio: 4 / 5; }
+.mp-gal .wide { grid-column: 1 / -1; }
+.mp-how { list-style: none; margin: 0 0 12px; padding: 20px 20px 22px; background: var(--paper); display: flex; flex-direction: column; gap: 16px; counter-reset: mp; }
+.mp-how li { counter-increment: mp; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: center; font-weight: 700; }
+.mp-how li::before { content: counter(mp); display: grid; place-items: center; width: 32px; height: 32px; background: var(--stamp); color: var(--paper); }
+.mp-form .sec-title { margin-bottom: 16px; scroll-margin-top: 16px; }
+.mp-form .sec-title:focus { outline: none; }
+.mp-form .input { scroll-margin-block: 96px 120px; }
+.mp-form input[type="date"] { display: block; max-width: 100%; text-align: right; }
+.mp-form input[type="date"]:disabled { opacity: .55; }
+.mp-form .form-err { scroll-margin-bottom: 16px; background: var(--ground); }
+.mp-foot { display: flex; justify-content: center; padding-block: 8px; }
+.mp-state { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+.mp-state h1 { font-family: var(--display); font-size: var(--fs-5); line-height: 1; }
+.mp-done { padding-top: calc(28px + env(safe-area-inset-top, 0px)); }
+.mp-done h1 { font-family: var(--display); font-size: var(--fs-4); line-height: 1.15; }
+.mp-done h1:focus { outline: none; }
+.mp-step { align-self: stretch; display: flex; flex-direction: column; gap: 12px; background: var(--ground); padding: 16px 14px; }
+.mp-step-t { font-size: var(--fs-3); line-height: 1.3; color: var(--clay); font-weight: 700; }
+.mp-step .btn { min-height: 64px; font-size: var(--fs-3); }
 </style>
 </head>
 <body>
@@ -3086,7 +3135,7 @@ window.addEventListener('popstate', e => {
   if (st && st.bz) HN = st.n;
   /* someone who came to sign up stays on the form until they send it: back does not leave it */
   if (gated()) { if (!st || !st.bz || st.n < 1) { HN = 1; try { history.pushState(hState(), ''); } catch (x) { /* ignore */ } } return; }
-  if (st && st.bz && Array.isArray(st.stack) && st.stack.length) { S.stack = st.stack.map(x => ({ ...x })); BH = st.bh; } else { S.stack = [{ s: 'home' }]; HN = 0; }
+  if (st && st.bz && Array.isArray(st.stack) && st.stack.length) { S.stack = st.stack.map(x => ({ ...x })); BH = st.bh; } else { S.stack = mpSlug() !== null ? [{ s: 'mpage', slug: mpSlug() }] : [{ s: 'home' }]; HN = 0; }
   if (JOINED && gated()) S.stack = [{ s: 'home' }];
   if (!SCREENS[cur().s]) S.stack = [{ s: 'home' }];
   if (JSON.stringify(S.stack) === RENDERED) return;   /* only a sheet closed: leave the screen (and what was typed in it) alone */
@@ -3814,12 +3863,12 @@ const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div c
 const isOwner = () => !!(AD.session && AD.session.user && (CONFIG.ADMIN_EMAIL || '').trim() && String(AD.session.user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.trim().toLowerCase());
 /* the owner's screen is at #admin; the magic link comes back with ?admin=1 and the login tokens in the hash */
 const ownerIn = () => { if (cur().s === 'wait' && isOwner()) { S.stack = [{ s: 'home' }]; BH = 1; replaceH(); render(true); } };   /* the owner, once signed in, gets the whole site instead of the waiting page */
-const WAIT_OK = ['wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myreqs', 'myreq', 'editreq', 'rmaker', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
+const WAIT_OK = ['mpage', 'wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myreqs', 'myreq', 'editreq', 'rmaker', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
 const WAITING = () => !!CONFIG.WAITLIST && !isOwner();
 const adminUrl = () => /(^#admin)|[?&]admin=1/.test(location.hash + location.search) || (/access_token=/.test(location.hash) && !meUrl());
 const redrawAdmin = () => { if (cur().s === 'radmin') render(); };
 const REAL_SCREENS = new Set(['home', 'makers', 'rmaker', 'wait', 'match']);
-function realChanged() { const s = cur().s; if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); }
+function realChanged() { const s = cur().s; if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'mpage') mpRefresh(); }
 
 /* ---------- the owner's app: three buttons that are always on top (admin, maker, buyer) ----------
    Maker and buyer show the screens the way those people see them. It is a preview only: nothing can be saved, sent or signed out while it is on.
@@ -4423,8 +4472,8 @@ function viewerGestures(box, track, n, first, onIndex, onDown) {
 /* iPhone also zooms the whole page from a pinch that begins outside the photo: not while the viewer is open */
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if ((VIEW && document.getElementById('sheet').classList.contains('viewer')) || document.querySelector('.dp.full')) e.preventDefault(); }, { passive: false }));
 window.addEventListener('resize', () => { if (VIEW && document.getElementById('sheet').classList.contains('viewer')) VIEW.resize(); if (DPO && DPO.view) DPO.view.resize(); });
-function openViewer(m, k) {
-  const all = viewPhotos(m); if (!all.length) return;
+function openViewer(m, k, list) {
+  const all = list || viewPhotos(m); if (!all.length) return;
   const many = all.length > 1;
   openSheet(`<div class="viewer-scroll"><div class="viewer-track">${all.map((p, i) => `<div class="viewer-slide"><img ${zoomAttrs(p)} alt="${esc(`תמונה ${i + 1} של ${m.name}`)}" decoding="async" draggable="false"></div>`).join('')}</div></div>${many ? `<div class="viewer-nav"><button type="button" class="round" data-act="vstep" data-v="-1" aria-label="התמונה הקודמת">${svg(UI.back)}</button><span class="viewer-count" role="status"></span><button type="button" class="round fwd" data-act="vstep" data-v="1" aria-label="התמונה הבאה">${svg(UI.back)}</button></div>` : ''}`, `התמונות של ${m.name}`);
   const root = document.getElementById('sheet'), count = root.querySelector('.viewer-count');
@@ -4466,6 +4515,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה עוברת אלינו וליוצרים שמתאימים לה, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שהעברנו אליהם בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
+  <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
@@ -5387,6 +5437,16 @@ function showBad(f, bad) {
   const el = f.querySelector('#' + bad[0]), err = f.querySelector('#p-err');
   if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; el.focus();
 }
+/* saving a request, with the fallbacks for a database that is missing the newest updates. Throws when the row was not saved */
+async function insertRequest(row, extra, token) {
+  let tracked = true;
+  let { error } = await SB.from('requests').insert({ ...row, ...extra, token });
+  if (error && /city|delivery|occasion|due_date/.test(String(error.message || '')) && (errCode(error) === 'PGRST204' || /column/i.test(String(error.message || '')))) ({ error } = await SB.from('requests').insert({ ...row, token }));   /* the newest database update is not applied yet: the request still goes through */
+  if (error && (errCode(error) === 'PGRST204' || /'token' column/i.test(String(error.message || '')))) { tracked = false; ({ error } = await SB.from('requests').insert(row)); }   /* the database update is not applied yet: never block a real request */
+  else if (error && errCode(error) === '23505') error = null;                                                                                                        /* our own retry after a dropped connection: it was saved */
+  if (error) throw error;
+  return { tracked };
+}
 async function submitPost(f) {
   const err = f.querySelector('#p-err'), btn = f.querySelector('button[type="submit"]');
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -5404,11 +5464,7 @@ async function submitPost(f) {
   let tracked = true, kept = true;
   try {
     const extra = { city: v.city || null, delivery: v.delivery || [], occasion: v.occasion || null, due_date: v.due_date || null };
-    let { error } = await SB.from('requests').insert({ ...row, ...extra, token: PT });
-    if (error && /city|delivery|occasion|due_date/.test(String(error.message || '')) && (errCode(error) === 'PGRST204' || /column/i.test(String(error.message || '')))) ({ error } = await SB.from('requests').insert({ ...row, token: PT }));   /* the newest database update is not applied yet: the request still goes through */
-    if (error && (errCode(error) === 'PGRST204' || /'token' column/i.test(String(error.message || '')))) { tracked = false; ({ error } = await SB.from('requests').insert(row)); }   /* the database update is not applied yet: never block a real request */
-    else if (error && errCode(error) === '23505') error = null;                                                                                                        /* our own retry after a dropped connection: it was saved */
-    if (error) throw error;
+    ({ tracked } = await insertRequest(row, extra, PT));
   } catch (e) {
     console.warn('request failed', errCode(e), e);
     showErr(err, 'לא נשלח. מה שכתבתם נשאר, נסו שוב.', errCode(e) === '23514' && /requests_token_ck/.test(String(e.message || '')) ? friendly(e) : sendWhy(e));
@@ -6359,14 +6415,19 @@ function notifyFor(r) {
   const base = `subject=${encodeURIComponent('בקשה חדשה מחכה לכם בבהזמנה')}&body=${encodeURIComponent(body)}`, href = `mailto:?bcc=${mails.map(encodeURIComponent).join(',')}&${base}`;
   return { mails, href, tooLong: href.length > MAILTO_MAX, bare: `mailto:?${base}` };
 }
-const reqRow = r => { const mt = mailtoFor(r), ro = AD.ro, rs = routesOf(r), nt = ro ? notifyFor(r) : null;
+/* a request from a maker's personal page says so in its first line. The buyer agreed to share it with that maker and with us only, so it is never offered to others */
+const directSlug = r => { const m = /^בקשה ישירה מהדף האישי: ([a-z0-9-]+)(\n|$)/.exec(String((r && r.text) || '')); return m ? m[1] : ''; };
+const whenHe = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.toLocaleDateString('he-IL')} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`; };
+const reqRow = r => { const mt = mailtoFor(r), ro = AD.ro, rs = routesOf(r), nt = ro ? notifyFor(r) : null, direct = directSlug(r);
+  if (direct) mt.mails = [];   /* no ready email to other makers */
   return `<article class="panel">
           <span class="tags">${(r.crafts || []).map(c => `<span class="tag">${esc(craftName(c))}</span>`).join('')}</span>
           <h3 class="sub-title" style="margin:0">${esc(r.title)}</h3>
           ${r.text ? `<p class="small rstory">${esc(r.text)}</p>` : ''}
           <dl class="specs"><div><dt>עד מתי</dt><dd>${esc(r.due || 'גמיש')}</dd></div><div><dt>פרטי קשר (פרטיים)</dt><dd dir="auto">${esc(r.contact)}</dd></div></dl>
           ${factsHTML(r)}
-          <p class="small muted">${esc(dateHe(r.created_at))} · ${mt.mails.length ? plural(mt.mails.length, 'יוצר מאושר אחד עם מייל בתחום', 'יוצרים מאושרים עם מייל בתחום') : 'עוד אין יוצרים מאושרים עם מייל בתחום הזה'}${mt.noMail ? ` · ${mt.noMail} בלי מייל תקין` : ''}</p>
+          ${direct ? '<p class="small note" role="note">בקשה ישירה מהדף האישי של היוצר שבכותרת. מי ששלח הסכים שהפרטים יעברו אליו ולבהזמנה בלבד.</p>' : ''}
+          <p class="small muted">נשלחה ב־${esc(whenHe(r.created_at))}${direct ? '' : ` · ${mt.mails.length ? plural(mt.mails.length, 'יוצר מאושר אחד עם מייל בתחום', 'יוצרים מאושרים עם מייל בתחום') : 'עוד אין יוצרים מאושרים עם מייל בתחום הזה'}${mt.noMail ? ` · ${mt.noMail} בלי מייל תקין` : ''}`}</p>
           ${ro ? `<div class="row wrap">${[['routes_offered', 'הצעות', 'go'], ['routes_thinking', 'חושבים', ''], ['routes_seen', 'ראו', ''], ['routes_sent', 'עוד לא ראו', ''], ['routes_declined', 'לא מתאים', 'dim']].filter(([k]) => +r[k] > 0).map(([k, l, c]) => stChip(`${l}: ${r[k]}`, c)).join('') || '<span class="small muted">עוד לא הועברה ליוצרים</span>'}</div>
           ${rs.length ? `<ul class="route-list">${rs.map(x => `<li class="route"><div class="route-top"><b>${esc(mkName(x.maker_id))}</b>${stChip(RT_ADMIN[x.status] || x.status, x.status === 'offered' ? 'go' : x.status === 'declined' ? 'dim' : '')}</div>${x.status === 'offered' ? `<p class="small">${esc(cleanBlock(x.offer_note, 500))} · ${priceHTML(intOrNull(x.offer_price_ils))}</p>` : ''}</li>`).join('')}</ul>` : ''}` : ''}
           ${mt.mails.length ? '<p class="small muted">כדאי לקרוא את הבקשה לפני ששולחים אותה הלאה.</p>' : ''}
@@ -6555,11 +6616,12 @@ function matchMakers(r, done) {
 }
 const understoodHTML = u => { const rows = [['מוצר', u.products], ['חומר', u.materials], ['איך זה אמור להיראות', u.looks], ['התאמה אישית', u.customs]].filter(([, a]) => a.length); return rows.length ? `<dl class="specs">${rows.map(([k, a]) => `<div><dt>${k}</dt><dd>${esc(a.join(', '))}</dd></div>`).join('')}</dl>` : '<p class="small muted">לא זיהינו בטקסט מוצר או חומר מוכרים. ההצעות מבוססות בעיקר על התחום.</p>'; };
 const routeSheet = r => { const done = new Set(routesOf(r).map(x => x.maker_id)), list = matchMakers(r, done), u = understand(r), ok = list.filter(x => x.gate && !x.done), others = list.filter(x => !x.gate && !x.done && x.sc >= 25);
-  const pick = new Set([...ok.slice(0, MATCH_N), ...(ok.length < MATCH_MIN ? others.slice(0, MATCH_MIN - ok.length) : [])].map(x => x.m.id)), few = pick.size < MATCH_MIN;
+  const direct = directSlug(r), target = direct ? mpRecord(direct) : null, found = target ? list.find(x => String(x.m.id).toLowerCase() === target.id) : null;
+  const pick = direct ? new Set(found && !found.done ? [found.m.id] : []) : new Set([...ok.slice(0, MATCH_N), ...(ok.length < MATCH_MIN ? others.slice(0, MATCH_MIN - ok.length) : [])].map(x => x.m.id)), few = pick.size < MATCH_MIN;
   return `<form class="sheet-body" data-form="rroutes" data-v="${esc(r.id)}" novalidate>
     <div><h2 class="sec-title">להעביר ליוצרים</h2><p class="small muted" style="margin-top:4px">${esc(oneLine(r.title, 80))}</p></div>
     <section aria-label="מה הבנו מהבקשה"><span class="lbl">מה הבנו מהבקשה</span>${understoodHTML(u)}${factsHTML(r)}</section>
-    <p class="small muted">סימנו מראש עד ${MATCH_N} יוצרים מתאימים, לפי מה שהם באמת מכינים, המקום והעומס. אפשר לשנות לפני השליחה.${few ? ` יש רק ${pick.size} מתאימים, כדאי להוסיף ידנית.` : ''}</p>
+    ${direct ? `<p class="small note" role="note">זו בקשה ישירה ליוצר אחד. ${!found ? 'לא זיהינו אותו ברשימה, ולכן לא סימנו אף אחד. ' : found.done ? 'היא כבר הועברה אליו. ' : 'סימנו רק אותו. '}להעביר ליוצרים אחרים רק אחרי שמי שביקש הסכים.</p>` : `<p class="small muted">סימנו מראש עד ${MATCH_N} יוצרים מתאימים, לפי מה שהם באמת מכינים, המקום והעומס. אפשר לשנות לפני השליחה.${few ? ` יש רק ${pick.size} מתאימים, כדאי להוסיף ידנית.` : ''}</p>`}
     <fieldset class="field"><legend class="lbl">יוצרים מאושרים</legend>${list.map(({ m, why, done: d }) => `<label class="opt"><input type="checkbox" name="mk" value="${esc(m.id)}" ${pick.has(m.id) ? 'checked' : ''} ${d ? 'disabled' : ''}><span class="grow"><b>${esc(cleanText(m.name, 80) || 'יוצר')}</b> <span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(cleanText(m.city, 60))}` : ''} · ${d ? 'כבר הועבר' : esc(why.slice(0, 5).join(', '))}</span></span></label>`).join('') || '<p class="empty">עוד אין יוצרים מאושרים.</p>'}</fieldset>
     <div id="rt-res" role="status" aria-live="polite"></div>
     <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">סגירה</button><button type="submit" class="btn block">העברה</button></div></form>`; };
@@ -6662,6 +6724,7 @@ function drawAskBar(c) {
   bar.innerHTML = `<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}">לכתוב בקשה</button>`;
 }
 function screenHooks(c) {
+  if (c.s === 'mpage') mpWatch(c);
   if (LF.active && c.s !== 'lform') clearListingForm(true);
   if (c.s === 'listing' && !LST.has(c.id) && !LFETCH[c.id]) fetchListing(c.id);
   if (c.s === 'shop' && shopOf(S.scraft).st === 'idle') loadShop(S.scraft);
@@ -6674,8 +6737,10 @@ function paint(scroll, top) {
   const c = cur(), view = document.getElementById('view');
   view.innerHTML = SCREENS[c.s](c);
   screenHooks(c);
-  const noNav = c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
+  const noNav = c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
   document.body.classList.toggle('no-nav', noNav);
+  document.body.classList.toggle('mp', c.s === 'mpage');
+  mpTitle(c);
   document.body.classList.toggle('gallery', c.s === 'shop' || c.s === 'liked');
   drawNav(noNav, navOn());
   drawAskBar(c);
@@ -6691,7 +6756,7 @@ function render(scroll) {
   const key = JSON.stringify(S.stack), c = cur(), on = navOn();
   const changed = !!scroll && BOOTED && !!RENDERED && key !== RENDERED;
   let dir = '';
-  if (changed) dir = c.s === 'joined' || c.s === 'sent' || (c.s === 'join' && c.gate) ? 'fade' : on !== PON ? 'tab' : S.stack.length > PL ? 'fwd' : S.stack.length < PL ? 'back' : 'fade';
+  if (changed) dir = c.s === 'joined' || c.s === 'sent' || c.s === 'mpage' || (c.s === 'join' && c.gate) ? 'fade' : on !== PON ? 'tab' : S.stack.length > PL ? 'fwd' : S.stack.length < PL ? 'back' : 'fade';
   if (RENDERED) SCROLLS[RENDERED] = window.scrollY;
   const top = dir === 'back' ? SCROLLS[key] : 0;
   RENDERED = key; PL = S.stack.length; PON = on;
@@ -6961,6 +7026,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'j-pfile') { addPortrait(e.target.files[0]).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'j-file') { addPhotos([...e.target.files]).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'jc-other') { syncOther(e.target); return; }
+  if (e.target.id === 'mp-nodate') { const d = document.getElementById('mp-date'); if (d) { if (e.target.checked) { d.value = ''; d.removeAttribute('aria-invalid'); } d.disabled = e.target.checked; } return; }
   if (e.target.id === 'l-file') { addPhotos([...e.target.files], LP, MAX_LP, 'l-pmsg', drawLP).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'l-onreq') { const p = document.getElementById('l-price'); p.disabled = e.target.checked; if (e.target.checked) { p.value = ''; p.removeAttribute('aria-invalid'); } return; }
   if (e.target.id === 'pc-other') { const o = document.getElementById('p-other'); o.hidden = !e.target.checked; if (e.target.checked) o.focus(); }
@@ -6970,6 +7036,7 @@ document.addEventListener('submit', e => {
   const f = e.target, kind = f.dataset.form;
   if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); runSearch(); f.querySelector('input').blur(); return; }
   if (kind === 'post') { submitPost(f); return; }
+  if (kind === 'mpage') { submitMp(f); return; }
   if (kind === 'editreq') { submitEdit(f); return; }
   if (kind === 'signin') { const em = String(new FormData(f).get('email') || '').trim(), er = f.querySelector('#si-err'), i = f.querySelector('#si-email');
     if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
@@ -7089,6 +7156,179 @@ function motionFor(c) {
   near.observe(root); FLOW_IO = near;
 }
 
+/* ---------- a maker's personal request page: #/maker/<slug> (or ?m=<slug>) ----------
+   MAKER_PAGES (near the top of the file) only links a slug to a real maker. All the rest is read from public_makers, the same list the site shows,
+   so a hidden phone or email never gets here, and a change in the maker's profile shows on the next load. */
+const MP_TYPES = {
+  male: { back: 'היוצר חוזר עם מחיר וזמן', reply: 'הוא יחזור אליך', yours: 'שלך' },
+  female: { back: 'היוצרת חוזרת עם מחיר וזמן', reply: 'היא תחזור אליך', yours: 'שלך' },
+  studio: { back: 'הסטודיו חוזר עם מחיר וזמן', reply: 'הם יחזרו אליך', yours: 'שלכם' }
+};
+const MP_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MP_MIN = 3, MP_MAX = 6, MP_LINE = 150, MP_WANT = 1000, MP_SLOW_MS = 20000;
+/* the slug in the address, or null when this is not a personal page. Tracking words added by Instagram or Facebook (fbclid, igsh...) are ignored */
+function mpSlug() {
+  const h = location.hash, m = /^#\/maker(?=[\/?&]|$)\/?([^\/?&]*)/i.exec(h);
+  let raw = m ? m[1] : null;
+  if (raw === null) {
+    if (/^#(join$|admin|maker=|review=|photo=|login=|me([&#]|$))|(access|refresh)_token=/.test(h)) return null;   /* the site's other links win over ?m= */
+    const q = new URLSearchParams(location.search); if (!q.has('m')) return null; raw = q.get('m');
+  }
+  try { raw = decodeURIComponent(raw); } catch (e) { /* kept as it is: it will not match any record */ }
+  return raw.trim().replace(/\/+$/, '').toLowerCase().slice(0, 80);
+}
+function mpRecord(slug) {
+  const all = typeof MAKER_PAGES !== 'undefined' && Array.isArray(MAKER_PAGES) ? MAKER_PAGES : [];   /* a typing mistake in the records must not take the whole site down */
+  if (!MP_SLUG.test(String(slug))) return null;
+  const r = all.find(x => x && typeof x === 'object' && String(x.slug).toLowerCase() === slug && /^[0-9a-f-]{36}$/i.test(String(x.id)) && Object.prototype.hasOwnProperty.call(MP_TYPES, x.type));
+  return r ? { slug, id: String(r.id).toLowerCase(), type: r.type, line: typeof r.line === 'string' ? cleanText(r.line, 200) : '' } : null;
+}
+/* the beginning of the maker's own story: their words, cut only at the end of a sentence or between words */
+function mpShort(story) {
+  const t = cleanBlock(story, 1500).split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n'), ch = Array.from(t), flat = x => x.replace(/\n/g, ' ').trim();
+  if (ch.length <= MP_LINE) return flat(t);
+  let end = 0, space = 0;
+  for (let i = 1; i <= MP_LINE; i++) {
+    if (!/\s/.test(ch[i])) continue;
+    space = i;
+    if (ch[i] === '\n' || /[.!?…]/.test(ch[i - 1])) end = i;
+  }
+  if (end >= 30) return flat(ch.slice(0, end).join(''));
+  return flat(ch.slice(0, space || MP_LINE).join('')).replace(/[\s,;:.\-–—]+$/, '') + '…';
+}
+let MP_SLOW = false, MP_TIMER = 0, MP_BUSY = false, MP_TOKEN = { sig: '', token: '' };
+/* none: there is no such page. loading and failed: we do not know yet. ready: everything the page needs */
+function mpData(slug) {
+  const rec = mpRecord(slug); if (!rec) return { st: 'none' };
+  const st = realState();
+  if (st !== 'ready') return { st: st === 'failed' || MP_SLOW ? 'failed' : 'loading' };
+  const m = REAL.list.find(x => x.id.toLowerCase() === rec.id); if (!m) return { st: 'none' };
+  const photos = [...new Set(m.photos)].filter(p => p !== m.portrait).slice(0, MP_MAX);
+  if (photos.length < MP_MIN || !(m.contact || m.email)) return { st: 'none' };
+  return { st: 'ready', rec, m, photos, line: rec.line || mpShort(m.story), t: MP_TYPES[rec.type] };
+}
+const mpHome = (cls, label = 'לאתר בהזמנה') => `<a class="${cls}" href="${esc(location.pathname)}">${label}</a>`;
+function mpScreen(c) {
+  const d = mpData(c.slug);
+  if (d.st === 'loading') return '<div class="mp-state g" data-mp="loading"><p class="muted" role="status">טוענים את הדף</p></div>';
+  if (d.st === 'failed') return `<div class="mp-state g" data-mp="failed"><h1>הדף לא נטען</h1><p role="status">נראה שיש בעיה בחיבור. בדקו את האינטרנט ונסו שוב.</p><button type="button" class="btn" data-act="mpretry">לנסות שוב</button>${mpHome('link')}</div>`;
+  if (d.st === 'none') return `<div class="mp-state g" data-mp="none"><h1>העמוד לא נמצא</h1><p>יכול להיות שהקישור לא מדויק, או שהדף לא פתוח כרגע.</p>${mpHome('btn')}</div>`;
+  return mpSentOK(c.sent) ? mpThanks(d, c.sent) : mpPage(d);
+}
+function mpPage(d) {
+  const { m, photos, line, t, rec } = d, sub = [craftsLine(m), m.city].filter(Boolean).join(' · '), odd = photos.length % 2 === 1;
+  const field = (id, label, input) => `<div class="field"><label for="${id}">${label}</label>${input}</div>`;
+  return `<div data-mp="page"><header class="mp-head g"><h1 class="mp-name">${esc(m.name)}</h1>${sub ? `<p class="mp-sub">${esc(sub)}</p>` : ''}${line ? `<p class="mp-say">${esc(line)}</p>` : ''}
+      <button type="button" class="btn block" data-act="mpgo">בקש יצירה</button></header>
+    <div class="stack g">
+      <section aria-labelledby="mp-gh"><h2 class="sr" id="mp-gh">עבודות</h2><div class="mp-gal">${photos.map((p, i) => `<button type="button" ${odd && !i ? 'class="wide"' : ''} data-act="mpzoom" data-v="${i}" aria-haspopup="dialog" aria-label="${esc(`הגדלת תמונה ${i + 1} של ${m.name}`)}">${rImg(p, `עבודה ${i + 1} של ${m.name}`, BUCKET, odd && !i)}</button>`).join('')}</div></section>
+      <section aria-labelledby="mp-hh"><div class="sec-head"><h2 class="sec-title" id="mp-hh">איך זה עובד</h2></div>
+        <ol class="mp-how zig"><li>כותבים מה רוצים</li><li>${t.back}</li><li>מסכמים ביניכם</li></ol></section>
+      <section class="mp-form" aria-labelledby="mp-fh"><h2 class="sec-title" id="mp-fh" tabindex="-1">מה תרצו להזמין?</h2>
+        <div class="order zig"><form class="f" data-form="mpage" data-v="${esc(rec.slug)}" novalidate>
+          ${field('mp-want', 'כתבו מה תרצו', `<textarea class="input" id="mp-want" name="want" rows="5" maxlength="${MP_WANT}" aria-required="true"></textarea>`)}
+          <div class="field"><label for="mp-date">עד מתי?</label><input class="input" id="mp-date" name="date" type="date" min="${todayStr()}"><label class="opt"><input type="checkbox" id="mp-nodate" name="nodate" value="1"><span class="grow">אין תאריך</span></label></div>
+          ${field('mp-name', 'השם שלכם', '<input class="input" id="mp-name" name="name" maxlength="60" autocomplete="name" aria-required="true">')}
+          ${field('mp-phone', 'טלפון', '<input class="input" id="mp-phone" name="phone" type="tel" inputmode="tel" dir="ltr" style="text-align:right" maxlength="25" autocomplete="tel" aria-required="true">')}
+          ${field('mp-link', 'קישור להשראה <span class="m">(לא חובה)</span>', '<input class="input" id="mp-link" name="link" type="url" inputmode="url" dir="ltr" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://">')}
+          <div class="hp" aria-hidden="true"><label for="mp-hp">אל תמלאו את השדה הזה</label><input id="mp-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
+          <p class="form-err" id="mp-err" role="alert" hidden></p>
+          <button class="btn block" type="submit">שליחת הבקשה</button>
+          <div><p class="small muted">בשליחה, הבקשה והפרטים שלכם עוברים אל ${esc(m.name)} ואל בהזמנה.</p><button type="button" class="link" data-act="privacy">מדיניות הפרטיות</button></div>
+        </form></div></section>
+      <p class="mp-foot">${mpHome('link small')}</p>
+    </div></div>`;
+}
+/* what was sent is kept with the screen (for a reload after coming back from WhatsApp). The links are always rebuilt from the live profile */
+const mpSentOK = x => !!x && typeof x === 'object' && ['want', 'due', 'link', 'name', 'phone'].every(k => typeof x[k] === 'string');
+const mpWellFormed = s => Array.from(s).filter(c => !(c.length === 1 && c >= '\ud800' && c <= '\udfff')).join('');   /* half an emoji would stop the link from being built */
+function mpSend(d, v) {
+  const { m, rec, t } = d, hello = rec.type === 'studio' ? m.name : firstName(m);
+  const msg = mpWellFormed([`היי ${hello}, הגעתי מהדף ${t.yours} בבהזמנה.`, '', 'הבקשה שלי:', v.want, '', `עד מתי: ${v.due}`, ...(v.link ? [`קישור להשראה: ${v.link}`] : []), `שם: ${v.name}`, `טלפון: ${v.phone}`].join('\n'));
+  return m.contact ? { wa: true, href: `${m.contact.wa}?text=${encodeURIComponent(msg)}` }
+    : { wa: false, href: `mailto:${m.email}?subject=${encodeURIComponent(mpWellFormed(`בקשה חדשה מבהזמנה, מאת ${v.name}`))}&body=${encodeURIComponent(msg.replace(/\n/g, '\r\n'))}` };
+}
+function mpThanks(d, v) {
+  const x = mpSend(d, v), name = esc(d.m.name);
+  return `<div class="stack g mp-done" data-mp="sent"><div class="thanks zig"><h1 tabindex="-1">הבקשה נשלחה אל ${name}, ${d.t.reply}</h1>
+      <div class="mp-step"><p class="mp-step-t">${x.wa ? 'נשאר עוד צעד: לשלוח את ההודעה בוואטסאפ' : 'נשאר עוד צעד: לשלוח את המייל'}</p>
+        <a class="btn block" id="mp-go" href="${esc(x.href)}" ${x.wa ? OUT : ''}>${x.wa ? 'לפתוח את וואטסאפ' : 'לפתוח את המייל'}</a>
+        <p class="small">ההודעה כבר כתובה. היא תגיע אל ${name} רק אחרי שתלחצו שם על ״שליחה״.</p>
+        ${x.wa ? '' : `<p class="small">המייל לא נפתח? אפשר לכתוב אל <bdi dir="ltr">${esc(d.m.email)}</bdi></p>`}</div></div>
+    <p class="mp-foot">${mpHome('link small')}</p></div>`;
+}
+const MP_BASE_TITLE = document.title;
+function mpTitle(c) {
+  const d = c.s === 'mpage' ? mpData(c.slug) : null, want = d && d.st === 'ready' ? `${d.m.name} · בקשת יצירה` : MP_BASE_TITLE;
+  if (document.title !== want) document.title = want;
+}
+/* a connection that never answers must not leave "loading" on the screen for good */
+function mpWatch(c) {
+  if (MP_TIMER || mpData(c.slug).st !== 'loading') return;
+  MP_TIMER = setTimeout(() => { MP_SLOW = true; if (cur().s === 'mpage') mpRefresh(); }, MP_SLOW_MS);
+}
+/* the makers list arrived or failed. A form that is already on the screen is never redrawn, so nothing that was typed is lost */
+function mpRefresh() { if (!document.querySelector('#view form[data-form="mpage"]')) render(); }
+function mpLink(raw) {
+  if (raw.length > 500 || /\s/.test(raw)) return null;
+  const s = /^https?:\/\//i.test(raw) ? raw : /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}([\/?#]|$)/i.test(raw) ? 'https://' + raw : '';   /* "pinterest.com/..." gets https. Any other kind of address is refused */
+  try { const u = new URL(s); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !u.username && !u.password && u.href.length <= 700 ? u.href : null; } catch (e) { return null; }
+}
+function mpRead(f) {
+  const fd = new FormData(f), val = k => String(fd.get(k) || '').trim();
+  const want = cleanBlock(val('want'), MP_WANT), nodate = !!fd.get('nodate'), dateEl = f.querySelector('#mp-date'), date = nodate ? '' : val('date'), name = cleanText(val('name'), 60), phone = val('phone'), raw = val('link'), link = raw ? mpLink(raw) : '';
+  const bad = !want ? ['mp-want', 'כתבו מה תרצו.']
+    : !nodate && !date ? ['mp-date', dateEl.validity && dateEl.validity.badInput ? 'התאריך לא מלא. בדקו שוב, או סמנו ״אין תאריך״.' : 'בחרו תאריך, או סמנו ״אין תאריך״.']
+    : date && !/^\d{4}-\d{2}-\d{2}$/.test(date) ? ['mp-date', 'התאריך לא נראה נכון. בדקו שוב.']
+    : date && date < todayStr() ? ['mp-date', 'התאריך עבר. בחרו תאריך עתידי.']
+    : date > '2099-12-31' ? ['mp-date', 'התאריך רחוק מדי. בדקו שוב.']
+    : !name ? ['mp-name', 'כתבו את השם שלכם.']
+    : !phone ? ['mp-phone', 'כתבו מספר טלפון.'] : !phoneOK(phone) ? ['mp-phone', 'הטלפון לא נראה נכון. בדקו שוב.']
+    : link === null ? ['mp-link', 'הקישור לא נראה נכון. הדביקו קישור שמתחיל ב־https, או השאירו ריק.'] : null;
+  return { bad, want, date, due: date ? date.split('-').reverse().join('.') : 'אין תאריך', name, phone, link: link || '' };
+}
+async function submitMp(f) {
+  if (MP_BUSY) return;
+  const slug = f.dataset.v, d = mpData(slug), err = f.querySelector('#mp-err'), btn = f.querySelector('button[type="submit"]');
+  if (d.st !== 'ready') { render(); return; }
+  f.querySelectorAll('[aria-invalid]').forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+  err.hidden = true;
+  const v = mpRead(f);
+  if (v.bad) {   /* the message sits right under the field it is about, so both are on the screen together, above the keyboard */
+    const el = f.querySelector('#' + v.bad[0]), box = el.closest('.field');
+    box.appendChild(err); err.textContent = v.bad[1]; err.hidden = false;
+    el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'mp-err'); el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); return;
+  }
+  btn.before(err);
+  const NOT_SENT = 'לא נשלח. מה שכתבתם נשאר, נסו שוב.', fail = (lead, why) => showErr(err, lead, why);
+  const trap = f.querySelector('[name="hp_site"]'); if (trap && trap.value) { fail(NOT_SENT); return; }   /* a bot filled the hidden field: nothing is sent, and success is never claimed */
+  if (!SB) { fail(!CFG_ON ? 'מצב הדגמה: לא נשלח ולא נשמר דבר.' : AD.failed ? 'אין חיבור, והבקשה לא נשמרה. רעננו ונסו שוב.' : 'החיבור נטען. נסו שוב.'); return; }
+  const { m } = d;
+  const row = { title: cleanText(`בקשה אל ${m.name}: ${v.want}`, 120), crafts: m.craft ? [m.craft] : [],
+    text: cleanBlock([`בקשה ישירה מהדף האישי: ${slug}`, `אל: ${m.name}`, `מאת: ${v.name}`, ...(v.link ? [`קישור להשראה: ${v.link}`] : []), 'מה רוצים:', v.want].join('\n'), 2000),
+    due: v.date ? `עד ${v.due}` : v.due, contact: v.phone, consent: true, status: 'new' };
+  const sig = JSON.stringify(row); if (MP_TOKEN.sig !== sig) MP_TOKEN = { sig, token: newToken() };   /* the same request tried again is saved once; a changed one is a new request */
+  MP_BUSY = true; btn.disabled = true; btn.textContent = 'שולחים...';
+  try { await insertRequest(row, { city: null, delivery: [], occasion: null, due_date: v.date || null }, MP_TOKEN.token); }
+  catch (e) {
+    console.warn('request failed', errCode(e), e);
+    MP_BUSY = false; btn.disabled = false; btn.textContent = 'שליחת הבקשה'; fail(NOT_SENT, sendWhy(e)); return;
+  }
+  MP_BUSY = false; MP_TOKEN = { sig: '', token: '' };
+  if (cur().s !== 'mpage' || cur().slug !== slug) return;
+  const sent = { want: v.want, due: v.due, link: v.link, name: v.name, phone: v.phone };
+  S.stack = [{ s: 'mpage', slug, sent }]; replaceH(); render(true);
+  /* try to open the message by itself. A phone may block this after the wait for saving (iPhone, the browser inside Instagram): the big button is always there */
+  const x = mpSend(d, sent);
+  try { if (x.wa) { const w = window.open(x.href, '_blank'); if (w) w.opener = null; } else location.href = x.href; } catch (e) { /* the button does the same */ }
+}
+Object.assign(SCREENS, { mpage: mpScreen });
+Object.assign(ACT, {
+  mpretry: () => location.reload(),
+  mpgo: () => { const h = document.getElementById('mp-fh'); if (!h) return; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); },
+  mpzoom: v => { const d = mpData(cur().slug); if (d.st === 'ready') openViewer(d.m, +v || 0, d.photos); }
+});
+
 /* ---------- where to start ----------
    #admin opens the owner's screen (only with a backend). #join opens the signup form as a gate (unless this device already joined).
    A reload keeps the screen you were on. */
@@ -7108,7 +7348,11 @@ function returning() {
 }
 (function boot() {
   const st = history.state;
-  if (CFG_ON && adminUrl()) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = st && st.bz ? st.n : 0; replaceH(); }
+  if (mpSlug() !== null) {   /* a maker's personal page, opened straight from a link. After a reload the thank-you screen stays */
+    const slug = mpSlug(), kept = st && st.bz && Array.isArray(st.stack) && st.stack[0] && st.stack[0].s === 'mpage' && st.stack[0].slug === slug ? st.stack[0] : null;
+    S.stack = [kept && mpSentOK(kept.sent) ? { s: 'mpage', slug, sent: { ...kept.sent } } : { s: 'mpage', slug }]; BH = 1; HN = 0; replaceH();
+  }
+  else if (CFG_ON && adminUrl()) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = st && st.bz ? st.n : 0; replaceH(); }
   else if (CFG_ON && isStandalone() && ownerDevice() && !location.hash && !(st && st.bz)) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = 0; replaceH(location.pathname + location.search + '#admin'); }   /* the app opened from the owner's home screen goes straight to the admin screen */
   else if (joinUrl()) gateJoin();
   else if (mkUrl()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; HN = 0; replaceH(); }
@@ -7120,6 +7364,7 @@ function returning() {
   if (cur().s === 'joined' && !cur().gate && S.stack.length < 2) S.stack = [{ s: 'home' }];
 })();
 window.addEventListener('hashchange', () => {
+  if (mpSlug() !== null && !gated()) { const slug = mpSlug(); if (cur().s !== 'mpage' || cur().slug !== slug) { closeSheet(true); S.stack = [{ s: 'mpage', slug }]; BH = 1; replaceH(); render(true); } else mpRefresh(); return; }
   if (joinUrl() && !gated() && cur().s !== 'joined') { gateJoin(); render(true); return; }
   if (mkUrl() && !gated()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; replaceH(); render(true); return; }
   if (meUrl() && cur().s !== 'mine' && !gated()) { showMe(); return; }

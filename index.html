@@ -3788,7 +3788,8 @@ const PV_URL = new Map();   /* the owner's preview: pictures that exist only on 
 const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
-const smallPath = p => /-2v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : '';
+const THUMB = new Map();   /* older photos whose small copy was made later: photo -> its copy */
+const smallPath = p => THUMB.has(String(p)) ? (THUMB.get(String(p)) === String(p) ? '' : THUMB.get(String(p))) : /-2v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : '';
 const sizeTag = x => x && x.w && x.h ? `-w${x.w}h${x.h}` : '';
 /* [width, height, colour] of a photo: from the list in photo-sizes.js, or from the file name of a newer upload */
 function sizeOf(p) {
@@ -3959,8 +3960,15 @@ function latestReviewsHTML() {
   if (!rows.length) return '';
   return `<section aria-labelledby="h-lr"><div class="sec-head"><h2 class="sec-title" id="h-lr">מה אומרים הלקוחות</h2></div><div style="display:flex;flex-direction:column;gap:12px">${rows.map(({ x, m }) => `<article class="panel"><p class="rstory">${esc(x.body)}</p><p class="small muted" style="margin-top:6px">${esc(x.name)}, ${x.stars} מתוך 5, על <button type="button" class="link" data-act="rmaker" data-v="${esc(m.id)}">${esc(m.name)}</button></p></article>`).join('')}</div></section>`;
 }
+async function loadThumbs() {
+  try {
+    const r = await SB.from('public_photo_thumbs').select('photo,thumb').limit(10000);
+    if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (okPath(x.photo) && okPath(x.thumb)) THUMB.set(x.photo, x.thumb); });
+  } catch (e) { /* without the list the full photos are shown, as before */ }
+}
 async function loadReal() {
   try {
+    const thumbs = loadThumbs();
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
     const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
@@ -3973,6 +3981,7 @@ async function loadReal() {
     REAL.socials = !!data.length && 'socials' in data[0];
     if (!data.length) REAL.socials = !(await q('socials').limit(1)).error;
     if (REAL.socials) document.querySelectorAll('.socfields[hidden]').forEach(x => { x.hidden = false; });   /* a form that is already open gets the fields without losing what was typed */
+    await thumbs;
     REAL.workshops = !!data.length && 'gives_workshops' in data[0];
     if (!data.length) REAL.workshops = !(await q('gives_workshops').limit(1)).error;
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]').forEach(x => { x.hidden = false; });
@@ -6376,12 +6385,66 @@ function ensureAdminManifest() {
 }
 window.addEventListener('beforeinstallprompt', e => { if (!adminUrl() || !window.BZ_ADMIN_MF) return; e.preventDefault(); DEFER_INSTALL = e; redrawAdmin(); });
 const installCard = () => { if (!isOwner()) return ''; ensureAdminManifest(); return isStandalone() ? '' : `<section class="panel" aria-labelledby="a-app"><h2 class="sec-title" id="a-app">אפליקציה לניהול</h2><p class="small muted" style="margin:6px 0 8px">אפשר להתקין את מסך הניהול כאפליקציה בטלפון, עם סמל משלה. היא נפתחת ישר לכאן ונשארת מחוברת.</p>${DEFER_INSTALL ? '<button type="button" class="btn" data-act="installadmin">התקנה</button>' : '<p class="small">בתפריט של הדפדפן (שלוש נקודות) בחרי ״התקנת האפליקציה״ או ״הוספה למסך הבית״.</p>'}</section>`; };
+/* the owner's tool: a small copy for every older photo of an approved maker. It only adds files: the photos themselves stay as they are */
+const TH = { st: 'idle', todo: [], done: 0, failed: 0, total: 0, saved: 0, running: false };
+const THUMB_SHORT = 760, THUMB_LONG = 1440, THUMB_Q = .82;
+async function thumbsCheck() {
+  if (!SB || !isOwner() || TH.running) return;
+  TH.st = 'loading';
+  const have = await dbq(x => x.from('photo_thumbs').select('photo,thumb').limit(10000));
+  if (have.error) { TH.st = have.gone ? 'gone' : 'failed'; thumbsDraw(); return; }   /* gone: the database update was not run yet */
+  const mk = await dbq(x => x.from('makers').select('photos,portrait').eq('status', 'approved').limit(1000));
+  if (mk.error || !Array.isArray(mk.data)) { TH.st = 'failed'; thumbsDraw(); return; }
+  const done = new Set(have.data.map(x => x.photo));
+  TH.todo = [...new Set(mk.data.flatMap(m => [...(m.photos || []), m.portrait]).filter(okPath))].filter(p => !done.has(p) && !/-2v\.jpg$/.test(p));
+  TH.st = 'ready'; thumbsDraw();
+}
+function thumbsBody() {
+  if (TH.st === 'gone') return '<p class="small muted">הכלי יעבוד אחרי העדכון למסד הנתונים.</p>';
+  if (TH.st === 'failed') return '<p class="small">לא הצלחנו לבדוק את התמונות.</p><button type="button" class="btn small ghost" data-act="thcheck">לנסות שוב</button>';
+  if (TH.st !== 'ready') return '<p class="small muted" role="status">בודקים את התמונות</p>';
+  if (TH.running) return `<p role="status"><b>${TH.done + TH.failed} מתוך ${TH.total}</b></p><progress max="${TH.total}" value="${TH.done + TH.failed}" style="width:100%"></progress><p class="small muted">משאירים את המסך פתוח עד שזה מסתיים.</p>`;
+  const sum = TH.total ? `<p class="small" role="status">נוצרו ${TH.done} עותקים.${TH.saved > 0 ? ` הם קלים ב־${(TH.saved / 1048576).toFixed(1)} מגה מהמקור.` : ''}${TH.failed ? ` ${TH.failed} לא הצליחו, אפשר ללחוץ שוב.` : ''}</p>` : '';
+  return TH.todo.length ? `${sum}<p class="small">${plural(TH.todo.length, 'תמונה אחת בלי עותק קטן', 'תמונות בלי עותק קטן')}. העותקים עושים את הפיד מהיר יותר, והתמונות המקוריות לא משתנות.</p><button type="button" class="btn" data-act="thrun">ליצור עותקים קטנים</button>`
+    : `${sum}<p class="small muted">לכל התמונות יש עותק קטן.</p>`;
+}
+const thumbsPanel = () => { if (TH.st === 'idle') setTimeout(thumbsCheck, 0); return `<section class="panel" aria-labelledby="a-th"><h2 class="sec-title" id="a-th">מהירות הפיד</h2><div id="th-body" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${thumbsBody()}</div></section>`; };
+function thumbsDraw() { const el = document.getElementById('th-body'); if (el) el.innerHTML = thumbsBody(); }
+async function thumbOne(photo) {
+  const res = await fetch(photoURL(photo) + '?thumb=1'); if (!res.ok) throw new Error('fetch ' + res.status);
+  const blob = await res.blob(), img = await decodeImg(blob), W = img.naturalWidth, H = img.naturalHeight;
+  const k = Math.min(1, THUMB_SHORT / Math.min(W, H), THUMB_LONG / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  const c = scaledCanvas(img, W, H, w, h), small = await jpegOf(c, THUMB_Q); c.width = c.height = 0;
+  if (!small) throw new Error('canvas');
+  let thumb = photo;   /* a photo that is already light stays as its own small copy */
+  if (small.size < blob.size * .8) {
+    thumb = `${photo.split('/')[0]}/th-${newToken().slice(0, 13)}.jpg`;
+    const up = await SB.storage.from(BUCKET).upload(thumb, small, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+    if (up.error) throw up.error;
+  }
+  const r = await dbq(x => x.from('photo_thumbs').insert({ photo, thumb }));
+  if (r.error && String(r.error.code) !== '23505') throw r.error;
+  THUMB.set(photo, thumb);
+  return thumb === photo ? 0 : blob.size - small.size;
+}
+async function thumbsRun() {
+  if (TH.running || !SB || !isOwner() || PV !== 'admin' || !TH.todo.length) return;
+  const list = TH.todo.slice(); Object.assign(TH, { running: true, done: 0, failed: 0, saved: 0, total: list.length }); thumbsDraw();
+  let inRow = 0;
+  for (const photo of list) {
+    try { TH.saved += await thumbOne(photo); TH.done++; inRow = 0; TH.todo = TH.todo.filter(p => p !== photo); }
+    catch (e) { console.warn('thumb failed', photo, errCode(e)); TH.failed++; if (++inRow >= 5) break; }   /* five in a row: something is wrong, stop here */
+    thumbsDraw();
+  }
+  TH.running = false; thumbsDraw();
+}
 function adminBody() {
   const gapList = 'display:flex;flex-direction:column;gap:12px';
   return `<div class="adm-bar"><p class="muted">${plural(AD.makers.length, 'יוצר אחד ממתין', 'יוצרים ממתינים', 'אין יוצרים ממתינים')}${AD.moreM ? ' ויש עוד' : ''} · ${plural(AD.requests.length, 'בקשה פתוחה אחת', 'בקשות פתוחות', 'אין בקשות פתוחות')}${AD.moreR ? ' ויש עוד' : ''}${AD.lst === 'ok' && AD.lpend.length ? ` · ${plural(AD.lpend.length, 'יצירה אחת ממתינה', 'יצירות ממתינות')}` : ''}</p><span class="row"><button class="chip" data-act="radrefresh">רענון</button><button class="chip" data-act="radlogout">יציאה</button></span></div>
       ${AD.err ? `<p class="form-err" role="alert">${esc(AD.err)}</p>` : ''}
       ${storageLine()}
       ${installCard()}
+      ${thumbsPanel()}
       <section aria-labelledby="a-mk"><div class="sec-head"><h2 class="sec-title" id="a-mk">יוצרים שמחכים לאישור</h2></div>
         <p class="small muted" style="margin-bottom:12px">בודקים שהעבודות באמת שלהם לפני שמאשרים. החדשות למעלה.</p>
         <div style="${gapList}">${AD.makers.map(m => `<article class="panel">
@@ -6669,6 +6732,7 @@ function revealCards(view) {
 }
 
 const ACT = {
+  thrun: () => thumbsRun(), thcheck: () => thumbsCheck(),
   pvmode: v => pvSwitch(v),
   pvfold: () => pvFold(),
   pzoom: (v, t) => { const m = REAL.list.find(x => x.id === v), el = t || document.activeElement; if (m) openViewer(m, +(el && el.dataset.k) || 0); },

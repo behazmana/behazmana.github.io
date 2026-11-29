@@ -4116,7 +4116,7 @@ const radRejectSheet = m => `<form class="sheet-body" data-form="rreject" data-v
    A small copy is made too, for lists and grids.
    Previews are object URLs on small lazy images, so twenty big photos never sit decoded in memory at once. */
 const JP = [];                                     // picked photos: { blob, type, name, url, path }
-const MAX_PHOTOS = 30, MAX_FILE = 10 * 1024 * 1024, HARD_MAX = 60 * 1024 * 1024, BIG_SIDE = 4096, BIG_Q = .92;
+const MAX_PHOTOS = 50, MAX_FILE = 10 * 1024 * 1024, HARD_MAX = 60 * 1024 * 1024, BIG_SIDE = 4096, BIG_Q = .92;
 const OKTYPE = /^image\/(jpeg|png|webp)$/;
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
@@ -4478,7 +4478,7 @@ function friendly(e, kind = '') {
     if (/listings_desc_ck/.test(m)) return 'התיאור ארוך מדי (עד 1500 תווים).';
     if (/listings_price_ck/.test(m)) return 'כתבו את המחיר כמספר שלם.';
     if (/listings_photos_ck/.test(m)) return 'צריך בין תמונה אחת ל־10 תמונות.';
-    if (/makers_photos_ck/.test(m)) return 'אפשר עד 30 תמונות בפרופיל.';
+    if (/makers_photos_ck/.test(m)) return 'אפשר עד 50 תמונות בפרופיל.';
     if (/request_routes_note_ck/.test(m)) return 'ההערה ארוכה מדי (עד 500 תווים).';
     if (/request_routes_price_ck/.test(m)) return 'כתבו את המחיר כמספר שלם.';
     if (/requests_token_ck/.test(m)) return 'הפעולה לא הושלמה. רעננו את הדף ונסו שוב.';

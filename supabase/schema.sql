@@ -2516,3 +2516,10 @@ revoke all on function public.my_photo_stats() from public, anon;
 grant execute on function public.my_photo_stats() to authenticated;
 
 commit;
+
+-- =====================================================================
+-- 30. Profile / feed photos: up to 50 (was 30). Listing photos have their own limit and never count here. Safe to run again.
+-- =====================================================================
+alter table public.makers drop constraint if exists makers_photos_ck;
+alter table public.makers add constraint makers_photos_ck check (coalesce(array_length(photos, 1), 0) <= 50);
+select pg_get_constraintdef(oid) as limit_now from pg_constraint where conname = 'makers_photos_ck';

@@ -544,27 +544,13 @@ mark { background: var(--stamp); color: var(--paper); padding-inline: 2px; }
 .how.still .hw-gift { width: 168px; }
 .how-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
 .how-cta .btn { align-self: stretch; }
-.hworks { background: #32190f; color: #fbfaf6; padding-block: 28px 32px; display: flex; flex-direction: column; gap: 18px; }
-/* one large picture at a time. The swipe is the browser's own sideways scroll, so scrolling the page up and down is left alone */
-.hgal-track { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); padding: 3px var(--gl) 3px var(--gr); scroll-padding-inline: var(--gr) var(--gl); }
-.hgal-track::-webkit-scrollbar { display: none; }
-.hgal-slide { flex: 0 0 84%; min-width: 0; scroll-snap-align: center; display: flex; flex-direction: column; align-items: stretch; }
-.hgal-slide button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
-.hgal-slide .hgal-pic { display: block; aspect-ratio: 4 / 5; background: #26120a; overflow: hidden; }
-.hgal-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.hgal-pic img.whole { object-fit: contain; }
-.hgal-slide .hgal-who { display: block; text-align: start; padding-top: 12px; min-height: 44px; overflow-wrap: anywhere; }
-.hgal-who b { display: block; font-size: 1rem; line-height: 1.35; }
-.hgal-who span { display: block; font-size: .8125rem; color: #e6cdb9; }
-.hgal-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.hgal-nav button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid rgba(230, 205, 185, .45); background: none; color: #fbfaf6; cursor: pointer; padding: 0; }
-.hgal-nav button[aria-disabled="true"] { opacity: .35; cursor: default; }
-.hgal-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-.hgal-dots { display: flex; gap: 6px; justify-content: center; }
-.hgal-dots i { width: 7px; height: 7px; background: rgba(251, 250, 246, .35); }
-.hgal-dots i.on { width: 22px; background: #fbfaf6; }
+.hworks { background: #32190f; color: #fbfaf6; padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
+.hw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((min(100vw, 440px) - var(--gr) - var(--gl) - 12px) / 3); grid-auto-flow: dense; gap: 6px; }
+.hw-grid button { border: 0; padding: 0; background: #26120a; cursor: pointer; overflow: hidden; min-width: 0; }
+.hw-grid button:first-child { grid-column: 1 / span 2; grid-row: span 2; }
+.hw-grid button:nth-child(7) { grid-column: 2 / span 2; grid-row: span 2; }   /* the second large one sits on the other side */
+.hw-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hworks :focus-visible { outline: 2px solid #fbfaf6; outline-offset: -2px; }
-.hgal-nav .hgal-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-height: 660px) {
   .mast { padding-block: calc(8px + env(safe-area-inset-top, 0px)) 2px; }
   .mast-logo { width: 158px; }
@@ -5752,67 +5738,17 @@ function howHTML() {
     </div><div class="hw-title" aria-hidden="true">${HOW_STEPS.map(t => `<span>${t}</span>`).join('')}</div>
     <div class="hw-steps" aria-hidden="true">${HOW_STEPS.map(() => '<b><i></i></b>').join('')}</div></div>`;
 }
-/* the hand-over to the creations: real works, one large picture at a time, on a dark chocolate ground.
-   The picture opens large (like on a maker's page), the name opens the maker's page. Nothing moves by itself */
+/* the hand-over to the creations: a collage of real works, on a dark chocolate ground */
 let HW = null;
 function homeWorks() {
   if (!REAL.list.length) return '';
   const key = REAL.list.map(m => m.id + m.photos.length).join(',');
-  if (!HW || HW.key !== key) HW = { key, at: 0, items: mixPhotos(REAL.list).filter(x => okPath(x.p)).slice(0, 6) };
+  if (!HW || HW.key !== key) HW = { key, items: mixPhotos(REAL.list).slice(0, 12) };
   if (HW.items.length < 3) return '';
-  const n = HW.items.length;
-  const arrow = (d, label, path) => `<button type="button" data-gal="${d}" aria-label="${label}" aria-controls="hgal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-  const slide = (x, i) => {
-    const size = sizeOf(x.p), k = viewPhotos(x.m).indexOf(x.p);
-    return `<div class="hgal-slide" role="group" aria-label="${i + 1} מתוך ${n}">
-      <button type="button" class="hgal-pic" data-act="pzoom" data-v="${esc(x.m.id)}" data-k="${k}" aria-haspopup="dialog" aria-label="${esc('הגדלת העבודה של ' + x.m.name)}"><img ${zoomAttrs(x.p)}${size && galWhole(size[0], size[1]) ? ' class="whole"' : ''} alt="" loading="lazy" decoding="async" draggable="false"></button>
-      <button type="button" class="hgal-who" data-act="rmaker" data-v="${esc(x.m.id)}"><b>${esc(x.m.name)}</b><span>${esc(x.m.city || '')}</span></button></div>`;
-  };
+  const items = HW.items.slice(0, HW.items.length - HW.items.length % 3);   /* whole rows only */
   return `<section class="hworks bleed g" aria-labelledby="h-works"><h2 class="sec-title" id="h-works">מהידיים של היוצרים</h2>
-    <div class="hgal-track" id="hgal">${HW.items.map(slide).join('')}</div>
-    <div class="hgal-nav">${arrow(-1, 'העבודה הקודמת', 'M9 5l7 7-7 7')}<div class="hgal-dots" aria-hidden="true">${HW.items.map(() => '<i></i>').join('')}</div>${arrow(1, 'העבודה הבאה', 'M15 5l-7 7 7 7')}<span class="hgal-say" aria-live="polite"></span></div>
+    <div class="hw-grid">${items.map(x => `<button type="button" data-act="tab" data-v="shop" aria-label="${esc('לכל היצירות, עבודה של ' + x.m.name)}"><img ${smAttrs(x.p)} width="300" height="300" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>
     <button type="button" class="btn paper block" data-act="tab" data-v="shop">לכל היצירות</button></section>`;
-}
-/* a work much wider or taller than the frame is shown whole and not cut */
-const galWhole = (w, h) => !!(w && h) && (w / h > 1.05 || w / h < .64);
-let HGIO = null;
-function galWire() {
-  if (HGIO) { HGIO.disconnect(); HGIO = null; }
-  const track = document.getElementById('hgal'); if (!track || !HW) return;
-  const box = track.closest('.hworks'), slides = Array.from(track.children), dots = Array.from(box.querySelectorAll('.hgal-dots i'));
-  const arrows = Array.from(box.querySelectorAll('[data-gal]')), say = box.querySelector('.hgal-say');
-  const mid = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
-  const current = () => { const c = mid(track); return slides.reduce((best, el, i) => Math.abs(mid(el) - c) < Math.abs(mid(slides[best]) - c) ? i : best, 0); };
-  const mark = (i, speak) => {
-    HW.at = i;
-    dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    arrows.forEach(a => a.setAttribute('aria-disabled', String(+a.dataset.gal < 0 ? i === 0 : i === slides.length - 1)));
-    if (speak) say.textContent = `עבודה ${i + 1} מתוך ${slides.length}`;
-  };
-  /* scrollBy moves only this row. scrollIntoView could also move the page */
-  const go = (i, behavior) => { const el = slides[Math.max(0, Math.min(slides.length - 1, i))]; track.scrollBy({ left: mid(el) - mid(track), behavior }); };
-  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  let wait = 0;
-  track.addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; const i = current(); if (i !== HW.at) mark(i, true); }); }, { passive: true });
-  arrows.forEach(a => a.addEventListener('click', () => go(HW.at + +a.dataset.gal, calm())));
-  /* right to left: the left arrow key goes on, the right one goes back */
-  track.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const i = Math.max(0, Math.min(slides.length - 1, HW.at + (e.key === 'ArrowLeft' ? 1 : -1)));
-    slides[i].querySelector(e.target.classList.contains('hgal-who') ? '.hgal-who' : '.hgal-pic').focus({ preventScroll: true });
-    go(i, calm());
-  });
-  /* the small copy shows first; the full file is asked for only when its picture is on the screen */
-  const imgs = slides.map(el => el.querySelector('img'));
-  imgs.forEach(img => img.addEventListener('load', () => { if (!sizeOf(HW.items[imgs.indexOf(img)].p)) img.classList.toggle('whole', galWhole(img.naturalWidth, img.naturalHeight)); }));
-  if ('IntersectionObserver' in window) {
-    HGIO = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { sharpen(x.target); HGIO.unobserve(x.target); } }));
-    imgs.forEach(img => HGIO.observe(img));
-  }
-  const back = Math.min(HW.at, slides.length - 1);   /* returning to the home screen lands on the same picture */
-  if (back) go(back, 'auto');
-  mark(back, false);
 }
 const FLOW_SVG = `<svg class="flow-svg" viewBox="0 0 360 170" role="img" aria-label="הבקשה נכתבת, בוחרים יוצר מתאים, ומדברים איתו ישירות" focusable="false">
   <rect class="f-bg" width="360" height="170"/>
@@ -5858,8 +5794,6 @@ const SCREENS = {
       <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
         ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       ${latestReviewsHTML()}
-      <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
-        ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button class="btn ghost" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
         <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
@@ -6134,8 +6068,7 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
         <fieldset class="field"><legend class="lbl">תחום (אפשר כמה)</legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}
             <label class="tile"><input type="checkbox" id="pc-other" name="otherOn" value="1" ${otherOn ? 'checked' : ''}><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
-          <input class="input" id="p-other" name="other" maxlength="60" aria-label="איזה תחום אחר?" placeholder="איזה? למשל זכוכית או טקסטיל" value="${esc(other)}" ${otherOn ? '' : 'hidden'}>
-          ${edit || !REAL.list.length ? '' : '<button type="button" class="link" data-act="matchopen">יוצרים שמתאימים</button>'}</fieldset>
+          <input class="input" id="p-other" name="other" maxlength="60" aria-label="איזה תחום אחר?" placeholder="איזה? למשל זכוכית או טקסטיל" value="${esc(other)}" ${otherOn ? '' : 'hidden'}></fieldset>
         <div class="field look"><h2 class="sec-title" id="p-look">פרטים על היצירה</h2>
           <textarea class="input" id="p-text" name="text" rows="5" maxlength="1800" aria-labelledby="p-look">${esc(text)}</textarea></div>
         ${edit ? '' : `<fieldset class="field target"><legend class="lbl">עוד פרטים <span class="m">(לא חובה)</span></legend>
@@ -6709,15 +6642,13 @@ body.dp-open{overflow:hidden}
 .feed .dquote .dq-head b{display:block}
 .feed .dquote .by{color:#b4b7a6;font-size:12px}
 .feed .dquote p{font-family:var(--body);font-size:14px;line-height:1.5;margin:0;color:#e4e6da}
-.ffilters{display:flex;align-items:center;gap:8px;margin-inline:calc(0px - var(--gr)) calc(0px - var(--gl));padding-inline:var(--gr) 0}
-.fbtn{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border:0;font:inherit;font-weight:700;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.fbar{display:flex;align-items:center;gap:8px}
+.fbar .fsearch{flex:1;min-width:0;margin:0}
+.ffilters{flex:none}
+.fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
 .fbtn:focus-visible{clip-path:none}
-.fbtn svg{width:19px;height:19px}
-.fbtn .fn{display:grid;place-items:center;min-width:20px;height:20px;background:var(--stamp);color:#fbfaf6;font-size:var(--fs-1)}
-.fchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-inline-end:var(--gl)}
-.fchips::-webkit-scrollbar{display:none}
-.fchips button{flex:none;min-height:44px;padding:6px 14px;font:inherit;cursor:pointer;background:none;color:#ece9df;border:1px solid #4a4e3c}
-.fchips button[aria-pressed="true"],.fchips .fx{background:#d3dfba;border-color:#d3dfba;color:#14150f;font-weight:700}
+.fbtn svg{width:22px;height:22px}
+.fbtn .fn{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:17px;height:17px;background:var(--stamp);color:#fbfaf6;font-size:11px;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}
 .fsheet h3{font-size:var(--fs-2);margin:0 0 8px}
 .fsheet{gap:14px}
@@ -6730,7 +6661,7 @@ body.dp-open{overflow:hidden}
 .ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
 .ffoot{position:sticky;bottom:0;background:var(--paper);display:flex;align-items:center;gap:16px;padding-block:10px 4px}
 .ffoot .btn{flex:1}
-@media (forced-colors:active){.fbtn,.fchips button,.ftiles button,.fopts button{border:2px solid ButtonText;clip-path:none}.fchips button[aria-pressed="true"],.ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{outline:2px solid Highlight}}
+@media (forced-colors:active){.fbtn,.ftiles button,.fopts button{border:2px solid ButtonText;clip-path:none}.ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{outline:2px solid Highlight}}
 .fmore{margin-top:16px}
 .fend{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 12px 8px}
 .fend .say{font-family:var(--display);font-size:var(--fs-4);line-height:1.1}
@@ -7072,13 +7003,13 @@ const chipOn = k => k === 'all' ? !FEED.crafts.length && !FEED.ws : k === 'works
 const feedCount = () => FEED.crafts.length + (FEED.ws ? 1 : 0) + (FEED.area ? 1 : 0);
 const areaChips = () => { const areas = new Set(REAL.list.map(m => areaOf(m.city))); return [['', 'כל הארץ'], ...AREAS.filter(([k]) => areas.has(k))]; };
 const feedShowLabel = () => { const n = discItems().filter(x => x.k === 'p').length; return n === 1 ? 'להציג יצירה אחת' : n ? `להציג ${n} יצירות` : 'אין יצירות בסינון הזה'; };
-/* a slim row: the filter button, the types as chips, and the chosen area as a chip that can be removed */
+/* one icon next to the search; every choice lives in the sheet it opens */
 const feedRow = () => {
-  const n = feedCount(), area = AREAS.find(a => a[0] === FEED.area);
-  return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog">${svg(UI.sliders)}<span>סינון</span>${n ? `<b class="fn">${n}</b>` : ''}</button><div class="fchips">${area ? `<button type="button" class="fx" data-act="farea" data-v="" aria-label="${esc('להסיר את האזור ' + area[1])}">${area[1]} <span aria-hidden="true">✕</span></button>` : ''}${feedChips().map(([k, l]) => `<button type="button" data-act="fcraft" data-v="${k}" aria-pressed="${chipOn(k)}">${l}</button>`).join('')}</div>`;
+  const n = feedCount();
+  return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog" aria-label="${n ? `סינון, ${n} פעילים` : 'סינון'}">${svg(UI.sliders)}${n ? `<b class="fn" aria-hidden="true">${n}</b>` : ''}</button>`;
 };
 function feedFilters() {
-  return `<div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters bleed" role="group" aria-label="סינון התמונות, אפשר לבחור כמה תחומים">${feedRow()}</div>`;
+  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
 }
 function feedSheet() {
   const crafts = feedChips().filter(([k]) => k !== 'all' && k !== 'workshops'), ws = REAL.list.some(m => m.workshops);
@@ -7094,9 +7025,9 @@ function feedApply(top) {
   FEED.shown = PAGE_OF; box.innerHTML = feedBody();
   const row = document.querySelector('.ffilters');
   if (row) {
-    const act = document.activeElement, held = row.contains(act) ? [act.dataset.act, act.dataset.v] : null, at = row.querySelector('.fchips').scrollLeft;
-    row.innerHTML = feedRow(); row.querySelector('.fchips').scrollLeft = at;
-    if (held) { const b = [...row.querySelectorAll('button')].find(x => x.dataset.act === held[0] && x.dataset.v === held[1]) || row.querySelector('.fbtn'); b.focus({ preventScroll: true }); }
+    const held = row.contains(document.activeElement);
+    row.innerHTML = feedRow();
+    if (held) row.querySelector('.fbtn').focus({ preventScroll: true });
   }
   document.querySelectorAll('.fsheet [data-act="fcraft"]').forEach(b => b.setAttribute('aria-pressed', String(chipOn(b.dataset.v))));
   document.querySelectorAll('.fsheet [data-act="farea"]').forEach(b => b.setAttribute('aria-pressed', String(FEED.area === b.dataset.v)));
@@ -7749,7 +7680,6 @@ function drawAskBar(c) {
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`;
 }
 function screenHooks(c) {
-  if (c.s === 'home') galWire();
   if (c.s === 'post') { drawPick(); probePick(); }
   if (c.s === 'mpage') mpWatch(c);
   if (LF.active && c.s !== 'lform') clearListingForm(true);
@@ -7937,7 +7867,6 @@ Object.assign(ACT, {
     const p = document.getElementById('mt-panel'), b = document.getElementById('mt-btn'); if (!p || !b) return;
     MT.open = p.hidden; p.hidden = !MT.open; b.setAttribute('aria-expanded', String(MT.open)); if (!MT.open) { b.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   },
-  matchopen: () => { MT.open = false; const f = document.querySelector('form[data-form="post"]'); if (f) { MT.crafts = [...new Set(new FormData(f).getAll('crafts').filter(hasCraft))]; MT.city = String(new FormData(f).get('city') || '').trim().slice(0, 60); } MT.only = true; MT.sort = 'fit'; MT.dist = 0; MT.stars = 0; go('match'); loadRatings(); },
   matchsent: () => { MT.open = false; MT.only = true; MT.sort = 'fit'; MT.dist = 0; MT.stars = 0; go('match'); loadRatings(); },
   settings: () => go('settings'),
   installadmin: () => { const d = DEFER_INSTALL; if (d && d.prompt) { d.prompt(); DEFER_INSTALL = null; } },

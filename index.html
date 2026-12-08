@@ -7125,6 +7125,7 @@ function adminBody() {
       ${window.BZPush ? BZPush.card(SB, CONFIG.SUPABASE_URL) : ''}
       ${storageLine()}
       ${(REAL.test || []).map(m => `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(m.id)}">פרופיל הבדיקה שלכם (רק אתם רואים)</button>`).join('')}
+      <a class="btn ghost block" href="beta/#home">לפתוח את הבטא</a>
       ${installCard()}
       ${thumbsPanel()}
       <section aria-labelledby="a-mk"><div class="sec-head"><h2 class="sec-title" id="a-mk">יוצרים שמחכים לאישור</h2></div>

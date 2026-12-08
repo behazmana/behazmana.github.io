@@ -6015,6 +6015,11 @@ function pickTerms(text) {
   const seen = new Set(), out = [];
   for (const raw of String(text).match(/[\u0591-\u05c7\u05d0-\u05ea׳״'"a-zA-Z0-9]+/g) || []) {
     const t = photoTerms(raw)[0]; if (!t || t.w.length < 2 || seen.has(t.w) || skip.has(t.w)) continue;
+    /* joined forms as buyers write them: "ספלי קרמיקה" is about ספל, "קערת חרס" about קערה */
+    if (isHe(t.w) && t.w.length >= 4) {
+      const joined = t.w.endsWith('י') ? t.w.slice(0, -1) : t.w.endsWith('ת') && !t.w.endsWith('ות') ? t.w.slice(0, -1) + 'ה' : '';
+      if (joined) { forms(joined).forEach(x => t.alts.add(x)); PHOTO_SYN.forEach(g => { const all = g.map(norm); if (all.some(w => t.alts.has(w))) all.forEach(w => t.syn.add(w)); }); }
+    }
     seen.add(t.w); t.pre = [];   /* matching the start of a word is for typing in a search box, not for a written request */
     const B = bag(raw), is = list => list.some(x => inBag(B, x));
     out.push({ t, w: is(Object.keys(PRODUCT_CRAFT)) ? 5 : is(MATERIALS) ? 4 : is(CUSTOMS) || is(LOOKS) ? 2 : 1, label: raw.replace(/^["'׳״]+|["'׳״]+$/g, '') });

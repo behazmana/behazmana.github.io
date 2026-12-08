@@ -260,7 +260,7 @@
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
-<meta name="theme-color" content="#d3e1bd">
+<meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <meta property="og:type" content="website">
@@ -271,7 +271,7 @@
 <meta property="og:image" content="https://behazmana.github.io/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="../admin-apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">' : '<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#191c13'; } })();</script>
+<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="../admin-apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">' : '<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#211611'; } })();</script>
 <script>/* the home photo changes on every visit: four photos of professionals at work in turn (the next one each load, a random one the first time).
    Chosen here, before paint, so that only the chosen photo is preloaded and the page then uses that same download. */
 (function () {
@@ -314,15 +314,15 @@ const MAKER_PAGES = [
    two faces (Karantina, Miriam Libre), no lines, no resting shadows, no gradients. Motion: the stamp landing on "how it works", plus quiet continuity (see the motion block). */
 :root {
   color-scheme: only light;
-  --ground: #e5dfd1;      /* Jerusalem stone in shade */
+  --ground: #e8e2d3;      /* Jerusalem stone in shade */
   --paper: #fbfaf6;       /* stone in sun: slips, fields, sheets */
   --tone: #cec5b0;        /* one step darker than the ground: chips, resting buttons, photo mats (ink 10.4:1) */
-  --ink: #191c13;         /* olive-black, 12:1 on the ground */
-  --muted: #4e4e41;       /* 5.6:1 on the ground, 6.8:1 on paper, 4.7:1 on tone */
-  --olive: #d3e1bd;       /* olive leaf, light sage: the one tinted field (ink 11:1) */
-  --on-olive: #191c13;
+  --ink: #211611;         /* warm brown-black, 13:1 on the ground */
+  --muted: #50443a;       /* 5.6:1 on the ground, 6.8:1 on paper, 4.7:1 on tone */
+  --olive: #d3dfba;       /* olive leaf, light sage: the one tinted field (ink 11:1) */
+  --on-olive: #211611;
   --olive-soft: #3d462f;  /* secondary type on sage, 8:1 */
-  --clay: #933d1c;        /* Acre clay: warnings, the closing field (5.9:1 with paper type) */
+  --clay: #5b2c19;        /* chocolate: warnings, the closing field (11:1 with paper type) */
   --stamp: #1040c3;       /* the signature: stamp ink (7.9:1 with paper type) */
   --fs-1: .8125rem; --fs-2: 1rem; --fs-3: 1.25rem; --fs-4: 1.75rem; --fs-5: 2.75rem;   /* 13 / 16 / 20 / 28 / 44 px at the default size */
   --display: "Karantina", "Arial Narrow", Arial, sans-serif;
@@ -360,7 +360,7 @@ b, strong { font-weight: 700; }
 .bleed { margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); }
 
 /* top bar */
-#pvbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 6px; padding: 8px var(--gr) 8px var(--gl); background: #191c13; }
+#pvbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 6px; padding: 8px var(--gr) 8px var(--gl); background: #211611; }
 #pvbar button.pvfold { grid-column: 4; grid-row: 1 / 3; align-self: stretch; display: grid; place-items: center; padding: 0; background: transparent; color: #fbfaf6; border: 1px solid #5a6148; }
 #pvbar .pvfold svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 #pvbar.folded { grid-template-columns: 1fr 56px; align-items: center; padding-top: 3px; padding-bottom: 3px; }
@@ -370,9 +370,9 @@ b, strong { font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) { #pvbar.pvanim > * { animation: pvin .22s ease-out; } }
 @keyframes pvin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 #pvbar button { min-height: 44px; border: 0; background: #34392a; color: #fbfaf6; font-weight: 700; }
-#pvbar button[aria-pressed="true"] { background: #fbfaf6; color: #191c13; }
+#pvbar button[aria-pressed="true"] { background: #fbfaf6; color: #211611; }
 #pvbar button.pvsub { grid-column: 3; grid-row: 2; min-height: 34px; padding: 2px 4px; font-size: var(--fs-1); line-height: 1.15; }
-#pvbar .pvnote { grid-column: 1 / 3; grid-row: 2; align-self: center; text-align: center; color: #d3e1bd; font-size: var(--fs-1); line-height: 1.2; }
+#pvbar .pvnote { grid-column: 1 / 3; grid-row: 2; align-self: center; text-align: center; color: #d3dfba; font-size: var(--fs-1); line-height: 1.2; }
 body.pv .top { top: calc(env(safe-area-inset-top, 0px) + var(--pv-h, 60px)); }
 body.pv-admin .app { padding-bottom: 40px; }
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ground); display: flex; align-items: center; gap: 12px; min-height: var(--top-h); padding-block: 8px; }
@@ -398,7 +398,7 @@ body.gallery #view .filters button[aria-pressed="true"] { background: #fbfaf6; c
 .likeref .art { width: 84px; aspect-ratio: 4 / 5; }
 .likeref p { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #23251b; color: #fbfaf6; }
-body.gallery .lhint .link { color: #d3e1bd; }
+body.gallery .lhint .link { color: #d3dfba; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sec-title { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .sec-title.small { font-size: var(--fs-3); margin: 28px 0 12px; }
@@ -817,7 +817,7 @@ body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: non
 body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
 .pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(25, 28, 19, .24); display: grid; gap: 8px; text-align: center; }
+.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(33, 22, 17, .24); display: grid; gap: 8px; text-align: center; }
 .pl-wrap { position: relative; width: min(300px, 100%); }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
@@ -1125,7 +1125,7 @@ body.mp .skip { display: none; }
 .mp-step .btn { min-height: 64px; font-size: var(--fs-3); }
 </style>
 <style id="bz-beta-style">
-#bz-beta-say { position: fixed; z-index: 201; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 8px); margin-inline: auto; max-width: 400px; background: #191c13; color: #ece8de; padding: 10px 14px; font: 14px/1.4 'Miriam Libre', sans-serif; text-align: center; direction: rtl; opacity: 0; pointer-events: none; }
+#bz-beta-say { position: fixed; z-index: 201; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 8px); margin-inline: auto; max-width: 400px; background: #211611; color: #ece8de; padding: 10px 14px; font: 14px/1.4 'Miriam Libre', sans-serif; text-align: center; direction: rtl; opacity: 0; pointer-events: none; }
 #bz-beta-say.on { opacity: 1; }
 @media print { #bz-beta-say, .beta-back { display: none !important; } }
 </style>
@@ -3635,7 +3635,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .fl-mini.d1{background:linear-gradient(#1040c3,#1040c3) 50% 78%/18px 7px no-repeat,linear-gradient(#a98a66,#a98a66) 50% 42%/18px 10px no-repeat,#fbfaf6}
 #flyer .fl-mini.d2{background:linear-gradient(#a98a66,#a98a66) top/100% 56% no-repeat,linear-gradient(#1040c3,#1040c3) 50% 84%/12px 7px no-repeat,#fbfaf6}
 #flyer .fl-mini.d3{background:linear-gradient(#fbfaf6,#fbfaf6) 50% 40%/18px 8px no-repeat,linear-gradient(#fbfaf6,#fbfaf6) 50% 82%/10px 7px no-repeat,#1040c3}
-#flyer .fl-mini.d4{background:linear-gradient(90deg,transparent 12px,#fbfaf6 12px 14px,transparent 14px) top/100% 18px no-repeat,linear-gradient(#a98a66,#a98a66) top/100% 18px no-repeat,#d3e1bd}
+#flyer .fl-mini.d4{background:linear-gradient(90deg,transparent 12px,#fbfaf6 12px 14px,transparent 14px) top/100% 18px no-repeat,linear-gradient(#a98a66,#a98a66) top/100% 18px no-repeat,#d3dfba}
 #flyer .fl-in{width:100%;min-height:44px;border:0;background:var(--ground);color:var(--ink);font:400 16px var(--body);padding:8px 12px;border-radius:0;-webkit-user-select:text;user-select:text}
 #flyer .fl-in:focus-visible{outline:3px solid var(--stamp);outline-offset:-1px}
 #flyer .fl-tip{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}
@@ -3650,14 +3650,14 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer.fe-kb .fe-panel{height:150px}
 #flyer.fe-kb .fe-tabs,#flyer.fe-kb .fe-selname,#flyer.fe-kb .fe-hint{display:none}
 /* the sign itself: one A4 page of 794 x 1122 units. A5 is the same page, printed smaller */
-#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#191c13;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
+#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#211611;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
 #flyer .fl-page *{box-sizing:border-box}
 #flyer .fl-page img{display:block;pointer-events:none;-webkit-user-drag:none}
 #flyer .fl-page img[data-el]{pointer-events:auto}
 #flyer .fl-page [data-el]:focus{outline:none}
 #flyer .fl-page [data-el]:not(.f-st){position:relative}
 #flyer .fl-page .f-qr{z-index:6}
-#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#191c13;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
+#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#211611;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
 #flyer .f-line.s{font-size:calc(46px * var(--k,1))}
 #flyer .f-nm{width:fit-content;max-width:100%;font-family:var(--display);font-size:calc(var(--fs) * var(--k,1));line-height:.86;font-weight:700;letter-spacing:0;overflow-wrap:anywhere}
 #flyer .f-wh{width:fit-content;max-width:100%;font-size:30px;line-height:1.2}
@@ -3682,7 +3682,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v1 .f-qr{width:calc(290px * var(--kq,1));border:4px solid #1040c3}
 /* 2: one large picture */
 #flyer .v2{display:flex;flex-direction:column}
-#flyer .v2 .f-big{flex:0 1 590px;min-height:300px;background:#d3e1bd}
+#flyer .v2 .f-big{flex:0 1 590px;min-height:300px;background:#d3dfba}
 #flyer .v2 .f-big img.f-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #flyer .v2 .f-big .f-st{position:absolute;top:34px;inset-inline-start:34px;width:92px;aspect-ratio:4/5;object-fit:contain;transform:rotate(-4deg)}
 #flyer .v2 .f-big .f-init{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font:700 420px/1 var(--display);color:rgba(31,34,24,.16)}
@@ -3693,20 +3693,20 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v2 .f-line.p-bot{margin:0 48px 14px}
 #flyer .v2 .f-bot{flex:1 0 auto;display:flex;gap:34px;align-items:center;padding:12px 48px}
 #flyer .v2 .f-qr{width:calc(270px * var(--kq,1))}
-#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#4e4e41}
+#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#50443a}
 /* 3: type only, in the stamp blue */
 #flyer .v3{background:#1040c3;color:#fbfaf6;padding:64px 64px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 #flyer .v3::before{content:"";position:absolute;inset:22px;border:3px dashed rgba(242,241,238,.85);pointer-events:none}
 #flyer .v3>*{flex:none}
 #flyer .v3 .f-lg{width:190px;aspect-ratio:466/302;height:auto;align-self:flex-start;object-fit:contain;filter:brightness(0) invert(1)}
 #flyer .v3 .f-nm{color:#fbfaf6}
-#flyer .v3 .f-wh{color:#d3e1bd;margin-top:18px;font-size:34px}
+#flyer .v3 .f-wh{color:#d3dfba;margin-top:18px;font-size:34px}
 #flyer .v3 .f-bot{display:flex;gap:34px;align-items:center}
 #flyer .v3 .f-qr{width:calc(300px * var(--kq,1))}
 #flyer .v3 .f-sub{color:#dfe3ef}
-#flyer .v3 .f-ft{color:#d3e1bd;margin-top:26px}
+#flyer .v3 .f-ft{color:#d3dfba;margin-top:26px}
 /* 4: a collage */
-#flyer .v4{display:flex;flex-direction:column;background:#d3e1bd}
+#flyer .v4{display:flex;flex-direction:column;background:#d3dfba}
 #flyer .v4 .f-mos{flex:0 1 560px;min-height:280px;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;background:#fbfaf6}
 #flyer .v4 .f-mos img{width:100%;height:100%;object-fit:cover;min-height:0}
 #flyer .v4 .n1{grid-template-columns:1fr}
@@ -3791,15 +3791,15 @@ function flyerPage(m, v) {
   const ln = String(FL.line || '').trim(), line = at => ln && FL.pos === at ? `<div class="f-line p-${at}${Array.from(ln).length > 28 ? ' s' : ''}" ${el('line')}>${esc(ln)}</div>` : '';
   if (v === '2') return `<div class="fl-page v2">${line('top')}<div class="f-big" ${el('photo')}>${face ? `<img class="f-photo" src="${u(face)}" alt="">` : `<div class="f-init">${esc(Array.from(shownName)[0] || '')}</div>`}<img class="f-st" ${el('mark')} src="../logo/mark-slip.svg" alt=""></div>
     <div class="f-card" ${el('card')}>${name(150, false)}${where(false)}</div>${line('mid')}${bot}${line('bot')}<div class="f-ft" ${el('host')}>${host}</div></div>`;
-  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="../logo/logo-primary-ink.svg" alt="בהזמנה">${line('top')}
+  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="../logo/logo-primary-warm.svg" alt="בהזמנה">${line('top')}
     <div>${name(270)}${where()}</div>${line('mid')}
     <div>${bot}<div class="f-ft" ${el('host')}>${host}</div></div>${line('bot')}</div>`;
   if (v === '4') { const imgs = all; return `<div class="fl-page v4">${line('top')}${imgs.length ? `<div class="f-mos n${imgs.length}" ${el('photo')}>${imgs.map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="../logo/logo-wordmark-ink.svg" alt="בהזמנה"></div></div></div>`; }
-  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="../logo/logo-primary-ink.svg" alt="בהזמנה"></div>${line('top')}
+    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="../logo/logo-wordmark-warm.svg" alt="בהזמנה"></div></div></div>`; }
+  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="../logo/logo-primary-warm.svg" alt="בהזמנה"></div>${line('top')}
     <div class="f-hero">${face ? `<div class="f-ph" ${el('photo')}><img src="${u(face)}" alt=""></div>` : ''}<div class="f-tx">${name(face ? 118 : 160)}${where(true, 'margin-top:12px')}</div></div>${line('mid')}
     ${works.length ? `<div class="f-works" ${el('works')}>${works.slice(0, 3).map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#4e4e41">${host}</div></div>`;
+    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#50443a">${host}</div></div>`;
 }
 
 /* ----- geometry, all in page units (794 x 1122) ----- */
@@ -5848,7 +5848,7 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="../logo/logo-primary-ink.svg" width="466" height="302" alt="" draggable="false"></header>
+      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="../logo/logo-primary-warm.svg" width="466" height="302" alt="" draggable="false"></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
@@ -5862,7 +5862,7 @@ const SCREENS = {
         ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button class="btn ghost" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
-        <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-ink.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+        <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
@@ -5871,7 +5871,7 @@ const SCREENS = {
   wait: () => { const reg = JOINED || MYREQ.length || AD.session;
     return `<header class="top g on-dark"><img class="corner-mark" src="../logo/mark-slip.svg" width="22" height="28" alt="בהזמנה"><span class="grow"></span><button type="button" class="link sm" data-act="tab" data-v="mine">החשבון שלי</button></header>
     <section class="hero"><div class="photo"><img${driftAttr()} src="../img/h/${HERO.k}-880.jpg" srcset="../img/h/${HERO.k}-480.jpg 480w, ../img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
-      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="../logo/logo-primary-ink.svg" width="168" height="109" alt="">
+      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="../logo/logo-primary-warm.svg" width="168" height="109" alt="">
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
         <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${JOINED ? '' : '<button class="link" data-act="join">יוצרים? אפשר להצטרף</button>'}${signinOK() ? '<button class="link" data-act="signin">יש חשבון? כניסה</button>' : ''}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
@@ -5880,7 +5880,7 @@ const SCREENS = {
           <div class="tale-row"><div class="what"><b>מחפשים התאמה</b><span>לפי תחום, מקום ועבודות.</span></div></div>
           <div class="tale-row"><div class="what"><b>חוזרים אליכם</b><span>במייל או בטלפון.</span></div></div></div></section>
       ${REAL.list.length || realState() === 'loading' ? `<section aria-labelledby="h-who"><div class="sec-head"><h2 class="sec-title" id="h-who">מי כבר איתנו</h2></div>${makersBlock(REAL.list)}</section>` : ''}
-      <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-ink.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+      <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },
@@ -6717,7 +6717,7 @@ body.dp-open{overflow:hidden}
 .fchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-inline-end:var(--gl)}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:44px;padding:6px 14px;font:inherit;cursor:pointer;background:none;color:#ece9df;border:1px solid #4a4e3c}
-.fchips button[aria-pressed="true"],.fchips .fx{background:#d3e1bd;border-color:#d3e1bd;color:#14150f;font-weight:700}
+.fchips button[aria-pressed="true"],.fchips .fx{background:#d3dfba;border-color:#d3dfba;color:#14150f;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}
 .fsheet h3{font-size:var(--fs-2);margin:0 0 8px}
 .fsheet{gap:14px}

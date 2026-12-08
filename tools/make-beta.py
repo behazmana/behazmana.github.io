@@ -61,7 +61,7 @@ html = sub(r'''(["'])(favicon\.svg|photo-sizes\.js|apple-touch-icon\.png|admin-a
 
 # --- never indexed, and the guard before any other script
 STYLE = '''<style id="bz-beta-style">
-#bz-beta-say { position: fixed; z-index: 201; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 8px); margin-inline: auto; max-width: 400px; background: #191c13; color: #ece8de; padding: 10px 14px; font: 14px/1.4 'Miriam Libre', sans-serif; text-align: center; direction: rtl; opacity: 0; pointer-events: none; }
+#bz-beta-say { position: fixed; z-index: 201; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 8px); margin-inline: auto; max-width: 400px; background: #211611; color: #ece8de; padding: 10px 14px; font: 14px/1.4 'Miriam Libre', sans-serif; text-align: center; direction: rtl; opacity: 0; pointer-events: none; }
 #bz-beta-say.on { opacity: 1; }
 @media print { #bz-beta-say, .beta-back { display: none !important; } }
 </style>'''
@@ -73,7 +73,7 @@ html = html.replace('</head>', STYLE + '\n</head>', 1)
 
 manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
 manifest.update({'id': '/beta/', 'name': 'בהזמנה בטא', 'short_name': 'בטא', 'start_url': './', 'scope': './',
-                 'description': 'מצב תרגול. שום דבר לא נשמר.', 'theme_color': '#191c13'})
+                 'description': 'מצב תרגול. שום דבר לא נשמר.', 'theme_color': '#211611'})
 for icon in manifest['icons']:
     icon['src'] = '../' + icon['src']
 

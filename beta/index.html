@@ -198,8 +198,6 @@
       req = new RealRequest(req, { headers: h });
     }
     var res = await realFetch(req);
-    /* until add-interest.sql is run this table is missing: practise as if it were there and empty */
-    if (url.origin === SUPA && url.pathname === '/rest/v1/interest' && res.status === 404) return json([]);
     if (url.origin === SUPA && url.pathname === '/rest/v1/public_makers' && res.ok) res.clone().json().then(function (a) { (Array.isArray(a) ? a : [a]).forEach(function (k) { if (k && k.id) MAKERS[k.id] = k; }); }).catch(function () { });
     return res;
   };
@@ -489,46 +487,61 @@ mark { background: var(--stamp); color: var(--paper); padding-inline: 2px; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
-/* three scenes on top of each other in one fixed box: only transform and opacity move, so nothing is cut or jumps */
+/* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
 .how .hw-win { position: relative; height: var(--hw); overflow: hidden; background: var(--ground); cursor: pointer; }
 .how .hw-p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .how .hw-ic svg, .how .hw-chk svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .how i { display: block; height: 5px; background: var(--ink); opacity: .75; }
 .how .hw-cap { display: none; }
+.hw-title { display: grid; justify-items: center; margin-top: 10px; font-family: inherit; font-weight: 700; font-size: var(--fs-3); line-height: 1.25; text-align: center; }
+.hw-title span { grid-area: 1 / 1; }
+.hw-steps { display: grid; grid-template-columns: repeat(4, 22px); justify-content: center; gap: 6px; margin-top: 8px; }
+.how .hw-steps b { display: block; height: 4px; background: var(--tone); overflow: hidden; }
+.how .hw-steps i { height: 4px; background: var(--stamp); opacity: 1; transform-origin: 100% 50%; }
 .hw-slip { display: flex; flex-direction: column; gap: 12px; width: min(200px, 100% - 32px); background: var(--paper); border-top: 10px solid var(--stamp); padding: 14px 16px 18px; }
 .hw-slip .hw-line { transform-origin: 100% 50%; }
 .hw-slip .hw-line:nth-of-type(2) { width: 80%; } .hw-slip .hw-line:nth-of-type(3) { width: 55%; }
 .hw-pick { display: flex; justify-content: center; gap: 8px; margin-bottom: 3px; }
-.hw-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; background: var(--tone); color: var(--ink); }
-.hw-ic svg { width: 23px; height: 23px; }
-.hw-ic.on { background: var(--stamp); color: var(--paper); }
+.hw-ic { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; background: var(--tone); color: var(--ink); }
+.hw-ic svg { position: relative; width: 23px; height: 23px; }
+.hw-ic .hw-fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--stamp); color: var(--paper); }
 .hw-tiles { display: grid; grid-template-columns: repeat(3, 66px); grid-auto-rows: 66px; gap: 10px; }
 .hw-tile { position: relative; display: grid; place-items: center; background: var(--paper); }
 .hw-tile .hw-ic { width: 38px; height: 38px; background: transparent; } .hw-tile .hw-ic svg { width: 32px; height: 32px; }
 .hw-ring { position: absolute; inset: 0; border: 3px solid var(--stamp); }
 .hw-chk { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 19px; height: 19px; background: var(--stamp); color: var(--paper); }
 .how .hw-chk svg { width: 13px; height: 13px; stroke-width: 3.4; }
-.hw-chat { direction: ltr; display: flex; flex-direction: column; gap: 12px; width: min(232px, 100% - 32px); }
-.hw-msg { display: flex; align-items: flex-end; gap: 12px; align-self: flex-start; transform-origin: 0 100%; }
-.hw-msg.me { align-self: flex-end; transform-origin: 100% 100%; margin-right: 9px; }
-.hw-bub { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 128px; background: var(--paper); padding: 11px 12px; }
+.hw-chat { direction: ltr; display: flex; flex-direction: column; gap: 12px; width: min(216px, 100% - 32px); }
+.hw-msg { position: relative; align-self: flex-start; margin-left: 9px; transform-origin: 0 100%; }
+.hw-msg.me { align-self: flex-end; margin: 0 9px 0 0; transform-origin: 100% 100%; }
+.hw-bub { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 146px; background: var(--paper); padding: 11px 13px; }
 .hw-bub i { width: 100%; } .hw-bub i + i { width: 60%; }
-.hw-bub.short { width: 92px; }
+.hw-bub.short { width: 108px; }
 .hw-bub::after { content: ''; position: absolute; bottom: 0; right: 100%; width: 9px; height: 10px; background: var(--paper); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .hw-msg.me .hw-bub { background: var(--stamp); } .how .hw-msg.me .hw-bub i { background: var(--paper); opacity: .9; }
 .hw-msg.me .hw-bub::after { right: auto; left: 100%; background: var(--stamp); clip-path: polygon(0 0, 100% 100%, 0 100%); }
-.how .flow-caps { margin-top: 10px; }
+.hw-dots { position: absolute; left: 13px; bottom: 15px; display: flex; gap: 5px; opacity: 0; }
+.how .hw-dots i { width: 7px; height: 7px; opacity: .55; }
+.hw-gift { display: block; width: min(220px, 100% - 24px); height: auto; overflow: visible; }
+.hw-gift .g-in { fill: var(--ink); opacity: .82; }
+.hw-gift .g-box { fill: var(--tone); }
+.hw-gift .g-band { fill: var(--stamp); }
+.hw-gift .g-mug { fill: var(--paper); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.hw-gift .g-handle, .hw-gift .g-steam, .hw-gift .g-spark { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.hw-gift .g-spark { stroke: var(--stamp); }
 /* the starting picture while the motion loads, so nothing changes size or flashes when it starts */
-.how:not(.still) .hw-2, .how:not(.still) .hw-3 { opacity: 0; }
+.how:not(.still) .hw-2, .how:not(.still) .hw-3, .how:not(.still) .hw-4 { opacity: 0; }
 .how:not(.still) .hw-line { transform: scaleX(0); }
 .how:not(.still) .hw-ring, .how:not(.still) .hw-chk, .how:not(.still) .hw-msg { opacity: 0; }
-.how:not(.still) .flow-caps .f-c2, .how:not(.still) .flow-caps .f-c3 { opacity: .4; }
-/* reduced motion, or the motion library did not load: the three scenes one under the other, each with its name */
+.how:not(.still) .hw-title span + span { opacity: 0; }
+.how:not(.still) .hw-steps i { transform: scaleX(0); }
+/* reduced motion, or the motion library did not load: the four scenes one under the other, each with its name */
 .how.still .hw-win { height: auto; overflow: visible; background: none; cursor: auto; display: flex; flex-direction: column; gap: 6px; }
-.how.still .hw-p { position: static; height: 190px; background: var(--ground); gap: 10px; }
-.how.still .hw-cap { display: block; font-size: var(--fs-1); }
-.how.still .flow-caps { display: none; }
-.how.still .hw-chat { gap: 6px; } .how.still .hw-bub { padding-block: 8px; }
+.how.still .hw-p { position: static; height: 196px; background: var(--ground); gap: 8px; }
+.how.still .hw-cap { display: block; font-size: var(--fs-2); }
+.how.still .hw-title, .how.still .hw-steps, .how.still .g-lid { display: none; }
+.how.still .hw-chat { gap: 8px; } .how.still .hw-bub { padding-block: 8px; }
+.how.still .hw-gift { width: 168px; }
 .how-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
 .how-cta .btn { align-self: stretch; }
 .hworks { background: #14150f; color: #fbfaf6; padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
@@ -780,40 +793,32 @@ body.sheet-open { overflow: hidden; }
 .toast.show { opacity: 1; }
 .beta-back { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
 
-/* the "not open yet" note: a soft red speech bubble above the tab bar; closed, it is a thin strip at the top of the page */
-.pl { --pl-red: rgba(154, 56, 46, .9); --pl-ink: #fff8f4; position: fixed; z-index: 18; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; display: flex; justify-content: flex-start; }
+/* the "not open yet" note: a small soft red bubble at the top of the page; closed, it is a thin strip there */
+.pl { --pl-red: rgba(154, 56, 46, .92); --pl-ink: #fff8f4; position: fixed; z-index: 24; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; display: flex; justify-content: center; }
 .pl[hidden] { display: none; }
-.no-nav .pl, .kb-open .pl { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-.has-askbar .pl { bottom: calc(var(--nav-h) + 68px + env(safe-area-inset-bottom, 0px)); }
-.no-nav.has-askbar .pl { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+body:has(> .beta-back) .pl:not(.strip) { top: calc(env(safe-area-inset-top, 0px) + 52px); }
 body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: none; }
 body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
 .pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pl-card { position: relative; width: min(340px, 100%); max-height: calc(100dvh - var(--nav-h) - 110px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 14px 16px 16px; box-shadow: 0 10px 28px rgba(25, 28, 19, .24); display: grid; gap: 10px; }
-.pl-tail { position: absolute; inset-inline-start: 26px; bottom: -8px; width: 16px; height: 8px; background: var(--pl-red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.pl-wrap { position: relative; width: min(340px, 100%); }
+.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(25, 28, 19, .24); display: grid; gap: 8px; text-align: center; }
+.pl-wrap { position: relative; width: min(300px, 100%); }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
 .pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .top, body.pl-striped #pvbar { top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.pl-striped .mast { padding-top: 14px; }
-.pl-head { display: flex; align-items: flex-start; gap: 8px; }
-.pl h2 { margin: 0; flex: 1; font-size: 1.2rem; line-height: 1.25; }
-.pl p { margin: 0; font-size: var(--fs-2); line-height: 1.45; }
-.pl-x { flex: none; width: 44px; height: 44px; margin: -8px; margin-inline-start: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
+.pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
+.pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
+.pl-x { grid-column: 3; grid-row: 1; width: 44px; height: 44px; margin: -10px -10px -10px -6px; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pl form { display: flex; gap: 6px; }
-.pl input { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 6px 10px; background: var(--ground); color: var(--ink); font: inherit; }
-.pl .btn { min-height: 44px; width: auto; padding: 6px 14px; background: var(--paper); color: var(--ink); }
-.pl .btn.pl-join { width: 100%; background: var(--olive); color: var(--ink); }
-.pl-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-1); }
+.pl .btn.pl-join { width: 100%; min-height: 44px; padding: 6px 14px; background: var(--olive); color: var(--ink); }
+.pl-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-1); }
 .pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
-.pl .pl-err { color: #fff3d6; font-weight: 700; font-size: var(--fs-1); }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
-.pl input:focus-visible { outline-color: var(--stamp); outline-offset: 0; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
-@media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .35s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } }
+@media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
 @media (forced-colors: active) { .pl-card, .pl-strip { border: 2px solid CanvasText; clip-path: none; } }
 @media print { .pl { display: none !important; } }
 
@@ -4625,14 +4630,6 @@ async function approvedRows() {
 /* the beta is a copy of the site in the beta/ folder. "#home" keeps the owner's home-screen app from jumping straight to its admin screen */
 const IS_BETA = /\/beta\//.test(location.pathname);
 if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא: שום דבר לא נשמר ולא נשלח. חזרה לניהול'; document.body.prepend(a); }
-/* emails left in the "not open yet" note. No table yet: no card */
-async function loadInterest() {
-  const r = await dbq(s => s.from('interest').select('email,created_at').order('created_at', { ascending: false }).range(0, 999));
-  AD.interest = r.error ? null : r.data || []; redrawAdmin();
-}
-const interestCard = () => { const l = AD.interest; if (!l) return '';
-  return `<section class="panel" aria-labelledby="a-int"><h2 class="sec-title" id="a-int">מחכים לפתיחה</h2><p class="small muted">${l.length ? plural(l.length, 'מייל אחד', 'מיילים', '') + ' להודעה ביום הפתיחה.' : 'עוד לא השאירו מייל.'}</p>
-    ${l.length ? `<details class="br-fold"><summary><span>הרשימה</span><b>${l.length}</b></summary><ul>${l.map(x => `<li dir="ltr" class="small">${esc(x.email)}</li>`).join('')}</ul></details><button type="button" class="btn ghost" data-act="intcopy">העתקת כל המיילים</button>` : ''}</section>`; };
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -4659,7 +4656,7 @@ async function adminLoad(which) {
       if (AD.ro) await loadRoutes();
       await loadAdminReviews();
       loadStorage();
-      loadInterest();
+
     }
   } catch (e) { console.warn(e); AD.err = 'הנתונים לא נטענו. לחצו על ״רענון״, ואם זה חוזר, פנו למי שבנה את האתר.'; }
   AD.loading = false; redrawAdmin();
@@ -5045,7 +5042,6 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
-  ${CONFIG.PRELAUNCH ? '<div class="field"><span class="lbl">מייל לעדכון על הפתיחה</span><p>אם השארתם מייל בהודעה שלפני הפתיחה, הוא נשמר אצלנו ומשמש רק כדי לספר לכם כשהאתר נפתח. כדי למחוק אותו, כתבו לנו.</p></div>' : ''}
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -5703,17 +5699,33 @@ const HOW = [
    Drawn in its final state, so it says everything without motion; motionFor() plays a short GSAP timeline once if GSAP can be loaded. */
 /* "how it works": a small screen that scrolls from step to step. Without script (or with reduced motion) the three steps stand side by side. ?anim=a keeps the earlier drawing */
 const flowCaps = () => '<div class="flow-caps" aria-hidden="true"><span class="f-c1">כותבים בקשה</span><span class="f-c2">בוחרים יוצרים</span><span class="f-c3">מדברים ישירות</span></div>';
+const HOW_STEPS = ['כותבים בקשה', 'בוחרים יוצרים', 'מדברים ישירות', 'מתחדשים בהזמנה'];
+/* the finished piece: a wrapped box opens and a handmade mug comes up out of it */
+const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false">
+  <rect class="g-in" x="58" y="92" width="104" height="14"/>
+  <g class="g-cup">
+    <path class="g-steam" d="M98 38c-7-7 7-12 0-20"/><path class="g-steam" d="M118 38c-7-7 7-12 0-20"/>
+    <path class="g-handle" d="M134 60h6a13 13 0 0 1 0 26h-8"/>
+    <path class="g-mug" d="M84 48h50v36a16 16 0 0 1-16 16h-18a16 16 0 0 1-16-16z"/>
+    <path class="g-band" d="M86 62h46v9h-46z"/>
+  </g>
+  <rect class="g-box" x="58" y="102" width="104" height="58"/><rect class="g-band" x="101" y="102" width="18" height="58"/>
+  <g class="g-lid"><rect class="g-box" x="50" y="86" width="120" height="20"/><rect class="g-band" x="101" y="86" width="18" height="20"/><path class="g-band" d="M110 86L86 70v16zM110 86l24-16v16z"/></g>
+  <g class="g-sparks"><path class="g-spark" d="M60 50L46 42"/><path class="g-spark" d="M56 74H40"/><path class="g-spark" d="M164 42l14-9"/><path class="g-spark" d="M170 66h15"/></g>
+</svg>`;
 function howHTML() {
-  const ic = (k, on) => `<span class="hw-ic${on ? ' on' : ''}">${svg(UI['c_' + k])}</span>`;
+  const ic = (k, on) => `<span class="hw-ic${on ? ' on' : ''}">${svg(UI['c_' + k])}${on ? `<span class="hw-fill">${svg(UI['c_' + k])}</span>` : ''}</span>`;
   const tile = (k, on) => `<span class="hw-tile${on ? ' on' : ''}">${ic(k)}${on ? `<span class="hw-ring"></span><span class="hw-chk">${svg(UI.tick)}</span>` : ''}</span>`;
-  const msg = (who, short) => `<span class="hw-msg ${who}">${who === 'them' ? ic('jewelry') : ''}<span class="hw-bub${short ? ' short' : ''}"><i></i><i></i></span></span>`;
-  const cap = t => `<b class="hw-cap">${t}</b>`;
+  const msg = (who, short, dots) => `<span class="hw-msg ${who}"><span class="hw-bub${short ? ' short' : ''}"><i></i><i></i></span>${dots ? '<span class="hw-dots"><i></i><i></i><i></i></span>' : ''}</span>`;
+  const cap = n => `<b class="hw-cap">${HOW_STEPS[n]}</b>`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return `<div class="how${still ? ' still' : ''}" role="img" aria-label="כותבים בקשה, בוחרים יוצרים, ומדברים איתם ישירות"><div class="hw-win" aria-hidden="true">
-      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('ceramic')}${ic('jewelry', 1)}${ic('wood')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap('כותבים בקשה')}</div>
-      <div class="hw-p hw-2"><span class="hw-tiles">${tile('ceramic')}${tile('jewelry', 1)}${tile('wood')}${tile('jewelry', 1)}${tile('leather')}${tile('metal')}</span>${cap('בוחרים יוצרים')}</div>
-      <div class="hw-p hw-3"><span class="hw-chat">${msg('them')}${msg('me', 1)}${msg('them', 1)}</span>${cap('מדברים ישירות')}</div>
-    </div>${flowCaps()}</div>`;
+  return `<div class="how${still ? ' still' : ''}" role="img" aria-label="${HOW_STEPS.join(', ')}"><div class="hw-win" aria-hidden="true">
+      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('wood')}${ic('ceramic', 1)}${ic('textile')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap(0)}</div>
+      <div class="hw-p hw-2"><span class="hw-tiles">${tile('wood')}${tile('ceramic', 1)}${tile('leather')}${tile('jewelry')}${tile('textile')}${tile('glass', 1)}</span>${cap(1)}</div>
+      <div class="hw-p hw-3"><span class="hw-chat">${msg('them')}${msg('me', 1)}${msg('them', 1, 1)}</span>${cap(2)}</div>
+      <div class="hw-p hw-4">${GIFT_SVG}${cap(3)}</div>
+    </div><div class="hw-title" aria-hidden="true">${HOW_STEPS.map(t => `<span>${t}</span>`).join('')}</div>
+    <div class="hw-steps" aria-hidden="true">${HOW_STEPS.map(() => '<b><i></i></b>').join('')}</div></div>`;
 }
 /* the hand-over to the creations: real works on the feed's dark ground */
 let HW = null;
@@ -7438,7 +7450,6 @@ function adminBody() {
   return `<div class="adm-bar"><p class="muted">${plural(AD.makers.length, 'יוצר אחד ממתין', 'יוצרים ממתינים', 'אין יוצרים ממתינים')}${AD.moreM ? ' ויש עוד' : ''} · ${plural(AD.requests.length, 'בקשה פתוחה אחת', 'בקשות פתוחות', 'אין בקשות פתוחות')}${AD.moreR ? ' ויש עוד' : ''}${AD.lst === 'ok' && AD.lpend.length ? ` · ${plural(AD.lpend.length, 'יצירה אחת ממתינה', 'יצירות ממתינות')}` : ''}</p><span class="row"><button class="chip" data-act="radrefresh">רענון</button><button class="chip" data-act="radlogout">יציאה</button></span></div>
       ${AD.err ? `<p class="form-err" role="alert">${esc(AD.err)}</p>` : ''}
       ${briefHTML()}
-      ${interestCard()}
       ${window.BZPush ? BZPush.card(SB, CONFIG.SUPABASE_URL) : ''}
       ${storageLine()}
       ${(REAL.test || []).map(m => `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(m.id)}">פרופיל הבדיקה שלכם (רק אתם רואים)</button>`).join('')}
@@ -7672,28 +7683,19 @@ function screenHooks(c) {
   if (c.s === 'editprofile') epRestore();
   if (ME_SCREENS.includes(c.s)) { probeMe(); if (AD.session && AU.st === 'none') loadMe(); }
 }
-/* ---------- before the opening: the floating note. It asks the database for the email list only when it is on screen ---------- */
-const PL_KEY = 'behazmana.prelaunch';
-const PRE = { open: lsGet(PL_KEY, v => v && typeof v === 'object', {}).closed !== true, left: lsGet(PL_KEY, v => v && typeof v === 'object', {}).left === true, db: '', busy: false, err: '', sig: '', done: false };
+/* ---------- before the opening: the floating note. It opens on every new visit; closing it is remembered only until the visit ends ---------- */
+const PL_KEY = 'behazmana.prelaunch.visit';
+const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed'; } catch (e) { return true; } })(), sig: '' };
 const PL_OFF = ['radmin'];   /* the owner's screen. The printable page and open sheets are handled in the styles */
-const plSave = () => lsSet(PL_KEY, { closed: !PRE.open, left: PRE.left });
-/* it opens by itself on whatever page a visitor lands on, until they close it; after that only the strip */
+const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sessionStorage.setItem(PL_KEY, 'closed'); } catch (e) { /* private mode: it just opens again */ } };
 const plOpen = () => PRE.open;
-async function plProbe() {
-  if (PRE.db || !CFG_ON || !SB) return;
-  PRE.db = 'wait';
-  const r = await dbq(s => s.from('interest').select('id').limit(1));   /* until add-interest.sql is run this fails, and the email field stays hidden */
-  PRE.db = r.error ? 'off' : 'on'; plDraw();
-}
 function plHTML() {
   const pages = [[CONFIG.SOCIAL.instagram, 'אינסטגרם', 'באינסטגרם', UI.s_ig], [CONFIG.SOCIAL.facebook, 'פייסבוק', 'בפייסבוק', UI.s_fb]].filter(x => /^https:\/\//.test(x[0] || ''));
   const nets = pages.map(([url, name, at, icon]) => `<a href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? name : 'לעקוב אחרינו ' + at}</span></a>`).join('');
-  const mail = PRE.done ? '<p role="status">רשמנו. נכתוב לכם כשנפתח.</p>' : PRE.db === 'on' && !PRE.left
-    ? `<p><label for="pl-mail">השאירו מייל ונספר לכם כשנפתח.</label></p><form novalidate><input id="pl-mail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" placeholder="name@mail.com" ${PRE.err ? 'aria-invalid="true" aria-describedby="pl-err"' : ''}><button type="submit" class="btn" ${PRE.busy ? 'disabled' : ''}>לעדכן אותי</button></form>${PRE.err ? `<p class="pl-err" id="pl-err" role="alert">${esc(PRE.err)}</p>` : ''}` : '';
   return plOpen() ? `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שאתם כאן</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
-    <p>האתר עוד לא נפתח רשמית, ולא הכול עובד עד הסוף. בינתיים מוזמנים להסתכל, ולהישאר איתנו בקשר.</p>${mail}
+    <p>האתר עוד לא נפתח רשמית. נשמח להישאר בקשר.</p>
     ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join" data-act="join">יוצרים? בואו להירשם</button>'}
-    ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div><span class="pl-tail" aria-hidden="true"></span></div>`
+    ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div></div>`
     : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
 }
 function plDraw() {
@@ -7702,31 +7704,14 @@ function plDraw() {
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
   el.hidden = !show; el.classList.toggle('strip', show && !plOpen()); document.body.classList.toggle('pl-striped', show && !plOpen());
   if (!show) return;
-  if (plOpen()) plProbe();
-  const html = plHTML(); if (html === PRE.sig) return;   /* a redraw of the page never wipes what is being typed */
-  const i = el.querySelector('#pl-mail'), typed = i ? i.value : '', had = i && document.activeElement === i;
+  const html = plHTML(); if (html === PRE.sig) return;
   el.innerHTML = PRE.sig = html;
-  const n = el.querySelector('#pl-mail'); if (n) { n.value = typed; if (had) n.focus({ preventScroll: true }); }
 }
 function preToggle(open) { PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
 document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (b) preToggle(b.dataset.pl === 'open'); });
 document.getElementById('prelaunch').addEventListener('keydown', e => { if (e.key === 'Escape' && PRE.open) preToggle(false); });
 /* someone who started filling in the page is not met by the card again on that screen: leaving a field must not bring it back under the finger */
 document.getElementById('view').addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) document.body.classList.add('pl-typed'); });
-document.getElementById('prelaunch').addEventListener('submit', async e => {
-  e.preventDefault(); e.stopPropagation();
-  if (PRE.busy) return;
-  const email = e.target.querySelector('input').value.trim().toLowerCase();
-  PRE.err = !email ? 'כתבו את המייל שלכם.' : !contactEmail(email) ? 'המייל לא נראה נכון. בדקו שוב.' : '';
-  if (PRE.err) { plDraw(); return; }
-  PRE.busy = true; plDraw();
-  const r = await dbq(s => s.from('interest').insert({ email }));
-  PRE.busy = false;
-  if (r.error && errCode(r.error) !== '23505') PRE.err = 'לא נשמר. נסו שוב בעוד כמה דקות.';   /* 23505: this email is already on the list */
-  else { PRE.left = true; PRE.done = true; plSave(); }
-  plDraw();
-});
-
 function paint(scroll, top) {
   if (WAITING() && !WAIT_OK.includes(cur().s)) { S.stack = [{ s: 'wait' }]; BH = 0; replaceH(); }
   const c = cur(), view = document.getElementById('view');
@@ -7799,7 +7784,6 @@ const ACT = {
   reach: v => { const m = makerById(v); if (!m) return;
     const row = (href, label, icon, out) => `<a class="btn ghost block" href="${esc(href)}" ${out ? OUT : ''}>${svg(icon)}<span>${label}</span></a>`;
     openSheet(`<div class="sheet-body"><h2 class="sec-title">צור קשר עם ${esc(firstName(m))}</h2><div class="reach">${m.contact ? row(waHref(m), 'וואטסאפ', UI.wa, true) + row(m.contact.tel, 'שיחת טלפון', UI.phone) : ''}${m.email ? row(mailHref(m), 'מייל', UI.mail) : ''}</div></div>`, 'צור קשר'); },
-  intcopy: () => { const t = (AD.interest || []).map(x => x.email).join(', '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('המיילים הועתקו'), () => toast('לא הצלחנו להעתיק')); },
   wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); if (m) openViewer(m, +(t && t.dataset.k) || 0, wsList(m.wsPhotos)); },
   pzoom: (v, t) => { const m = makerById(v), el = t || document.activeElement; if (m) openViewer(m, +(el && el.dataset.k) || 0); },
   vstep: v => viewerStep(+v),
@@ -8151,30 +8135,65 @@ function playFlow(root) {
 function playHow(root) {
   const q = s => root.querySelectorAll(s), one = s => root.querySelector(s), g = window.gsap;
   root.classList.add('live');
-  const tl = g.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' } });
-  const scene = [1, 2, 3].map(n => one('.hw-' + n)), cap = [1, 2, 3].map(n => one('.f-c' + n));
-  const lines = q('.hw-line'), pick = q('.hw-pick .on'), msgs = q('.hw-msg'), tiles = q('.hw-tile.on');
-  g.set(scene.slice(1), { opacity: 0, y: 16 }); g.set(scene[0], { opacity: 1, y: 0 });
-  g.set(cap.slice(1), { opacity: .4 }); g.set(cap[0], { opacity: 1 });
-  /* one scene leaves upwards while the next arrives from below, the two overlap */
-  const turn = (from, to, at) => tl.to(scene[from], { opacity: 0, y: -16, duration: .7 }, at)
-    .fromTo(scene[to], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .8, immediateRender: false }, at + .2)
-    .to(cap[from], { opacity: .4, duration: .6 }, at + .1).to(cap[to], { opacity: 1, duration: .6 }, at + .1);
-  tl.fromTo(pick, { scale: .82 }, { scale: 1, duration: .6, ease: 'power2.out' }, .2)
-    .fromTo(lines, { scaleX: 0 }, { scaleX: 1, duration: .7, stagger: .28 }, .5);
-  turn(0, 1, 2.6);
-  tiles.forEach((t, i) => {
-    const at = 3.6 + i * .6;
-    tl.fromTo(t.querySelector('.hw-ring'), { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: .5, ease: 'power2.out' }, at)
-      .fromTo(t.querySelector('.hw-chk'), { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'power2.out' }, at + .1);
+  const tl = g.timeline({ paused: true, repeat: -1, defaults: { ease: 'power2.out', duration: .5 } });
+  const scene = [1, 2, 3, 4].map(n => one('.hw-' + n)), title = q('.hw-title span'), bar = q('.hw-steps i');
+  const lines = q('.hw-line'), fill = one('.hw-pick .hw-fill'), picks = q('.hw-pick .hw-ic'), tiles = q('.hw-tile'), chosen = q('.hw-tile.on');
+  const msgs = q('.hw-msg'), dots = one('.hw-dots'), last = msgs[2].querySelector('.hw-bub');
+  const cup = one('.g-cup'), lid = one('.g-lid'), steam = q('.g-steam'), sparks = one('.g-sparks'), ground = q('.hw-ring, .hw-chk');
+  const START = [0, 3, 6.4, 10.4], END = 15.4;   /* the fourth scene stays long before the round starts again */
+  g.set(scene, { opacity: i => i ? 0 : 1, y: i => i ? 18 : 0, scale: i => i ? .97 : 1 });
+  g.set(title, { opacity: i => i ? 0 : 1, y: i => i ? 10 : 0 });
+  g.set(bar, { scaleX: 0 });
+  g.set(sparks, { opacity: 0, scale: .6, svgOrigin: '112 66' });
+  /* one scene leaves upwards while the next arrives from below; the caption changes with it */
+  const turn = (from, to, at) => tl
+    .to(scene[from], { opacity: 0, y: -18, scale: .97, duration: .55, ease: 'power2.in' }, at)
+    .fromTo(scene[to], { opacity: 0, y: 18, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'power3.out', immediateRender: false }, at + .3)
+    .to(title[from], { opacity: 0, y: -10, duration: .35, ease: 'power2.in' }, at)
+    .fromTo(title[to], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, at + .35);
+  [3, 3.4, 4, END - START[3]].forEach((d, i) => tl.fromTo(bar[i], { scaleX: 0 }, { scaleX: 1, duration: d - .1, ease: 'none', immediateRender: false }, START[i]));
+
+  /* 1. the request is written */
+  tl.fromTo(picks, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: .09, duration: .4 }, .05)
+    .fromTo(fill, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, .6)
+    .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .3, duration: .6, ease: 'power2.inOut' }, .9);
+  /* 2. the makers arrive and two are chosen */
+  turn(0, 1, START[1]);
+  tl.fromTo(tiles, { opacity: 0, scale: .75 }, { opacity: 1, scale: 1, stagger: .07, duration: .45, ease: 'back.out(1.6)' }, START[1] + .4);
+  chosen.forEach((t, i) => {
+    const at = START[1] + 1.4 + i * .55;
+    tl.to(t, { scale: .93, duration: .14, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at)
+      .fromTo(t.querySelector('.hw-ring'), { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1, duration: .45 }, at + .1)
+      .fromTo(t.querySelector('.hw-chk'), { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2.4)' }, at + .18);
   });
-  turn(1, 2, 5.7);
-  msgs.forEach((m, i) => tl.fromTo(m, { opacity: 0, scale: .85, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'power2.out' }, 6.5 + i * .85));
+  /* 3. the talk: a message, an answer, the dots of someone writing, one more */
+  turn(1, 2, START[2]);
+  const say = (m, at) => tl.fromTo(m, { opacity: 0, scale: .6, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(1.7)' }, at);
+  say(msgs[0], START[2] + .6); say(msgs[1], START[2] + 1.4);
+  tl.set(msgs[2], { opacity: 1 }, START[2] + 2.1).set(last, { opacity: 0 }, START[2] + 2.1)
+    .fromTo(dots, { opacity: 0 }, { opacity: 1, duration: .2 }, START[2] + 2.1)
+    .fromTo(dots.children, { y: 0 }, { y: -5, duration: .22, stagger: { each: .12, repeat: 1, yoyo: true }, ease: 'sine.inOut' }, START[2] + 2.15)
+    .to(dots, { opacity: 0, duration: .15 }, START[2] + 2.85)
+    .fromTo(last, { opacity: 0, scale: .6, transformOrigin: '0% 100%' }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)' }, START[2] + 2.9);
+  /* 4. the box shakes a little, the lid comes off and the mug rises */
+  tl.set(cup, { y: 58, opacity: 0 }, START[3] - .1).set(lid, { opacity: 1, y: 0, x: 0, rotation: 0 }, START[3] - .1);
+  turn(2, 3, START[3]);
+  tl.to(lid, { rotation: -4, svgOrigin: '110 106', duration: .09, yoyo: true, repeat: 3, ease: 'sine.inOut' }, START[3] + .85)
+    .to(lid, { y: -56, x: -26, rotation: -18, opacity: 0, svgOrigin: '110 96', duration: .7, ease: 'power2.in' }, START[3] + 1.3)
+    .set(cup, { opacity: 1 }, START[3] + 1.45)
+    .to(cup, { y: 0, duration: .9, ease: 'back.out(1.4)' }, START[3] + 1.5)
+    .fromTo(sparks, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, START[3] + 2.1)
+    .fromTo(steam, { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: .15, duration: .7 }, START[3] + 2.2)
+    .to(steam, { y: -5, duration: .9, yoyo: true, repeat: 1, stagger: .15, ease: 'sine.inOut' }, START[3] + 2.9);
   /* back to the first scene, already empty, so the next round starts exactly where this one ends */
-  tl.set(lines, { scaleX: 0 }, 10.1).set(pick, { scale: .82 }, 10.1);
-  turn(2, 0, 10.2);
-  tl.set(msgs, { opacity: 0 }, 11.2).set(q('.hw-ring, .hw-chk'), { opacity: 0 }, 11.2);
-  tl.addLabel('s2', 2.6).addLabel('s3', 5.7).addLabel('end', 10.15);
+  tl.set([fill, ...picks], { opacity: 0 }, END - .2).set(lines, { scaleX: 0 }, END - .2).set(ground, { opacity: 0 }, END - .2).set(msgs, { opacity: 0 }, END - .2)
+    .to(bar, { opacity: 0, duration: .3 }, END)
+    .fromTo(scene[3], { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: .55, ease: 'power2.in', immediateRender: false }, END)
+    .to(title[3], { opacity: 0, y: -10, duration: .35, ease: 'power2.in' }, END)
+    .fromTo(scene[0], { opacity: 0, y: 18, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .6, immediateRender: false }, END + .3)
+    .fromTo(title[0], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, END + .3)
+    .set(sparks, { opacity: 0 }, END + .8).set(bar, { scaleX: 0, opacity: 1 }, END + .85);
+  tl.addLabel('p1', START[1] - .05).addLabel('p2', START[2] - .05).addLabel('p3', START[3] - .15).addLabel('p4', END - .25);
   return tl;
 }
 /* data that arrives redraws the page: a playing animation carries on from where it was. A tap holds it still, another tap goes on */

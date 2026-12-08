@@ -193,8 +193,6 @@
       req = new RealRequest(req, { headers: h });
     }
     var res = await realFetch(req);
-    /* until add-interest.sql is run this table is missing: practise as if it were there and empty */
-    if (url.origin === SUPA && url.pathname === '/rest/v1/interest' && res.status === 404) return json([]);
     if (url.origin === SUPA && url.pathname === '/rest/v1/public_makers' && res.ok) res.clone().json().then(function (a) { (Array.isArray(a) ? a : [a]).forEach(function (k) { if (k && k.id) MAKERS[k.id] = k; }); }).catch(function () { });
     return res;
   };

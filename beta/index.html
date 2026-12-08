@@ -387,17 +387,17 @@ body.pv-admin .app { padding-bottom: 40px; }
 .stack { display: flex; flex-direction: column; gap: 56px; padding-block: 28px 8px; }
 .stack.tight { gap: 22px; }
 /* the works feed and the liked photos: a dark gallery wall */
-body.gallery::before, body.gallery .app, body.gallery .top { background: #14150f; }
+body.gallery::before, body.gallery .app, body.gallery .top { background: #32190f; }
 body.gallery .app { color: #fbfaf6; }
-body.gallery #view :is(.muted, .empty) { color: #b4b7a6; }
+body.gallery #view :is(.muted, .empty) { color: #d9c3b2; }
 body.gallery #view :is(.note, .s-empty) { color: var(--ink); }
 body.gallery #view :is(.note, .s-empty) .muted { color: var(--muted); }
-body.gallery #view :is(.round, .chip, .filters button) { background: #2c2f23; color: #fbfaf6; }
+body.gallery #view :is(.round, .chip, .filters button) { background: #4a2a1d; color: #fbfaf6; }
 body.gallery #view .filters button[aria-pressed="true"] { background: #fbfaf6; color: #14150f; }
 .likeref { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; background: var(--paper); padding: 8px; }
 .likeref .art { width: 84px; aspect-ratio: 4 / 5; }
 .likeref p { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #23251b; color: #fbfaf6; }
+body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #43241a; color: #fbfaf6; }
 body.gallery .lhint .link { color: #d3dfba; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sec-title { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
@@ -772,6 +772,20 @@ body.sheet-open { overflow: hidden; }
 .askbar .btn { flex: 1.4; width: auto; min-height: 44px; padding: 6px 18px; }
 .askbar .btn.ghost { flex: 1; }
 .picklist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.pickhead { width: 100%; padding: 0; }
+.pickfold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+.pickfold #p-picked { flex: 1; font-weight: 400; }
+.pickfold i { width: 9px; height: 9px; flex: none; margin-inline: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(225deg); }
+.pickfold[aria-expanded="false"] i { transform: rotate(45deg); }
+.pickbody { display: grid; gap: 8px; min-width: 0; }
+.pickbody[hidden], .pickm[hidden], .pickothers[hidden] { display: none; }
+.pickbox { max-height: min(340px, 46vh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--ground); }
+.pickbox .picklist { margin: 0; }
+.pickothers > p { margin: 12px 0 6px; }
+.pickno { padding: 10px 4px; }
+.pickm.no { opacity: .55; }
+.pickm.no label { cursor: default; }
+.pickwhy { color: var(--stamp); }
 .pickm { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--paper); }
 .pickm.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .pickm label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; cursor: pointer; }
@@ -5978,8 +5992,8 @@ let PT = null;                                       // the token of the request
 const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
 /* ---------- the buyer chooses who gets the request ----------
    Needs the database function send_request (supabase/add-buyer-routing.sql). Until it exists nothing here shows, and a request works as before. */
-const PICK_MAX = 5, PICK_SHOW = 6;
-const PICK = { st: 'unknown', ids: new Set(), more: false };
+const PICK_MAX = 5;
+const PICK = { st: 'unknown', ids: new Set(), more: false, fold: false, q: '' };
 function probePick() {
   if (PICK.p) return PICK.p;
   return (PICK.p = askPick().finally(() => { PICK.p = null; }));
@@ -5992,55 +6006,114 @@ async function askPick() {
   const r = await dbq(x => x.rpc('send_request', { p_token: null, p_makers: [] }));   /* with no token it changes nothing and answers 0 */
   PICK.st = !r.error ? 'on' : r.gone ? 'off' : 'unknown'; drawPick(); if (PICK.st === 'on' && isOwner() && AD.loaded) redrawAdmin();
 }
+/* ----- who fits: the craft decides who may be chosen, what the buyer wrote decides who comes first ----- */
+const PICK_HITS = new Map();   /* "word of the request + word of the maker" asked once */
+const pickHit = (t, word) => { const k = t.w + ' ' + word; let v = PICK_HITS.get(k); if (v === undefined) { if (PICK_HITS.size > 60000) PICK_HITS.clear(); PICK_HITS.set(k, v = photoHit(t, word)); } return v; };
+/* the meaningful words of a request, each with how much it says: the thing itself most, then the material, then look and finish */
+function pickTerms(text) {
+  const skip = new Set([...MATCH_STOP, ...'צריכים משהו כזה כזאת שיהיה שתהיה יהיה תהיה בבית שלנו שלהם קצת יותר מתנה למשל בערך אחד אחת שני שתי אותו אותה עבורי'.split(' ').map(finalLetters)]);
+  const seen = new Set(), out = [];
+  for (const raw of String(text).match(/[\u0591-\u05c7\u05d0-\u05ea׳״'"a-zA-Z0-9]+/g) || []) {
+    const t = photoTerms(raw)[0]; if (!t || t.w.length < 2 || seen.has(t.w) || skip.has(t.w)) continue;
+    seen.add(t.w); t.pre = [];   /* matching the start of a word is for typing in a search box, not for a written request */
+    const B = bag(raw), is = list => list.some(x => inBag(B, x));
+    out.push({ t, w: is(Object.keys(PRODUCT_CRAFT)) ? 5 : is(MATERIALS) ? 4 : is(CUSTOMS) || is(LOOKS) ? 2 : 1, label: raw.replace(/^["'׳״]+|["'׳״]+$/g, '') });
+    if (out.length === 40) break;
+  }
+  return out;
+}
+/* what a maker shows and says: names, descriptions and picture words of their works count most, then their own story, then workshops */
+function pickEvidence(m) {
+  const set = x => [...new Set(toks(x))];
+  return [[set(worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' ')), 1], [set(`${m.story || ''} ${craftsLine(m)}`), .7], [set(m.workshops ? wsPlain(m.workshopInfo) : ''), .3]];
+}
+const pickFound = (ev, t) => { for (const [words, tier] of ev) if (words.some(w => pickHit(t, w))) return tier; return 0; };
 function pickRows(f) {
   const fd = new FormData(f), want = fd.getAll('crafts').filter(hasCraft), city = String(fd.get('city') || '').trim();
-  const u = understand({ title: String(fd.get('title') || ''), text: String(fd.get('text') || '') }), implied = new Set(u.products.flatMap(p => PRODUCT_CRAFT[p] || []));
-  const words = [...u.products, ...u.materials, ...u.looks, ...u.customs, ...u.rest], at = city ? cityPoint(city) : null;
-  return REAL.list.filter(m => m.id !== PV_ID || PV !== 'admin').map((m, i) => {
-    const cr = mcrafts(m), B = bag(`${m.story || ''} ${craftsLine(m)} ${(m.photos || []).map(p => capOf(m.id, p)).join(' ')}`), mp = at && cityPoint(m.city);
-    const fit = want.some(c => cr.includes(c)) || (!want.length && cr.some(c => implied.has(c)));
-    let sc = (want.filter(c => cr.includes(c)).length * 60) + (cr.some(c => implied.has(c)) ? 20 : 0) + Math.min(30, words.filter(w => inBag(B, w)).length * 6);
+  const other = fd.get('otherOn') ? String(fd.get('other') || '').trim() : '';
+  const title = String(fd.get('title') || ''), text = String(fd.get('text') || '');
+  const terms = pickTerms(`${title} ${text} ${other}`), otherTerms = pickTerms(other);
+  const implied = new Set(understand({ title, text }).products.flatMap(p => PRODUCT_CRAFT[p] || [])), at = city ? cityPoint(city) : null;
+  const list = REAL.list.filter(m => m.id !== PV_ID || PV !== 'admin').map((m, i) => ({ m, i, ev: pickEvidence(m) }));
+  list.forEach(x => { x.found = terms.map(o => pickFound(x.ev, o.t)); });
+  /* a word that few makers answer says more than a word everybody answers */
+  const rare = terms.map((o, k) => 1 + Math.log(list.length / Math.max(1, list.filter(x => x.found[k]).length)));
+  return list.map(({ m, i, ev, found }) => {
+    const cr = mcrafts(m), shared = want.filter(c => cr.includes(c)).length, mp = at && cityPoint(m.city);
+    const fit = shared > 0 || otherTerms.some(o => pickFound(ev, o.t) > 0);
+    const hits = terms.map((o, k) => ({ o, v: o.w * rare[k] * found[k] })).filter(h => h.v > 0).sort((a, b) => b.v - a.v);
+    let sc = shared * 10 + (cr.some(c => implied.has(c)) ? 12 : 0) + hits.reduce((a, h) => a + h.v * 6, 0);
     if (mp) { const km = kmBetween(at, mp); sc += km <= 30 ? 8 : km <= 100 ? 4 : 0; }
-    return { m, fit, sc, i };
-  }).sort((a, b) => b.sc - a.sc || a.i - b.i);
+    return { m, fit, sc, i, why: hits.filter(h => h.o.w > 1).slice(0, 3).map(h => h.o.label) };
+  }).sort((a, b) => b.fit - a.fit || b.sc - a.sc || a.i - b.i);
 }
 /* what the buyer has to do before sending: null when choosing is not in play (no database function, makers not loaded) */
 function pickState(f) {
   if (PICK.st !== 'on' || !REAL.loaded || !REAL.list.length) return null;
-  const rows = pickRows(f), fits = rows.filter(x => x.fit), asked = new FormData(f).getAll('crafts').length || new FormData(f).get('otherOn');
-  return { rows, fits, rest: rows.filter(x => !x.fit), asked: !!asked, none: !!asked && !fits.length };
+  const rows = pickRows(f), fd = new FormData(f), asked = !!(fd.getAll('crafts').length || (fd.get('otherOn') && String(fd.get('other') || '').trim()));
+  const fits = asked ? rows.filter(x => x.fit) : [];
+  /* only makers who fit can be chosen. Before a field is picked, a maker already chosen from their page stays */
+  const chosen = rows.filter(x => PICK.ids.has(x.m.id) && (!asked || x.fit));
+  return { rows, fits, rest: rows.filter(x => !x.fit), asked, chosen };
 }
-const pickRow = ({ m }) => { const on = PICK.ids.has(m.id), face = m.portrait || m.photos[0];
-  return `<li class="pickm${on ? ' on' : ''}"><label><input type="checkbox" data-pick="${esc(m.id)}" ${on ? 'checked' : ''} ${!on && PICK.ids.size >= PICK_MAX ? 'disabled' : ''}><span class="av">${face ? rImg(face, '') : `<span class="ini">${esc(initials(m.name))}</span>`}</span><span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></span></label>${face ? `<button type="button" class="link sm" data-act="pzoom" data-v="${esc(m.id)}" aria-label="${esc(`העבודות של ${m.name}`)}">לראות</button>` : ''}</li>`; };
-function pickHTML(f) {
-  const x = pickState(f); if (!x) return '';
-  const chosen = x.rows.filter(r => PICK.ids.has(r.m.id)), head = '<legend class="lbl">למי לשלוח?</legend>';
-  if (!x.asked && !chosen.length) return `${head}<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>`;
-  /* chosen makers are always on the screen, whatever the filters say now */
-  const first = [...chosen, ...(x.none ? x.rows : x.fits).filter(r => !PICK.ids.has(r.m.id))], shown = PICK.more || x.none ? first : first.slice(0, Math.max(PICK_SHOW, chosen.length));
-  const others = x.none ? [] : x.rest.filter(r => !PICK.ids.has(r.m.id)), hidden = first.length - shown.length;
-  const n = PICK.ids.size, all = Math.min(PICK_MAX, x.fits.length);
-  return `${head}<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.</p>
-    ${x.none ? '<p class="note">אין כרגע יוצרים בתחום הזה. אפשר לבחור מכל היוצרים.</p>' : ''}
+const pickRow = ({ m, why }, can) => { const face = m.portrait || m.photos[0];
+  return `<li class="pickm${can ? '' : ' no'}" data-name="${esc(norm(m.name))}"><label><input type="checkbox" ${can ? 'data-pick' : 'disabled data-nofit'}="${esc(m.id)}"><span class="av">${face ? rImg(face, '') : `<span class="ini">${esc(initials(m.name))}</span>`}</span><span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span>${can && why.length ? `<span class="small pickwhy">מתאים לפי: ${esc(why.join(', '))}</span>` : ''}</span></label></li>`; };
+/* the markup does not depend on what is ticked, so ticking never rebuilds or reorders the list (syncPick does the ticking) */
+function pickHTML(x) {
+  if (!x) return '';
+  const fits = x.asked ? x.fits : x.chosen, others = x.asked ? x.rest : [], all = Math.min(PICK_MAX, x.fits.length);
+  return `<legend class="lbl pickhead"><button type="button" class="pickfold" data-act="pickfold" aria-expanded="true"><span>למי לשלוח? ${x.asked && !x.fits.length ? '' : STAR}</span><span class="small muted" id="p-picked" role="status"></span><i aria-hidden="true"></i></button></legend>
+    <div class="pickbody">
+    ${!x.asked ? '<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>' : !x.fits.length ? '<p class="note">אין כרגע יוצרים שמתאימים לבקשה. אפשר לשלוח, ונחפש לכם.</p>' : `<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם. הסדר לפי הפרטים שכתבתם.</p>`}
+    ${x.asked ? `<input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">` : ''}
     ${all > 1 ? `<button type="button" class="btn small ghost" data-act="pickall">לבחור ${all} שמתאימים</button>` : ''}
-    <ul class="picklist">${shown.map(pickRow).join('')}</ul>
-    ${PICK.more && others.length ? `<p class="small muted">מתחומים אחרים</p><ul class="picklist">${others.map(pickRow).join('')}</ul>` : ''}
-    ${!PICK.more && (hidden > 0 || others.length) ? '<button type="button" class="link sm" data-act="pickmore">עוד יוצרים</button>' : ''}
-    <p class="small" id="p-picked" role="status">${n ? (n === 1 ? 'נבחר יוצר אחד' : `נבחרו ${n} יוצרים`) : ''}</p>`;
+    ${fits.length || others.length ? `<div class="pickbox"><ul class="picklist">${fits.map(r => pickRow(r, true)).join('')}</ul>
+      ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
+      <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>` : ''}
+    ${others.length ? '<button type="button" class="link sm" data-act="pickmore"></button>' : ''}
+    </div>`;
+}
+function syncPick(box, x) {
+  if (!x) return;
+  const on = new Set(x.chosen.map(r => r.m.id)), q = norm(PICK.q), body = box.querySelector('.pickbody'); if (!body) return;
+  box.querySelectorAll('[data-pick]').forEach(el => { const is = on.has(el.dataset.pick); el.checked = is; el.disabled = !is && on.size >= PICK_MAX; el.closest('.pickm').classList.toggle('on', is); });
+  const others = box.querySelector('.pickothers'); if (others) others.hidden = !(PICK.more || q);
+  let seen = 0;
+  box.querySelectorAll('.pickm').forEach(li => { li.hidden = !!q && !li.dataset.name.includes(q); if (!li.hidden && (!li.classList.contains('no') || !others.hidden)) seen++; });
+  if (others) others.hidden = others.hidden || !others.querySelector('.pickm:not([hidden])');
+  const none = box.querySelector('.pickno'); if (none) none.hidden = !q || seen > 0;
+  const more = box.querySelector('[data-act="pickmore"]'); if (more) { more.textContent = PICK.more ? 'להסתיר יוצרים מתחומים אחרים' : 'לראות גם יוצרים מתחומים אחרים'; more.hidden = !!q; }
+  body.hidden = PICK.fold; box.querySelector('.pickfold').setAttribute('aria-expanded', String(!PICK.fold));
+  box.querySelector('#p-picked').textContent = on.size === 1 ? 'נבחר יוצר אחד' : on.size ? `נבחרו ${on.size} יוצרים` : '';
+  const find = box.querySelector('#p-find'); if (find && find.value !== PICK.q) find.value = PICK.q;
 }
 function drawPick() {
   const f = document.querySelector('#view form[data-form="post"]'), box = f && f.querySelector('#p-pick'); if (!box) return;
-  const html = pickHTML(f);
-  if (box.dataset.h !== html) { const a = document.activeElement, key = a && box.contains(a) ? a.dataset.pick : ''; box.innerHTML = html; box.dataset.h = html; if (key) { const el = box.querySelector(`[data-pick="${CSS.escape(key)}"]`); if (el) el.focus({ preventScroll: true }); } }
+  const x = pickState(f), html = pickHTML(x);
+  if (box.dataset.h !== html) {
+    const a = document.activeElement, id = a && box.contains(a) ? a.id : '', pk = a && box.contains(a) ? a.dataset.pick : '', sc = box.querySelector('.pickbox'), at = sc ? sc.scrollTop : 0;
+    box.innerHTML = html; box.dataset.h = html;
+    const now = box.querySelector('.pickbox'); if (now) now.scrollTop = at;
+    const el = id ? box.querySelector('#' + id) : pk ? box.querySelector(`[data-pick="${CSS.escape(pk)}"]`) : null; if (el) el.focus({ preventScroll: true });
+  }
   box.hidden = !html;
+  syncPick(box, x);
   const on = PICK.st === 'on', t = (id, v) => { const el = f.querySelector(id); if (el) el.textContent = v; };
   if (on) { t('#p-agree', 'בשליחה אתם מסכימים שהבקשה ופרטי הקשר שלכם יגיעו ליוצרים שבחרתם ולבהזמנה.'); t('#p-contact-h', 'רק ליוצרים שתבחרו.'); const i = f.parentElement.querySelector('.order-intro'); if (i) i.textContent = 'כמה מילים, ובחרו למי לשלוח.'; }
 }
 document.addEventListener('change', e => {
-  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]')) return;
-  if (t.dataset.pick) { if (t.checked && PICK.ids.size < PICK_MAX) PICK.ids.add(t.dataset.pick); else PICK.ids.delete(t.dataset.pick); }
+  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]') || t.id === 'p-find') return;
+  if (t.dataset.pick) { if (!t.checked) PICK.ids.delete(t.dataset.pick); else { const f = t.closest('form'), x = pickState(f); if (x && x.chosen.length < PICK_MAX) { PICK.ids = new Set(x.chosen.map(r => r.m.id)); PICK.ids.add(t.dataset.pick); } } }
   drawPick();
 });
+let PICK_T = 0;
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]')) return;
+  if (t.id === 'p-find') { PICK.q = t.value; drawPick(); return; }
+  if (t.type === 'checkbox') return;
+  clearTimeout(PICK_T); PICK_T = setTimeout(drawPick, 350);   /* the order follows the details while they are written */
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'p-find') { e.preventDefault(); e.target.blur(); } });
 /* the ready message to one maker: the site cannot send it, the buyer taps and sends */
 function pickMsg(m, v) {
   const msg = mpWellFormed([`היי ${firstName(m)}, כתבתי בקשה בבהזמנה ובחרתי בכם.`, '', v.title, v.body, ...(v.due ? [`עד מתי: ${v.due}`] : []), `שם: ${v.who}`].filter((x, i) => i === 1 || x).join('\n'));
@@ -6063,22 +6136,24 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
   return `<div class="order zig">
                 <p class="order-intro">${edit ? 'אפשר לשנות הכול.' : 'כמה מילים, ובחרו למי לשלוח.'}</p>
       <form class="f" data-form="${edit ? 'editreq' : 'post'}" data-v="${esc(token)}" novalidate>
-        <div class="field"><label for="p-title">מה תרצו להזמין?</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" value="${esc(t)}"></div>
+        <p class="hint">כוכבית (<span aria-hidden="true">*</span><span class="sr">כוכבית</span>) מסמנת שדה חובה.</p>
+        <div class="field"><label for="p-title">מה תרצו להזמין? ${STAR}</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" placeholder="למשל: ספלים לזוג שמתחתן" value="${esc(t)}"></div>
         ${likeCard(like)}
-        <fieldset class="field"><legend class="lbl">תחום (אפשר כמה)</legend>
+        <fieldset class="field"><legend class="lbl">תחום (אפשר כמה) ${STAR}</legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}
             <label class="tile"><input type="checkbox" id="pc-other" name="otherOn" value="1" ${otherOn ? 'checked' : ''}><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
           <input class="input" id="p-other" name="other" maxlength="60" aria-label="איזה תחום אחר?" placeholder="איזה? למשל זכוכית או טקסטיל" value="${esc(other)}" ${otherOn ? '' : 'hidden'}></fieldset>
-        <div class="field look"><h2 class="sec-title" id="p-look">פרטים על היצירה</h2>
-          <textarea class="input" id="p-text" name="text" rows="5" maxlength="1800" aria-labelledby="p-look">${esc(text)}</textarea></div>
+        <div class="field look"><h2 class="sec-title" id="p-look">פרטים על היצירה ${STAR}</h2>
+          <p class="hint" id="p-text-h">ככל שתכתבו יותר, נמצא לכם יוצר שמתאים יותר: מה בדיוק, מאיזה חומר, באיזה גודל, צבע וסגנון, ולמה זה מיועד.</p>
+          <textarea class="input" id="p-text" name="text" rows="6" maxlength="1800" aria-labelledby="p-look" aria-describedby="p-text-h" aria-required="true" placeholder="למשל: שני ספלי קרמיקה גדולים, בגוון כחול ים, עם השמות שלנו חרוטים. מתנה לחתונה, בסגנון פשוט וטבעי.">${esc(text)}</textarea></div>
         ${edit ? '' : `<fieldset class="field target"><legend class="lbl">עוד פרטים <span class="m">(לא חובה)</span></legend>
           <div class="field"><label for="p-city">עיר מגורים</label><input class="input" id="p-city" name="city" data-city maxlength="60" autocomplete="off"></div>
           <div class="field"><label for="p-occ">למה זה מיועד?</label><select class="input" id="p-occ" name="occasion"><option value=""></option>${Object.entries(OCC).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
           <div class="field"><label for="p-date">תאריך יעד</label><input class="input" id="p-date" name="due_date" type="date" min="${todayStr()}"></div></fieldset>`}
         ${edit ? `<div class="field"><label for="p-due">עד מתי? <span class="m">(לא חובה)</span></label><input class="input" id="p-due" name="due" maxlength="80" placeholder="למשל לפני יום ההולדת, ב־12.12" value="${esc(due)}"></div>` : ''}
         ${edit ? '' : '<fieldset class="field" id="p-pick" hidden></fieldset>'}
-        <div class="field"><label for="p-name">השם שלכם</label><input class="input" id="p-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(who)}"></div>
-        <div class="field"><label for="p-contact">איך חוזרים אליכם?</label><input class="input" id="p-contact" name="contact" dir="auto" maxlength="120" autocomplete="email" placeholder="מייל או טלפון" aria-required="true" aria-describedby="p-contact-h" value="${esc(contact)}"><span class="hint" id="p-contact-h">${edit ? 'רק ליוצרים שמתאימים.' : 'רק ליוצרים שמתאימים.'}</span></div>
+        <div class="field"><label for="p-name">השם שלכם ${STAR}</label><input class="input" id="p-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(who)}"></div>
+        <div class="field"><label for="p-contact">איך חוזרים אליכם? ${STAR}</label><input class="input" id="p-contact" name="contact" dir="auto" maxlength="120" autocomplete="email" placeholder="מייל או טלפון" aria-required="true" aria-describedby="p-contact-h" value="${esc(contact)}"><span class="hint" id="p-contact-h">${edit ? 'רק ליוצרים שמתאימים.' : 'רק ליוצרים שמתאימים.'}</span></div>
         ${edit ? '' : '<div class="hp" aria-hidden="true"><label for="p-hp">אל תמלאו את השדה הזה</label><input id="p-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>'}
         <p class="form-err" id="p-err" role="alert" hidden></p>
         <button class="btn block" type="submit">${edit ? 'שמירת השינויים' : 'שליחת הבקשה'}</button>
@@ -6088,13 +6163,14 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
 function readPost(f) {
   const fd = new FormData(f), d = Object.fromEntries(fd);
   const title = String(d.title || '').trim(), crafts = fd.getAll('crafts').filter(hasCraft), otherOn = !!d.otherOn, other = otherOn ? String(d.other || '').trim() : '', contact = String(d.contact || '').trim(), who = cleanText(String(d.name || '').trim(), 60);
+  const body = String(d.text || '').trim();
   const bad = !title ? ['p-title', 'כתבו מה תרצו.'] : !crafts.length && !otherOn ? ['pc-wood', 'בחרו תחום, או ״אחר״.']
     : otherOn && !other ? ['p-other', 'כתבו איזה תחום.']
+    : !body ? ['p-text', 'כתבו כמה פרטים על היצירה.']
     : !who ? ['p-name', 'כתבו את השם שלכם.']
     : !contact ? ['p-contact', 'השאירו מייל או טלפון.'] : !(EMAIL_RE.test(contact) || phoneOK(contact)) ? ['p-contact', 'המייל או הטלפון לא נראים נכון. בדקו שוב.']
     : String(d.due_date || '') && !(/^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date)) && String(d.due_date) >= todayStr()) ? ['p-date', 'התאריך עבר. בחרו תאריך עתידי.'] : null;
   const city = String(d.city || '').trim().slice(0, 60), delivery = fd.getAll('delivery').filter(k => DELIV[k]), occasion = OCC[d.occasion] ? String(d.occasion) : '', due_date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date || '')) ? String(d.due_date) : '';
-  const body = String(d.text || '').trim();
   const like = String(d.like || ''), ref = okPath(like) ? `תמונה להשראה: ${photoURL(like)}` : '', words = ref ? [body.slice(0, 1750), ref].filter(Boolean).join(String.fromCharCode(10)) : body;
   return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: [`מאת: ${who}`, words + (other ? `${words ? '\n' : ''}תחום נוסף: ${other}` : '')].filter(Boolean).join('\n').slice(0, 2000), due: String(d.due || '').trim(), contact };
 }
@@ -6118,10 +6194,11 @@ async function submitPost(f) {
   const v = readPost(f); if (v.bad) { showBad(f, v.bad); return; }
   if (CFG_ON && SB && PICK.st !== 'on' && PICK.st !== 'off') { btn.disabled = true; await probePick(); btn.disabled = false; }
   if (PICK.st === 'on' && realState() === 'loading') { err.textContent = 'היוצרים עוד נטענים. נסו שוב בעוד רגע.'; err.hidden = false; return; }
-  const pick = pickState(f), chosen = pick ? pick.rows.filter(r => PICK.ids.has(r.m.id)).map(r => r.m.id).slice(0, PICK_MAX) : [];
-  if (pick && !chosen.length) {
+  const pick = pickState(f), chosen = pick ? pick.chosen.map(r => r.m.id).slice(0, PICK_MAX) : [];
+  if (pick && pick.fits.length && !chosen.length) {
+    PICK.fold = false; PICK.q = ''; drawPick();
     err.textContent = 'בחרו לפחות יוצר אחד.'; err.hidden = false;
-    const el = f.querySelector('#p-pick'); el.scrollIntoView({ block: 'center' }); const first = el.querySelector('input'); if (first) first.focus({ preventScroll: true }); return;
+    const el = f.querySelector('#p-pick'); el.scrollIntoView({ block: 'center' }); const first = el.querySelector('[data-pick]'); if (first) first.focus({ preventScroll: true }); return;
   }
   let to = null;
   MT.crafts = v.crafts.filter(hasCraft); MT.city = v.city || '';
@@ -6149,7 +6226,7 @@ async function submitPost(f) {
     const lines = v.text.split('\n'), who = (POST_NAME.exec(v.text) || [])[1] || '';
     to = { ids: chosen, ok, token: tracked ? PT : '', v: { title: v.title, body: lines.filter((l, i) => !(i === 0 && POST_NAME.test(l))).join('\n').slice(0, 900), who, due: v.due_date ? v.due_date.split('-').reverse().join('.') : v.due } };
   }
-  PICK.ids.clear(); PICK.more = false;
+  PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = '';
   if (tracked) { MYREQ = [{ token: PT, title: v.title.slice(0, 120), createdAt: new Date().toISOString() }, ...MYREQ.filter(x => x.token !== PT)].slice(0, 50); if (!saveMyReq()) kept = false; }
   else { MINE = [{ t: v.title.slice(0, 120), d: new Date().toISOString() }, ...MINE].slice(0, 30); lsSet(MINE_KEY, MINE); }
   PT = null; sent(false, tracked, kept);
@@ -6596,7 +6673,7 @@ SCREENS.settings = () => {
 const DISC_CSS = `.disc{column-count:2;column-gap:4px;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
 @media (min-width:700px){.disc{column-count:3}}
 .disc>*{break-inside:avoid;margin:0 0 4px;display:block;width:100%}
-.dtile{position:relative;background:#23251b;text-align:start}.dtile img.nosize{min-height:140px}
+.dtile{position:relative;background:#43241a;text-align:start}.dtile img.nosize{min-height:140px}
 .dtile .dimg{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
 .dtile img{display:block;width:100%;height:auto;object-fit:cover;opacity:0}.dtile img.in{opacity:1}@media (prefers-reduced-motion:no-preference){.dtile img{transition:opacity .35s ease}}
 .dtile.dp-src img{visibility:hidden}
@@ -6636,7 +6713,7 @@ body.dp-open{overflow:hidden}
 .feed{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
 .fcol{display:flex;flex-direction:column;gap:4px;min-width:0}
 .dnew{position:absolute;inset-block-start:10px;inset-inline-start:8px;padding:1px 8px;font-size:11px;font-weight:700;background:#fbfaf6;color:#14150f}
-.feed .dquote{background:#23251b;color:#fbfaf6;padding:14px 12px 16px;width:100%}
+.feed .dquote{background:#43241a;color:#fbfaf6;padding:14px 12px 16px;width:100%}
 .feed .dquote .dq-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;line-height:1.25}
 .feed .dquote .dq-head .av{width:40px;height:50px}
 .feed .dquote .dq-head b{display:block}
@@ -7812,7 +7889,8 @@ const ACT = {
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },
   pickall: () => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f); if (!x) return; PICK.ids = new Set(x.fits.slice(0, PICK_MAX).map(r => r.m.id)); drawPick(); },
-  pickmore: () => { PICK.more = true; drawPick(); },
+  pickfold: () => { PICK.fold = !PICK.fold; drawPick(); },
+  pickmore: () => { PICK.more = !PICK.more; drawPick(); },
   pickretry: async () => { const c = cur(), x = c.s === 'sent' && c.to; if (!x || x.ok || !x.token) return; const r = await dbq(s => s.rpc('send_request', { p_token: x.token, p_makers: x.ids })); if (!r.error && Number(r.data) > 0) { x.ok = true; replaceH(); render(); toast('הבקשה נשלחה'); } else toast('לא נשלח. נסו שוב בעוד כמה דקות'); },
   mcraft: v => { S.mcraft = v; render(); },
   closesheet: () => closeSheet(),

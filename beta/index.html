@@ -489,44 +489,46 @@ mark { background: var(--stamp); color: var(--paper); padding-inline: 2px; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
-.how .hw-win { position: relative; }
-.how .hw-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.how .hw-p { height: 168px; min-width: 0; background: var(--ground); padding: 10px 8px; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: hidden; }
-.how .hw-ic svg, .how .hw-box svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.how .hw-box svg { stroke-width: 3.2; }
+/* three scenes on top of each other in one fixed box: only transform and opacity move, so nothing is cut or jumps */
+.how .hw-win { position: relative; height: var(--hw); overflow: hidden; background: var(--ground); cursor: pointer; }
+.how .hw-p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.how .hw-ic svg, .how .hw-chk svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .how i { display: block; height: 5px; background: var(--ink); opacity: .75; }
-.hw-slip { display: flex; flex-direction: column; gap: 9px; background: var(--paper); border-top: 10px solid var(--stamp); padding: 10px 8px 14px; }
+.how .hw-cap { display: none; }
+.hw-slip { display: flex; flex-direction: column; gap: 12px; width: min(200px, 100% - 32px); background: var(--paper); border-top: 10px solid var(--stamp); padding: 14px 16px 18px; }
+.hw-slip .hw-line { transform-origin: 100% 50%; }
 .hw-slip .hw-line:nth-of-type(2) { width: 80%; } .hw-slip .hw-line:nth-of-type(3) { width: 55%; }
-.hw-pick { display: flex; gap: 5px; margin-bottom: 3px; }
-.hw-ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; background: var(--tone); color: var(--ink); }
-.hw-ic svg { width: 19px; height: 19px; }
+.hw-pick { display: flex; justify-content: center; gap: 8px; margin-bottom: 3px; }
+.hw-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; background: var(--tone); color: var(--ink); }
+.hw-ic svg { width: 23px; height: 23px; }
 .hw-ic.on { background: var(--stamp); color: var(--paper); }
-.hw-view { display: block; flex: 1; min-height: 0; overflow: hidden; }
-.hw-list { position: relative; display: flex; flex-direction: column; gap: 6px; transform: translateY(-84px); }
-.hw-row { display: flex; align-items: center; gap: 6px; height: 36px; flex: none; padding: 4px; background: var(--paper); }
-.hw-row.on { box-shadow: inset 0 0 0 2px var(--stamp); }
-.hw-bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.hw-bars i:last-child { width: 55%; opacity: .35; }
-.hw-box { flex: none; display: grid; place-items: center; width: 16px; height: 16px; background: var(--tone); }
-.hw-row:not(.on) .hw-box svg { display: none; }
-.hw-row.on .hw-box { background: var(--stamp); color: var(--paper); }
-.hw-box svg { width: 12px; height: 12px; }
-.hw-send { flex: none; display: block; text-align: center; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); padding: 5px; }
-.hw-msg { display: flex; align-items: flex-end; gap: 5px; }
-.hw-msg.me { flex-direction: row-reverse; }
-.hw-bub { display: flex; flex-direction: column; gap: 5px; width: 62px; background: var(--paper); padding: 9px 8px; }
-.hw-bub i:last-child { width: 60%; }
-.hw-msg.me .hw-bub { background: var(--stamp); } .hw-msg.me .hw-bub i { background: var(--paper); }
-.hw-finger { position: absolute; left: 14%; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: rgba(25, 28, 19, .22); border: 2px solid rgba(25, 28, 19, .55); pointer-events: none; visibility: hidden; opacity: 0; }
+.hw-tiles { display: grid; grid-template-columns: repeat(3, 66px); grid-auto-rows: 66px; gap: 10px; }
+.hw-tile { position: relative; display: grid; place-items: center; background: var(--paper); }
+.hw-tile .hw-ic { width: 38px; height: 38px; background: transparent; } .hw-tile .hw-ic svg { width: 32px; height: 32px; }
+.hw-ring { position: absolute; inset: 0; border: 3px solid var(--stamp); }
+.hw-chk { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 19px; height: 19px; background: var(--stamp); color: var(--paper); }
+.how .hw-chk svg { width: 13px; height: 13px; stroke-width: 3.4; }
+.hw-chat { direction: ltr; display: flex; flex-direction: column; gap: 12px; width: min(232px, 100% - 32px); }
+.hw-msg { display: flex; align-items: flex-end; gap: 12px; align-self: flex-start; transform-origin: 0 100%; }
+.hw-msg.me { align-self: flex-end; transform-origin: 100% 100%; margin-right: 9px; }
+.hw-bub { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 128px; background: var(--paper); padding: 11px 12px; }
+.hw-bub i { width: 100%; } .hw-bub i + i { width: 60%; }
+.hw-bub.short { width: 92px; }
+.hw-bub::after { content: ''; position: absolute; bottom: 0; right: 100%; width: 9px; height: 10px; background: var(--paper); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.hw-msg.me .hw-bub { background: var(--stamp); } .how .hw-msg.me .hw-bub i { background: var(--paper); opacity: .9; }
+.hw-msg.me .hw-bub::after { right: auto; left: 100%; background: var(--stamp); clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .how .flow-caps { margin-top: 10px; }
-/* while it plays: one screen at a time, scrolling up */
-.how.live .hw-win { height: var(--hw); overflow: hidden; background: var(--ground); }
-.how.live .hw-track { display: flex; flex-direction: column; gap: 0; height: calc(var(--hw) * 3); }
-.how.live .hw-p { height: var(--hw); flex: none; padding: 14px max(14px, calc(50% - 112px)); }
-.how.live .hw-ic { width: 34px; height: 34px; } .how.live .hw-ic svg { width: 23px; height: 23px; }
-.how.live .hw-row { height: 44px; gap: 10px; padding: 5px 8px; }
-.how.live .hw-slip { padding: 14px 16px 18px; gap: 12px; }
-.how.live .hw-bub { width: 130px; }
+/* the starting picture while the motion loads, so nothing changes size or flashes when it starts */
+.how:not(.still) .hw-2, .how:not(.still) .hw-3 { opacity: 0; }
+.how:not(.still) .hw-line { transform: scaleX(0); }
+.how:not(.still) .hw-ring, .how:not(.still) .hw-chk, .how:not(.still) .hw-msg { opacity: 0; }
+.how:not(.still) .flow-caps .f-c2, .how:not(.still) .flow-caps .f-c3 { opacity: .4; }
+/* reduced motion, or the motion library did not load: the three scenes one under the other, each with its name */
+.how.still .hw-win { height: auto; overflow: visible; background: none; cursor: auto; display: flex; flex-direction: column; gap: 6px; }
+.how.still .hw-p { position: static; height: 190px; background: var(--ground); gap: 10px; }
+.how.still .hw-cap { display: block; font-size: var(--fs-1); }
+.how.still .flow-caps { display: none; }
+.how.still .hw-chat { gap: 6px; } .how.still .hw-bub { padding-block: 8px; }
 .how-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
 .how-cta .btn { align-self: stretch; }
 .hworks { background: #14150f; color: #fbfaf6; padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
@@ -537,8 +539,7 @@ mark { background: var(--stamp); color: var(--paper); padding-inline: 2px; }
 @media (max-height: 660px) {
   .mast { padding-block: calc(8px + env(safe-area-inset-top, 0px)) 2px; }
   .mast-logo { width: 158px; }
-  .how { --hw: 184px; }
-  .how .hw-p { height: 150px; }
+  .how { --hw: 188px; }
 }
 /* "me", signed out */
 .mehead.guest .mehi { font-size: var(--fs-3); line-height: 1.25; }
@@ -779,17 +780,24 @@ body.sheet-open { overflow: hidden; }
 .toast.show { opacity: 1; }
 .beta-back { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
 
-/* the "not open yet" note: a speech bubble above the tab bar; closed, it stays as a small tab */
-.pl { position: fixed; z-index: 18; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; display: flex; justify-content: flex-start; }
+/* the "not open yet" note: a soft red speech bubble above the tab bar; closed, it is a thin strip at the top of the page */
+.pl { --pl-red: rgba(154, 56, 46, .9); --pl-ink: #fff8f4; position: fixed; z-index: 18; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; display: flex; justify-content: flex-start; }
 .pl[hidden] { display: none; }
 .no-nav .pl, .kb-open .pl { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .has-askbar .pl { bottom: calc(var(--nav-h) + 68px + env(safe-area-inset-bottom, 0px)); }
 .no-nav.has-askbar .pl { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
-body.sheet-open .pl, body.pv-admin .pl, body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: none; }
-.pl-card, .pl-tab { pointer-events: auto; }
-.pl-card { position: relative; width: min(340px, 100%); max-height: calc(100dvh - var(--nav-h) - 110px); overflow-y: auto; background: var(--ink); color: var(--paper); padding: 14px 16px 16px; box-shadow: 0 10px 28px rgba(25, 28, 19, .28); display: grid; gap: 10px; }
-.pl-tail { position: absolute; inset-inline-start: 26px; bottom: -8px; width: 16px; height: 8px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: none; }
+body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
+body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
+.pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.pl-card { position: relative; width: min(340px, 100%); max-height: calc(100dvh - var(--nav-h) - 110px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 14px 16px 16px; box-shadow: 0 10px 28px rgba(25, 28, 19, .24); display: grid; gap: 10px; }
+.pl-tail { position: absolute; inset-inline-start: 26px; bottom: -8px; width: 16px; height: 8px; background: var(--pl-red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .pl-wrap { position: relative; width: min(340px, 100%); }
+/* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
+.pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
+.pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
+body.pl-striped .top, body.pl-striped #pvbar { top: calc(34px + env(safe-area-inset-top, 0px)); }
+body.pl-striped .mast { padding-top: 14px; }
 .pl-head { display: flex; align-items: flex-start; gap: 8px; }
 .pl h2 { margin: 0; flex: 1; font-size: 1.2rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-2); line-height: 1.45; }
@@ -797,17 +805,16 @@ body.sheet-open .pl, body.pv-admin .pl, body:has(#view input:focus, #view textar
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pl form { display: flex; gap: 6px; }
 .pl input { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 6px 10px; background: var(--ground); color: var(--ink); font: inherit; }
-.pl .btn { min-height: 44px; width: auto; padding: 6px 14px; }
+.pl .btn { min-height: 44px; width: auto; padding: 6px 14px; background: var(--paper); color: var(--ink); }
 .pl .btn.pl-join { width: 100%; background: var(--olive); color: var(--ink); }
 .pl-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-1); }
-.pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); color: inherit; text-decoration: none; font-weight: 700; }
-.pl .pl-err { color: #ffd9cf; font-size: var(--fs-1); }
-.pl :focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; clip-path: none; }
+.pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
+.pl .pl-err { color: #fff3d6; font-weight: 700; font-size: var(--fs-1); }
+.pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl input:focus-visible { outline-color: var(--stamp); outline-offset: 0; }
-.pl-tab { min-height: 44px; border: 0; border-radius: 0; padding: 6px 16px; background: var(--ink); color: var(--paper); font: inherit; font-size: var(--fs-1); font-weight: 700; cursor: pointer; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
-body.pl-tabbed #view::after { content: ''; display: block; height: 56px; }
-@media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .35s var(--ease) both; } @keyframes pl-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } }
-@media (forced-colors: active) { .pl-card, .pl-tab { border: 2px solid CanvasText; clip-path: none; } }
+.pl .pl-strip:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .35s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } }
+@media (forced-colors: active) { .pl-card, .pl-strip { border: 2px solid CanvasText; clip-path: none; } }
 @media print { .pl { display: none !important; } }
 
 /* motion. Everything is visible from the first frame without any of this; it only runs when the person has not asked for less motion.
@@ -1108,10 +1115,10 @@ if (window.top !== window.self) { try { window.top.location.href = window.locati
 
 <div class="app" dir="rtl" lang="he">
   <a class="skip" href="#view">דילוג לתוכן</a>
+  <aside class="pl" id="prelaunch" aria-label="האתר עוד לא נפתח" hidden></aside>
   <main id="view" tabindex="-1"></main>
   <nav class="nav" id="nav" aria-label="ניווט ראשי"><span class="nav-ind" aria-hidden="true"></span></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <aside class="pl" id="prelaunch" aria-label="האתר עוד לא נפתח" hidden></aside>
   <div class="sheet" id="sheet" hidden></div>
 </div>
 
@@ -5697,14 +5704,16 @@ const HOW = [
 /* "how it works": a small screen that scrolls from step to step. Without script (or with reduced motion) the three steps stand side by side. ?anim=a keeps the earlier drawing */
 const flowCaps = () => '<div class="flow-caps" aria-hidden="true"><span class="f-c1">כותבים בקשה</span><span class="f-c2">בוחרים יוצרים</span><span class="f-c3">מדברים ישירות</span></div>';
 function howHTML() {
-  const ic = k => `<span class="hw-ic">${svg(UI['c_' + k])}</span>`;
-  const row = (k, on) => `<span class="hw-row${on ? ' on' : ''}">${ic(k)}<span class="hw-bars"><i></i><i></i></span><span class="hw-box">${svg(UI.tick)}</span></span>`;
-  const msg = (who, k) => `<span class="hw-msg ${who}">${k ? ic(k) : ''}<span class="hw-bub"><i></i><i></i></span></span>`;
-  return `<div class="how" role="img" aria-label="כותבים בקשה, בוחרים יוצרים ושולחים אליהם, ומדברים איתם ישירות"><div class="hw-win" aria-hidden="true"><div class="hw-track">
-      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('ceramic')}<span class="hw-ic on">${svg(UI.c_jewelry)}</span>${ic('wood')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span></div>
-      <div class="hw-p hw-2"><span class="hw-view"><span class="hw-list">${row('ceramic')}${row('wood')}${row('jewelry', 1)}${row('leather')}${row('jewelry', 1)}${row('metal')}</span></span><span class="hw-send">שליחה</span></div>
-      <div class="hw-p hw-3">${msg('them', 'jewelry')}${msg('me')}${msg('them', 'jewelry')}</div>
-    </div><span class="hw-finger"></span></div>${flowCaps()}</div>`;
+  const ic = (k, on) => `<span class="hw-ic${on ? ' on' : ''}">${svg(UI['c_' + k])}</span>`;
+  const tile = (k, on) => `<span class="hw-tile${on ? ' on' : ''}">${ic(k)}${on ? `<span class="hw-ring"></span><span class="hw-chk">${svg(UI.tick)}</span>` : ''}</span>`;
+  const msg = (who, short) => `<span class="hw-msg ${who}">${who === 'them' ? ic('jewelry') : ''}<span class="hw-bub${short ? ' short' : ''}"><i></i><i></i></span></span>`;
+  const cap = t => `<b class="hw-cap">${t}</b>`;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<div class="how${still ? ' still' : ''}" role="img" aria-label="כותבים בקשה, בוחרים יוצרים, ומדברים איתם ישירות"><div class="hw-win" aria-hidden="true">
+      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('ceramic')}${ic('jewelry', 1)}${ic('wood')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap('כותבים בקשה')}</div>
+      <div class="hw-p hw-2"><span class="hw-tiles">${tile('ceramic')}${tile('jewelry', 1)}${tile('wood')}${tile('jewelry', 1)}${tile('leather')}${tile('metal')}</span>${cap('בוחרים יוצרים')}</div>
+      <div class="hw-p hw-3"><span class="hw-chat">${msg('them')}${msg('me', 1)}${msg('them', 1)}</span>${cap('מדברים ישירות')}</div>
+    </div>${flowCaps()}</div>`;
 }
 /* the hand-over to the creations: real works on the feed's dark ground */
 let HW = null;
@@ -7666,10 +7675,10 @@ function screenHooks(c) {
 /* ---------- before the opening: the floating note. It asks the database for the email list only when it is on screen ---------- */
 const PL_KEY = 'behazmana.prelaunch';
 const PRE = { open: lsGet(PL_KEY, v => v && typeof v === 'object', {}).closed !== true, left: lsGet(PL_KEY, v => v && typeof v === 'object', {}).left === true, db: '', busy: false, err: '', sig: '', done: false };
-const PL_OFF = ['radmin', 'join', 'joined', 'sent', 'post', 'editreq', 'editprofile', 'lform', 'mpage'];   /* the owner's screen and the forms */
+const PL_OFF = ['radmin'];   /* the owner's screen. The printable page and open sheets are handled in the styles */
 const plSave = () => lsSet(PL_KEY, { closed: !PRE.open, left: PRE.left });
-/* it opens by itself only on the home page, for a visitor who is not signed in. Elsewhere it waits as the small tab, so it never covers a button */
-const plOpen = () => PRE.open && (PRE.byHand || (!AD.session && (cur().s === 'home' || cur().s === 'wait')));
+/* it opens by itself on whatever page a visitor lands on, until they close it; after that only the strip */
+const plOpen = () => PRE.open;
 async function plProbe() {
   if (PRE.db || !CFG_ON || !SB) return;
   PRE.db = 'wait';
@@ -7683,14 +7692,15 @@ function plHTML() {
     ? `<p><label for="pl-mail">השאירו מייל ונספר לכם כשנפתח.</label></p><form novalidate><input id="pl-mail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" placeholder="name@mail.com" ${PRE.err ? 'aria-invalid="true" aria-describedby="pl-err"' : ''}><button type="submit" class="btn" ${PRE.busy ? 'disabled' : ''}>לעדכן אותי</button></form>${PRE.err ? `<p class="pl-err" id="pl-err" role="alert">${esc(PRE.err)}</p>` : ''}` : '';
   return plOpen() ? `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שאתם כאן</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
     <p>האתר עוד לא נפתח רשמית, ולא הכול עובד עד הסוף. בינתיים מוזמנים להסתכל, ולהישאר איתנו בקשר.</p>${mail}
-    ${JOINED || AU.maker ? '' : '<button type="button" class="btn pl-join" data-act="join">יוצרים? בואו להירשם</button>'}
+    ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join" data-act="join">יוצרים? בואו להירשם</button>'}
     ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div><span class="pl-tail" aria-hidden="true"></span></div>`
-    : '<button type="button" class="pl-tab" data-pl="open" aria-expanded="false">עוד לא נפתחנו</button>';
+    : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
 }
 function plDraw() {
   const el = document.getElementById('prelaunch'); if (!el) return;
+  if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); }
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
-  el.hidden = !show; document.body.classList.toggle('pl-tabbed', show && !plOpen());
+  el.hidden = !show; el.classList.toggle('strip', show && !plOpen()); document.body.classList.toggle('pl-striped', show && !plOpen());
   if (!show) return;
   if (plOpen()) plProbe();
   const html = plHTML(); if (html === PRE.sig) return;   /* a redraw of the page never wipes what is being typed */
@@ -7698,9 +7708,11 @@ function plDraw() {
   el.innerHTML = PRE.sig = html;
   const n = el.querySelector('#pl-mail'); if (n) { n.value = typed; if (had) n.focus({ preventScroll: true }); }
 }
-function preToggle(open) { PRE.open = PRE.byHand = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-tab'); if (b) b.focus({ preventScroll: true }); }
+function preToggle(open) { PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
 document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (b) preToggle(b.dataset.pl === 'open'); });
 document.getElementById('prelaunch').addEventListener('keydown', e => { if (e.key === 'Escape' && PRE.open) preToggle(false); });
+/* someone who started filling in the page is not met by the card again on that screen: leaving a field must not bring it back under the finger */
+document.getElementById('view').addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) document.body.classList.add('pl-typed'); });
 document.getElementById('prelaunch').addEventListener('submit', async e => {
   e.preventDefault(); e.stopPropagation();
   if (PRE.busy) return;
@@ -8137,52 +8149,58 @@ function playFlow(root) {
   return tl;
 }
 function playHow(root) {
-  const q = s => root.querySelectorAll(s), g = window.gsap;
+  const q = s => root.querySelectorAll(s), one = s => root.querySelector(s), g = window.gsap;
   root.classList.add('live');
-  const tl = g.timeline({ paused: true, defaults: { ease: 'power3.out' } }), caps = [1, 2, 3].map(n => q('.f-c' + n));
-  const lit = (n, at) => { caps.forEach((c, i) => tl.to(c, { opacity: i === n ? 1 : .4, duration: .3 }, at)); };
-  const swipe = at => tl.fromTo(q('.hw-finger'), { autoAlpha: 0, y: 40, scale: 1.2 }, { autoAlpha: 1, y: 40, scale: 1, duration: .2, immediateRender: false }, at)
-    .to(q('.hw-finger'), { y: -50, duration: .65, ease: 'power2.inOut' }, '>')
-    .to(q('.hw-finger'), { autoAlpha: 0, duration: .2 }, '>-.15');
-  g.set(q('.hw-finger'), { autoAlpha: 0 });
-  g.set(caps.slice(1).flatMap(c => [...c]), { opacity: .4 });
-  g.set(q('.hw-list'), { y: 0 });
-  g.set(q('.hw-row.on .hw-box svg'), { autoAlpha: 0, scale: .4 });
-  g.set(q('.hw-row.on'), { boxShadow: 'inset 0 0 0 0px #1040c3' });
-  tl.fromTo(q('.hw-slip'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .5 }, 0)
-    .fromTo(q('.hw-pick .on'), { scale: .8 }, { scale: 1, duration: .4, ease: 'back.out(2.5)' }, '>')
-    .fromTo(q('.hw-line'), { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 1, duration: .45, stagger: .2, ease: 'power2.inOut' }, '>-.1');
-  tl.addLabel('s2', '>.3'); swipe('s2'); lit(1, 's2+=.3');
-  tl.to(q('.hw-track'), { yPercent: -100 / 3, duration: .7, ease: 'power3.inOut' }, 's2+=.2');
-  tl.addLabel('scroll', '>.15'); swipe('scroll');
-  tl.to(q('.hw-list'), { y: () => { const r = root.querySelectorAll('.hw-row'); return r[0].offsetTop - r[2].offsetTop; }, duration: .8, ease: 'power3.inOut' }, 'scroll+=.2');
-  q('.hw-row.on').forEach(r => {
-    tl.to(r, { boxShadow: 'inset 0 0 0 2px #1040c3', duration: .25 }, '>.1')
-      .to(r.querySelector('.hw-box svg'), { autoAlpha: 1, scale: 1, duration: .35, ease: 'back.out(2.5)' }, '<');
+  const tl = g.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' } });
+  const scene = [1, 2, 3].map(n => one('.hw-' + n)), cap = [1, 2, 3].map(n => one('.f-c' + n));
+  const lines = q('.hw-line'), pick = q('.hw-pick .on'), msgs = q('.hw-msg'), tiles = q('.hw-tile.on');
+  g.set(scene.slice(1), { opacity: 0, y: 16 }); g.set(scene[0], { opacity: 1, y: 0 });
+  g.set(cap.slice(1), { opacity: .4 }); g.set(cap[0], { opacity: 1 });
+  /* one scene leaves upwards while the next arrives from below, the two overlap */
+  const turn = (from, to, at) => tl.to(scene[from], { opacity: 0, y: -16, duration: .7 }, at)
+    .fromTo(scene[to], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .8, immediateRender: false }, at + .2)
+    .to(cap[from], { opacity: .4, duration: .6 }, at + .1).to(cap[to], { opacity: 1, duration: .6 }, at + .1);
+  tl.fromTo(pick, { scale: .82 }, { scale: 1, duration: .6, ease: 'power2.out' }, .2)
+    .fromTo(lines, { scaleX: 0 }, { scaleX: 1, duration: .7, stagger: .28 }, .5);
+  turn(0, 1, 2.6);
+  tiles.forEach((t, i) => {
+    const at = 3.6 + i * .6;
+    tl.fromTo(t.querySelector('.hw-ring'), { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: .5, ease: 'power2.out' }, at)
+      .fromTo(t.querySelector('.hw-chk'), { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'power2.out' }, at + .1);
   });
-  tl.to(q('.hw-send'), { scale: .93, duration: .15, yoyo: true, repeat: 1 }, '>.3');
-  tl.addLabel('s3', '>.2'); swipe('s3'); lit(2, 's3+=.3');
-  tl.to(q('.hw-track'), { yPercent: -200 / 3, duration: .7, ease: 'power3.inOut' }, 's3+=.2')
-    .fromTo(q('.hw-msg'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .45, stagger: .45 }, '>-.1')
-    .to({}, { duration: 1.4 });
-  tl.eventCallback('onComplete', () => { tl.revert(); g.set([...q('*')], { clearProps: 'all' }); root.classList.remove('live'); root.classList.add('f-done'); });
+  turn(1, 2, 5.7);
+  msgs.forEach((m, i) => tl.fromTo(m, { opacity: 0, scale: .85, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'power2.out' }, 6.5 + i * .85));
+  /* back to the first scene, already empty, so the next round starts exactly where this one ends */
+  tl.set(lines, { scaleX: 0 }, 10.1).set(pick, { scale: .82 }, 10.1);
+  turn(2, 0, 10.2);
+  tl.set(msgs, { opacity: 0 }, 11.2).set(q('.hw-ring, .hw-chk'), { opacity: 0 }, 11.2);
+  tl.addLabel('s2', 2.6).addLabel('s3', 5.7).addLabel('end', 10.15);
   return tl;
 }
-/* data that arrives redraws the page: a playing animation carries on from where it was */
-let FLOW_TL = null, FLOW_AT = 0;
+/* data that arrives redraws the page: a playing animation carries on from where it was. A tap holds it still, another tap goes on */
+let FLOW_TL = null, FLOW_AT = 0, FLOW_HELD = false;
 function motionFor(c) {
   if (FLOW_TL) { FLOW_TL.kill(); FLOW_TL = null; }
   if (FLOW_IO) { FLOW_IO.disconnect(); FLOW_IO = null; }
-  if (c.s !== 'home' || FLOW_DONE || !('IntersectionObserver' in window)) return;
+  if (c.s !== 'home') return;
   const root = document.querySelector('.how, .flow-svg');
-  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!root || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (root && root.classList.contains('how')) root.classList.add('still'); return; }
+  const how = root.classList.contains('how');
+  if (!how && FLOW_DONE) return;
+  const start = () => {
+    if (!root.isConnected) return;
+    const tl = how ? playHow(root) : playFlow(root);   /* built paused, so the first frame is set before it can be seen */
+    FLOW_TL = tl;
+    tl.eventCallback('onUpdate', () => { FLOW_AT = tl.time(); });
+    if (!how) { const end = tl.eventCallback('onComplete'); tl.eventCallback('onComplete', () => { FLOW_DONE = true; FLOW_TL = null; end(); }); }
+    tl.seek(FLOW_AT, false);
+    if (how) root.querySelector('.hw-win').addEventListener('click', () => { FLOW_HELD = !FLOW_HELD; tl.paused(FLOW_HELD); });
+    FLOW_IO = new IntersectionObserver(es => { const seen = es[es.length - 1].isIntersecting; if (seen && !FLOW_HELD) tl.play(); else tl.pause(); }, { threshold: .35 });
+    FLOW_IO.observe(root);
+  };
+  if (window.gsap) return start();
   const near = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; near.disconnect();
-    loadGsap().then(() => {   /* offline or blocked: the final picture stays as it is */
-      if (!root.isConnected || FLOW_DONE) return;
-      const tl = root.classList.contains('how') ? playHow(root) : playFlow(root);   /* built paused, so the first frame is set before it can be seen */
-      FLOW_IO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; FLOW_IO.disconnect(); FLOW_IO = null; FLOW_TL = tl; const end = tl.eventCallback('onComplete'); tl.eventCallback('onUpdate', () => { FLOW_AT = tl.time(); }); tl.eventCallback('onComplete', () => { FLOW_DONE = true; FLOW_TL = null; end(); }); tl.seek(FLOW_AT, false).play(); }, { rootMargin: '0px 0px -10% 0px', threshold: .3 });
-      FLOW_IO.observe(root);
-    }).catch(() => {});
+    loadGsap().then(() => { if (FLOW_IO === near) start(); }).catch(() => { if (how) root.classList.add('still'); });   /* offline or blocked: the still picture */
   }, { rootMargin: '0px 0px 700px 0px' });
   near.observe(root); FLOW_IO = near;
 }

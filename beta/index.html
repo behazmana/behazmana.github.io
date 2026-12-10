@@ -6754,8 +6754,8 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
 const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
-    <div class="who"><button type="button" class="btn block" data-act="regmaker">כן</button>
-    <button type="button" class="btn ghost block" data-act="regbuyer">לא</button></div>
+    <div class="who"><button type="button" class="btn block" data-act="regmaker">באתי ליצור</button>
+    <button type="button" class="btn ghost block" data-act="regbuyer">באתי להזמין</button></div>
     ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
 /* nothing to ask when only one kind of sign-up is possible */
 function openRegister() {

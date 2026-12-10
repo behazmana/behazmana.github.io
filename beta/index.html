@@ -375,7 +375,6 @@ b, strong { font-weight: 700; }
 #pvbar button[aria-pressed="true"] { background: #fbfaf6; color: #211611; }
 #pvbar button.pvsub { grid-column: 3; grid-row: 2; min-height: 34px; padding: 2px 4px; font-size: var(--fs-1); line-height: 1.15; }
 #pvbar .pvnote { grid-column: 1 / 3; grid-row: 2; align-self: center; text-align: center; color: #d3dfba; font-size: var(--fs-1); line-height: 1.2; }
-body.pv .top { top: calc(env(safe-area-inset-top, 0px) + var(--pv-h, 60px)); }
 body.pv-admin .app { padding-bottom: 40px; }
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ground); display: flex; align-items: center; gap: 12px; min-height: var(--top-h); padding-block: 8px; }
 .top.on-dark { background: var(--olive); color: var(--on-olive); }
@@ -781,6 +780,12 @@ body.sheet-open { overflow: hidden; }
 .pickfold[aria-expanded="false"] i { transform: rotate(45deg); }
 .pickbody { display: grid; gap: 8px; min-width: 0; }
 .pickbody[hidden], .pickm[hidden], .pickothers[hidden] { display: none; }
+.order { overflow-anchor: none; }
+#p-err { scroll-margin-top: 150px; }
+.pdnote { margin: 0; }
+.refpic { display: grid; gap: 4px; width: 132px; margin-block: 10px; text-decoration: none; }
+.refpic .art { aspect-ratio: 1; overflow: hidden; }
+.refpic img { width: 100%; height: 100%; object-fit: cover; }
 .pickbox { max-height: min(340px, 46vh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--ground); }
 .pickbox .picklist { margin: 0; }
 .pickothers > p { margin: 12px 0 6px; }
@@ -870,16 +875,19 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
 .pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
-body.pl-striped .top, body.pl-striped #pvbar { top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.pl-striped .mast { padding-top: 14px; }
-body.beta .pl.strip { top: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta { --o-beta: 44px; }
+body.pl-striped { --o-pl: 34px; }
+body.pv { --o-pv: var(--pv-h, 60px); }
+body.beta .beta-back { min-height: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta .pl.strip { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px)); }
 body.beta .pl-strip { min-height: 34px; padding-top: 4px; }
-body.beta .top { top: calc(44px + env(safe-area-inset-top, 0px)); }
-body.beta.pl-striped .top { top: calc(78px + env(safe-area-inset-top, 0px)); }
-.pl.strip, .top { transition: transform .25s ease, top .25s ease; }
-body.strips-away .beta-back, body.strips-away .pl.strip { transform: translateY(calc(-100% - 60px - env(safe-area-inset-top, 0px))); }
+#pvbar { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px)); }
+body .top { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px) + var(--o-pv, 0px)); }
+.pl.strip, #pvbar, .top { transition: transform .25s ease, top .25s ease; }
+body.strips-away .beta-back, body.strips-away .pl.strip, body.strips-away #pvbar { transform: translateY(calc(-100% - 200px - env(safe-area-inset-top, 0px))); }
 body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
-body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within { transform: none; }
+body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
 .pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
@@ -4718,7 +4726,7 @@ const pvFetch = (u, o = {}) => {
   if (PV !== 'admin' && method !== 'GET' && method !== 'HEAD' && !/\/auth\/v1\/token/.test(url)) { toast(PV_NOTE); return Promise.resolve(new Response(JSON.stringify({ message: 'preview only', error: 'preview only' }), { status: 403, headers: { 'content-type': 'application/json' } })); }
   return fetch(u, o);
 };
-const PV_BLOCKED = ['signin', 'signup', 'signupbuyer', 'regbuyer', 'signout', 'radlogin', 'radlogout'];
+const PV_BLOCKED = ['signin', 'signupbuyer', 'regbuyer', 'signout', 'radlogin', 'radlogout'];
 function pvSample() {
   const real = REAL.list.find(m => m.id !== PV_ID && m.portrait && m.photos.length) || {};   /* real public photos stand in for the example's pictures */
   const base = { id: PV_ID, name: 'יוצר לדוגמה', city: 'קריית שמונה', craft: 'leather', crafts: ['leather'], story: 'זה דף לדוגמה, כדי לראות איך נראה אזור היוצר.', photos: real.photos || [], portrait: real.portrait || '', socials: ['https://instagram.com/example'], workshops: true, workshopInfo: packWS({ n: 'סדנת עור למתחילים', w: 'קריית שמונה', p: '250 ₪ לאדם', l: 'שלוש שעות', g: 'עד 6', a: 'למתחילים', m: 'זו סדנה לדוגמה.' }), theme: 'stone' };
@@ -5436,7 +5444,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
-  <div class="field"><span class="lbl">במכשיר שלכם</span><p>האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
+  <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 const termsSheet = () => `<div class="sheet-body">
@@ -5774,7 +5782,7 @@ async function probeMe() {
 }
 const signinOK = () => CFG_ON && AU.probe !== 'gone';
 /* sign up and sign in, side by side. Nothing once signed in */
-const authPair = () => { if (AD.session && !IS_BETA) return '';   /* the beta always shows them: the owner, who checks it, is signed in */ const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
+const authPair = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
 
 /* ---- the maker's inbox (my_inbox) ---- */
 const IBCOLS = 'route_id,request_id,route_status,seen_at,offer_note,offer_price_ils,routed_at,title,crafts,text,due,contact,created_at,request_status';
@@ -5814,7 +5822,7 @@ function inboxCard(it) {
       <span class="rq-t">${esc(it.title)}</span>
       <span class="row wrap">${stChip(closed ? 'נסגרה' : RT_MAKER[it.rs] || it.rs, closed ? '' : it.rs === 'sent' ? 'new' : it.rs === 'offered' ? 'go' : it.rs === 'declined' ? 'dim' : '')}${it.edited ? stChip(`הבקשה עודכנה ב־${dateHe(it.edited)}`, 'edit') : ''}${craftTags(it.crafts)}</span>
       <span class="small muted">${POST_NAME.test(it.text) ? `מאת ${esc(POST_NAME.exec(it.text)[1])} · ` : ''}${it.due ? `עד מתי: ${esc(it.due)} · ` : ''}הגיעה אליכם ב־${esc(dateHe(it.routedAt))}</span></button>
-    ${open ? `<div class="rq-body">${it.text.replace(POST_NAME, '') ? `<p class="rstory">${esc(it.text.replace(POST_NAME, ''))}</p>` : ''}${factsHTML(it)}
+    ${open ? `<div class="rq-body">${refText(it.text.replace(POST_NAME, '')) ? `<p class="rstory">${esc(refText(it.text.replace(POST_NAME, '')))}</p>` : ''}${refPic(it.text)}${factsHTML(it)}
       ${it.rs === 'offered' ? `<div class="note"><b>ההצעה שלכם:</b> ${esc(it.offerNote)}<br>${priceHTML(it.offerPrice)}</div>` : ''}
       ${closed ? '' : `<div><span class="lbl">פרטי הקשר של מי שביקש</span>${buyerContact(it.contact, it.title)}</div>`}
       ${acts}<p class="form-err" role="alert" ${it.err ? '' : 'hidden'}>${esc(it.err)}</p></div>` : ''}</article>`;
@@ -6029,7 +6037,7 @@ function myReqScreen({ token }) {
   const loc = MYREQ.find(x => x.token === token), o = RQ[token] || { st: 'loading' }, d = o.data;
   if (!loc) return `${head('הבקשה שלי')}<div class="stack g"><p class="empty">הבקשה הזו לא שמורה במכשיר הזה.</p></div>`;
   const closed = !!(d && d.closed), canEdit = d && !closed && EDIT.st !== 'gone';
-  const oth = d ? POST_OTHER.exec(d.text) : null, bodyText = d ? d.text.replace(POST_NAME, '').replace(POST_OTHER, '').trim() : '';
+  const oth = d ? POST_OTHER.exec(d.text) : null, bodyText = d ? refText(d.text.replace(POST_NAME, '').replace(POST_OTHER, '').trim()) : '';
   const title = d ? d.title : loc.title;
   let state;
   if (o.st === 'loading') state = '<p class="muted" role="status">טוענים את מצב הבקשה</p>';
@@ -6048,7 +6056,7 @@ function myReqScreen({ token }) {
   <div class="stack tight g">
     ${o.saved ? '<p class="form-ok" role="status"><b>נשמר.</b> היוצרים יראו את העדכון.</p>' : ''}
     <div class="order zig"><span class="stamp">${esc(d ? REQ_LABEL[d.status] : 'הבקשה')}</span><h2 class="sub-title">${esc(title)}</h2>
-      ${d ? `${bodyText ? `<p class="rstory">${esc(bodyText)}</p>` : ''}<dl class="specs"><div><dt>תחום</dt><dd>${esc(d.crafts.map(c => c === 'other' && oth ? `אחר: ${cleanText(oth[1], 60)}` : craftText(c, '')).join(', ') || '-')}</dd></div><div><dt>עד מתי</dt><dd>${esc(d.due || 'גמיש')}</dd></div><div><dt>נשלחה</dt><dd>${esc(dateHe(d.created || loc.createdAt))}</dd></div></dl>` : `<dl class="specs"><div><dt>נשלחה</dt><dd>${esc(dateHe(loc.createdAt))}</dd></div></dl>`}</div>
+      ${d ? `${bodyText ? `<p class="rstory">${esc(bodyText)}</p>` : ''}${refPic(d.text)}<dl class="specs"><div><dt>תחום</dt><dd>${esc(d.crafts.map(c => c === 'other' && oth ? `אחר: ${cleanText(oth[1], 60)}` : craftText(c, '')).join(', ') || '-')}</dd></div><div><dt>עד מתי</dt><dd>${esc(d.due || 'גמיש')}</dd></div><div><dt>נשלחה</dt><dd>${esc(dateHe(d.created || loc.createdAt))}</dd></div></dl>` : `<dl class="specs"><div><dt>נשלחה</dt><dd>${esc(dateHe(loc.createdAt))}</dd></div></dl>`}</div>
     ${state}
     ${d ? `<section aria-labelledby="h-routes"><div class="sec-head"><h2 class="sec-title small" id="h-routes" style="margin:0">ליוצרים שהבקשה הגיעה אליהם</h2></div>
       ${d.routes.length ? `<ul class="route-list">${routes}</ul>` : `<p class="muted">${closed ? 'הבקשה נסגרה.' : 'עוד לא נשלחה ליוצרים.'}</p>`}</section>
@@ -6368,6 +6376,11 @@ function reqFacts(o) {
 const factsHTML = o => { const f = reqFacts(o); return f.length ? `<dl class="specs">${f.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''; };
 const todayStr = () => new Date().toLocaleDateString('en-CA');
 
+/* the inspiration picture travels as a line with a link inside the request words: people see the picture, not the link */
+const REF_LINE = /(?:^|\n)תמונה להשראה: (\S+)/;
+const refPath = text => { const m = REF_LINE.exec(text || ''); if (!m) return ''; const base = photoURL('a/b').slice(0, -3); if (!m[1].startsWith(base)) return ''; try { const p = decodeURIComponent(m[1].slice(base.length)); return okPath(p) ? p : ''; } catch (e) { return ''; } };
+const refText = text => refPath(text) ? text.replace(REF_LINE, '').trim() : text;
+const refPic = text => { const p = refPath(text); return p ? `<a class="refpic" href="${esc(photoURL(p))}" ${OUT}>${rImg(p, 'התמונה להשראה')}<span class="small muted">תמונה להשראה</span></a>` : ''; };
 /* ---------- the request form (new and edit share one layout) ---------- */
 let PT = null;                                       // the token of the request being sent: kept across retries so a retry never saves it twice
 const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
@@ -6463,7 +6476,7 @@ function pickState(f) {
   /* only makers who fit can be chosen. Before a field is picked, a maker already chosen from their page stays */
   const chosen = rows.filter(x => PICK.ids.has(x.m.id) && (!asked || x.fit));
   const written = String(fd.get('text') || '').trim(), ready = asked && fits.length > 0 && written.length > 3;
-  const sig = [fd.getAll('crafts').join(), fd.get('otherOn') ? fd.get('other') : '', String(fd.get('title') || '').trim(), written].join('|');
+  const sig = [fd.getAll('crafts').join(), fd.get('otherOn') ? String(fd.get('other') || '').trim() : ''].join('|');   /* a new search is a new field of craft; more words only reorder the list */
   if (ready && matchMedia('(prefers-reduced-motion: reduce)').matches) PICK.done = sig;
   /* the short search is shown once for what was written; after makers are ticked it does not come back */
   const searching = ready && PICK.done !== sig && !(chosen.length && PICK.done);
@@ -6536,6 +6549,7 @@ function drawPick() {
   }
   box.hidden = !html;
   syncPick(box, x);
+  if (f.dataset.pd) pdSoon(f);
   pickWait(box, x);
   const on = PICK.st === 'on', t = (id, v) => { const el = f.querySelector(id); if (el) el.textContent = v; };
   if (on) { t('#p-agree', 'בשליחה אתם מסכימים שהבקשה ופרטי הקשר שלכם יגיעו ליוצרים שבחרתם ולבהזמנה.'); t('#p-contact-h', 'רק ליוצרים שתבחרו.'); const i = f.parentElement.querySelector('.order-intro'); if (i) i.textContent = 'כמה מילים, ובחרו למי לשלוח.'; }
@@ -6570,7 +6584,7 @@ function pickSentHTML(x) {
 function postForm({ edit = false, token = '', title = '', hint, vals = null, like = '' } = {}) {
   let t = vals ? vals.title : title, text = vals ? vals.text : '', who = '', other = '', due = vals ? vals.due : '', contact = vals ? vals.contact : '';
   const set = vals ? new Set(vals.crafts) : new Set(hint ? [hint] : []), otherOn = vals ? set.has('other') : false;
-  if (vals) { const n = POST_NAME.exec(text); if (n) { who = n[1]; text = text.replace(POST_NAME, ''); } const m = POST_OTHER.exec(text); if (m) { other = m[1]; text = text.replace(POST_OTHER, '').trim(); } }
+  if (vals) { const n = POST_NAME.exec(text); if (n) { who = n[1]; text = text.replace(POST_NAME, ''); } const m = POST_OTHER.exec(text); if (m) { other = m[1]; text = text.replace(POST_OTHER, '').trim(); } const rp = refPath(text); if (rp) { like = rp; text = refText(text); } }
   const tile = (k, v) => `<label class="tile"><input type="checkbox" name="crafts" value="${k}" id="pc-${k}" ${set.has(k) ? 'checked' : ''}><span class="face">${svg(UI['c_' + k])}<span class="tl">${v}</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label>`;
   return `<div class="order zig">
                 <p class="order-intro">${edit ? 'אפשר לשנות הכול.' : 'כמה מילים, ובחרו למי לשלוח.'}</p>
@@ -6599,6 +6613,49 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
         ${edit ? '' : `<p class="small muted" id="p-agree">בשליחה אתם מסכימים שהבקשה ופרטי הקשר שלכם יגיעו ליוצרים שבחרתם ולבהזמנה.</p><div class="links-col"><button type="button" class="link" data-act="privacy">מדיניות הפרטיות</button></div>`}
       </form></div>`;
 }
+/* ---------- an unsent request is not lost: it waits on this device (two days) until it is sent ---------- */
+const PD_KEY = 'behazmana.draft.request', PD_AGE = 2 * 864e5;
+const PD_FIELDS = ['title', 'text', 'city', 'occasion', 'due_date', 'name', 'contact', 'other'];
+const pdRead = () => { const d = lsGet(PD_KEY, x => !!(x && x.v), null); return d && Date.now() - d.at < PD_AGE ? d : null; };
+const pdDrop = () => { try { localStorage.removeItem(PD_KEY); } catch (e) { /* ignore */ } };
+function pdSave(f) {
+  if (PV !== 'admin' || !f.dataset.typed) return;
+  const fd = new FormData(f), v = {};
+  PD_FIELDS.forEach(k => { v[k] = String(fd.get(k) || ''); });
+  v.crafts = fd.getAll('crafts'); v.otherOn = !!fd.get('otherOn'); v.like = String(fd.get('like') || '');
+  if (!PD_FIELDS.some(k => v[k].trim()) && !v.like) return pdDrop();
+  lsSet(PD_KEY, { at: Date.now(), v, ids: [...PICK.ids] });
+}
+/* put it back into a freshly drawn form. What the buyer just chose (a craft, a picture, a maker) stays on top of it */
+function pdRestore(f) {
+  if (PV !== 'admin' || f.dataset.pd) return;
+  f.dataset.pd = '1';
+  const d = pdRead(); if (!d) return;
+  const v = d.v;
+  PD_FIELDS.forEach(k => { const el = f.elements[k]; if (el && v[k] && !(el.value && v[k].startsWith('משהו בסגנון העבודה של'))) el.value = v[k]; });
+  f.dataset.typed = '1';
+  (v.crafts || []).forEach(k => { const el = f.querySelector('#pc-' + CSS.escape(k)); if (el) el.checked = true; });
+  if (v.otherOn) { const el = f.querySelector('#pc-other'); if (el) { el.checked = true; const o = f.querySelector('#p-other'); if (o) o.hidden = false; } }
+  if (v.like && !f.querySelector('[name="like"]')) f.querySelector('#p-title').closest('.field').insertAdjacentHTML('afterend', likeCard(v.like));
+  if (!PICK.ids.size && Array.isArray(d.ids)) PICK.ids = new Set(d.ids);
+  const hint = f.querySelector('.hint');
+  if (hint) hint.insertAdjacentHTML('afterend', '<p class="small pdnote">מה שכתבתם נשמר. <button type="button" class="link sm" data-act="draftclear">להתחיל מחדש</button></p>');
+  pdSave(f);
+}
+let PD_T = 0;
+const pdSoon = f => { clearTimeout(PD_T); PD_T = setTimeout(() => { if (f.isConnected) pdSave(f); }, 250); };
+['input', 'change'].forEach(type => document.addEventListener(type, e => {
+  const f = e.target && e.target.closest && e.target.closest('form[data-form="post"], form[data-form="editreq"]'); if (!f || e.target.id === 'p-find') return;
+  const err = f.querySelector('#p-err'); if (err) err.hidden = true;   /* the buyer is fixing it */
+  if (f.dataset.form === 'post') { f.dataset.typed = '1'; pdSoon(f); }
+}));
+window.addEventListener('pagehide', () => { const f = document.querySelector('#view form[data-form="post"]'); if (f) pdSave(f); });
+/* the keyboard's "go" key in a short field must not send the whole request */
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.key !== 'Enter' || !t || !t.closest || !t.closest('form[data-form="post"]') || !['p-title', 'p-city', 'p-other', 'p-name', 'p-date'].includes(t.id)) return;
+  e.preventDefault();
+  if (t.id === 'p-name') document.getElementById('p-contact').focus(); else t.blur();
+});
 function readPost(f) {
   const fd = new FormData(f), d = Object.fromEntries(fd);
   const title = String(d.title || '').trim(), crafts = fd.getAll('crafts').filter(hasCraft), otherOn = !!d.otherOn, other = otherOn ? String(d.other || '').trim() : '', contact = String(d.contact || '').trim(), who = cleanText(String(d.name || '').trim(), 60);
@@ -6615,7 +6672,9 @@ function readPost(f) {
 }
 function showBad(f, bad) {
   const el = f.querySelector('#' + bad[0]), err = f.querySelector('#p-err');
-  if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; el.focus();
+  if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false;
+  if (!f.matches('[data-form="post"], [data-form="editreq"]')) { el.focus(); return; }
+  const tiles = el.closest('.tiles'); if (tiles) tiles.before(err); else (el.closest('.field') || el.parentNode).appendChild(err); el.focus({ preventScroll: true }); err.scrollIntoView({ block: 'center' });
 }
 /* saving a request, with the fallbacks for a database that is missing the newest updates. Throws when the row was not saved */
 async function insertRequest(row, extra, token) {
@@ -6630,6 +6689,7 @@ async function insertRequest(row, extra, token) {
 async function submitPost(f) {
   const err = f.querySelector('#p-err'), btn = f.querySelector('button[type="submit"]');
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+  btn.before(err); err.hidden = true;
   const v = readPost(f); if (v.bad) { showBad(f, v.bad); return; }
   if (CFG_ON && SB && PICK.st !== 'on' && PICK.st !== 'off') { btn.disabled = true; await probePick(); btn.disabled = false; }
   if (PICK.st === 'on' && realState() === 'loading') { err.textContent = 'היוצרים עוד נטענים. נסו שוב בעוד רגע.'; err.hidden = false; return; }
@@ -6637,7 +6697,7 @@ async function submitPost(f) {
   if (pick && pick.fits.length && !chosen.length) {
     PICK.fold = false; PICK.q = ''; PICK.done = pick.sig; drawPick();
     err.textContent = 'בחרו לפחות יוצר אחד.'; err.hidden = false;
-    const el = f.querySelector('#p-pick'); el.scrollIntoView({ block: 'center' }); const first = el.querySelector('[data-pick]'); if (first) first.focus({ preventScroll: true }); return;
+    const el = f.querySelector('#p-pick'); el.before(err); err.scrollIntoView({ block: 'start' }); const first = el.querySelector('[data-pick]'); if (first) first.focus({ preventScroll: true }); return;
   }
   let to = null;
   MT.crafts = v.crafts.filter(hasCraft); MT.city = v.city || '';
@@ -6666,6 +6726,7 @@ async function submitPost(f) {
     to = { ids: chosen, ok, token: tracked ? PT : '', v: { title: v.title, body: lines.filter((l, i) => !(i === 0 && POST_NAME.test(l))).join('\n').slice(0, 900), who, due: v.due_date ? v.due_date.split('-').reverse().join('.') : v.due } };
   }
   PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = '';
+  clearTimeout(PD_T); f.dataset.form = 'sent'; pdDrop();
   if (tracked) { MYREQ = [{ token: PT, title: v.title.slice(0, 120), createdAt: new Date().toISOString() }, ...MYREQ.filter(x => x.token !== PT)].slice(0, 50); if (!saveMyReq()) kept = false; }
   else { MINE = [{ t: v.title.slice(0, 120), d: new Date().toISOString() }, ...MINE].slice(0, 30); lsSet(MINE_KEY, MINE); }
   PT = null; sent(false, tracked, kept);
@@ -6782,7 +6843,7 @@ const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">
     ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
 /* nothing to ask when only one kind of sign-up is possible */
 function openRegister() {
-  if (!canJoin() && !IS_BETA) return openSignup();
+  if (!canJoin() && PV === 'admin') return openSignup();
   if (!signinOK()) return ACT.join();
   clearInterval(SI.t); SI.t = 0; SI.sent = 0; SI.err = '';
   const html = `<div class="sheet-body" id="si-body">${askWho()}</div>`;
@@ -7178,6 +7239,7 @@ body.dp-open{overflow:hidden}
 .ffilters{flex:none}
 .fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
 .fbtn:focus-visible{clip-path:none}
+@media screen and (prefers-color-scheme:dark){.fbtn{background:#4a2a1d;color:#fbfaf6}}
 .fbtn svg{width:22px;height:22px}
 .fbtn .fn{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:17px;height:17px;background:var(--stamp);color:#fbfaf6;font-size:11px;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}
@@ -7887,7 +7949,7 @@ const reqRow = r => { const mt = mailtoFor(r), ro = AD.ro, rs = routesOf(r), nt 
   return `<article class="panel" id="rq-${esc(r.id)}">
           <span class="tags">${(r.crafts || []).map(c => `<span class="tag">${esc(craftName(c))}</span>`).join('')}</span>
           <h3 class="sub-title" style="margin:0">${esc(r.title)}</h3>
-          ${r.text ? `<p class="small rstory">${esc(r.text)}</p>` : ''}
+          ${r.text ? `<p class="small rstory">${esc(refText(r.text))}</p>${refPic(r.text)}` : ''}
           <dl class="specs"><div><dt>עד מתי</dt><dd>${esc(r.due || 'גמיש')}</dd></div><div><dt>פרטי קשר (פרטיים)</dt><dd dir="auto">${esc(r.contact)}</dd></div></dl>
           ${factsHTML(r)}
           ${direct ? '<p class="small note" role="note">בקשה ישירה מהדף האישי של היוצר שבכותרת. מי ששלח הסכים שהפרטים יעברו אליו ולבהזמנה בלבד.</p>' : ''}
@@ -8224,7 +8286,7 @@ function drawAskBar(c) {
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`;
 }
 function screenHooks(c) {
-  if (c.s === 'post') { drawPick(); probePick(); }
+  if (c.s === 'post') { const f = document.querySelector('#view form[data-form="post"]'); if (f) pdRestore(f); drawPick(); probePick(); }
   if (c.s === 'mpage') mpWatch(c);
   if (LF.active && c.s !== 'lform') clearListingForm(true);
   if (c.s === 'listing' && !LST.has(c.id) && !LFETCH[c.id]) fetchListing(c.id);
@@ -8353,6 +8415,7 @@ const ACT = {
   /* search opens fresh (empty, with the keyboard up); coming back to it keeps the words and the results */
   search: () => { S.sq = ''; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
   sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
+  draftclear: () => { clearTimeout(PD_T); const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },
   pickall: () => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f); if (!x) return; PICK.ids = new Set(x.fits.slice(0, PICK_MAX).map(r => r.m.id)); drawPick(); },

@@ -57,7 +57,7 @@ html = sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*(")', r'\1×
 
 # --- files of the site are one folder up
 html = sub(r'''(["'`(]|,\s|\s)(img/|logo/)(?=[\w$])''', r'\1../\2', html, 'the picture paths')
-html = sub(r'''(["'])(favicon\.svg|photo-sizes\.js|apple-touch-icon\.png|admin-apple-touch-icon\.png)(?=["'])''', r'\1../\2', html, 'the file paths')
+html = sub(r'''(["'])(favicon\.svg|photo-sizes\.js|photo-words\.js|apple-touch-icon\.png|admin-apple-touch-icon\.png)(?=["'])''', r'\1../\2', html, 'the file paths')
 
 # --- never indexed, and the guard before any other script
 STYLE = '''<style id="bz-beta-style">

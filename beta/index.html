@@ -4421,7 +4421,9 @@ function hitStrength(term, word) {
 const bestHit = (term, words) => { let best = 0; for (const w of words) { const v = hitStrength(term, w); if (v > best) { best = v; if (best === 1) break; } } return best; };
 function parseQuery(q) {
   const ws = toks(q).filter(w => !STOPW.has(w) && w.length >= 2);
-  return ws.map((w, i) => ({ w, alts: forms(w), fz: new Set(sing(w)), pre: i === ws.length - 1 ? [w, ...PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => w.slice(p.length))] : [] }));
+  /* a two-letter leftover after a prefix counts only if it is a real word we know: "מעץ" is עץ, but "כלב" is not לב */
+  const real = w => new Set([...forms(w)].filter(x => x === w || x.length > 2 || lexicon().at.has(x)));
+  return ws.map((w, i) => ({ w, alts: real(w), fz: new Set(sing(w)), pre: i === ws.length - 1 ? [w, ...PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => w.slice(p.length))] : [] }));
 }
 const wordHit = (term, word) => {
   const f = forms(word);
@@ -4452,8 +4454,8 @@ function searchMakers(q) {
   const terms = parseQuery(q);
   if (!terms.length) return { terms, list: [], partial: [] };
   const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m), 2], [worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' '), 2.5], [m.story, 2], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), .6]]) }));
-  /* words of colour, size and style order the answers but do not push a maker out */
-  const must = terms.map(t => { const c = conceptsOf(t.w); return !c.length || c.some(x => x.type !== 'look'); });
+  /* words of colour, size, style and occasion order the answers but do not push a maker out */
+  const must = terms.map(t => { const c = conceptsOf(t.w); return !c.length || c.some(x => x.type !== 'look' && x.type !== 'occasion'); });
   const sum = x => x.ts.reduce((a, b) => a + b, 0), all = x => x.ts.strong.every((v, i) => v || (!must[i] && must.some(Boolean)));
   const list = scored.filter(all).sort((a, b) => sum(b) - sum(a)).map(x => x.m);
   /* what is only close (a related thing, or part of the words) comes after, under its own heading */

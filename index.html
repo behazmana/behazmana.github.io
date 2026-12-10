@@ -7,7 +7,7 @@
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
-<meta name="theme-color" content="#d3e1bd">
+<meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://behazmana.github.io/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="admin-apple-touch-icon.png"><link rel="manifest" href="admin.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="ניהול">' : '<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#191c13'; } })();</script>
+<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="admin-apple-touch-icon.png"><link rel="manifest" href="admin.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="ניהול">' : '<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#211611'; } })();</script>
 <script>/* the home photo changes on every visit: four photos of professionals at work in turn (the next one each load, a random one the first time).
    Chosen here, before paint, so that only the chosen photo is preloaded and the page then uses that same download. */
 (function () {
@@ -61,15 +61,15 @@ const MAKER_PAGES = [
    two faces (Karantina, Miriam Libre), no lines, no resting shadows, no gradients. Motion: the stamp landing on "how it works", plus quiet continuity (see the motion block). */
 :root {
   color-scheme: only light;
-  --ground: #e5dfd1;      /* Jerusalem stone in shade */
+  --ground: #e8e2d3;      /* Jerusalem stone in shade */
   --paper: #fbfaf6;       /* stone in sun: slips, fields, sheets */
   --tone: #cec5b0;        /* one step darker than the ground: chips, resting buttons, photo mats (ink 10.4:1) */
-  --ink: #191c13;         /* olive-black, 12:1 on the ground */
-  --muted: #4e4e41;       /* 5.6:1 on the ground, 6.8:1 on paper, 4.7:1 on tone */
-  --olive: #d3e1bd;       /* olive leaf, light sage: the one tinted field (ink 11:1) */
-  --on-olive: #191c13;
+  --ink: #211611;         /* warm brown-black, 13:1 on the ground */
+  --muted: #50443a;       /* 5.6:1 on the ground, 6.8:1 on paper, 4.7:1 on tone */
+  --olive: #d3dfba;       /* olive leaf, light sage: the one tinted field (ink 11:1) */
+  --on-olive: #211611;
   --olive-soft: #3d462f;  /* secondary type on sage, 8:1 */
-  --clay: #933d1c;        /* Acre clay: warnings, the closing field (5.9:1 with paper type) */
+  --clay: #5b2c19;        /* chocolate: warnings, the closing field (11:1 with paper type) */
   --stamp: #1040c3;       /* the signature: stamp ink (7.9:1 with paper type) */
   --fs-1: .8125rem; --fs-2: 1rem; --fs-3: 1.25rem; --fs-4: 1.75rem; --fs-5: 2.75rem;   /* 13 / 16 / 20 / 28 / 44 px at the default size */
   --display: "Karantina", "Arial Narrow", Arial, sans-serif;
@@ -107,7 +107,7 @@ b, strong { font-weight: 700; }
 .bleed { margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); }
 
 /* top bar */
-#pvbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 6px; padding: 8px var(--gr) 8px var(--gl); background: #191c13; }
+#pvbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 6px; padding: 8px var(--gr) 8px var(--gl); background: #211611; }
 #pvbar button.pvfold { grid-column: 4; grid-row: 1 / 3; align-self: stretch; display: grid; place-items: center; padding: 0; background: transparent; color: #fbfaf6; border: 1px solid #5a6148; }
 #pvbar .pvfold svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 #pvbar.folded { grid-template-columns: 1fr 56px; align-items: center; padding-top: 3px; padding-bottom: 3px; }
@@ -117,9 +117,9 @@ b, strong { font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) { #pvbar.pvanim > * { animation: pvin .22s ease-out; } }
 @keyframes pvin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 #pvbar button { min-height: 44px; border: 0; background: #34392a; color: #fbfaf6; font-weight: 700; }
-#pvbar button[aria-pressed="true"] { background: #fbfaf6; color: #191c13; }
+#pvbar button[aria-pressed="true"] { background: #fbfaf6; color: #211611; }
 #pvbar button.pvsub { grid-column: 3; grid-row: 2; min-height: 34px; padding: 2px 4px; font-size: var(--fs-1); line-height: 1.15; }
-#pvbar .pvnote { grid-column: 1 / 3; grid-row: 2; align-self: center; text-align: center; color: #d3e1bd; font-size: var(--fs-1); line-height: 1.2; }
+#pvbar .pvnote { grid-column: 1 / 3; grid-row: 2; align-self: center; text-align: center; color: #d3dfba; font-size: var(--fs-1); line-height: 1.2; }
 body.pv .top { top: calc(env(safe-area-inset-top, 0px) + var(--pv-h, 60px)); }
 body.pv-admin .app { padding-bottom: 40px; }
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ground); display: flex; align-items: center; gap: 12px; min-height: var(--top-h); padding-block: 8px; }
@@ -134,18 +134,18 @@ body.pv-admin .app { padding-bottom: 40px; }
 .stack { display: flex; flex-direction: column; gap: 56px; padding-block: 28px 8px; }
 .stack.tight { gap: 22px; }
 /* the works feed and the liked photos: a dark gallery wall */
-body.gallery::before, body.gallery .app, body.gallery .top { background: #14150f; }
+body.gallery::before, body.gallery .app, body.gallery .top { background: #32190f; }
 body.gallery .app { color: #fbfaf6; }
-body.gallery #view :is(.muted, .empty) { color: #b4b7a6; }
+body.gallery #view :is(.muted, .empty) { color: #d9c3b2; }
 body.gallery #view :is(.note, .s-empty) { color: var(--ink); }
 body.gallery #view :is(.note, .s-empty) .muted { color: var(--muted); }
-body.gallery #view :is(.round, .chip, .filters button) { background: #2c2f23; color: #fbfaf6; }
+body.gallery #view :is(.round, .chip, .filters button) { background: #4a2a1d; color: #fbfaf6; }
 body.gallery #view .filters button[aria-pressed="true"] { background: #fbfaf6; color: #14150f; }
 .likeref { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; background: var(--paper); padding: 8px; }
 .likeref .art { width: 84px; aspect-ratio: 4 / 5; }
 .likeref p { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #23251b; color: #fbfaf6; }
-body.gallery .lhint .link { color: #d3e1bd; }
+body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: #43241a; color: #fbfaf6; }
+body.gallery .lhint .link { color: #d3dfba; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sec-title { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .sec-title.small { font-size: var(--fs-3); margin: 28px 0 12px; }
@@ -291,11 +291,13 @@ mark { background: var(--stamp); color: var(--paper); padding-inline: 2px; }
 .how.still .hw-gift { width: 168px; }
 .how-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
 .how-cta .btn { align-self: stretch; }
-.hworks { background: #14150f; color: #fbfaf6; padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
-.hw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((min(100vw, 440px) - var(--gr) - var(--gl) - 12px) / 3); gap: 6px; }
-.hw-grid button { border: 0; padding: 0; background: #2c2f23; cursor: pointer; overflow: hidden; min-width: 0; }
-.hw-grid button:first-child { grid-column: span 2; grid-row: span 2; }
+.hworks { background: #32190f; color: #fbfaf6; padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
+.hw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((min(100vw, 440px) - var(--gr) - var(--gl) - 12px) / 3); grid-auto-flow: dense; gap: 6px; }
+.hw-grid button { border: 0; padding: 0; background: #26120a; cursor: pointer; overflow: hidden; min-width: 0; }
+.hw-grid button:first-child { grid-column: 1 / span 2; grid-row: span 2; }
+.hw-grid button:nth-child(7) { grid-column: 2 / span 2; grid-row: span 2; }   /* the second large one sits on the other side */
 .hw-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hworks :focus-visible { outline: 2px solid #fbfaf6; outline-offset: -2px; }
 @media (max-height: 660px) {
   .mast { padding-block: calc(8px + env(safe-area-inset-top, 0px)) 2px; }
   .mast-logo { width: 158px; }
@@ -517,7 +519,67 @@ body.sheet-open { overflow: hidden; }
 .askbar .btn { flex: 1.4; width: auto; min-height: 44px; padding: 6px 18px; }
 .askbar .btn.ghost { flex: 1; }
 .picklist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
-.pickm { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--paper); }
+.pickhead { width: 100%; padding: 0; }
+.pickfold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+.pickfold #p-picked { flex: 1; font-weight: 400; }
+.pickfold i { width: 9px; height: 9px; flex: none; margin-inline: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(225deg); }
+.pickfold[aria-expanded="false"] i { transform: rotate(45deg); }
+.pickbody { display: grid; gap: 8px; min-width: 0; }
+.pickbody[hidden], .pickm[hidden], .pickothers[hidden] { display: none; }
+.pickbox { max-height: min(340px, 46vh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--ground); }
+.pickbox .picklist { margin: 0; }
+.pickothers > p { margin: 12px 0 6px; }
+.pickno { padding: 10px 4px; }
+.pickm.no { opacity: .55; }
+.pickm.no label { cursor: default; }
+.pickwhy { color: var(--stamp); }
+.authpair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-self: stretch; width: 100%; }
+.authpair .btn { width: 100%; }
+.cap-photo { width: 120px; aspect-ratio: 1; overflow: hidden; }
+.cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
+.whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
+.who { display: flex; flex-direction: column; gap: 10px; }
+
+.pickbox.found { max-height: min(580px, 68vh); }
+.pickgroup { margin: 6px 2px 8px; font-weight: 700; }
+.pickpro { margin-inline-start: auto; min-height: 44px; }
+.pickm.top { padding: 12px; border-width: 2px; border-color: color-mix(in srgb, var(--stamp) 55%, transparent); }
+.pickm.top.on { border-color: var(--stamp); box-shadow: inset 0 0 0 2px var(--stamp); }
+.pickm.top > label { flex: 1 0 100%; }
+.pickm.top .av { width: 62px; height: 62px; }
+.pickm.top b { font-size: var(--fs-3); line-height: 1.2; }
+.pickshots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 1 0 100%; margin-top: 8px; }
+.pickshots button { border: 0; padding: 0; background: var(--tone); cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+.pickshots .art, .pickshots img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.picksearch { display: grid; justify-items: center; gap: 14px; padding: 28px 12px; background: var(--ground); text-align: center; }
+.pickfaces { display: flex; gap: 10px; justify-content: center; }
+.pickfaces .av { width: 46px; height: 46px; opacity: .45; }
+.picksearch p { display: grid; font-weight: 700; }
+.picksearch p span { grid-area: 1 / 1; opacity: 0; }
+.picksearch p span:first-child { opacity: 1; }
+.picksearch > i { width: 70%; height: 4px; background: var(--tone) linear-gradient(var(--stamp), var(--stamp)) right / 0 100% no-repeat; }
+.picksearch.go > i { animation: pickbar 1.9s ease-in-out forwards; }
+.picksearch.go .pickfaces .av { animation: pickface 1s ease-in-out infinite; }
+.picksearch.go .pickfaces .av:nth-child(2) { animation-delay: .14s; } .picksearch.go .pickfaces .av:nth-child(3) { animation-delay: .28s; } .picksearch.go .pickfaces .av:nth-child(4) { animation-delay: .42s; } .picksearch.go .pickfaces .av:nth-child(5) { animation-delay: .56s; }
+.picksearch.go p span { animation: pickword 1.9s linear forwards; }
+.picksearch.go p span:nth-child(2) { animation-name: pickword2; } .picksearch.go p span:nth-child(3) { animation-name: pickword3; }
+@keyframes pickbar { to { background-size: 100% 100%; } }
+@keyframes pickface { 50% { opacity: 1; transform: translateY(-7px); } }
+@keyframes pickword { 0%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes pickword2 { 0%, 32% { opacity: 0; } 36%, 64% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes pickword3 { 0%, 66% { opacity: 0; } 70%, 100% { opacity: 1; } }
+.peekhead { display: flex; gap: 12px; align-items: center; }
+.peekhead .av { width: 64px; height: 64px; flex: none; }
+.peekstory { white-space: pre-line; }
+.peekworks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 6px; }
+.peekworks button { border: 0; padding: 0; background: var(--tone); cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+.peekworks img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.peekworks button[aria-pressed="true"] { grid-column: 1 / -1; aspect-ratio: auto; }
+.peekworks button[aria-pressed="true"] img { height: auto; object-fit: contain; }
+.peekfoot { position: sticky; bottom: 0; background: var(--paper); padding-block: 10px 4px; }
+.pickm { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--paper); }
 .pickm.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .pickm label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; cursor: pointer; }
 .pickm input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); }
@@ -538,7 +600,7 @@ body.sheet-open { overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 12px 20px; font-weight: 700; font-size: var(--fs-2); opacity: 0; pointer-events: none; z-index: 40; width: max-content; max-width: calc(100% - 32px); text-align: center; }
 .no-nav .toast, .kb-open .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .toast.show { opacity: 1; }
-.beta-back { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
+.beta-back { position: sticky; top: 0; z-index: 22; transition: transform .25s ease; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
 
 /* the "not open yet" note: a small soft red bubble at the top of the page; closed, it is a thin strip there */
 .pl { --pl-red: rgba(154, 56, 46, .92); --pl-ink: #fff8f4; position: fixed; z-index: 24; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; display: flex; justify-content: center; }
@@ -548,13 +610,21 @@ body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: non
 body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
 .pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(25, 28, 19, .24); display: grid; gap: 8px; text-align: center; }
+.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(33, 22, 17, .24); display: grid; gap: 8px; text-align: center; }
 .pl-wrap { position: relative; width: min(300px, 100%); }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
 .pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .top, body.pl-striped #pvbar { top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.pl-striped .mast { padding-top: 14px; }
+body.beta .pl.strip { top: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta .pl-strip { min-height: 34px; padding-top: 4px; }
+body.beta .top { top: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta.pl-striped .top { top: calc(78px + env(safe-area-inset-top, 0px)); }
+.pl.strip, .top { transition: transform .25s ease, top .25s ease; }
+body.strips-away .beta-back, body.strips-away .pl.strip { transform: translateY(calc(-100% - 60px - env(safe-area-inset-top, 0px))); }
+body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
+body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
 .pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
@@ -3170,6 +3240,7 @@ var qrcode = function() {
 
 </script>
 <script src="photo-sizes.js"></script>
+<script src="photo-words.js"></script>
 <script src="push.js"></script>
 <script>
 /* ---------- the real backend (Supabase, free plan) ----------
@@ -3269,7 +3340,9 @@ function back() {
   S.stack = S.stack.length > 1 ? S.stack.slice(0, -1) : [{ s: 'home' }]; replaceH(); render(true);
 }
 function tab(s) {
-  if (s === 'home' || s === 'makers') remix();
+  /* a new order of makers on each visit, but not when coming back to a place further down the page */
+  const left = SCROLLS[JSON.stringify(s === 'home' ? [{ s }] : [{ s: 'home' }, { s }])];
+  if ((s === 'home' || s === 'makers') && !(left > 60 && cur().s !== s)) remix();
   if (s === 'home') {
     if (HN > 0 && BH && history.state && history.state.bz) { history.go(-HN); return; }
     S.stack = [{ s: 'home' }]; BH = 1; replaceH(location.pathname + location.search); render(true); return;
@@ -3362,7 +3435,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .fl-mini.d1{background:linear-gradient(#1040c3,#1040c3) 50% 78%/18px 7px no-repeat,linear-gradient(#a98a66,#a98a66) 50% 42%/18px 10px no-repeat,#fbfaf6}
 #flyer .fl-mini.d2{background:linear-gradient(#a98a66,#a98a66) top/100% 56% no-repeat,linear-gradient(#1040c3,#1040c3) 50% 84%/12px 7px no-repeat,#fbfaf6}
 #flyer .fl-mini.d3{background:linear-gradient(#fbfaf6,#fbfaf6) 50% 40%/18px 8px no-repeat,linear-gradient(#fbfaf6,#fbfaf6) 50% 82%/10px 7px no-repeat,#1040c3}
-#flyer .fl-mini.d4{background:linear-gradient(90deg,transparent 12px,#fbfaf6 12px 14px,transparent 14px) top/100% 18px no-repeat,linear-gradient(#a98a66,#a98a66) top/100% 18px no-repeat,#d3e1bd}
+#flyer .fl-mini.d4{background:linear-gradient(90deg,transparent 12px,#fbfaf6 12px 14px,transparent 14px) top/100% 18px no-repeat,linear-gradient(#a98a66,#a98a66) top/100% 18px no-repeat,#d3dfba}
 #flyer .fl-in{width:100%;min-height:44px;border:0;background:var(--ground);color:var(--ink);font:400 16px var(--body);padding:8px 12px;border-radius:0;-webkit-user-select:text;user-select:text}
 #flyer .fl-in:focus-visible{outline:3px solid var(--stamp);outline-offset:-1px}
 #flyer .fl-tip{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}
@@ -3377,14 +3450,14 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer.fe-kb .fe-panel{height:150px}
 #flyer.fe-kb .fe-tabs,#flyer.fe-kb .fe-selname,#flyer.fe-kb .fe-hint{display:none}
 /* the sign itself: one A4 page of 794 x 1122 units. A5 is the same page, printed smaller */
-#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#191c13;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
+#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#211611;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
 #flyer .fl-page *{box-sizing:border-box}
 #flyer .fl-page img{display:block;pointer-events:none;-webkit-user-drag:none}
 #flyer .fl-page img[data-el]{pointer-events:auto}
 #flyer .fl-page [data-el]:focus{outline:none}
 #flyer .fl-page [data-el]:not(.f-st){position:relative}
 #flyer .fl-page .f-qr{z-index:6}
-#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#191c13;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
+#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#211611;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
 #flyer .f-line.s{font-size:calc(46px * var(--k,1))}
 #flyer .f-nm{width:fit-content;max-width:100%;font-family:var(--display);font-size:calc(var(--fs) * var(--k,1));line-height:.86;font-weight:700;letter-spacing:0;overflow-wrap:anywhere}
 #flyer .f-wh{width:fit-content;max-width:100%;font-size:30px;line-height:1.2}
@@ -3409,7 +3482,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v1 .f-qr{width:calc(290px * var(--kq,1));border:4px solid #1040c3}
 /* 2: one large picture */
 #flyer .v2{display:flex;flex-direction:column}
-#flyer .v2 .f-big{flex:0 1 590px;min-height:300px;background:#d3e1bd}
+#flyer .v2 .f-big{flex:0 1 590px;min-height:300px;background:#d3dfba}
 #flyer .v2 .f-big img.f-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #flyer .v2 .f-big .f-st{position:absolute;top:34px;inset-inline-start:34px;width:92px;aspect-ratio:4/5;object-fit:contain;transform:rotate(-4deg)}
 #flyer .v2 .f-big .f-init{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font:700 420px/1 var(--display);color:rgba(31,34,24,.16)}
@@ -3420,20 +3493,20 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v2 .f-line.p-bot{margin:0 48px 14px}
 #flyer .v2 .f-bot{flex:1 0 auto;display:flex;gap:34px;align-items:center;padding:12px 48px}
 #flyer .v2 .f-qr{width:calc(270px * var(--kq,1))}
-#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#4e4e41}
+#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#50443a}
 /* 3: type only, in the stamp blue */
 #flyer .v3{background:#1040c3;color:#fbfaf6;padding:64px 64px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 #flyer .v3::before{content:"";position:absolute;inset:22px;border:3px dashed rgba(242,241,238,.85);pointer-events:none}
 #flyer .v3>*{flex:none}
 #flyer .v3 .f-lg{width:190px;aspect-ratio:466/302;height:auto;align-self:flex-start;object-fit:contain;filter:brightness(0) invert(1)}
 #flyer .v3 .f-nm{color:#fbfaf6}
-#flyer .v3 .f-wh{color:#d3e1bd;margin-top:18px;font-size:34px}
+#flyer .v3 .f-wh{color:#d3dfba;margin-top:18px;font-size:34px}
 #flyer .v3 .f-bot{display:flex;gap:34px;align-items:center}
 #flyer .v3 .f-qr{width:calc(300px * var(--kq,1))}
 #flyer .v3 .f-sub{color:#dfe3ef}
-#flyer .v3 .f-ft{color:#d3e1bd;margin-top:26px}
+#flyer .v3 .f-ft{color:#d3dfba;margin-top:26px}
 /* 4: a collage */
-#flyer .v4{display:flex;flex-direction:column;background:#d3e1bd}
+#flyer .v4{display:flex;flex-direction:column;background:#d3dfba}
 #flyer .v4 .f-mos{flex:0 1 560px;min-height:280px;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;background:#fbfaf6}
 #flyer .v4 .f-mos img{width:100%;height:100%;object-fit:cover;min-height:0}
 #flyer .v4 .n1{grid-template-columns:1fr}
@@ -3518,15 +3591,15 @@ function flyerPage(m, v) {
   const ln = String(FL.line || '').trim(), line = at => ln && FL.pos === at ? `<div class="f-line p-${at}${Array.from(ln).length > 28 ? ' s' : ''}" ${el('line')}>${esc(ln)}</div>` : '';
   if (v === '2') return `<div class="fl-page v2">${line('top')}<div class="f-big" ${el('photo')}>${face ? `<img class="f-photo" src="${u(face)}" alt="">` : `<div class="f-init">${esc(Array.from(shownName)[0] || '')}</div>`}<img class="f-st" ${el('mark')} src="logo/mark-slip.svg" alt=""></div>
     <div class="f-card" ${el('card')}>${name(150, false)}${where(false)}</div>${line('mid')}${bot}${line('bot')}<div class="f-ft" ${el('host')}>${host}</div></div>`;
-  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="logo/logo-primary-ink.svg" alt="בהזמנה">${line('top')}
+  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="logo/logo-primary-warm.svg" alt="בהזמנה">${line('top')}
     <div>${name(270)}${where()}</div>${line('mid')}
     <div>${bot}<div class="f-ft" ${el('host')}>${host}</div></div>${line('bot')}</div>`;
   if (v === '4') { const imgs = all; return `<div class="fl-page v4">${line('top')}${imgs.length ? `<div class="f-mos n${imgs.length}" ${el('photo')}>${imgs.map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="logo/logo-wordmark-ink.svg" alt="בהזמנה"></div></div></div>`; }
-  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="logo/logo-primary-ink.svg" alt="בהזמנה"></div>${line('top')}
+    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="logo/logo-wordmark-warm.svg" alt="בהזמנה"></div></div></div>`; }
+  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="logo/logo-primary-warm.svg" alt="בהזמנה"></div>${line('top')}
     <div class="f-hero">${face ? `<div class="f-ph" ${el('photo')}><img src="${u(face)}" alt=""></div>` : ''}<div class="f-tx">${name(face ? 118 : 160)}${where(true, 'margin-top:12px')}</div></div>${line('mid')}
     ${works.length ? `<div class="f-works" ${el('works')}>${works.slice(0, 3).map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#4e4e41">${host}</div></div>`;
+    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#50443a">${host}</div></div>`;
 }
 
 /* ----- geometry, all in page units (794 x 1122) ----- */
@@ -3946,7 +4019,7 @@ function near(a, b) {
     return i + 1 < la && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
   const [s, l] = la < lb ? [a, b] : [b, a]; let i = 0; while (i < s.length && s[i] === l[i]) i++; return s.slice(i) === l.slice(i + 1);
 }
-const STOPW = new Set(['עם', 'של', 'את', 'או', 'גם', 'על', 'בשביל', 'עבור', 'לי', 'שלי', 'מתנה', 'מתנות', 'for', 'with', 'the', 'a', 'an', 'of', 'and', 'gift'].map(norm));
+const STOPW = new Set(['עם', 'של', 'את', 'או', 'גם', 'על', 'בשביל', 'עבור', 'לי', 'שלי', 'מתנה', 'מתנות', 'for', 'with', 'the', 'a', 'an', 'of', 'and', 'gift', 'אני', 'אנחנו', 'רוצה', 'רוצים', 'מחפש', 'מחפשת', 'מחפשים', 'צריך', 'צריכה', 'משהו', 'איזה', 'איזו', 'כמו', 'מישהו', 'שעושה', 'עושים', 'שמכין', 'כל', 'זה', 'מה'].map(norm));
 /* everyday words for each craft: a maker in that craft is found by them even if the words are not in their story */
 const CRAFT_WORDS = {
   wood: 'עץ wood wooden נגר נגרות שולחן table קרש board צעצוע toy משחק רהיט מדף קופסה כיסא ספסל',
@@ -3959,44 +4032,342 @@ const CRAFT_WORDS = {
   paper: 'נייר paper כריכה מחברת אלבום גלויה הזמנה קליגרפיה קיפול אוריגמי כרטיס',
   art: 'ציור צייר ציורים painting art אמנות קנבס canvas פורטרט איור illustration הדפס print'
 };
+/* ---------- meaning: which words say the same thing, and which belong together ----------
+   One line for each idea: "words that mean the same | the wider idea it belongs to | ideas close to it".
+   A search for a word finds every word on its line as if it were the same word, finds the narrower ideas under it
+   ("ריהוט" finds a table), and offers the close ones further down. Nothing is downloaded or sent anywhere. */
+const LEX_SRC = {
+  thing: [
+    'כלים כלי סרוויס מערכת_כלים כלי_אוכל',
+    'שתייה לשתות משקה | כלים',
+    'ספל ספלון כוס כוסית מאג מג ספלים כוסות mug cup | שתייה קפה',
+    'אספרסו כוסות_אספרסו | ספל קפה',
+    'גביע גביעים כוס_יין כוס_קידוש goblet | שתייה יודאיקה | יין',
+    'יין בקבוק בקבוקים מדף_יין wine bar בר | שתייה',
+    'קנקן כד קנקנים כדים jug pitcher | שתייה | אגרטל',
+    'קומקום תיון teapot kettle | שתייה תה | קנקן',
+    'תה סט_תה tea | שתייה',
+    'קפה קפוצינו אספרסו coffee',
+    'צלחת צלוחית פינכה צלחות plate dish | כלים | אוכל',
+    'קערה קערית קערות סלדייה bowl | כלים | אוכל',
+    'מרק קערת_מרק soup | קערה',
+    'סלט קערת_סלט salad | קערה',
+    'מגש טס פלטה מגשים tray platter | הגשה צלחת | קרש',
+    'הגשה אירוח לארח כלי_הגשה serving | כלים',
+    'אוכל אכילה ארוחה מטבח food kitchen | כלים',
+    'סיר קדרה תבנית תבניות סירים קדרות_לתנור מכסה pot casserole | כלים בישול',
+    'בישול אפייה תנור לאפות לבשל baking cooking | אוכל',
+    'קרש בוצר בוצ׳ר קרשים קרש_חיתוך קרשי_חיתוך board | הגשה | אוכל',
+    'סכום מזלג כף כפית כפיות מצקת תרווד כפות spoon fork ladle | כלים | אוכל',
+    'סכין להב אולר סכינים להבים knife blade | כלים',
+    'צנצנת צנצנות מכולה סוכרייה סוכריה מלחייה jar sugar | אחסון מטבח',
+    'אחסון איחסון storage',
+    'קופסה תיבה ארגז קופסאות תיבות box chest | אחסון',
+    'סלסלה סל טנא סלים basket | אחסון | קליעה',
+    'רהיט ריהוט רהיטים furniture נגרות_בית',
+    'שולחן שולחנות table | רהיט',
+    'פינת_אוכל שולחן_אוכל dining | שולחן',
+    'שולחן_קפה שולחן_סלון coffee_table | שולחן סלון',
+    'שולחן_כתיבה שולחן_עבודה desk | שולחן משרד',
+    'קונסולה שולחן_כניסה console | שולחן כניסה',
+    'כיסא כסא שרפרף כסאות chair stool | רהיט',
+    'כורסה ספה כורסא armchair sofa | רהיט סלון | כיסא',
+    'ספסל ספסלים bench | רהיט | כיסא',
+    'מדף כוננית ספרייה מדפים מדף_צף shelf bookcase | רהיט',
+    'ארון ארונות cabinet closet | רהיט | אחסון',
+    'ויטרינה ארון_זכוכית ארון_כלים display | ארון',
+    'מזנון שידה קומודה ארונית dresser sideboard | ארון',
+    'מיטה מיטות עריסה ראש_מיטה bed crib | רהיט שינה',
+    'מטבחים ארונות_מטבח kitchen_cabinets | מטבח ארון',
+    'סטנדר מעמד_ספר שטענדר lectern | רהיט | יודאיקה ספר',
+    'סלון חדר_אורחים living | בית',
+    'שינה חדר_שינה bedroom | בית',
+    'אמבטיה מקלחת שירותים כיור bathroom | בית',
+    'כניסה מבואה entrance | בית',
+    'משרד לשולחן office | בית',
+    'בית הביתה לבית דירה home house',
+    'מראה מראות mirror | נוי',
+    'מסגרת מסגרות frame | נוי | תמונה',
+    'שעון שעונים clock watch | נוי',
+    'תאורה אור light lighting גוף_תאורה',
+    'מנורה אהיל נברשת פנס עששית מנורות lamp chandelier | תאורה',
+    'נר נרות שעווה candle wax | תאורה | פמוט',
+    'פמוט פמוטים נרונים candlestick | תאורה יודאיקה',
+    'יודאיקה judaica תשמישי_קדושה',
+    'שבת קידוש הבדלה חלה | יודאיקה',
+    'חג חגים ראש_השנה פסח סוכות | יודאיקה',
+    'חנוכייה חנוכיה חנוכה menorah | יודאיקה חג | פמוט',
+    'סביבון סביבונים dreidel | חג צעצוע',
+    'מזוזה מזוזות mezuzah | יודאיקה',
+    'מגן_דוד star_of_david | יודאיקה',
+    'ברכה ברכת_הבית מזמור תפילה blessing | יודאיקה כיתוב',
+    'חמסה hamsa | יודאיקה נוי',
+    'נטלה נטילת_ידיים נטילה | יודאיקה כלים',
+    'נוי קישוט קישוטים דקורציה אקססוריז חפצי_נוי decor decoration',
+    'אגרטל ואזה צנצל אגרטלים vase | נוי | פרחים',
+    'עציץ אדנית כלניה עציצים planter | נוי גינה',
+    'גינה גן מרפסת חצר garden',
+    'שלט שילוט שלטים שלט_לדלת sign | נוי כניסה',
+    'תחתית תחתיות אריח אריחים coaster tile | נוי כלים',
+    'סבונייה סבוניה soap_dish | אמבטיה',
+    'מאפרה ashtray | כלים',
+    'קטורת מעמד_קטורת incense | נוי',
+    'מחזיק מתקן מעמד stand holder',
+    'מפתחות מפתח מחזיק_מפתחות keychain | מחזיק | תיק',
+    'תכשיט תכשיטים אקססורי jewelry jewellery jewel',
+    'טבעת טבעות ring | תכשיט',
+    'טבעת_נישואין טבעות_נישואין טבעת_אירוסין טבעת_נישואים טבעות_נישואים טבעות_אירוסין wedding_ring | טבעת | חתונה',
+    'שרשרת תליון קולר מחרוזת שרשראות necklace pendant chain | תכשיט',
+    'עגיל עגילים חישוק earring | תכשיט',
+    'צמיד צמידים אצעדה bracelet bangle | תכשיט',
+    'סיכה ברוש brooch pin | תכשיט',
+    'נזם פירסינג nose piercing | תכשיט',
+    'יהלום יהלומים אבן_חן אבני_חן ספיר פנינה פנינים שיבוץ diamond gem pearl | תכשיט',
+    'תיק ילקוט תרמיל תיקים bag backpack satchel',
+    'ארנק קלמר פאוץ ארנקים wallet purse pouch | תיק',
+    'נרתיק כיסוי עטיפה case sleeve cover',
+    'חגורה חגורות אבזם belt buckle | | רצועה',
+    'רצועה רצועות strap leash',
+    'אוכף אוכפים רתמה רתמות רכיבה saddle | | סוס',
+    'נעל נעליים סנדל כפכף מגף נעלים shoe sandal boot',
+    'בגד בגדים לבוש חולצה שמלה סינר קימונו apron dress shirt',
+    'כובע כובעים כיפה hat kippah | בגד',
+    'צעיף שאל מטפחת רדיד scarf shawl | בגד',
+    'טקסטיל_לבית',
+    'כרית כריות pillow cushion | טקסטיל_לבית',
+    'שמיכה כירבולית כרבולית פוך שמיכות blanket quilt | טקסטיל_לבית',
+    'מפה מפית ראנר מגבת tablecloth towel | טקסטיל_לבית',
+    'שטיח שטיחים rug carpet | טקסטיל_לבית',
+    'צעצוע משחק צעצועים משחקים בובה toy game doll | | ילדים',
+    'פאזל פאזלים הרכבה puzzle | צעצוע',
+    'שיווי_משקל איזון balance | צעצוע',
+    'אמנות אומנות art יצירת_אמנות',
+    'ציור תמונה ציורים תמונות painting picture תמונה_לסלון | אמנות | הדפס',
+    'מופשט אבסטרקט abstract | ציור',
+    'נוף נופים שדה גבעה נחל landscape | ציור טבע',
+    'דיוקן פורטרט קריקטורה דמות portrait | ציור',
+    'טבע_דומם still_life | ציור',
+    'שמן צבעי_שמן אקריליק קנבס oil acrylic canvas | ציור',
+    'אקוורל צבעי_מים watercolor | ציור',
+    'רישום איור סקיצה drawing sketch illustration | ציור',
+    'הדפס פוסטר כרזה print poster | אמנות',
+    'פסל פסלון פיסול פסלים sculpture statue | אמנות נוי',
+    'צילום צלם תצלום photo photography | אמנות',
+    'מנדלה mandala | נוי',
+    'מחברת יומן פנקס מחברות notebook journal diary | נייר',
+    'ספר ספרים book | נייר',
+    'אלבום אלבומים album | נייר | מחברת',
+    'גלויה כרטיס הזמנה הזמנות card invitation postcard | נייר',
+    'זר זרים שזירה bouquet | פרחים',
+    'איקבנה סידור_פרחים ikebana | פרחים',
+    'פרחים פרח flowers flower | טבע',
+    'ורד שושנה rose | פרחים',
+    'חמנייה חמניה sunflower | פרחים',
+    'צמח צמחים עלה plant | טבע',
+    'טבע nature',
+    'אילן עץ_החיים tree_of_life | טבע',
+    'ים גלים חוף sea beach | טבע',
+    'ירח כוכב כוכבים שמיים חלל חללית טיל moon star space | טבע',
+    'פרי פירות רימון תות תפוז אפרסמון ענבים fruit | טבע אוכל',
+    'חיה חיות בעלי_חיים animal',
+    'כלב כלבים כלבלב dog | חיה',
+    'חתול חתולים cat | חיה',
+    'סוס סוסים horse | חיה',
+    'ציפור ציפורים תוכי עוף יונה bird parrot קן | חיה',
+    'פרפר פרפרים butterfly | חיה',
+    'ארנב ארנבים שפן rabbit bunny | חיה',
+    'פיל elephant | חיה',
+    'דינוזאור תנין dinosaur crocodile | חיה',
+    'חמור אייל צבי סנאי נמר אריה נחש donkey deer squirrel | חיה',
+    'לב לבבות heart | אהבה',
+    'אהבה זוגיות love',
+    'משפחה אבא אמא הורים family',
+    'ספורט כדורסל כדורגל כדור sport basketball football',
+    'ריקוד רקדנית רקדנים בלט מחול dance ballet',
+    'מוזיקה נגן חצוצרה גיטרה כינור music',
+    'כיתוב כתובת אותיות לכתוב letters inscription',
+    'סבון סבונים קוסמטיקה soap cosmetics',
+    'מעקה שער סורג פרגולה railing gate pergola | מתכת',
+  ],
+  material: [
+    'עץ עצים נגרות נגר נגרייה מעץ wood wooden carpentry carpenter',
+    'אלון אגוז אורן בוק מייפל אקליפטוס זית דובדבן שיטה שטים oak walnut pine maple olive | עץ',
+    'עץ_מלא solid_wood | עץ',
+    'קרמיקה חרס חימר פורצלן קדרות קדר קדרית אובניים בניית_יד ceramic ceramics clay pottery porcelain',
+    'זיגוג זיגוגים גלזורה סגראפיטו glaze | קרמיקה',
+    'חימר_פולימרי פולימרי polymer',
+    'עור עורות סנדלר leather',
+    'מתכת ברזל פלדה נירוסטה אלומיניום ריתוך נפחות נפח metal iron steel',
+    'נחושת פליז ברונזה copper brass bronze | מתכת',
+    'כסף זהב צורף צורפות צורפת silver gold goldsmith',
+    'זכוכית ויטראז ניפוח פיוזינג glass',
+    'בד בדים טקסטיל אריג כותנה פשתן fabric textile cotton linen',
+    'סריגה סרוג קרושה צמר מקרמה knit knitting crochet wool macrame | בד',
+    'אריגה נול weaving | בד',
+    'רקמה רקום embroidery | בד',
+    'תפירה תפור תופרת sewing | בד',
+    'קליעה קלוע קש ראטן wicker rattan straw',
+    'נייר כריכה כורך קרטון עיתון paper bookbinding',
+    'קליגרפיה כתיבה_תמה calligraphy lettering | כיתוב',
+    'שרף אפוקסי resin epoxy',
+    'אבן שיש בטון גרניט stone marble concrete',
+    'פסיפס מוזאיקה mosaic',
+    'אינטרסיה intarsia תמונה_מעץ | עץ ציור',
+  ],
+  look: [
+    'כחול כחולה תכלת טורקיז אינדיגו blue turquoise',
+    'אדום אדומה בורדו ארגמן red burgundy',
+    'ירוק ירוקה זיתי מנטה green',
+    'לבן לבנה שמנת קרם בז white cream beige',
+    'שחור שחורה פחם כהה black',
+    'חום חומה שוקולד קרמל brown',
+    'צהוב צהובה כתום כתומה חרדל yellow orange',
+    'ורוד ורודה סגול סגולה לילך pink purple',
+    'אפור אפורה grey gray',
+    'צבעוני צבעונית ססגוני colorful',
+    'כפרי כפרית טבעי טבעית גולמי גולמית אורגני rustic natural raw',
+    'מודרני מודרנית מינימליסטי מינימליסטית נקי פשוט פשוטה modern minimal minimalist',
+    'עתיק עתיקה וינטג וינטג׳ רטרו ישן קלאסי מסורתי vintage retro antique classic',
+    'אלגנטי אלגנטית יוקרתי יוקרתית עדין עדינה elegant delicate',
+    'גדול גדולה ענקי large big',
+    'קטן קטנה זעיר מיניאטורה small mini',
+    'עגול עגולה אובלי round oval',
+    'מלבני מלבנית מרובע square',
+    'תבליט עיטור מעוטר גילוף מגולף carving carved',
+    'חריטה חרוט לחרוט צריבה צרוב engraving engraved | כיתוב',
+    'אישי אישית בהתאמה הקדשה שם שמות מונוגרמה personalized custom name',
+    'שימושי שימושית לשימוש יומיומי פונקציונלי useful functional',
+    'תיקון לתקן שיפוץ לשפץ שחזור חידוש repair restore',
+  ],
+  occasion: [
+    'חתונה אירוסין נישואים נישואין זוג חופה כלה חתן יום_נישואין wedding engagement | | טבעת גביע',
+    'תינוק תינוקת לידה ברית בריתה יולדת baby birth | | צעצוע שמיכה',
+    'ילדים ילד ילדה לילדים kids children | | צעצוע',
+    'בר_מצווה בת_מצווה מצווה bar_mitzvah | | יודאיקה תכשיט',
+    'חנוכת_בית חנוכת_דירה דירה_חדשה housewarming | | נוי כלים מזוזה',
+    'יום_הולדת יומולדת הולדת birthday',
+    'סוף_שנה מורה גננת teacher | | נוי',
+    'פרישה פרידה retirement',
+    'מתנה מתנות שי gift present',
+    'סדנה סדנאות חוג חוגים שיעור קורס ללמוד workshop class',
+  ],
+};
+let LEX = null;
+function lexicon() {
+  if (LEX) return LEX;
+  const by = new Map(), at = new Map(), add = (k, v) => { if (!at.has(k)) at.set(k, new Set()); at.get(k).add(v); };
+  Object.entries(LEX_SRC).forEach(([type, lines]) => lines.forEach(line => {
+    const [words, up = [], near = []] = line.split('|').map(x => x.split(' ').filter(Boolean).map(w => w.split('_').map(norm).join('_')));
+    const c = { type, words, up, near: new Set(near), kids: new Set() };
+    by.set(words[0], c); words.forEach(w => add(w, c));
+  }));
+  by.forEach(c => {
+    c.up = c.up.map(k => by.get(k) || [...(at.get(k) || [])][0]).filter(Boolean); c.up.forEach(u => u.kids.add(c));
+    c.near = new Set([...c.near].map(k => by.get(k) || [...(at.get(k) || [])][0]).filter(Boolean));
+  });
+  by.forEach(c => c.near.forEach(n => n.near.add(c)));   /* closeness goes both ways */
+  return (LEX = { at, seen: new Map() });
+}
+/* two words that are one idea ("קרש חיתוך", "יום הולדת"): the pair that is in the dictionary, or '' */
+function phraseOf(a, b) {
+  const { at } = lexicon();
+  const heads = [a, ...(isHe(a) ? PREFIXES.filter(p => a.startsWith(p) && a.length - p.length >= 2).map(p => a.slice(p.length)) : [])];
+  const tails = [...sing(b), ...(b.startsWith('ה') && b.length > 2 ? [b.slice(1)] : [])];
+  for (const x of heads.flatMap(h => [h, ...sing(h), ...(h.endsWith('י') && h.length > 3 ? [h.slice(0, -1)] : [])])) for (const y of tails) if (at.has(x + '_' + y)) return x + '_' + y;
+  return '';
+}
+/* the words of a text with those pairs read as one idea. keep: also leave the two words themselves (for the text being searched in) */
+function withPhrases(words, keep) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const hit = i + 1 < words.length ? phraseOf(words[i], words[i + 1]) : '';
+    if (!hit) { out.push(words[i]); continue; }
+    out.push(hit); if (keep) out.push(words[i], words[i + 1]); i++;
+  }
+  return out;
+}
+/* the ideas a written word stands for. The word as written is trusted first, then its singular and joined forms, and only then with a prefix taken off */
+function conceptsOf(word) {
+  const { at, seen } = lexicon(); let out = seen.get(word); if (out) return out;
+  const shapes = w => { const f = sing(w); if (isHe(w) && w.length >= 4) { if (w.endsWith('ת') && !w.endsWith('ות')) f.push(w.slice(0, -1) + 'ה'); if (w.endsWith('י')) f.push(w.slice(0, -1)); } return f; };
+  const look = list => [...new Set(list.flatMap(x => [...(at.get(x) || [])]))];
+  out = look([word]);
+  if (!out.length) out = look(shapes(word));
+  if (!out.length && isHe(word)) out = look(PREFIXES.filter(p => word.startsWith(p) && word.length - p.length >= 2).flatMap(p => shapes(word.slice(p.length))));
+  if (seen.size > 20000) seen.clear();
+  seen.set(word, out); return out;
+}
+const STRONG = .8;   /* the same thing, or one kind of it */
+/* everything a searched word reaches: each idea with how close it is */
+function lexExpand(word) {
+  const out = new Map(), put = (c, v) => { if ((out.get(c) || 0) < v) out.set(c, v); };
+  let found = conceptsOf(word);
+  /* a slip of one letter is still understood */
+  if (!found.length && word.length >= 4) found = [...new Set([...lexicon().at].filter(([w]) => w.length >= 4 && near(w, word)).flatMap(([, c]) => [...c]))];
+  found.forEach(c => {
+    put(c, 1);
+    c.kids.forEach(k => { put(k, .85); k.kids.forEach(g => put(g, STRONG)); });
+    c.near.forEach(n => put(n, .5));
+    c.up.forEach(u => put(u, .3));
+  });
+  return out;
+}
+/* how well a written word answers a searched one: 1 the same word, less for related ones, 0 not at all */
+function hitStrength(term, word) {
+  if (wordHit(term, word) || [...photoForms(word)].some(x => term.alts.has(x))) return 1;
+  const exp = term.exp || (term.exp = lexExpand(term.w)); let best = 0;
+  if (exp.size) for (const c of conceptsOf(word)) { const v = exp.get(c) || 0; if (v > best) best = v; }
+  return best;
+}
+const bestHit = (term, words) => { let best = 0; for (const w of words) { const v = hitStrength(term, w); if (v > best) { best = v; if (best === 1) break; } } return best; };
 function parseQuery(q) {
-  const ws = toks(q).filter(w => !STOPW.has(w) && w.length >= 2);
-  return ws.map((w, i) => ({ w, alts: forms(w), fz: new Set(sing(w)), pre: i === ws.length - 1 ? [w, ...PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => w.slice(p.length))] : [] }));
+  const ws = withPhrases(toks(q), false).filter(w => !STOPW.has(w) && w.length >= 2);
+  /* a two-letter leftover after a prefix counts only if it is a real word we know: "מעץ" is עץ, but "כלב" is not לב */
+  const { at } = lexicon(), real = w => new Set([...forms(w)].filter(x => x === w || at.has(x) || (x.length > 2 && !(at.has(w) && w.endsWith(x)))));
+  return ws.map((w, i) => ({ w, alts: real(w), fz: new Set(sing(w)), pre: i === ws.length - 1 ? [w, ...PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => w.slice(p.length))] : [] }));
 }
 const wordHit = (term, word) => {
   const f = forms(word);
   for (const a of term.alts) if (f.has(a)) return true;
   /* one-letter slips are forgiven only between the whole words (or their singulars), never between prefix-stripped fragments: "מנורה" must not find "נועה" */
   const fs = sing(word);
-  for (const a of term.fz) if (a.length >= 4) for (const y of fs) if (y.length >= 4 && near(a, y)) return true;
+  const known = x => lexicon().at.has(x);
+  for (const a of term.fz) if (a.length >= 4) for (const y of fs) if (y.length >= 4 && near(a, y) && !known(a)) return true;
   return term.pre.some(p => p.length >= 4 && word.startsWith(p));
 };
-/* the best weight each query word reaches in a maker's fields (0 = that word is not found) */
+/* the best score each query word reaches in a maker's fields (0 = not found at all); .strong says whether it was the thing itself */
 function termScores(terms, fields) {
-  const fw = fields.map(([t, wt]) => [toks(t), wt]);
-  return terms.map(term => { let best = 0; fw.forEach(([ws, wt]) => { if (wt > best && ws.some(w => wordHit(term, w))) best = wt; }); return best; });
+  const fw = fields.map(([t, wt]) => [[...new Set(withPhrases(toks(t), true))], wt]), strong = [];
+  const out = terms.map((term, i) => { let best = 0, top = 0; for (const [ws, wt] of fw) { const v = bestHit(term, ws); if (v * wt > best) best = v * wt; if (v > top) top = v; } strong[i] = top >= STRONG; return best; });
+  out.strong = strong; return out;
 }
 function scoreDoc(terms, fields) {
-  const fw = fields.map(([t, wt]) => [toks(t), wt]);
-  let score = 0;
-  for (const term of terms) { let best = 0; fw.forEach(([ws, wt]) => { if (wt > best && ws.some(w => wordHit(term, w))) best = wt; }); if (!best) return 0; score += best; }
-  return score;
+  const ts = termScores(terms, fields);
+  return ts.strong.every(Boolean) ? ts.reduce((a, b) => a + b, 0) : 0;
 }
 function hl(text, terms) {
   if (!terms || !terms.length) return esc(text);
   return String(text).split(/([א-ת֑-ׇa-zA-Z0-9׳״'"]+)/).map((part, i) => {
     if (i % 2 === 0) return esc(part);
-    const t = toks(part); return t.length && t.some(w => terms.some(term => wordHit(term, w))) ? `<mark>${esc(part)}</mark>` : esc(part);
+    const t = toks(part); return t.length && t.some(w => terms.some(term => hitStrength(term, w) >= STRONG)) ? `<mark>${esc(part)}</mark>` : esc(part);
   }).join('');
+}
+/* how well one work answers: every searched word it shows adds up, so a blue mug beats a mug and a blue bowl */
+function workScore(m, p, terms, weight) {
+  const words = withPhrases(toks(`${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`), true);
+  return terms.reduce((a, t, i) => { const v = bestHit(t, words); return v >= STRONG ? a + v * (weight ? weight[i] : 1) : a; }, 0);
 }
 function searchMakers(q) {
   const terms = parseQuery(q);
   if (!terms.length) return { terms, list: [], partial: [] };
-  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m) + ' ' + mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 2], [m.story, 1], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2]]) }));
-  const sum = x => x.ts.reduce((a, b) => a + b, 0);
-  const list = scored.filter(x => x.ts.every(Boolean)).sort((a, b) => sum(b) - sum(a)).map(x => x.m);
-  /* "שולחן אוכל": nobody wrote both words, but the carpenter who makes tables is still the closest answer */
-  const partial = terms.length > 1 ? scored.filter(x => !x.ts.every(Boolean) && x.ts.some(Boolean)).sort((a, b) => sum(b) - sum(a)).map(x => x.m) : [];
+  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m), 2], [worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' '), 2.5], [m.story, 2], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), .6]]) }));
+  /* words of colour, size, style and occasion order the answers but do not push a maker out */
+  const must = terms.map(t => { const c = conceptsOf(t.w); return !c.length || c.some(x => x.type !== 'look' && x.type !== 'occasion'); });
+  const depth = new Map(scored.map(x => { const v = worksOf(x.m).map(p => workScore(x.m, p, terms)).filter(n => n >= STRONG).sort((a, b) => b - a); return [x.m, v.length ? v.slice(0, 3).reduce((a, b) => a + b, 0) + Math.min(3, Math.log2(1 + v.length)) : 0]; }));
+  const sum = x => x.ts.reduce((a, b) => a + b, 0) + depth.get(x.m), all = x => x.ts.strong.every((v, i) => v || (!must[i] && must.some(Boolean)));
+  const list = scored.filter(all).sort((a, b) => sum(b) - sum(a)).map(x => x.m);
+  /* what is only close (a related thing, or part of the words) comes after, under its own heading */
+  const partial = scored.filter(x => !all(x) && x.ts.some(Boolean)).sort((a, b) => b.ts.strong.filter(Boolean).length - a.ts.strong.filter(Boolean).length || sum(b) - sum(a)).map(x => x.m);
   return { terms, list, partial };
 }
 
@@ -4067,7 +4438,7 @@ const pvFetch = (u, o = {}) => {
   if (PV !== 'admin' && method !== 'GET' && method !== 'HEAD' && !/\/auth\/v1\/token/.test(url)) { toast(PV_NOTE); return Promise.resolve(new Response(JSON.stringify({ message: 'preview only', error: 'preview only' }), { status: 403, headers: { 'content-type': 'application/json' } })); }
   return fetch(u, o);
 };
-const PV_BLOCKED = ['signin', 'signup', 'signout', 'radlogin', 'radlogout'];
+const PV_BLOCKED = ['signin', 'signup', 'signupbuyer', 'regbuyer', 'signout', 'radlogin', 'radlogout'];
 function pvSample() {
   const real = REAL.list.find(m => m.id !== PV_ID && m.portrait && m.photos.length) || {};   /* real public photos stand in for the example's pictures */
   const base = { id: PV_ID, name: 'יוצר לדוגמה', city: 'קריית שמונה', craft: 'leather', crafts: ['leather'], story: 'זה דף לדוגמה, כדי לראות איך נראה אזור היוצר.', photos: real.photos || [], portrait: real.portrait || '', socials: ['https://instagram.com/example'], workshops: true, workshopInfo: packWS({ n: 'סדנת עור למתחילים', w: 'קריית שמונה', p: '250 ₪ לאדם', l: 'שלוש שעות', g: 'עד 6', a: 'למתחילים', m: 'זו סדנה לדוגמה.' }), theme: 'stone' };
@@ -4372,7 +4743,7 @@ async function approvedRows() {
 }
 /* the beta is a copy of the site in the beta/ folder. "#home" keeps the owner's home-screen app from jumping straight to its admin screen */
 const IS_BETA = /\/beta\//.test(location.pathname);
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'אתם בבטא. חזרה לניהול'; document.body.prepend(a); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'אתם בבטא. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -4958,7 +5329,7 @@ function homeStrip() {
 function searchListings(q) {
   const terms = parseQuery(q); if (!terms.length || SHOP.gone) return [];
   return shopOf('all').list.map(l => ({ l, ts: termScores(terms, [[l.title, 3], [l.mname, 2], [craftText(l.mcraft, l.mother) + ' ' + (CRAFT_WORDS[l.mcraft] || ''), 2], [l.mcity, 1], [l.desc, 1]]) }))
-    .filter(x => x.ts.every(Boolean)).sort((a, b) => b.ts.reduce((p, n) => p + n, 0) - a.ts.reduce((p, n) => p + n, 0)).map(x => x.l);
+    .filter(x => x.ts.strong.every(Boolean)).sort((a, b) => b.ts.reduce((p, n) => p + n, 0) - a.ts.reduce((p, n) => p + n, 0)).map(x => x.l);
 }
 const waListing = l => `${l.phone.wa}?text=${encodeURIComponent(`היי ${firstOf(l.mname)}, ראיתי את ״${l.title}״ בבהזמנה. אפשר לשמוע עוד?`)}`;
 const mailListing = l => `mailto:${l.email}?subject=${encodeURIComponent('לגבי ״' + l.title + '״ בבהזמנה')}`;
@@ -5042,7 +5413,7 @@ function localHeart(set, key, storeKey) {
 }
 function localHint(asHTML) {
   const n = !AD.session && signinOK() ? LKS.set.size : 0;
-  const html = n >= 3 ? `<p class="lhint" id="lhint">שמרתם ${n} תמונות בטלפון הזה. <button type="button" class="link sm" data-act="signup">להרשמה, כדי לשמור אותן בכל מכשיר</button></p>` : '<span id="lhint" hidden></span>';
+  const html = n >= 3 ? `<p class="lhint" id="lhint">שמרתם ${n} תמונות בטלפון הזה. <button type="button" class="link sm" data-act="signupbuyer">להרשמה, כדי לשמור אותן בכל מכשיר</button></p>` : '<span id="lhint" hidden></span>';
   if (asHTML) return html;
   const el = document.getElementById('lhint'); if (el) el.outerHTML = html;
   return '';
@@ -5122,6 +5493,8 @@ async function probeMe() {
   AU.probe = 'busy'; const r = await dbq(s => s.from('my_maker').select('id').limit(1)); AU.probe = r.gone ? 'gone' : 'ok'; if (r.gone) meRedraw();
 }
 const signinOK = () => CFG_ON && AU.probe !== 'gone';
+/* sign up and sign in, side by side. Nothing once signed in */
+const authPair = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
 
 /* ---- the maker's inbox (my_inbox) ---- */
 const IBCOLS = 'route_id,request_id,route_status,seen_at,offer_note,offer_price_ils,routed_at,title,crafts,text,due,contact,created_at,request_status';
@@ -5479,16 +5852,17 @@ function howHTML() {
     </div><div class="hw-title" aria-hidden="true">${HOW_STEPS.map(t => `<span>${t}</span>`).join('')}</div>
     <div class="hw-steps" aria-hidden="true">${HOW_STEPS.map(() => '<b><i></i></b>').join('')}</div></div>`;
 }
-/* the hand-over to the creations: real works on the feed's dark ground */
-let HW = null;
+/* the hand-over to the creations: a collage of real works, on a dark chocolate ground */
+let HW = null, HOMEI = [];
 function homeWorks() {
   if (!REAL.list.length) return '';
   const key = REAL.list.map(m => m.id + m.photos.length).join(',');
-  if (!HW || HW.key !== key) HW = { key, items: mixPhotos(REAL.list).slice(0, 6) };
+  if (!HW || HW.key !== key) HW = { key, items: mixPhotos(REAL.list).slice(0, 12) };
   if (HW.items.length < 3) return '';
-  const items = HW.items.slice(0, HW.items.length < 6 ? 3 : 6);
+  const items = HW.items.slice(0, HW.items.length - HW.items.length % 3);   /* whole rows only */
+  HOMEI = items.map(x => ({ k: 'p', p: x.p, m: x.m }));
   return `<section class="hworks bleed g" aria-labelledby="h-works"><h2 class="sec-title" id="h-works">מהידיים של היוצרים</h2>
-    <div class="hw-grid">${items.map(x => `<button type="button" data-act="tab" data-v="shop" aria-label="${esc('לכל היצירות, עבודה של ' + x.m.name)}"><img ${smAttrs(x.p)} width="300" height="300" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>
+    <div class="hw-grid">${items.map((x, i) => `<button type="button" class="dimg" id="dt-${i}" data-act="dphoto" data-v="${i}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc('להגדלה, עבודה של ' + x.m.name)}"><img ${smAttrs(x.p)} width="300" height="300" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>
     <button type="button" class="btn paper block" data-act="tab" data-v="shop">לכל היצירות</button></section>`;
 }
 const FLOW_SVG = `<svg class="flow-svg" viewBox="0 0 360 170" role="img" aria-label="הבקשה נכתבת, בוחרים יוצר מתאים, ומדברים איתו ישירות" focusable="false">
@@ -5525,21 +5899,19 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="logo/logo-primary-ink.svg" width="466" height="302" alt="" draggable="false"></header>
+      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="logo/logo-primary-warm.svg" width="466" height="302" alt="" draggable="false"></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
-        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button type="button" class="link" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
+        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
       ${homeWorks()}
       ${CONFIG.SELLING ? homeStrip() : ''}
       <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
         ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       ${latestReviewsHTML()}
-      <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
-        ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
-          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button class="btn ghost" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
-        <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-ink.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
+        <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
@@ -5548,16 +5920,16 @@ const SCREENS = {
   wait: () => { const reg = JOINED || MYREQ.length || AD.session;
     return `<header class="top g on-dark"><img class="corner-mark" src="logo/mark-slip.svg" width="22" height="28" alt="בהזמנה"><span class="grow"></span><button type="button" class="link sm" data-act="tab" data-v="mine">החשבון שלי</button></header>
     <section class="hero"><div class="photo"><img${driftAttr()} src="img/h/${HERO.k}-880.jpg" srcset="img/h/${HERO.k}-480.jpg 480w, img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
-      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="logo/logo-primary-ink.svg" width="168" height="109" alt="">
+      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="logo/logo-primary-warm.svg" width="168" height="109" alt="">
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
-        <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${JOINED ? '' : '<button class="link" data-act="join">יוצרים? אפשר להצטרף</button>'}${signinOK() ? '<button class="link" data-act="signin">יש חשבון? כניסה</button>' : ''}</div></div></div><div class="below-slip"></div></section>
+        <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${authPair()}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
       <section aria-labelledby="h-wait"><div class="sec-head"><h2 class="sec-title" id="h-wait">מה קורה אחר כך</h2></div>
         <div class="tale zig"><div class="tale-row"><div class="what"><b>קוראים בעצמנו</b><span>כל הרשמה של יוצרים.</span></div></div>
           <div class="tale-row"><div class="what"><b>מחפשים התאמה</b><span>לפי תחום, מקום ועבודות.</span></div></div>
           <div class="tale-row"><div class="what"><b>חוזרים אליכם</b><span>במייל או בטלפון.</span></div></div></div></section>
       ${REAL.list.length || realState() === 'loading' ? `<section aria-labelledby="h-who"><div class="sec-head"><h2 class="sec-title" id="h-who">מי כבר איתנו</h2></div>${makersBlock(REAL.list)}</section>` : ''}
-      <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-ink.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+      <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },
@@ -5721,8 +6093,8 @@ let PT = null;                                       // the token of the request
 const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
 /* ---------- the buyer chooses who gets the request ----------
    Needs the database function send_request (supabase/add-buyer-routing.sql). Until it exists nothing here shows, and a request works as before. */
-const PICK_MAX = 5, PICK_SHOW = 6;
-const PICK = { st: 'unknown', ids: new Set(), more: false };
+const PICK_MAX = 5;
+const PICK = { st: 'unknown', ids: new Set(), more: false, fold: false, q: '', done: '', run: '', timer: 0 };
 function probePick() {
   if (PICK.p) return PICK.p;
   return (PICK.p = askPick().finally(() => { PICK.p = null; }));
@@ -5735,55 +6107,172 @@ async function askPick() {
   const r = await dbq(x => x.rpc('send_request', { p_token: null, p_makers: [] }));   /* with no token it changes nothing and answers 0 */
   PICK.st = !r.error ? 'on' : r.gone ? 'off' : 'unknown'; drawPick(); if (PICK.st === 'on' && isOwner() && AD.loaded) redrawAdmin();
 }
+/* ----- who fits: the craft decides who may be chosen, what the buyer wrote decides who comes first ----- */
+const PICK_HITS = new Map();   /* "word of the request + word of the maker" asked once */
+const pickHit = (t, word) => { const k = t.w + ' ' + word; let v = PICK_HITS.get(k); if (v === undefined) { if (PICK_HITS.size > 60000) PICK_HITS.clear(); PICK_HITS.set(k, v = hitStrength(t, word)); } return v; };
+/* the meaningful words of a request, each with how much it says: the thing itself most, then the material, then look and finish */
+function pickTerms(text) {
+  const skip = new Set([...MATCH_STOP, ...'צריכים משהו כזה כזאת שיהיה שתהיה יהיה תהיה בבית שלנו שלהם קצת יותר מתנה למשל בערך אחד אחת שני שתי אותו אותה עבורי'.split(' ').map(finalLetters)]);
+  const seen = new Set(), out = [];
+  const said = String(text).match(/[\u0591-\u05c7\u05d0-\u05ea׳״'"a-zA-Z0-9]+/g) || [];
+  for (let i = 0; i < said.length; i++) {
+    let raw = said[i];
+    if (said[i + 1] && phraseOf(norm(raw), norm(said[i + 1]))) raw += ' ' + said[++i];
+    const t = photoTerms(raw)[0]; if (!t || t.w.length < 2 || skip.has(t.w)) continue;
+    const shapes = [...t.alts].filter(x => x.length >= 3); if (seen.has(t.w) || shapes.some(x => seen.has(x))) continue;
+    [t.w, ...shapes].forEach(x => seen.add(x));
+    const B = bag(raw), is = list => list.some(x => inBag(B, x));
+    const ideas = conceptsOf(t.w), kinds = ideas.map(c => c.type), home = conceptsOf('בית')[0];
+    const place = ideas.length && ideas.every(c => c === home || c.up.includes(home));
+    out.push({ t, w: place ? 1.5 : is(Object.keys(PRODUCT_CRAFT)) || kinds.includes('thing') ? 5 : is(MATERIALS) || kinds.includes('material') ? 4 : is(CUSTOMS) || is(LOOKS) || kinds.includes('look') ? 2 : kinds.includes('occasion') ? 1.5 : 1, label: raw.replace(/^["'׳״]+|["'׳״]+$/g, '') });
+    if (out.length === 40) break;
+  }
+  return out;
+}
+/* what a maker shows and says: names, descriptions and picture words of their works count most, then their own story, then workshops */
+function pickEvidence(m) {
+  const set = x => [...new Set(withPhrases(toks(x), true))];
+  return [[set(worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' ')), 1], [set(`${m.story || ''} ${craftsLine(m)}`), .7], [set(m.workshops ? wsPlain(m.workshopInfo) : ''), .3]];
+}
+const pickFound = (ev, t) => { let best = 0; for (const [words, tier] of ev) for (const w of words) { const v = pickHit(t, w) * tier; if (v > best) best = v; } return best; };
+/* up to three different ideas that made this maker fit, as plain words ("בתנור" is shown as "תנור") */
+function pickWhy(hits) {
+  const { at } = lexicon(), out = [], ideas = new Set();
+  for (const { o, solid } of hits) {
+    if (o.w <= 1 || !solid) continue;
+    let label = o.label;
+    if (!at.has(norm(label)) && /^[הוכלמבש]/.test(label) && at.has(norm(label.slice(1)))) label = label.slice(1);
+    const c = conceptsOf(norm(label)), key = c.length ? c[0] : norm(label);
+    if (ideas.has(key)) continue;
+    ideas.add(key); out.push(label);
+    if (out.length === 3) break;
+  }
+  return out;
+}
 function pickRows(f) {
   const fd = new FormData(f), want = fd.getAll('crafts').filter(hasCraft), city = String(fd.get('city') || '').trim();
-  const u = understand({ title: String(fd.get('title') || ''), text: String(fd.get('text') || '') }), implied = new Set(u.products.flatMap(p => PRODUCT_CRAFT[p] || []));
-  const words = [...u.products, ...u.materials, ...u.looks, ...u.customs, ...u.rest], at = city ? cityPoint(city) : null;
-  return REAL.list.filter(m => m.id !== PV_ID || PV !== 'admin').map((m, i) => {
-    const cr = mcrafts(m), B = bag(`${m.story || ''} ${craftsLine(m)} ${(m.photos || []).map(p => capOf(m.id, p)).join(' ')}`), mp = at && cityPoint(m.city);
-    const fit = want.some(c => cr.includes(c)) || (!want.length && cr.some(c => implied.has(c)));
-    let sc = (want.filter(c => cr.includes(c)).length * 60) + (cr.some(c => implied.has(c)) ? 20 : 0) + Math.min(30, words.filter(w => inBag(B, w)).length * 6);
+  const other = fd.get('otherOn') ? String(fd.get('other') || '').trim() : '';
+  const title = String(fd.get('title') || ''), text = String(fd.get('text') || '');
+  const terms = pickTerms(`${title} ${text} ${other}`), otherTerms = pickTerms(other);
+  const named = new Set(pickTerms(title).map(o => o.t.w));
+  terms.forEach(o => { if (named.has(o.t.w) && o.w > 1.5) o.w *= 2; });
+  const byWord = new Map(Object.entries(PRODUCT_CRAFT).map(([k, v]) => [norm(k), v]));
+  const implied = new Set([...understand({ title, text }).products.flatMap(p => PRODUCT_CRAFT[p] || []), ...terms.flatMap(o => conceptsOf(o.t.w).flatMap(c => c.words.flatMap(w => byWord.get(w) || [])))]), at = city ? cityPoint(city) : null;
+  const list = REAL.list.filter(m => m.id !== PV_ID || PV !== 'admin').map((m, i) => ({ m, i, ev: pickEvidence(m) }));
+  list.forEach(x => { x.found = terms.map(o => pickFound(x.ev, o.t)); });
+  /* a word that few makers answer says more than a word everybody answers */
+  const rare = terms.map((o, k) => 1 + Math.log(list.length / Math.max(1, list.filter(x => x.found[k]).length)));
+  return list.map(({ m, i, ev, found }) => {
+    const cr = mcrafts(m), shared = want.filter(c => cr.includes(c)).length, mp = at && cityPoint(m.city);
+    const fit = shared > 0 || otherTerms.some(o => pickFound(ev, o.t) >= STRONG * .7);
+    /* an idea that is only related counts for little, and is never given as a reason */
+    const hits = terms.map((o, k) => { const solid = found[k] >= STRONG * .7; return { o, solid, v: o.w * rare[k] * found[k] * (solid ? 1 : .3) }; }).filter(h => h.v > 0).sort((a, b) => b.v - a.v);
+    /* their works, one by one: the best three count, and so does having many of them */
+    const works = worksOf(m).map((p, k) => ({ p, k, v: workScore(m, p, terms.map(o => o.t), terms.map((o, n) => o.w * rare[n])) })).sort((a, b) => b.v - a.v || a.k - b.k);
+    const seen = works.filter(w => w.v > 0), deep = seen.slice(0, 3).reduce((a, w) => a + w.v, 0) + Math.min(8, seen.length);
+    let sc = shared * 10 + (cr.some(c => implied.has(c)) ? 12 : 0) + hits.reduce((a, h) => a + h.v * 6, 0) + deep * 3;
     if (mp) { const km = kmBetween(at, mp); sc += km <= 30 ? 8 : km <= 100 ? 4 : 0; }
-    return { m, fit, sc, i };
-  }).sort((a, b) => b.sc - a.sc || a.i - b.i);
+    return { m, fit, sc, i, why: pickWhy(hits), works: works.map(w => w.p), shown: seen.length };
+  }).sort((a, b) => b.fit - a.fit || b.sc - a.sc || a.i - b.i);
 }
 /* what the buyer has to do before sending: null when choosing is not in play (no database function, makers not loaded) */
 function pickState(f) {
   if (PICK.st !== 'on' || !REAL.loaded || !REAL.list.length) return null;
-  const rows = pickRows(f), fits = rows.filter(x => x.fit), asked = new FormData(f).getAll('crafts').length || new FormData(f).get('otherOn');
-  return { rows, fits, rest: rows.filter(x => !x.fit), asked: !!asked, none: !!asked && !fits.length };
+  const rows = pickRows(f), fd = new FormData(f), asked = !!(fd.getAll('crafts').length || (fd.get('otherOn') && String(fd.get('other') || '').trim()));
+  const fits = asked ? rows.filter(x => x.fit) : [];
+  /* only makers who fit can be chosen. Before a field is picked, a maker already chosen from their page stays */
+  const chosen = rows.filter(x => PICK.ids.has(x.m.id) && (!asked || x.fit));
+  const written = String(fd.get('text') || '').trim(), ready = asked && fits.length > 0 && written.length > 3;
+  const sig = [fd.getAll('crafts').join(), fd.get('otherOn') ? fd.get('other') : '', String(fd.get('title') || '').trim(), written].join('|');
+  if (ready && matchMedia('(prefers-reduced-motion: reduce)').matches) PICK.done = sig;
+  /* the short search is shown once for what was written; after makers are ticked it does not come back */
+  const searching = ready && PICK.done !== sig && !(chosen.length && PICK.done);
+  return { rows, fits, rest: rows.filter(x => !x.fit), asked, chosen, ready, searching, sig };
 }
-const pickRow = ({ m }) => { const on = PICK.ids.has(m.id), face = m.portrait || m.photos[0];
-  return `<li class="pickm${on ? ' on' : ''}"><label><input type="checkbox" data-pick="${esc(m.id)}" ${on ? 'checked' : ''} ${!on && PICK.ids.size >= PICK_MAX ? 'disabled' : ''}><span class="av">${face ? rImg(face, '') : `<span class="ini">${esc(initials(m.name))}</span>`}</span><span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></span></label>${face ? `<button type="button" class="link sm" data-act="pzoom" data-v="${esc(m.id)}" aria-label="${esc(`העבודות של ${m.name}`)}">לראות</button>` : ''}</li>`; };
-function pickHTML(f) {
-  const x = pickState(f); if (!x) return '';
-  const chosen = x.rows.filter(r => PICK.ids.has(r.m.id)), head = '<legend class="lbl">למי לשלוח?</legend>';
-  if (!x.asked && !chosen.length) return `${head}<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>`;
-  /* chosen makers are always on the screen, whatever the filters say now */
-  const first = [...chosen, ...(x.none ? x.rows : x.fits).filter(r => !PICK.ids.has(r.m.id))], shown = PICK.more || x.none ? first : first.slice(0, Math.max(PICK_SHOW, chosen.length));
-  const others = x.none ? [] : x.rest.filter(r => !PICK.ids.has(r.m.id)), hidden = first.length - shown.length;
-  const n = PICK.ids.size, all = Math.min(PICK_MAX, x.fits.length);
-  return `${head}<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.</p>
-    ${x.none ? '<p class="note">אין כרגע יוצרים בתחום הזה. אפשר לבחור מכל היוצרים.</p>' : ''}
+const pickFace = m => { const face = m.portrait || m.photos[0]; return `<span class="av">${face ? rImg(face, '') : `<span class="ini">${esc(initials(m.name))}</span>`}</span>`; };
+const pickRow = ({ m, why, works }, can, top) => `<li class="pickm${can ? '' : ' no'}${top ? ' top' : ''}" data-name="${esc(norm(m.name))}"><label><input type="checkbox" ${can ? 'data-pick' : 'disabled data-nofit'}="${esc(m.id)}">${pickFace(m)}<span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span>${can && why.length ? `<span class="small pickwhy">מתאים לפי: ${esc(why.join(', '))}</span>` : ''}</span></label>
+  ${top && works.length ? `<div class="pickshots">${works.slice(0, 3).map(p => `<button type="button" data-act="pickpeek" data-v="${esc(m.id)}" aria-label="${esc('לעבודות של ' + m.name)}">${rImg(p, '')}</button>`).join('')}</div>` : ''}
+  <button type="button" class="link sm pickpro" data-act="pickpeek" data-v="${esc(m.id)}">${top ? 'לפרופיל ולכל העבודות' : 'לפרופיל'}</button></li>`;
+/* the markup does not depend on what is ticked, so ticking never rebuilds or reorders the list (syncPick does the ticking) */
+function pickHTML(x) {
+  if (!x) return '';
+  const fits = x.asked ? x.fits : x.chosen, others = x.asked ? x.rest : [], all = Math.min(PICK_MAX, x.fits.length);
+  const best = x.ready ? fits.slice(0, 3) : [], next = fits.slice(best.length);
+  const head = `<legend class="lbl pickhead"><button type="button" class="pickfold" data-act="pickfold" aria-expanded="true"><span>למי לשלוח? ${x.asked && !x.fits.length ? '' : STAR}</span><span class="small muted" id="p-picked" role="status"></span><i aria-hidden="true"></i></button></legend>`;
+  if (x.searching) return `${head}<div class="pickbody"><div class="picksearch" role="status"><div class="pickfaces" aria-hidden="true">${x.fits.slice(0, 5).map(r => pickFace(r.m)).join('')}</div>
+    <p><span>קוראים את הבקשה שלכם</span><span>עוברים על העבודות</span><span>מוצאים את המתאימים</span></p><i aria-hidden="true"></i></div></div>`;
+  return `${head}
+    <div class="pickbody">
+    ${!x.asked ? '<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>' : !x.fits.length ? '<p class="note">אין כרגע יוצרים שמתאימים לבקשה. אפשר לשלוח, ונחפש לכם.</p>' : `<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.${x.ready ? '' : ' כתבו פרטים על היצירה, ונסדר אותם לפי ההתאמה.'}</p>`}
+    ${x.asked ? `<input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">` : ''}
     ${all > 1 ? `<button type="button" class="btn small ghost" data-act="pickall">לבחור ${all} שמתאימים</button>` : ''}
-    <ul class="picklist">${shown.map(pickRow).join('')}</ul>
-    ${PICK.more && others.length ? `<p class="small muted">מתחומים אחרים</p><ul class="picklist">${others.map(pickRow).join('')}</ul>` : ''}
-    ${!PICK.more && (hidden > 0 || others.length) ? '<button type="button" class="link sm" data-act="pickmore">עוד יוצרים</button>' : ''}
-    <p class="small" id="p-picked" role="status">${n ? (n === 1 ? 'נבחר יוצר אחד' : `נבחרו ${n} יוצרים`) : ''}</p>`;
+    ${fits.length || others.length ? `<div class="pickbox${best.length ? ' found' : ''}">${best.length ? `<p class="pickgroup">הכי מתאימים לכם</p><ul class="picklist">${best.map(r => pickRow(r, true, true)).join('')}</ul>${next.length ? '<p class="pickgroup">עוד יוצרים מתאימים</p>' : ''}` : ''}<ul class="picklist">${next.map(r => pickRow(r, true)).join('')}</ul>
+      ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
+      <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>` : ''}
+    ${others.length ? '<button type="button" class="link sm" data-act="pickmore"></button>' : ''}
+    </div>`;
+}
+function syncPick(box, x) {
+  if (!x) return;
+  const on = new Set(x.chosen.map(r => r.m.id)), q = norm(PICK.q), body = box.querySelector('.pickbody'); if (!body) return;
+  box.querySelectorAll('[data-pick]').forEach(el => { const is = on.has(el.dataset.pick); el.checked = is; el.disabled = !is && on.size >= PICK_MAX; el.closest('.pickm').classList.toggle('on', is); });
+  const others = box.querySelector('.pickothers'); if (others) others.hidden = !(PICK.more || q);
+  let seen = 0;
+  box.querySelectorAll('.pickm').forEach(li => { li.hidden = !!q && !li.dataset.name.includes(q); if (!li.hidden && (!li.classList.contains('no') || !others.hidden)) seen++; });
+  if (others) others.hidden = others.hidden || !others.querySelector('.pickm:not([hidden])');
+  const none = box.querySelector('.pickno'); if (none) none.hidden = !q || seen > 0;
+  const more = box.querySelector('[data-act="pickmore"]'); if (more) { more.textContent = PICK.more ? 'להסתיר יוצרים מתחומים אחרים' : 'לראות גם יוצרים מתחומים אחרים'; more.hidden = !!q; }
+  body.hidden = PICK.fold; box.querySelector('.pickfold').setAttribute('aria-expanded', String(!PICK.fold));
+  box.querySelector('#p-picked').textContent = on.size === 1 ? 'נבחר יוצר אחד' : on.size ? `נבחרו ${on.size} יוצרים` : '';
+  const find = box.querySelector('#p-find'); if (find && find.value !== PICK.q) find.value = PICK.q;
+}
+let PICK_IO = null;
+function pickWait(box, x) {
+  if (!x || !x.searching) { clearTimeout(PICK.timer); PICK.run = ''; if (PICK_IO) { PICK_IO.disconnect(); PICK_IO = null; } return; }
+  const start = () => { if (PICK.run === x.sig) return; clearTimeout(PICK.timer); PICK.run = x.sig; box.querySelector('.picksearch').classList.add('go'); PICK.timer = setTimeout(() => { PICK.done = x.sig; PICK.run = ''; drawPick(); }, 1900); };
+  if (PICK.run === x.sig) { const el = box.querySelector('.picksearch'); if (el) el.classList.add('go'); return; }
+  clearTimeout(PICK.timer); PICK.run = '';
+  if (PICK_IO) PICK_IO.disconnect();
+  if (!('IntersectionObserver' in window)) return start();
+  PICK_IO = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { PICK_IO.disconnect(); PICK_IO = null; start(); } }, { threshold: .6 });
+  const el = box.querySelector('.picksearch'); if (el) PICK_IO.observe(el);
+}
+/* a look at one maker without leaving the request: their words and all their works, the fitting ones first */
+function peekHTML(m, x) {
+  const row = x.rows.find(r => r.m.id === m.id), on = x.chosen.some(r => r.m.id === m.id), can = !x.asked ? on : row.fit, full = !on && x.chosen.length >= PICK_MAX;
+  return `<div class="sheet-body peek"><div class="peekhead">${pickFace(m)}<div><h2 class="sec-title">${esc(m.name)}</h2><p class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}${m.workshops ? ' · מעבירים גם סדנאות' : ''}</p></div></div>
+    <div class="peekworks">${row.works.map(p => `<button type="button" data-act="peekbig" aria-pressed="false" aria-label="${esc(capOf(m.id, p) || 'הגדלת התמונה')}"><img ${smAttrs(p)} alt="" loading="lazy" decoding="async"></button>`).join('')}</div>
+    ${m.story ? `<p class="peekstory">${esc(m.story)}</p>` : ''}
+    <div class="peekfoot">${can ? `<button type="button" class="btn block" data-act="peekpick" data-v="${esc(m.id)}" ${full ? 'disabled' : ''}>${on ? 'לבטל את הבחירה' : full ? `כבר בחרתם ${PICK_MAX}` : `לבחור את ${esc(m.name)}`}</button>` : '<p class="small muted">לא מתאים לתחום שבחרתם.</p>'}</div></div>`;
 }
 function drawPick() {
   const f = document.querySelector('#view form[data-form="post"]'), box = f && f.querySelector('#p-pick'); if (!box) return;
-  const html = pickHTML(f);
-  if (box.dataset.h !== html) { const a = document.activeElement, key = a && box.contains(a) ? a.dataset.pick : ''; box.innerHTML = html; box.dataset.h = html; if (key) { const el = box.querySelector(`[data-pick="${CSS.escape(key)}"]`); if (el) el.focus({ preventScroll: true }); } }
+  const x = pickState(f), html = pickHTML(x);
+  if (box.dataset.h !== html) {
+    const a = document.activeElement, id = a && box.contains(a) ? a.id : '', pk = a && box.contains(a) ? a.dataset.pick : '', sc = box.querySelector('.pickbox'), at = sc ? sc.scrollTop : 0;
+    box.innerHTML = html; box.dataset.h = html;
+    const now = box.querySelector('.pickbox'); if (now) now.scrollTop = at;
+    const el = id ? box.querySelector('#' + id) : pk ? box.querySelector(`[data-pick="${CSS.escape(pk)}"]`) : null; if (el) el.focus({ preventScroll: true });
+  }
   box.hidden = !html;
+  syncPick(box, x);
+  pickWait(box, x);
   const on = PICK.st === 'on', t = (id, v) => { const el = f.querySelector(id); if (el) el.textContent = v; };
   if (on) { t('#p-agree', 'בשליחה אתם מסכימים שהבקשה ופרטי הקשר שלכם יגיעו ליוצרים שבחרתם ולבהזמנה.'); t('#p-contact-h', 'רק ליוצרים שתבחרו.'); const i = f.parentElement.querySelector('.order-intro'); if (i) i.textContent = 'כמה מילים, ובחרו למי לשלוח.'; }
 }
 document.addEventListener('change', e => {
-  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]')) return;
-  if (t.dataset.pick) { if (t.checked && PICK.ids.size < PICK_MAX) PICK.ids.add(t.dataset.pick); else PICK.ids.delete(t.dataset.pick); }
+  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]') || t.id === 'p-find') return;
+  if (t.dataset.pick) { if (!t.checked) PICK.ids.delete(t.dataset.pick); else { const f = t.closest('form'), x = pickState(f); if (x && x.chosen.length < PICK_MAX) { PICK.ids = new Set(x.chosen.map(r => r.m.id)); PICK.ids.add(t.dataset.pick); } } }
   drawPick();
 });
+let PICK_T = 0;
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('form[data-form="post"]')) return;
+  if (t.id === 'p-find') { PICK.q = t.value; drawPick(); return; }
+  if (t.type === 'checkbox') return;
+  clearTimeout(PICK_T); PICK_T = setTimeout(drawPick, 350);   /* the order follows the details while they are written */
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'p-find') { e.preventDefault(); e.target.blur(); } });
 /* the ready message to one maker: the site cannot send it, the buyer taps and sends */
 function pickMsg(m, v) {
   const msg = mpWellFormed([`היי ${firstName(m)}, כתבתי בקשה בבהזמנה ובחרתי בכם.`, '', v.title, v.body, ...(v.due ? [`עד מתי: ${v.due}`] : []), `שם: ${v.who}`].filter((x, i) => i === 1 || x).join('\n'));
@@ -5806,23 +6295,24 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
   return `<div class="order zig">
                 <p class="order-intro">${edit ? 'אפשר לשנות הכול.' : 'כמה מילים, ובחרו למי לשלוח.'}</p>
       <form class="f" data-form="${edit ? 'editreq' : 'post'}" data-v="${esc(token)}" novalidate>
-        <div class="field"><label for="p-title">מה תרצו להזמין?</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" value="${esc(t)}"></div>
+        <p class="hint">כוכבית (<span aria-hidden="true">*</span><span class="sr">כוכבית</span>) מסמנת שדה חובה.</p>
+        <div class="field"><label for="p-title">מה תרצו להזמין? ${STAR}</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" placeholder="למשל: ספלים לזוג שמתחתן" value="${esc(t)}"></div>
         ${likeCard(like)}
-        <fieldset class="field"><legend class="lbl">תחום (אפשר כמה)</legend>
+        <fieldset class="field"><legend class="lbl">תחום (אפשר כמה) ${STAR}</legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}
             <label class="tile"><input type="checkbox" id="pc-other" name="otherOn" value="1" ${otherOn ? 'checked' : ''}><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
-          <input class="input" id="p-other" name="other" maxlength="60" aria-label="איזה תחום אחר?" placeholder="איזה? למשל זכוכית או טקסטיל" value="${esc(other)}" ${otherOn ? '' : 'hidden'}>
-          ${edit || !REAL.list.length ? '' : '<button type="button" class="link" data-act="matchopen">יוצרים שמתאימים</button>'}</fieldset>
-        <div class="field look"><h2 class="sec-title" id="p-look">פרטים על היצירה</h2>
-          <textarea class="input" id="p-text" name="text" rows="5" maxlength="1800" aria-labelledby="p-look">${esc(text)}</textarea></div>
+          <input class="input" id="p-other" name="other" maxlength="60" aria-label="איזה תחום אחר?" placeholder="איזה? למשל זכוכית או טקסטיל" value="${esc(other)}" ${otherOn ? '' : 'hidden'}></fieldset>
+        <div class="field look"><h2 class="sec-title" id="p-look">פרטים על היצירה ${STAR}</h2>
+          <p class="hint" id="p-text-h">ככל שתכתבו יותר, נמצא לכם יוצר שמתאים יותר: מה בדיוק, מאיזה חומר, באיזה גודל, צבע וסגנון, ולמה זה מיועד.</p>
+          <textarea class="input" id="p-text" name="text" rows="6" maxlength="1800" aria-labelledby="p-look" aria-describedby="p-text-h" aria-required="true" placeholder="למשל: שני ספלי קרמיקה גדולים, בגוון כחול ים, עם השמות שלנו חרוטים. מתנה לחתונה, בסגנון פשוט וטבעי.">${esc(text)}</textarea></div>
         ${edit ? '' : `<fieldset class="field target"><legend class="lbl">עוד פרטים <span class="m">(לא חובה)</span></legend>
           <div class="field"><label for="p-city">עיר מגורים</label><input class="input" id="p-city" name="city" data-city maxlength="60" autocomplete="off"></div>
           <div class="field"><label for="p-occ">למה זה מיועד?</label><select class="input" id="p-occ" name="occasion"><option value=""></option>${Object.entries(OCC).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
           <div class="field"><label for="p-date">תאריך יעד</label><input class="input" id="p-date" name="due_date" type="date" min="${todayStr()}"></div></fieldset>`}
         ${edit ? `<div class="field"><label for="p-due">עד מתי? <span class="m">(לא חובה)</span></label><input class="input" id="p-due" name="due" maxlength="80" placeholder="למשל לפני יום ההולדת, ב־12.12" value="${esc(due)}"></div>` : ''}
         ${edit ? '' : '<fieldset class="field" id="p-pick" hidden></fieldset>'}
-        <div class="field"><label for="p-name">השם שלכם</label><input class="input" id="p-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(who)}"></div>
-        <div class="field"><label for="p-contact">איך חוזרים אליכם?</label><input class="input" id="p-contact" name="contact" dir="auto" maxlength="120" autocomplete="email" placeholder="מייל או טלפון" aria-required="true" aria-describedby="p-contact-h" value="${esc(contact)}"><span class="hint" id="p-contact-h">${edit ? 'רק ליוצרים שמתאימים.' : 'רק ליוצרים שמתאימים.'}</span></div>
+        <div class="field"><label for="p-name">השם שלכם ${STAR}</label><input class="input" id="p-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(who)}"></div>
+        <div class="field"><label for="p-contact">איך חוזרים אליכם? ${STAR}</label><input class="input" id="p-contact" name="contact" dir="auto" maxlength="120" autocomplete="email" placeholder="מייל או טלפון" aria-required="true" aria-describedby="p-contact-h" value="${esc(contact)}"><span class="hint" id="p-contact-h">${edit ? 'רק ליוצרים שמתאימים.' : 'רק ליוצרים שמתאימים.'}</span></div>
         ${edit ? '' : '<div class="hp" aria-hidden="true"><label for="p-hp">אל תמלאו את השדה הזה</label><input id="p-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>'}
         <p class="form-err" id="p-err" role="alert" hidden></p>
         <button class="btn block" type="submit">${edit ? 'שמירת השינויים' : 'שליחת הבקשה'}</button>
@@ -5832,13 +6322,14 @@ function postForm({ edit = false, token = '', title = '', hint, vals = null, lik
 function readPost(f) {
   const fd = new FormData(f), d = Object.fromEntries(fd);
   const title = String(d.title || '').trim(), crafts = fd.getAll('crafts').filter(hasCraft), otherOn = !!d.otherOn, other = otherOn ? String(d.other || '').trim() : '', contact = String(d.contact || '').trim(), who = cleanText(String(d.name || '').trim(), 60);
+  const body = String(d.text || '').trim();
   const bad = !title ? ['p-title', 'כתבו מה תרצו.'] : !crafts.length && !otherOn ? ['pc-wood', 'בחרו תחום, או ״אחר״.']
     : otherOn && !other ? ['p-other', 'כתבו איזה תחום.']
+    : !body ? ['p-text', 'כתבו כמה פרטים על היצירה.']
     : !who ? ['p-name', 'כתבו את השם שלכם.']
     : !contact ? ['p-contact', 'השאירו מייל או טלפון.'] : !(EMAIL_RE.test(contact) || phoneOK(contact)) ? ['p-contact', 'המייל או הטלפון לא נראים נכון. בדקו שוב.']
     : String(d.due_date || '') && !(/^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date)) && String(d.due_date) >= todayStr()) ? ['p-date', 'התאריך עבר. בחרו תאריך עתידי.'] : null;
   const city = String(d.city || '').trim().slice(0, 60), delivery = fd.getAll('delivery').filter(k => DELIV[k]), occasion = OCC[d.occasion] ? String(d.occasion) : '', due_date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date || '')) ? String(d.due_date) : '';
-  const body = String(d.text || '').trim();
   const like = String(d.like || ''), ref = okPath(like) ? `תמונה להשראה: ${photoURL(like)}` : '', words = ref ? [body.slice(0, 1750), ref].filter(Boolean).join(String.fromCharCode(10)) : body;
   return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: [`מאת: ${who}`, words + (other ? `${words ? '\n' : ''}תחום נוסף: ${other}` : '')].filter(Boolean).join('\n').slice(0, 2000), due: String(d.due || '').trim(), contact };
 }
@@ -5862,10 +6353,11 @@ async function submitPost(f) {
   const v = readPost(f); if (v.bad) { showBad(f, v.bad); return; }
   if (CFG_ON && SB && PICK.st !== 'on' && PICK.st !== 'off') { btn.disabled = true; await probePick(); btn.disabled = false; }
   if (PICK.st === 'on' && realState() === 'loading') { err.textContent = 'היוצרים עוד נטענים. נסו שוב בעוד רגע.'; err.hidden = false; return; }
-  const pick = pickState(f), chosen = pick ? pick.rows.filter(r => PICK.ids.has(r.m.id)).map(r => r.m.id).slice(0, PICK_MAX) : [];
-  if (pick && !chosen.length) {
+  const pick = pickState(f), chosen = pick ? pick.chosen.map(r => r.m.id).slice(0, PICK_MAX) : [];
+  if (pick && pick.fits.length && !chosen.length) {
+    PICK.fold = false; PICK.q = ''; PICK.done = pick.sig; drawPick();
     err.textContent = 'בחרו לפחות יוצר אחד.'; err.hidden = false;
-    const el = f.querySelector('#p-pick'); el.scrollIntoView({ block: 'center' }); const first = el.querySelector('input'); if (first) first.focus({ preventScroll: true }); return;
+    const el = f.querySelector('#p-pick'); el.scrollIntoView({ block: 'center' }); const first = el.querySelector('[data-pick]'); if (first) first.focus({ preventScroll: true }); return;
   }
   let to = null;
   MT.crafts = v.crafts.filter(hasCraft); MT.city = v.city || '';
@@ -5893,7 +6385,7 @@ async function submitPost(f) {
     const lines = v.text.split('\n'), who = (POST_NAME.exec(v.text) || [])[1] || '';
     to = { ids: chosen, ok, token: tracked ? PT : '', v: { title: v.title, body: lines.filter((l, i) => !(i === 0 && POST_NAME.test(l))).join('\n').slice(0, 900), who, due: v.due_date ? v.due_date.split('-').reverse().join('.') : v.due } };
   }
-  PICK.ids.clear(); PICK.more = false;
+  PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = '';
   if (tracked) { MYREQ = [{ token: PT, title: v.title.slice(0, 120), createdAt: new Date().toISOString() }, ...MYREQ.filter(x => x.token !== PT)].slice(0, 50); if (!saveMyReq()) kept = false; }
   else { MINE = [{ t: v.title.slice(0, 120), d: new Date().toISOString() }, ...MINE].slice(0, 30); lsSet(MINE_KEY, MINE); }
   PT = null; sent(false, tracked, kept);
@@ -6004,6 +6496,18 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
     <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
+const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
+    <div class="who"><button type="button" class="btn block" data-act="regmaker">באתי ליצור</button>
+    <button type="button" class="btn ghost block" data-act="regbuyer">באתי להזמין</button></div>
+    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
+/* nothing to ask when only one kind of sign-up is possible */
+function openRegister() {
+  if (!canJoin()) return openSignup();
+  if (!signinOK()) return ACT.join();
+  clearInterval(SI.t); SI.t = 0; SI.sent = 0; SI.err = '';
+  const html = `<div class="sheet-body" id="si-body">${askWho()}</div>`;
+  if (document.getElementById('sheet').hidden) openSheet(html, 'הרשמה'); else { const b = document.getElementById('si-body'); if (b) { b.innerHTML = askWho(); const h = b.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+}
 /* the buyer sign-up: the same emailed-code sheet, worded for a new buyer account */
 function openSignup() { SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); }
 function drawSignin(focusH) { const b = document.getElementById('si-body'); if (!b) return; b.innerHTML = signinBody(); if (focusH) { const h = b.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } siTick(); }
@@ -6261,10 +6765,13 @@ async function saveProfile(f) {
   if (AU.maker.hasSocials) payload.socials = soc.links;
   if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
   if (AU.maker.hasWsPhotos) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
+  const added = EP.works.some(x => !(AU.maker.photos || []).includes(x.path));
   let r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id));
   if (r.error && /theme/i.test(String(r.error.message || ''))) { delete payload.theme; r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id)); }   /* the colour column is not there yet: save the rest */
   if (r.error) { err.textContent = errCode(r.error) === '23505' ? 'הטלפון הזה כבר רשום אצל יוצר אחר.' : (friendly(r.error) || 'השמירה לא הצליחה. נסו שוב.'); err.hidden = false; btn.disabled = false; btn.textContent = 'שמירת השינויים'; return; }
-  REAL.loaded = false; REAL.failed = false; loadReal(); loadMe(true); toast('נשמר'); back();
+  const ask = added && CONFIG.CAPTIONS && REAL.caps;
+  if (ask) { ME.tab = 'profile'; CAPOPEN = true; }
+  REAL.loaded = false; REAL.failed = false; loadReal(); loadMe(true); toast(ask ? 'נשמר. כתבו כמה מילים על התמונות החדשות.' : 'נשמר'); back();
 }
 /* ---------- tidy button grids (the profile, the settings) ---------- */
 (function () { const st = document.createElement('style'); st.id = 'bgrid-css'; st.textContent = `.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
@@ -6340,7 +6847,7 @@ SCREENS.settings = () => {
 const DISC_CSS = `.disc{column-count:2;column-gap:4px;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
 @media (min-width:700px){.disc{column-count:3}}
 .disc>*{break-inside:avoid;margin:0 0 4px;display:block;width:100%}
-.dtile{position:relative;background:#23251b;text-align:start}.dtile img.nosize{min-height:140px}
+.dtile{position:relative;background:#43241a;text-align:start}.dtile img.nosize{min-height:140px}
 .dtile .dimg{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
 .dtile img{display:block;width:100%;height:auto;object-fit:cover;opacity:0}.dtile img.in{opacity:1}@media (prefers-reduced-motion:no-preference){.dtile img{transition:opacity .35s ease}}
 .dtile.dp-src img{visibility:hidden}
@@ -6380,21 +6887,19 @@ body.dp-open{overflow:hidden}
 .feed{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start;margin-inline:calc(6px - var(--gr)) calc(6px - var(--gl))}
 .fcol{display:flex;flex-direction:column;gap:4px;min-width:0}
 .dnew{position:absolute;inset-block-start:10px;inset-inline-start:8px;padding:1px 8px;font-size:11px;font-weight:700;background:#fbfaf6;color:#14150f}
-.feed .dquote{background:#23251b;color:#fbfaf6;padding:14px 12px 16px;width:100%}
+.feed .dquote{background:#43241a;color:#fbfaf6;padding:14px 12px 16px;width:100%}
 .feed .dquote .dq-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;line-height:1.25}
 .feed .dquote .dq-head .av{width:40px;height:50px}
 .feed .dquote .dq-head b{display:block}
 .feed .dquote .by{color:#b4b7a6;font-size:12px}
 .feed .dquote p{font-family:var(--body);font-size:14px;line-height:1.5;margin:0;color:#e4e6da}
-.ffilters{display:flex;align-items:center;gap:8px;margin-inline:calc(0px - var(--gr)) calc(0px - var(--gl));padding-inline:var(--gr) 0}
-.fbtn{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border:0;font:inherit;font-weight:700;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.fbar{display:flex;align-items:center;gap:8px}
+.fbar .fsearch{flex:1;min-width:0;margin:0}
+.ffilters{flex:none}
+.fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
 .fbtn:focus-visible{clip-path:none}
-.fbtn svg{width:19px;height:19px}
-.fbtn .fn{display:grid;place-items:center;min-width:20px;height:20px;background:var(--stamp);color:#fbfaf6;font-size:var(--fs-1)}
-.fchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-inline-end:var(--gl)}
-.fchips::-webkit-scrollbar{display:none}
-.fchips button{flex:none;min-height:44px;padding:6px 14px;font:inherit;cursor:pointer;background:none;color:#ece9df;border:1px solid #4a4e3c}
-.fchips button[aria-pressed="true"],.fchips .fx{background:#d3e1bd;border-color:#d3e1bd;color:#14150f;font-weight:700}
+.fbtn svg{width:22px;height:22px}
+.fbtn .fn{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:17px;height:17px;background:var(--stamp);color:#fbfaf6;font-size:11px;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}
 .fsheet h3{font-size:var(--fs-2);margin:0 0 8px}
 .fsheet{gap:14px}
@@ -6407,7 +6912,7 @@ body.dp-open{overflow:hidden}
 .ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
 .ffoot{position:sticky;bottom:0;background:var(--paper);display:flex;align-items:center;gap:16px;padding-block:10px 4px}
 .ffoot .btn{flex:1}
-@media (forced-colors:active){.fbtn,.fchips button,.ftiles button,.fopts button{border:2px solid ButtonText;clip-path:none}.fchips button[aria-pressed="true"],.ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{outline:2px solid Highlight}}
+@media (forced-colors:active){.fbtn,.ftiles button,.fopts button{border:2px solid ButtonText;clip-path:none}.ftiles button[aria-pressed="true"],.fopts button[aria-pressed="true"]{outline:2px solid Highlight}}
 .fmore{margin-top:16px}
 .fend{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 12px 8px}
 .fend .say{font-family:var(--display);font-size:var(--fs-4);line-height:1.1}
@@ -6479,7 +6984,7 @@ document.addEventListener('load', e => { const t = e.target; if (t && t.tagName 
 /* the photos this person hearted (their own photo_likes rows), from the makers' real data; photos that are gone are skipped */
 let LKI = [];
 function likedItems() { const out = []; REAL.list.forEach(m => m.photos.forEach(p => { if (plOn(m.id, p)) out.push({ k: 'p', p, m }); })); return out; }
-const tileItems = () => cur().s === 'liked' ? LKI : discItems();
+const tileItems = () => cur().s === 'liked' ? LKI : cur().s === 'home' ? HOMEI : discItems();
 SCREENS.liked = () => {
   LKI = likedItems();
   if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
@@ -6500,6 +7005,7 @@ const dpFit = (r0, box, img) => { const nw = img.naturalWidth || r0.width, nh = 
 /* the photo opens over the whole screen. Sideways = the next photo in the feed, down = close. Only the photos next to the one on screen are loaded */
 function dpOpen(i) {
   if (DPO) return;
+  if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
   const t = document.getElementById('dt-' + i), x = tileItems()[+i]; if (!t || !x || x.k !== 'p') return;
   const img0 = t.querySelector('img'), r0 = img0.getBoundingClientRect(), list = tileItems().filter(k => k.k === 'p');
   const el = document.createElement('div'); el.className = 'dp full'; el.id = 'dp';
@@ -6669,28 +7175,23 @@ function areaOf(city) {
 const fitsFeed = m => (!FEED.crafts.length || mcrafts(m).some(c => FEED.crafts.includes(c))) && (!FEED.ws || m.workshops) && (!FEED.area || areaOf(m.city) === FEED.area);
 const feedFiltered = () => !!(FEED.crafts.length || FEED.ws || FEED.area);
 /* ---- free search in the photos: a photo's name, description and tags first, then what its maker wrote and does ---- */
-const PHOTO_SYN = ['ספל כוס מאג mug cup', 'קערה קערית bowl', 'צלחת מגש plate tray', 'אגרטל ואזה כד vase jug', 'כיסא כסא שרפרף chair stool', 'שולחן table', 'מדף כוננית shelf', 'קופסה תיבה ארגז box', 'קרש בוצר board', 'ארנק wallet', 'תיק ילקוט bag', 'חגורה belt', 'טבעת טבעות ring', 'שרשרת תליון ענק necklace pendant', 'עגיל earring', 'צמיד bracelet', 'מנורה אהיל נברשת lamp', 'פמוט חנוכיה חנוכייה candle', 'ציור איור תמונה painting', 'צעצוע משחק toy', 'סכין להב knife', 'עציץ אדנית planter', 'כרית pillow', 'שמיכה blanket', 'צעיף scarf', 'מחברת יומן notebook', 'שעון clock', 'מראה mirror', 'כף מצקת spoon', 'כחול תכלת blue', 'חימר חרס קרמיקה clay ceramic', 'עץ wood'].map(g => g.split(' '));
-function photoTerms(q) {
-  const terms = parseQuery(q);
-  terms.forEach(t => { t.syn = new Set(); PHOTO_SYN.forEach(g => { const all = g.map(norm); if (all.some(w => t.alts.has(w))) all.forEach(w => t.syn.add(w)); }); });
-  return terms;
-}
+const photoTerms = q => parseQuery(q);
 /* the forms of a written word, with the joined forms too: "קערת" meets "קערה", "עגילי" meets "עגיל" */
 function photoForms(w) {
   const f = forms(w);
   if (isHe(w) && w.length >= 4) { if (w.endsWith('ת')) f.add(w.slice(0, -1) + 'ה'); if (w.endsWith('י')) f.add(w.slice(0, -1)); }
   return f;
 }
-const photoHit = (t, word) => wordHit(t, word) || [...photoForms(word)].some(x => t.alts.has(x) || t.syn.has(x));
 function photoSearch(terms) {
-  const best = fields => { const fw = fields.map(([x, wt]) => [toks(x), wt]); return terms.map(t => fw.reduce((top, [ws, wt]) => wt > top && ws.some(w => photoHit(t, w)) ? wt : top, 0)); };
+  const best = fields => termScores(terms, fields);
   const found = [];
   REAL.list.filter(fitsFeed).forEach(m => {
     const mk = best([[m.name, 3], [m.city, 2], [craftsLine(m), 2], [m.story, 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 1], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 1]]);
     let direct = 0, related = 0;
     worksOf(m).forEach(p => {
       const own = best([[capOf(m.id, p), 5], [noteOf(m.id, p), 4], [TAGS.get(p) || '', 4]]);
-      const hits = terms.filter((t, i) => own[i] || mk[i]).length; if (!hits) return;
+      if (!terms.some((t, i) => own[i] || mk[i])) return;
+      const hits = terms.filter((t, i) => own.strong[i] || mk.strong[i]).length;
       const mine = own.reduce((a, b) => a + b, 0);
       found.push({ k: 'p', p, m, hits, mine, score: mine * 10 + mk.reduce((a, b) => a + b, 0), turn: mine ? direct++ : related++ });
     });
@@ -6749,13 +7250,13 @@ const chipOn = k => k === 'all' ? !FEED.crafts.length && !FEED.ws : k === 'works
 const feedCount = () => FEED.crafts.length + (FEED.ws ? 1 : 0) + (FEED.area ? 1 : 0);
 const areaChips = () => { const areas = new Set(REAL.list.map(m => areaOf(m.city))); return [['', 'כל הארץ'], ...AREAS.filter(([k]) => areas.has(k))]; };
 const feedShowLabel = () => { const n = discItems().filter(x => x.k === 'p').length; return n === 1 ? 'להציג יצירה אחת' : n ? `להציג ${n} יצירות` : 'אין יצירות בסינון הזה'; };
-/* a slim row: the filter button, the types as chips, and the chosen area as a chip that can be removed */
+/* one icon next to the search; every choice lives in the sheet it opens */
 const feedRow = () => {
-  const n = feedCount(), area = AREAS.find(a => a[0] === FEED.area);
-  return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog">${svg(UI.sliders)}<span>סינון</span>${n ? `<b class="fn">${n}</b>` : ''}</button><div class="fchips">${area ? `<button type="button" class="fx" data-act="farea" data-v="" aria-label="${esc('להסיר את האזור ' + area[1])}">${area[1]} <span aria-hidden="true">✕</span></button>` : ''}${feedChips().map(([k, l]) => `<button type="button" data-act="fcraft" data-v="${k}" aria-pressed="${chipOn(k)}">${l}</button>`).join('')}</div>`;
+  const n = feedCount();
+  return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog" aria-label="${n ? `סינון, ${n} פעילים` : 'סינון'}">${svg(UI.sliders)}${n ? `<b class="fn" aria-hidden="true">${n}</b>` : ''}</button>`;
 };
 function feedFilters() {
-  return `<div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters bleed" role="group" aria-label="סינון התמונות, אפשר לבחור כמה תחומים">${feedRow()}</div>`;
+  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
 }
 function feedSheet() {
   const crafts = feedChips().filter(([k]) => k !== 'all' && k !== 'workshops'), ws = REAL.list.some(m => m.workshops);
@@ -6771,9 +7272,9 @@ function feedApply(top) {
   FEED.shown = PAGE_OF; box.innerHTML = feedBody();
   const row = document.querySelector('.ffilters');
   if (row) {
-    const act = document.activeElement, held = row.contains(act) ? [act.dataset.act, act.dataset.v] : null, at = row.querySelector('.fchips').scrollLeft;
-    row.innerHTML = feedRow(); row.querySelector('.fchips').scrollLeft = at;
-    if (held) { const b = [...row.querySelectorAll('button')].find(x => x.dataset.act === held[0] && x.dataset.v === held[1]) || row.querySelector('.fbtn'); b.focus({ preventScroll: true }); }
+    const held = row.contains(document.activeElement);
+    row.innerHTML = feedRow();
+    if (held) row.querySelector('.fbtn').focus({ preventScroll: true });
   }
   document.querySelectorAll('.fsheet [data-act="fcraft"]').forEach(b => b.setAttribute('aria-pressed', String(chipOn(b.dataset.v))));
   document.querySelectorAll('.fsheet [data-act="farea"]').forEach(b => b.setAttribute('aria-pressed', String(FEED.area === b.dataset.v)));
@@ -6976,12 +7477,12 @@ async function loadCaptions() {
   realChanged(); if (cur().s === 'liked' || cur().s === 'memaker') render();
 }
 /* words that a picture model saw in a photo (tools/robot.gs writes them). Until supabase/add-photo-tags.sql is run the read fails quietly and search works as before */
-const TAGS = new Map();
+const TAGS = new Map(Object.entries(window.PHOTO_WORDS || {}));   /* photo-words.js; words added by the robot join them */
 async function loadTags() {
   if (!CONFIG.AUTO_TAGS || !SB) return;
   const r = await dbq(x => x.from('public_photo_tags').select('photo,tags').limit(5000));
   if (r.error || !Array.isArray(r.data)) return;
-  r.data.forEach(x => TAGS.set(String(x.photo), cleanText(x.tags, 200))); realChanged();
+  r.data.forEach(x => { const k = String(x.photo), base = (window.PHOTO_WORDS || {})[k] || ''; TAGS.set(k, `${base} ${cleanText(x.tags, 200)}`.trim()); }); realChanged();
 }
 const PST = { st: 'idle', mid: '', n: {} };
 async function loadPostStats() {
@@ -7019,15 +7520,24 @@ function postsHTML() {
   return `<div class="pst-sum">${cols.map(([l, f]) => `<div><b>${total(f)}</b><span>${l}</span></div>`).join('')}</div>${note}${works.map((p, i) => { const c = capOf(mk.id, p);
     return `<article class="pst">${rImg(p, `פוסט ${i + 1}`)}<div class="pst-body">${on ? `<p class="pst-name${c ? '' : ' none'}">${c ? esc(c) : 'עוד אין שם'}</p>` : ''}<div class="pst-nums">${cols.map(([l, f]) => `<div><b>${f(p)}</b><span>${l}</span></div>`).join('')}</div>${on ? `<button type="button" class="link sm" data-act="capedit" data-v="${i}" aria-label="${c ? 'שינוי' : 'הוספת'} שם לפוסט ${i + 1}">${c ? 'שינוי השם' : 'הוספת שם'}</button>` : ''}</div></article>`; }).join('')}`;
 }
+/* material and use are kept at the start of the description, so the public can read them too and no database change is needed */
+const USES = ['לשימוש', 'לנוי', 'לשימוש ולנוי'];
+function noteParts(n) {
+  const parts = String(n || '').split(' · '); let mat = '', use = '';
+  if (parts[0] && parts[0].startsWith('חומר: ')) mat = parts.shift().slice(6);
+  if (USES.includes(parts[0])) use = parts.shift();
+  return { mat, use, text: parts.join(' · ') };
+}
+const noteJoin = (mat, use, text) => [mat ? 'חומר: ' + mat : '', use, text].filter(Boolean).join(' · ').slice(0, 200);
 function capSheet(i) {
   const mk = AU.maker, photo = mk && myPosts(mk)[i]; if (!photo) return;
-  const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin';
-  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'שם ותיאור לתמונה' : 'שם לתמונה'}</h2><div class="field"><label for="cap-text">שם היצירה</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-note">כמה מילים עליה <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="200">${esc(n)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'שם ותיאור לתמונה');
+  const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin', np = noteParts(n);
+  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'כמה מילים על התמונה' : 'שם לתמונה'}</h2><p class="small muted">ככה מי שמחפשים ימצאו את העבודה.</p><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">מה זה?</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-mat">מאיזה חומר? <span class="m">(לא חובה)</span></label><input class="input" id="cap-mat" maxlength="40" autocomplete="off" placeholder="למשל: עץ אלון" value="${esc(np.mat)}"></div><fieldset class="field cap-use"><legend class="lbl">לשימוש או לנוי? <span class="m">(לא חובה)</span></legend>${USES.map(u => `<label><input type="radio" name="use" value="${u}" ${np.use === u ? 'checked' : ''}><span>${u === USES[2] ? 'גם וגם' : u}</span></label>`).join('')}</fieldset><div class="field"><label for="cap-note">עוד כמה מילים <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="140" placeholder="צבע, גודל, למי זה מתאים">${esc(np.text)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'כמה מילים על התמונה');
 }
 async function saveCaption(f) {
   const mk = AU.maker, photo = mk && myPosts(mk)[+f.dataset.v]; if (!photo) return;
-  const noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), note = noteEl ? cleanText(noteEl.value, 200) : '', err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
-  if (!text && note) { err.textContent = 'כתבו גם שם ליצירה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
+  const noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), used = f.querySelector('[name="use"]:checked'), note = noteEl ? noteJoin(cleanText(f.querySelector('#cap-mat').value, 40), used ? used.value : '', cleanText(noteEl.value, 140)) : '', err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
+  if (!text && note) { err.textContent = 'כתבו גם מה זה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
   if (PV === 'admin') {
     if (!SB) { err.textContent = 'אין חיבור כרגע. נסו שוב.'; err.hidden = false; return; }
     btn.disabled = true;
@@ -7045,8 +7555,9 @@ let CAPOPEN = false;
 function capsLine(mk) {
   if (!CONFIG.CAPTIONS || CONFIG.POSTS || (PV === 'admin' && (!REAL.caps || mk.status !== 'approved'))) return '';
   const works = myPosts(mk); if (!works.length) return '';
-  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>שם ותיאור לתמונות</summary><div class="strip" style="grid-template-columns:repeat(2,1fr)">${works.map((p, i) => { const c = capOf(mk.id, p);
-    return `<div>${rImg(p, `עבודה ${i + 1}`)}${c ? `<p class="small" style="margin-top:4px">${esc(c)}</p>` : ''}<button type="button" class="link sm" data-act="capedit" data-v="${i}">${c ? 'לשנות' : 'להוסיף שם'}</button></div>`; }).join('')}</div></details>`;
+  const bare = works.filter(p => !capOf(mk.id, p)).length;
+  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי תיאור)` : ''}</summary><p class="small muted">מה זה, מאיזה חומר, לשימוש או לנוי. ככה מוצאים אתכם בחיפוש.</p><div class="strip" style="grid-template-columns:repeat(2,1fr)">${works.map((p, i) => { const c = capOf(mk.id, p);
+    return `<div>${rImg(p, `עבודה ${i + 1}`)}${c ? `<p class="small" style="margin-top:4px">${esc(c)}</p>` : ''}<button type="button" class="link sm" data-act="capedit" data-v="${i}">${c ? 'לשנות' : 'להוסיף תיאור'}</button></div>`; }).join('')}</div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPEN = e.target.open; }, true);
 const TAG_ICON = '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>';
@@ -7402,6 +7913,13 @@ const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SCROLLS = Object.create(null);                 // scroll position per screen, so back lands where you were
 try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
 let PL = 0, PON = null;                              // depth and current tab of the screen on show
+let STRIP_Y = 0;                                     // where the finger last turned, for the strips at the top
+const stripsAway = on => document.body.classList.toggle('strips-away', on);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (y < 60) stripsAway(false); else if (y - STRIP_Y > 8) stripsAway(true); else if (STRIP_Y - y > 8) stripsAway(false); else return;
+  STRIP_Y = y;
+}, { passive: true });
 function drawNav(noNav, on) {
   const nav = document.getElementById('nav');
   nav.querySelectorAll('button').forEach(b => b.remove());
@@ -7477,7 +7995,7 @@ function paint(scroll, top) {
   drawNav(noNav, navOn());
   drawAskBar(c);
   plDraw();
-  if (scroll) { window.scrollTo(0, top || 0); if (BOOTED && !(c.s === 'search' && c.focus)) view.focus({ preventScroll: true }); }
+  if (scroll) { window.scrollTo(0, top || 0); STRIP_Y = window.scrollY; stripsAway(false); if (BOOTED && !(c.s === 'search' && c.focus)) view.focus({ preventScroll: true }); }
   if (c.s === 'search' && c.focus) { delete c.focus; const i = document.getElementById('sq'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); } }
   motionFor(c);
   revealCards(view);
@@ -7491,7 +8009,7 @@ function render(scroll) {
   let dir = '';
   if (changed) dir = c.s === 'joined' || c.s === 'sent' || c.s === 'mpage' || (c.s === 'join' && c.gate) ? 'fade' : on !== PON ? 'tab' : S.stack.length > PL ? 'fwd' : S.stack.length < PL ? 'back' : 'fade';
   if (RENDERED) SCROLLS[RENDERED] = window.scrollY;
-  const top = dir === 'back' ? SCROLLS[key] : 0;
+  const top = dir === 'back' || (dir === 'tab' && ['home', 'shop', 'makers', 'mine'].includes(c.s)) ? SCROLLS[key] : 0;
   RENDERED = key; PL = S.stack.length; PON = on;
   if (!dir || RM.matches || document.hidden) { paint(scroll, top); return; }
   if (dir !== 'tab' && document.startViewTransition) {
@@ -7558,7 +8076,11 @@ const ACT = {
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },
   pickall: () => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f); if (!x) return; PICK.ids = new Set(x.fits.slice(0, PICK_MAX).map(r => r.m.id)); drawPick(); },
-  pickmore: () => { PICK.more = true; drawPick(); },
+  pickfold: () => { PICK.fold = !PICK.fold; drawPick(); },
+  pickpeek: v => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f), m = REAL.list.find(y => y.id === v); if (x && m) openSheet(peekHTML(m, x), m.name); },
+  peekbig: (v, t) => { const b = t.closest('button'), on = b.getAttribute('aria-pressed') !== 'true', img = b.querySelector('img'); b.setAttribute('aria-pressed', String(on)); if (on && img.dataset.full) { img.src = img.dataset.full; img.removeAttribute('data-full'); } if (on) b.scrollIntoView({ block: 'nearest' }); },
+  peekpick: v => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f); if (!x) return; const on = new Set(x.chosen.map(r => r.m.id)); if (on.has(v)) on.delete(v); else if (on.size < PICK_MAX) on.add(v); PICK.ids = on; PICK.done = x.sig; closeSheet(); drawPick(); },
+  pickmore: () => { PICK.more = !PICK.more; drawPick(); },
   pickretry: async () => { const c = cur(), x = c.s === 'sent' && c.to; if (!x || x.ok || !x.token) return; const r = await dbq(s => s.rpc('send_request', { p_token: x.token, p_makers: x.ids })); if (!r.error && Number(r.data) > 0) { x.ok = true; replaceH(); render(); toast('הבקשה נשלחה'); } else toast('לא נשלח. נסו שוב בעוד כמה דקות'); },
   mcraft: v => { S.mcraft = v; render(); },
   closesheet: () => closeSheet(),
@@ -7613,7 +8135,6 @@ Object.assign(ACT, {
     const p = document.getElementById('mt-panel'), b = document.getElementById('mt-btn'); if (!p || !b) return;
     MT.open = p.hidden; p.hidden = !MT.open; b.setAttribute('aria-expanded', String(MT.open)); if (!MT.open) { b.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   },
-  matchopen: () => { MT.open = false; const f = document.querySelector('form[data-form="post"]'); if (f) { MT.crafts = [...new Set(new FormData(f).getAll('crafts').filter(hasCraft))]; MT.city = String(new FormData(f).get('city') || '').trim().slice(0, 60); } MT.only = true; MT.sort = 'fit'; MT.dist = 0; MT.stars = 0; go('match'); loadRatings(); },
   matchsent: () => { MT.open = false; MT.only = true; MT.sort = 'fit'; MT.dist = 0; MT.stars = 0; go('match'); loadRatings(); },
   settings: () => go('settings'),
   installadmin: () => { const d = DEFER_INSTALL; if (d && d.prompt) { d.prompt(); DEFER_INSTALL = null; } },
@@ -7671,8 +8192,12 @@ Object.assign(ACT, {
   shopretry: () => { SHOP.gone = false; const sh = shopOf(S.scraft); sh.st = 'idle'; loadShop(S.scraft); render(); },
   scraft: v => { S.scraft = v; if (shopOf(v).st === 'idle') loadShop(v); render(); const b = document.querySelector(`.filters [data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
   signin: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
-  signup: () => openSignup(),
-  sitoggle: () => { SI.buyer = !SI.buyer; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  signup: () => openRegister(),
+  signupbuyer: () => openSignup(),
+  regbuyer: () => openSignup(),
+  regmaker: () => { closeSheet(true); setTimeout(() => ACT.join(), 60); },
+  regback: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  sitoggle: () => { if (!SI.buyer) return openRegister(); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),
   dphoto: v => dpOpen(v), dstory: v => dqOpen(v), dpclose: () => dpClose(),
   dpmore: () => dpMore(), dpmoreclose: () => { const b = DPO && DPO.el.querySelector('#dp-more'); if (b) b.hidden = true; }, dpjump: v => dpJump(v),

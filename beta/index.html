@@ -786,7 +786,11 @@ body.sheet-open { overflow: hidden; }
 .refpic { display: grid; gap: 4px; width: 132px; margin-block: 10px; text-decoration: none; }
 .refpic .art { aspect-ratio: 1; overflow: hidden; }
 .refpic img { width: 100%; height: 100%; object-fit: cover; }
-.pickbox { max-height: min(340px, 46vh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--ground); }
+.pickbox { display: grid; gap: 8px; padding: 6px; background: var(--ground); }
+.pickrest { display: grid; gap: 6px; }
+.pickrest[hidden], .pickrest [hidden] { display: none; }
+.pickrate { color: var(--clay-text); font-weight: 700; }
+.pickmorebtn { justify-self: center; }
 .pickbox .picklist { margin: 0; }
 .pickothers > p { margin: 12px 0 6px; }
 .pickno { padding: 10px 4px; }
@@ -802,16 +806,15 @@ body.sheet-open { overflow: hidden; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
 .who { display: flex; flex-direction: column; gap: 10px; }
 
-.pickbox.found { max-height: min(580px, 68vh); }
 .pickgroup { margin: 6px 2px 8px; font-weight: 700; }
 .pickpro { margin-inline-start: auto; min-height: 44px; }
-.pickm.top { padding: 12px; border-width: 2px; border-color: color-mix(in srgb, var(--stamp) 55%, transparent); }
-.pickm.top.on { border-color: var(--stamp); box-shadow: inset 0 0 0 2px var(--stamp); }
-.pickm.top > label { flex: 1 0 100%; }
-.pickm.top .av { width: 62px; height: 62px; }
-.pickm.top b { font-size: var(--fs-3); line-height: 1.2; }
+.pickm.best { padding: 12px; border-width: 2px; border-color: color-mix(in srgb, var(--stamp) 55%, transparent); }
+.pickm.best.on { border-color: var(--stamp); box-shadow: inset 0 0 0 2px var(--stamp); }
+.pickm.best > label { flex: 1 0 100%; }
+.pickm.best .av { width: 62px; height: 62px; }
+.pickm.best b { font-size: var(--fs-3); line-height: 1.2; }
 .pickshots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 1 0 100%; margin-top: 8px; }
-.pickshots button { border: 0; padding: 0; background: var(--tone); cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+.pickshots button { border: 0; padding: 0; background: var(--tone); cursor: pointer; aspect-ratio: 4 / 3; overflow: hidden; }
 .pickshots .art, .pickshots img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; }
 .picksearch { display: grid; justify-items: center; gap: 14px; padding: 28px 12px; background: var(--ground); text-align: center; }
 .pickfaces { display: flex; gap: 10px; justify-content: center; }
@@ -6386,7 +6389,7 @@ let PT = null;                                       // the token of the request
 const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
 /* ---------- the buyer chooses who gets the request ----------
    Needs the database function send_request (supabase/add-buyer-routing.sql). Until it exists nothing here shows, and a request works as before. */
-const PICK_MAX = 5;
+const PICK_MAX = 5, PICK_SHOW = 5;   /* how many may be chosen, and how many are shown before "more makers" */
 const PICK = { st: 'unknown', ids: new Set(), more: false, fold: false, q: '', done: '', run: '', timer: 0 };
 function probePick() {
   if (PICK.p) return PICK.p;
@@ -6465,7 +6468,9 @@ function pickRows(f) {
     const seen = works.filter(w => w.v > 0), deep = seen.slice(0, 3).reduce((a, w) => a + w.v, 0) + Math.min(8, seen.length);
     let sc = shared * 10 + (cr.some(c => implied.has(c)) ? 12 : 0) + hits.reduce((a, h) => a + h.v * 6, 0) + deep * 3;
     if (mp) { const km = kmBetween(at, mp); sc += km <= 30 ? 8 : km <= 100 ? 4 : 0; }
-    return { m, fit, sc, i, why: pickWhy(hits), works: works.map(w => w.p), shown: seen.length };
+    const rt = RATE.map[m.id] || null;
+    if (rt) sc += (rt.avg - 3) * 8 + Math.min(8, rt.n) * 1.5;   /* what buyers wrote: lifts among similar makers, never above one who makes the thing */
+    return { m, fit, sc, rt, i, why: pickWhy(hits), works: works.map(w => w.p), shown: seen.length };
   }).sort((a, b) => b.fit - a.fit || b.sc - a.sc || a.i - b.i);
 }
 /* what the buyer has to do before sending: null when choosing is not in play (no database function, makers not loaded) */
@@ -6483,41 +6488,46 @@ function pickState(f) {
   return { rows, fits, rest: rows.filter(x => !x.fit), asked, chosen, ready, searching, sig };
 }
 const pickFace = m => { const face = m.portrait || m.photos[0]; return `<span class="av">${face ? rImg(face, '') : `<span class="ini">${esc(initials(m.name))}</span>`}</span>`; };
-const pickRow = ({ m, why, works }, can, top) => `<li class="pickm${can ? '' : ' no'}${top ? ' top' : ''}" data-name="${esc(norm(m.name))}"><label><input type="checkbox" ${can ? 'data-pick' : 'disabled data-nofit'}="${esc(m.id)}">${pickFace(m)}<span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span>${can && why.length ? `<span class="small pickwhy">מתאים לפי: ${esc(why.join(', '))}</span>` : ''}</span></label>
+const pickStars = rt => rt ? `<span class="small pickrate">★ ${fmtAvg(rt.avg)} · ${rt.n === 1 ? 'ביקורת אחת' : `${rt.n} ביקורות`}</span>` : '';
+const pickRow = ({ m, why, works, rt }, can, top) => `<li class="pickm${can ? '' : ' no'}${top ? ' best' : ''}" data-name="${esc(norm(m.name))}"><label><input type="checkbox" ${can ? 'data-pick' : 'disabled data-nofit'}="${esc(m.id)}">${pickFace(m)}<span class="info"><b>${esc(m.name)}</b><span class="small muted">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span>${pickStars(rt)}${can && why.length ? `<span class="small pickwhy">מתאים לפי: ${esc(why.join(', '))}</span>` : ''}</span></label>
   ${top && works.length ? `<div class="pickshots">${works.slice(0, 3).map(p => `<button type="button" data-act="pickpeek" data-v="${esc(m.id)}" aria-label="${esc('לעבודות של ' + m.name)}">${rImg(p, '')}</button>`).join('')}</div>` : ''}
   <button type="button" class="link sm pickpro" data-act="pickpeek" data-v="${esc(m.id)}">${top ? 'לפרופיל ולכל העבודות' : 'לפרופיל'}</button></li>`;
 /* the markup does not depend on what is ticked, so ticking never rebuilds or reorders the list (syncPick does the ticking) */
 function pickHTML(x) {
   if (!x) return '';
-  const fits = x.asked ? x.fits : x.chosen, others = x.asked ? x.rest : [], all = Math.min(PICK_MAX, x.fits.length);
-  const best = x.ready ? fits.slice(0, 3) : [], next = fits.slice(best.length);
+  const fits = x.asked ? x.fits : x.chosen, others = x.asked ? x.rest : [];
+  const best = x.asked ? fits.slice(0, PICK_SHOW) : fits, next = fits.slice(best.length);
   const head = `<legend class="lbl pickhead"><button type="button" class="pickfold" data-act="pickfold" aria-expanded="true"><span>למי לשלוח? ${x.asked && !x.fits.length ? '' : STAR}</span><span class="small muted" id="p-picked" role="status"></span><i aria-hidden="true"></i></button></legend>`;
   if (x.searching) return `${head}<div class="pickbody"><div class="picksearch" role="status"><div class="pickfaces" aria-hidden="true">${x.fits.slice(0, 5).map(r => pickFace(r.m)).join('')}</div>
     <p><span>קוראים את הבקשה שלכם</span><span>עוברים על העבודות</span><span>מוצאים את המתאימים</span></p><i aria-hidden="true"></i></div></div>`;
   return `${head}
     <div class="pickbody">
     ${!x.asked ? '<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>' : !x.fits.length ? '<p class="note">אין כרגע יוצרים שמתאימים לבקשה. אפשר לשלוח, ונחפש לכם.</p>' : `<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.${x.ready ? '' : ' כתבו פרטים על היצירה, ונסדר אותם לפי ההתאמה.'}</p>`}
-    ${x.asked ? `<input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">` : ''}
-    ${all > 1 ? `<button type="button" class="btn small ghost" data-act="pickall">לבחור ${all} שמתאימים</button>` : ''}
-    ${fits.length || others.length ? `<div class="pickbox${best.length ? ' found' : ''}">${best.length ? `<p class="pickgroup">הכי מתאימים לכם</p><ul class="picklist">${best.map(r => pickRow(r, true, true)).join('')}</ul>${next.length ? '<p class="pickgroup">עוד יוצרים מתאימים</p>' : ''}` : ''}<ul class="picklist">${next.map(r => pickRow(r, true)).join('')}</ul>
-      ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
-      <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>` : ''}
-    ${others.length ? '<button type="button" class="link sm" data-act="pickmore"></button>' : ''}
+    ${fits.length || others.length ? `<div class="pickbox${x.ready ? ' found' : ''}">${x.ready && best.length ? '<p class="pickgroup">הכי מתאימים לכם</p>' : ''}<ul class="picklist">${best.map(r => pickRow(r, true, x.ready)).join('')}</ul>
+      ${next.length || others.length ? `<div class="pickrest">
+        <input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">
+        <ul class="picklist picknext">${next.map(r => pickRow(r, true)).join('')}</ul>
+        ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
+        <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>
+      <button type="button" class="btn small ghost pickmorebtn" data-act="pickmore"></button>` : ''}</div>` : ''}
     </div>`;
 }
 function syncPick(box, x) {
   if (!x) return;
-  const on = new Set(x.chosen.map(r => r.m.id)), q = norm(PICK.q), body = box.querySelector('.pickbody'); if (!body) return;
+  const on = new Set(x.chosen.map(r => r.m.id)), q = PICK.more ? norm(PICK.q) : '', body = box.querySelector('.pickbody'); if (!body) return;
   box.querySelectorAll('[data-pick]').forEach(el => { const is = on.has(el.dataset.pick); el.checked = is; el.disabled = !is && on.size >= PICK_MAX; el.closest('.pickm').classList.toggle('on', is); });
-  const others = box.querySelector('.pickothers'); if (others) others.hidden = !(PICK.more || q);
-  let seen = 0;
-  box.querySelectorAll('.pickm').forEach(li => { li.hidden = !!q && !li.dataset.name.includes(q); if (!li.hidden && (!li.classList.contains('no') || !others.hidden)) seen++; });
-  if (others) others.hidden = others.hidden || !others.querySelector('.pickm:not([hidden])');
-  const none = box.querySelector('.pickno'); if (none) none.hidden = !q || seen > 0;
-  const more = box.querySelector('[data-act="pickmore"]'); if (more) { more.textContent = PICK.more ? 'להסתיר יוצרים מתחומים אחרים' : 'לראות גם יוצרים מתחומים אחרים'; more.hidden = !!q; }
+  /* closed: the five, and anyone already chosen from further down. Open: everyone, with search by name */
+  const rest = box.querySelector('.pickrest'), others = box.querySelector('.pickothers'), find = box.querySelector('#p-find');
+  box.querySelectorAll('.pickm').forEach(li => { li.hidden = q ? !li.dataset.name.includes(q) : !PICK.more && !!li.closest('.picknext') && !li.classList.contains('on'); });
+  if (find) find.hidden = !PICK.more;
+  if (others) others.hidden = !PICK.more || !others.querySelector('.pickm:not([hidden])');
+  const head = box.querySelector('.pickgroup'); if (head) head.hidden = !!q;
+  const none = box.querySelector('.pickno'); if (none) none.hidden = !q || !!box.querySelector('.pickm:not([hidden])');
+  if (rest) rest.hidden = !PICK.more && !rest.querySelector('.picknext .pickm.on');
+  const more = box.querySelector('[data-act="pickmore"]'); if (more) { more.textContent = PICK.more ? 'פחות יוצרים' : 'עוד יוצרים'; more.setAttribute('aria-expanded', String(PICK.more)); }
   body.hidden = PICK.fold; box.querySelector('.pickfold').setAttribute('aria-expanded', String(!PICK.fold));
   box.querySelector('#p-picked').textContent = on.size === 1 ? 'נבחר יוצר אחד' : on.size ? `נבחרו ${on.size} יוצרים` : '';
-  const find = box.querySelector('#p-find'); if (find && find.value !== PICK.q) find.value = PICK.q;
+  if (find && find.value !== PICK.q) find.value = PICK.q;
 }
 let PICK_IO = null;
 function pickWait(box, x) {
@@ -6540,6 +6550,7 @@ function peekHTML(m, x) {
 }
 function drawPick() {
   const f = document.querySelector('#view form[data-form="post"]'), box = f && f.querySelector('#p-pick'); if (!box) return;
+  if (SB && PICK.st === 'on' && !RATE.loaded && !PICK.rated) { PICK.rated = true; loadRatings(); }
   const x = pickState(f), html = pickHTML(x);
   if (box.dataset.h !== html) {
     const a = document.activeElement, id = a && box.contains(a) ? a.id : '', pk = a && box.contains(a) ? a.dataset.pick : '', sc = box.querySelector('.pickbox'), at = sc ? sc.scrollTop : 0;
@@ -7647,7 +7658,7 @@ async function loadRatings() {
   const r = await dbq(s => s.from('public_reviews').select('maker_id,stars').limit(3000));
   if (r.error || !Array.isArray(r.data)) return;
   const m = {}; r.data.forEach(x => { const k = String(x.maker_id), v = Math.min(5, Math.max(1, (+x.stars) | 0)); (m[k] || (m[k] = { sum: 0, n: 0 })); m[k].sum += v; m[k].n++; });
-  Object.values(m).forEach(x => { x.avg = x.sum / x.n; }); RATE.map = m; RATE.loaded = true; drawMatch();
+  Object.values(m).forEach(x => { x.avg = x.sum / x.n; }); RATE.map = m; RATE.loaded = true; drawMatch(); drawPick();
 }
 const fmtAvg = v => v.toFixed(1).replace('.0', '');
 function matchList() {
@@ -8418,7 +8429,6 @@ const ACT = {
   draftclear: () => { clearTimeout(PD_T); const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },
-  pickall: () => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f); if (!x) return; PICK.ids = new Set(x.fits.slice(0, PICK_MAX).map(r => r.m.id)); drawPick(); },
   pickfold: () => { PICK.fold = !PICK.fold; drawPick(); },
   pickpeek: v => { const f = document.querySelector('#view form[data-form="post"]'), x = f && pickState(f), m = REAL.list.find(y => y.id === v); if (x && m) openSheet(peekHTML(m, x), m.name); },
   peekbig: (v, t) => { const b = t.closest('button'), on = b.getAttribute('aria-pressed') !== 'true', img = b.querySelector('img'); b.setAttribute('aria-pressed', String(on)); if (on && img.dataset.full) { img.src = img.dataset.full; img.removeAttribute('data-full'); } if (on) b.scrollIntoView({ block: 'nearest' }); },

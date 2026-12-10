@@ -786,6 +786,15 @@ body.sheet-open { overflow: hidden; }
 .pickm.no { opacity: .55; }
 .pickm.no label { cursor: default; }
 .pickwhy { color: var(--stamp); }
+.authpair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-self: stretch; width: 100%; }
+.authpair .btn { width: 100%; }
+.cap-photo { width: 120px; aspect-ratio: 1; overflow: hidden; }
+.cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
+.whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
+.who { display: flex; flex-direction: column; gap: 8px; }
+.who p { margin: 0 0 10px; }
 .pickbox.found { max-height: min(580px, 68vh); }
 .pickgroup { margin: 6px 2px 8px; font-weight: 700; }
 .pickpro { margin-inline-start: auto; min-height: 44px; }
@@ -844,7 +853,7 @@ body.sheet-open { overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 12px 20px; font-weight: 700; font-size: var(--fs-2); opacity: 0; pointer-events: none; z-index: 40; width: max-content; max-width: calc(100% - 32px); text-align: center; }
 .no-nav .toast, .kb-open .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .toast.show { opacity: 1; }
-.beta-back { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
+.beta-back { position: sticky; top: 0; z-index: 22; transition: transform .25s ease; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--stamp); color: var(--paper); font-weight: 700; font-size: var(--fs-1); text-decoration: underline; }
 
 /* the "not open yet" note: a small soft red bubble at the top of the page; closed, it is a thin strip there */
 .pl { --pl-red: rgba(154, 56, 46, .92); --pl-ink: #fff8f4; position: fixed; z-index: 24; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; display: flex; justify-content: center; }
@@ -861,6 +870,14 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 .pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .top, body.pl-striped #pvbar { top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.pl-striped .mast { padding-top: 14px; }
+body.beta .pl.strip { top: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta .pl-strip { min-height: 34px; padding-top: 4px; }
+body.beta .top { top: calc(44px + env(safe-area-inset-top, 0px)); }
+body.beta.pl-striped .top { top: calc(78px + env(safe-area-inset-top, 0px)); }
+.pl.strip, .top { transition: transform .25s ease, top .25s ease; }
+body.strips-away .beta-back, body.strips-away .pl.strip { transform: translateY(calc(-100% - 60px - env(safe-area-inset-top, 0px))); }
+body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
+body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
 .pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
@@ -3580,7 +3597,9 @@ function back() {
   S.stack = S.stack.length > 1 ? S.stack.slice(0, -1) : [{ s: 'home' }]; replaceH(); render(true);
 }
 function tab(s) {
-  if (s === 'home' || s === 'makers') remix();
+  /* a new order of makers on each visit, but not when coming back to a place further down the page */
+  const left = SCROLLS[JSON.stringify(s === 'home' ? [{ s }] : [{ s: 'home' }, { s }])];
+  if ((s === 'home' || s === 'makers') && !(left > 60 && cur().s !== s)) remix();
   if (s === 'home') {
     if (HN > 0 && BH && history.state && history.state.bz) { history.go(-HN); return; }
     S.stack = [{ s: 'home' }]; BH = 1; replaceH(location.pathname + location.search); render(true); return;
@@ -4474,6 +4493,7 @@ const LEX_SRC = {
     'תבליט עיטור מעוטר גילוף מגולף carving carved',
     'חריטה חרוט לחרוט צריבה צרוב engraving engraved | כיתוב',
     'אישי אישית בהתאמה הקדשה שם שמות מונוגרמה personalized custom name',
+    'שימושי שימושית לשימוש יומיומי פונקציונלי useful functional',
     'תיקון לתקן שיפוץ לשפץ שחזור חידוש repair restore',
   ],
   occasion: [
@@ -4675,7 +4695,7 @@ const pvFetch = (u, o = {}) => {
   if (PV !== 'admin' && method !== 'GET' && method !== 'HEAD' && !/\/auth\/v1\/token/.test(url)) { toast(PV_NOTE); return Promise.resolve(new Response(JSON.stringify({ message: 'preview only', error: 'preview only' }), { status: 403, headers: { 'content-type': 'application/json' } })); }
   return fetch(u, o);
 };
-const PV_BLOCKED = ['signin', 'signup', 'signout', 'radlogin', 'radlogout'];
+const PV_BLOCKED = ['signin', 'signup', 'signupbuyer', 'regbuyer', 'signout', 'radlogin', 'radlogout'];
 function pvSample() {
   const real = REAL.list.find(m => m.id !== PV_ID && m.portrait && m.photos.length) || {};   /* real public photos stand in for the example's pictures */
   const base = { id: PV_ID, name: 'יוצר לדוגמה', city: 'קריית שמונה', craft: 'leather', crafts: ['leather'], story: 'זה דף לדוגמה, כדי לראות איך נראה אזור היוצר.', photos: real.photos || [], portrait: real.portrait || '', socials: ['https://instagram.com/example'], workshops: true, workshopInfo: packWS({ n: 'סדנת עור למתחילים', w: 'קריית שמונה', p: '250 ₪ לאדם', l: 'שלוש שעות', g: 'עד 6', a: 'למתחילים', m: 'זו סדנה לדוגמה.' }), theme: 'stone' };
@@ -4980,7 +5000,7 @@ async function approvedRows() {
 }
 /* the beta is a copy of the site in the beta/ folder. "#home" keeps the owner's home-screen app from jumping straight to its admin screen */
 const IS_BETA = /\/beta\//.test(location.pathname);
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא: שום דבר לא נשמר ולא נשלח. חזרה לניהול'; document.body.prepend(a); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא: שום דבר לא נשמר ולא נשלח. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -5650,7 +5670,7 @@ function localHeart(set, key, storeKey) {
 }
 function localHint(asHTML) {
   const n = !AD.session && signinOK() ? LKS.set.size : 0;
-  const html = n >= 3 ? `<p class="lhint" id="lhint">שמרתם ${n} תמונות בטלפון הזה. <button type="button" class="link sm" data-act="signup">להרשמה, כדי לשמור אותן בכל מכשיר</button></p>` : '<span id="lhint" hidden></span>';
+  const html = n >= 3 ? `<p class="lhint" id="lhint">שמרתם ${n} תמונות בטלפון הזה. <button type="button" class="link sm" data-act="signupbuyer">להרשמה, כדי לשמור אותן בכל מכשיר</button></p>` : '<span id="lhint" hidden></span>';
   if (asHTML) return html;
   const el = document.getElementById('lhint'); if (el) el.outerHTML = html;
   return '';
@@ -5730,6 +5750,8 @@ async function probeMe() {
   AU.probe = 'busy'; const r = await dbq(s => s.from('my_maker').select('id').limit(1)); AU.probe = r.gone ? 'gone' : 'ok'; if (r.gone) meRedraw();
 }
 const signinOK = () => CFG_ON && AU.probe !== 'gone';
+/* sign up and sign in, side by side. Nothing once signed in */
+const authPair = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
 
 /* ---- the maker's inbox (my_inbox) ---- */
 const IBCOLS = 'route_id,request_id,route_status,seen_at,offer_note,offer_price_ils,routed_at,title,crafts,text,due,contact,created_at,request_status';
@@ -6088,15 +6110,16 @@ function howHTML() {
     <div class="hw-steps" aria-hidden="true">${HOW_STEPS.map(() => '<b><i></i></b>').join('')}</div></div>`;
 }
 /* the hand-over to the creations: a collage of real works, on a dark chocolate ground */
-let HW = null;
+let HW = null, HOMEI = [];
 function homeWorks() {
   if (!REAL.list.length) return '';
   const key = REAL.list.map(m => m.id + m.photos.length).join(',');
   if (!HW || HW.key !== key) HW = { key, items: mixPhotos(REAL.list).slice(0, 12) };
   if (HW.items.length < 3) return '';
   const items = HW.items.slice(0, HW.items.length - HW.items.length % 3);   /* whole rows only */
+  HOMEI = items.map(x => ({ k: 'p', p: x.p, m: x.m }));
   return `<section class="hworks bleed g" aria-labelledby="h-works"><h2 class="sec-title" id="h-works">מהידיים של היוצרים</h2>
-    <div class="hw-grid">${items.map(x => `<button type="button" data-act="tab" data-v="shop" aria-label="${esc('לכל היצירות, עבודה של ' + x.m.name)}"><img ${smAttrs(x.p)} width="300" height="300" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>
+    <div class="hw-grid">${items.map((x, i) => `<button type="button" class="dimg" id="dt-${i}" data-act="dphoto" data-v="${i}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc('להגדלה, עבודה של ' + x.m.name)}"><img ${smAttrs(x.p)} width="300" height="300" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>
     <button type="button" class="btn paper block" data-act="tab" data-v="shop">לכל היצירות</button></section>`;
 }
 const FLOW_SVG = `<svg class="flow-svg" viewBox="0 0 360 170" role="img" aria-label="הבקשה נכתבת, בוחרים יוצר מתאים, ומדברים איתו ישירות" focusable="false">
@@ -6137,14 +6160,14 @@ const SCREENS = {
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
-        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button type="button" class="link" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
+        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
       ${homeWorks()}
       ${CONFIG.SELLING ? homeStrip() : ''}
       <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
         ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       ${latestReviewsHTML()}
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
-          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${canJoin() ? '<button class="btn ghost" data-act="join">יוצרים? אפשר להצטרף</button>' : ''}</div></section>
+          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
         <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
@@ -6156,7 +6179,7 @@ const SCREENS = {
     <section class="hero"><div class="photo"><img${driftAttr()} src="../img/h/${HERO.k}-880.jpg" srcset="../img/h/${HERO.k}-480.jpg 480w, ../img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
       <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="../logo/logo-primary-warm.svg" width="168" height="109" alt="">
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
-        <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${JOINED ? '' : '<button class="link" data-act="join">יוצרים? אפשר להצטרף</button>'}${signinOK() ? '<button class="link" data-act="signin">יש חשבון? כניסה</button>' : ''}</div></div></div><div class="below-slip"></div></section>
+        <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${authPair()}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
       <section aria-labelledby="h-wait"><div class="sec-head"><h2 class="sec-title" id="h-wait">מה קורה אחר כך</h2></div>
         <div class="tale zig"><div class="tale-row"><div class="what"><b>קוראים בעצמנו</b><span>כל הרשמה של יוצרים.</span></div></div>
@@ -6730,6 +6753,18 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
     <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
+const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p></div>
+    <div class="who"><button type="button" class="btn block" data-act="regmaker">כן</button><p class="small muted">פרופיל עם העבודות שלכם, וקבלת בקשות.</p>
+    <button type="button" class="btn ghost block" data-act="regbuyer">לא</button><p class="small muted">לשמור יוצרים מועדפים ולעקוב אחרי הבקשות.</p></div>
+    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
+/* nothing to ask when only one kind of sign-up is possible */
+function openRegister() {
+  if (!canJoin()) return openSignup();
+  if (!signinOK()) return ACT.join();
+  clearInterval(SI.t); SI.t = 0; SI.sent = 0; SI.err = '';
+  const html = `<div class="sheet-body" id="si-body">${askWho()}</div>`;
+  if (document.getElementById('sheet').hidden) openSheet(html, 'הרשמה'); else { const b = document.getElementById('si-body'); if (b) { b.innerHTML = askWho(); const h = b.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+}
 /* the buyer sign-up: the same emailed-code sheet, worded for a new buyer account */
 function openSignup() { SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); }
 function drawSignin(focusH) { const b = document.getElementById('si-body'); if (!b) return; b.innerHTML = signinBody(); if (focusH) { const h = b.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } siTick(); }
@@ -6987,10 +7022,13 @@ async function saveProfile(f) {
   if (AU.maker.hasSocials) payload.socials = soc.links;
   if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
   if (AU.maker.hasWsPhotos) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
+  const added = EP.works.some(x => !(AU.maker.photos || []).includes(x.path));
   let r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id));
   if (r.error && /theme/i.test(String(r.error.message || ''))) { delete payload.theme; r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id)); }   /* the colour column is not there yet: save the rest */
   if (r.error) { err.textContent = errCode(r.error) === '23505' ? 'הטלפון הזה כבר רשום אצל יוצר אחר.' : (friendly(r.error) || 'השמירה לא הצליחה. נסו שוב.'); err.hidden = false; btn.disabled = false; btn.textContent = 'שמירת השינויים'; return; }
-  REAL.loaded = false; REAL.failed = false; loadReal(); loadMe(true); toast('נשמר'); back();
+  const ask = added && CONFIG.CAPTIONS && REAL.caps;
+  if (ask) { ME.tab = 'profile'; CAPOPEN = true; }
+  REAL.loaded = false; REAL.failed = false; loadReal(); loadMe(true); toast(ask ? 'נשמר. כתבו כמה מילים על התמונות החדשות.' : 'נשמר'); back();
 }
 /* ---------- tidy button grids (the profile, the settings) ---------- */
 (function () { const st = document.createElement('style'); st.id = 'bgrid-css'; st.textContent = `.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
@@ -7203,7 +7241,7 @@ document.addEventListener('load', e => { const t = e.target; if (t && t.tagName 
 /* the photos this person hearted (their own photo_likes rows), from the makers' real data; photos that are gone are skipped */
 let LKI = [];
 function likedItems() { const out = []; REAL.list.forEach(m => m.photos.forEach(p => { if (plOn(m.id, p)) out.push({ k: 'p', p, m }); })); return out; }
-const tileItems = () => cur().s === 'liked' ? LKI : discItems();
+const tileItems = () => cur().s === 'liked' ? LKI : cur().s === 'home' ? HOMEI : discItems();
 SCREENS.liked = () => {
   LKI = likedItems();
   if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
@@ -7224,6 +7262,7 @@ const dpFit = (r0, box, img) => { const nw = img.naturalWidth || r0.width, nh = 
 /* the photo opens over the whole screen. Sideways = the next photo in the feed, down = close. Only the photos next to the one on screen are loaded */
 function dpOpen(i) {
   if (DPO) return;
+  if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
   const t = document.getElementById('dt-' + i), x = tileItems()[+i]; if (!t || !x || x.k !== 'p') return;
   const img0 = t.querySelector('img'), r0 = img0.getBoundingClientRect(), list = tileItems().filter(k => k.k === 'p');
   const el = document.createElement('div'); el.className = 'dp full'; el.id = 'dp';
@@ -7738,15 +7777,24 @@ function postsHTML() {
   return `<div class="pst-sum">${cols.map(([l, f]) => `<div><b>${total(f)}</b><span>${l}</span></div>`).join('')}</div>${note}${works.map((p, i) => { const c = capOf(mk.id, p);
     return `<article class="pst">${rImg(p, `פוסט ${i + 1}`)}<div class="pst-body">${on ? `<p class="pst-name${c ? '' : ' none'}">${c ? esc(c) : 'עוד אין שם'}</p>` : ''}<div class="pst-nums">${cols.map(([l, f]) => `<div><b>${f(p)}</b><span>${l}</span></div>`).join('')}</div>${on ? `<button type="button" class="link sm" data-act="capedit" data-v="${i}" aria-label="${c ? 'שינוי' : 'הוספת'} שם לפוסט ${i + 1}">${c ? 'שינוי השם' : 'הוספת שם'}</button>` : ''}</div></article>`; }).join('')}`;
 }
+/* material and use are kept at the start of the description, so the public can read them too and no database change is needed */
+const USES = ['לשימוש', 'לנוי', 'לשימוש ולנוי'];
+function noteParts(n) {
+  const parts = String(n || '').split(' · '); let mat = '', use = '';
+  if (parts[0] && parts[0].startsWith('חומר: ')) mat = parts.shift().slice(6);
+  if (USES.includes(parts[0])) use = parts.shift();
+  return { mat, use, text: parts.join(' · ') };
+}
+const noteJoin = (mat, use, text) => [mat ? 'חומר: ' + mat : '', use, text].filter(Boolean).join(' · ').slice(0, 200);
 function capSheet(i) {
   const mk = AU.maker, photo = mk && myPosts(mk)[i]; if (!photo) return;
-  const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin';
-  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'שם ותיאור לתמונה' : 'שם לתמונה'}</h2><div class="field"><label for="cap-text">שם היצירה</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-note">כמה מילים עליה <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="200">${esc(n)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'שם ותיאור לתמונה');
+  const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin', np = noteParts(n);
+  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'כמה מילים על התמונה' : 'שם לתמונה'}</h2><p class="small muted">ככה מי שמחפשים ימצאו את העבודה.</p><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">מה זה?</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-mat">מאיזה חומר? <span class="m">(לא חובה)</span></label><input class="input" id="cap-mat" maxlength="40" autocomplete="off" placeholder="למשל: עץ אלון" value="${esc(np.mat)}"></div><fieldset class="field cap-use"><legend class="lbl">לשימוש או לנוי? <span class="m">(לא חובה)</span></legend>${USES.map(u => `<label><input type="radio" name="use" value="${u}" ${np.use === u ? 'checked' : ''}><span>${u === USES[2] ? 'גם וגם' : u}</span></label>`).join('')}</fieldset><div class="field"><label for="cap-note">עוד כמה מילים <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="140" placeholder="צבע, גודל, למי זה מתאים">${esc(np.text)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'כמה מילים על התמונה');
 }
 async function saveCaption(f) {
   const mk = AU.maker, photo = mk && myPosts(mk)[+f.dataset.v]; if (!photo) return;
-  const noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), note = noteEl ? cleanText(noteEl.value, 200) : '', err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
-  if (!text && note) { err.textContent = 'כתבו גם שם ליצירה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
+  const noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), used = f.querySelector('[name="use"]:checked'), note = noteEl ? noteJoin(cleanText(f.querySelector('#cap-mat').value, 40), used ? used.value : '', cleanText(noteEl.value, 140)) : '', err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
+  if (!text && note) { err.textContent = 'כתבו גם מה זה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
   if (PV === 'admin') {
     if (!SB) { err.textContent = 'אין חיבור כרגע. נסו שוב.'; err.hidden = false; return; }
     btn.disabled = true;
@@ -7764,8 +7812,9 @@ let CAPOPEN = false;
 function capsLine(mk) {
   if (!CONFIG.CAPTIONS || CONFIG.POSTS || (PV === 'admin' && (!REAL.caps || mk.status !== 'approved'))) return '';
   const works = myPosts(mk); if (!works.length) return '';
-  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>שם ותיאור לתמונות</summary><div class="strip" style="grid-template-columns:repeat(2,1fr)">${works.map((p, i) => { const c = capOf(mk.id, p);
-    return `<div>${rImg(p, `עבודה ${i + 1}`)}${c ? `<p class="small" style="margin-top:4px">${esc(c)}</p>` : ''}<button type="button" class="link sm" data-act="capedit" data-v="${i}">${c ? 'לשנות' : 'להוסיף שם'}</button></div>`; }).join('')}</div></details>`;
+  const bare = works.filter(p => !capOf(mk.id, p)).length;
+  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי תיאור)` : ''}</summary><p class="small muted">מה זה, מאיזה חומר, לשימוש או לנוי. ככה מוצאים אתכם בחיפוש.</p><div class="strip" style="grid-template-columns:repeat(2,1fr)">${works.map((p, i) => { const c = capOf(mk.id, p);
+    return `<div>${rImg(p, `עבודה ${i + 1}`)}${c ? `<p class="small" style="margin-top:4px">${esc(c)}</p>` : ''}<button type="button" class="link sm" data-act="capedit" data-v="${i}">${c ? 'לשנות' : 'להוסיף תיאור'}</button></div>`; }).join('')}</div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPEN = e.target.open; }, true);
 const TAG_ICON = '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>';
@@ -8121,6 +8170,13 @@ const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SCROLLS = Object.create(null);                 // scroll position per screen, so back lands where you were
 try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
 let PL = 0, PON = null;                              // depth and current tab of the screen on show
+let STRIP_Y = 0;                                     // where the finger last turned, for the strips at the top
+const stripsAway = on => document.body.classList.toggle('strips-away', on);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (y < 60) stripsAway(false); else if (y - STRIP_Y > 8) stripsAway(true); else if (STRIP_Y - y > 8) stripsAway(false); else return;
+  STRIP_Y = y;
+}, { passive: true });
 function drawNav(noNav, on) {
   const nav = document.getElementById('nav');
   nav.querySelectorAll('button').forEach(b => b.remove());
@@ -8196,7 +8252,7 @@ function paint(scroll, top) {
   drawNav(noNav, navOn());
   drawAskBar(c);
   plDraw();
-  if (scroll) { window.scrollTo(0, top || 0); if (BOOTED && !(c.s === 'search' && c.focus)) view.focus({ preventScroll: true }); }
+  if (scroll) { window.scrollTo(0, top || 0); STRIP_Y = window.scrollY; stripsAway(false); if (BOOTED && !(c.s === 'search' && c.focus)) view.focus({ preventScroll: true }); }
   if (c.s === 'search' && c.focus) { delete c.focus; const i = document.getElementById('sq'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); } }
   motionFor(c);
   revealCards(view);
@@ -8210,7 +8266,7 @@ function render(scroll) {
   let dir = '';
   if (changed) dir = c.s === 'joined' || c.s === 'sent' || c.s === 'mpage' || (c.s === 'join' && c.gate) ? 'fade' : on !== PON ? 'tab' : S.stack.length > PL ? 'fwd' : S.stack.length < PL ? 'back' : 'fade';
   if (RENDERED) SCROLLS[RENDERED] = window.scrollY;
-  const top = dir === 'back' ? SCROLLS[key] : 0;
+  const top = dir === 'back' || (dir === 'tab' && ['home', 'shop', 'makers', 'mine'].includes(c.s)) ? SCROLLS[key] : 0;
   RENDERED = key; PL = S.stack.length; PON = on;
   if (!dir || RM.matches || document.hidden) { paint(scroll, top); return; }
   if (dir !== 'tab' && document.startViewTransition) {
@@ -8393,8 +8449,12 @@ Object.assign(ACT, {
   shopretry: () => { SHOP.gone = false; const sh = shopOf(S.scraft); sh.st = 'idle'; loadShop(S.scraft); render(); },
   scraft: v => { S.scraft = v; if (shopOf(v).st === 'idle') loadShop(v); render(); const b = document.querySelector(`.filters [data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
   signin: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
-  signup: () => openSignup(),
-  sitoggle: () => { SI.buyer = !SI.buyer; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  signup: () => openRegister(),
+  signupbuyer: () => openSignup(),
+  regbuyer: () => openSignup(),
+  regmaker: () => { closeSheet(true); setTimeout(() => ACT.join(), 60); },
+  regback: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  sitoggle: () => { if (!SI.buyer) return openRegister(); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),
   dphoto: v => dpOpen(v), dstory: v => dqOpen(v), dpclose: () => dpClose(),
   dpmore: () => dpMore(), dpmoreclose: () => { const b = DPO && DPO.el.querySelector('#dp-more'); if (b) b.hidden = true; }, dpjump: v => dpJump(v),

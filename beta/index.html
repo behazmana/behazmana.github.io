@@ -4219,7 +4219,7 @@ function near(a, b) {
     return i + 1 < la && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
   const [s, l] = la < lb ? [a, b] : [b, a]; let i = 0; while (i < s.length && s[i] === l[i]) i++; return s.slice(i) === l.slice(i + 1);
 }
-const STOPW = new Set(['עם', 'של', 'את', 'או', 'גם', 'על', 'בשביל', 'עבור', 'לי', 'שלי', 'מתנה', 'מתנות', 'for', 'with', 'the', 'a', 'an', 'of', 'and', 'gift'].map(norm));
+const STOPW = new Set(['עם', 'של', 'את', 'או', 'גם', 'על', 'בשביל', 'עבור', 'לי', 'שלי', 'מתנה', 'מתנות', 'for', 'with', 'the', 'a', 'an', 'of', 'and', 'gift', 'אני', 'אנחנו', 'רוצה', 'רוצים', 'מחפש', 'מחפשת', 'מחפשים', 'צריך', 'צריכה', 'משהו', 'איזה', 'איזו', 'כמו', 'מישהו', 'שעושה', 'עושים', 'שמכין', 'כל', 'זה', 'מה'].map(norm));
 /* everyday words for each craft: a maker in that craft is found by them even if the words are not in their story */
 const CRAFT_WORDS = {
   wood: 'עץ wood wooden נגר נגרות שולחן table קרש board צעצוע toy משחק רהיט מדף קופסה כיסא ספסל',
@@ -4232,6 +4232,193 @@ const CRAFT_WORDS = {
   paper: 'נייר paper כריכה מחברת אלבום גלויה הזמנה קליגרפיה קיפול אוריגמי כרטיס',
   art: 'ציור צייר ציורים painting art אמנות קנבס canvas פורטרט איור illustration הדפס print'
 };
+/* ---------- meaning: which words say the same thing, and which belong together ----------
+   One line for each idea: "words that mean the same | the wider idea it belongs to | ideas close to it".
+   A search for a word finds every word on its line as if it were the same word, finds the narrower ideas under it
+   ("ריהוט" finds a table), and offers the close ones further down. Nothing is downloaded or sent anywhere. */
+const LEX_SRC = {
+  thing: [
+    'כלים כלי סרוויס מערכת',
+    'שתייה לשתות | כלים',
+    'ספל ספלון כוס כוסית מאג מג ספלים כוסות mug cup | שתייה קפה',
+    'גביע גביעים קידוש יין goblet wine | שתייה | יודאיקה',
+    'קנקן כד קומקום קנקנים כדים jug pitcher teapot kettle | שתייה | אגרטל',
+    'קפה תה אספרסו קפוצינו coffee tea',
+    'צלחת צלוחית פינכה צלחות plate dish | כלים | אוכל',
+    'קערה קערית קערות סלדייה bowl | כלים | אוכל',
+    'מגש טס פלטה מגשים tray platter | הגשה צלחת | קרש',
+    'הגשה אירוח לארח serving | כלים',
+    'אוכל אכילה ארוחה מטבח בישול אפייה kitchen food | כלים',
+    'קרש בוצר בוצ׳ר קרשים board | הגשה | אוכל',
+    'סכום מזלג כף כפית מצקת תרווד כפות spoon fork ladle | כלים | אוכל',
+    'סכין להב אולר סכינים להבים knife blade | כלים',
+    'צנצנת קופסת צנצנות jar | אחסון',
+    'אחסון איחסון storage',
+    'קופסה תיבה ארגז קופסת קופסאות תיבות box chest | אחסון',
+    'סלסלה סל טנא סלים basket | אחסון | קליעה',
+    'רהיט ריהוט רהיטים furniture',
+    'שולחן שולחנות דלפק table desk | רהיט',
+    'כיסא כסא שרפרף כורסה כסאות chair stool | רהיט',
+    'ספסל ספה bench | רהיט | כיסא',
+    'מדף כוננית ספרייה מדפים shelf bookcase | רהיט',
+    'ארון שידה מזנון קומודה ארונות cabinet dresser | רהיט | אחסון',
+    'מיטה מיטות עריסה bed crib | רהיט',
+    'מראה מראות mirror | נוי',
+    'מסגרת מסגרות frame | נוי | תמונה',
+    'שעון שעונים clock watch | נוי',
+    'תאורה אור light lighting',
+    'מנורה אהיל נברשת פנס עששית מנורות lamp chandelier | תאורה',
+    'נר נרות שעווה candle wax | תאורה | פמוט',
+    'פמוט פמוטים נרונים candlestick | תאורה | יודאיקה',
+    'יודאיקה שבת חג judaica',
+    'חנוכייה חנוכיה חנוכה menorah | יודאיקה | פמוט',
+    'מזוזה מזוזות בתמזוזה mezuzah | יודאיקה',
+    'נוי קישוט קישוטים עיצוב דקורציה אקססוריז decor decoration',
+    'אגרטל ואזה צנצל אגרטלים vase | נוי | פרחים',
+    'עציץ אדנית כלניה עציצים planter pot | נוי | גינה',
+    'גינה גן מרפסת חצר garden',
+    'שלט שילוט שלטים sign | נוי',
+    'מחזיק מתקן מעמד stand holder',
+    'מפתחות מפתח keychain | מחזיק | תיק',
+    'תכשיט תכשיטים אקססורי jewelry jewellery jewel',
+    'טבעת טבעות נישואין ring | תכשיט',
+    'שרשרת תליון קולר מחרוזת שרשראות necklace pendant chain | תכשיט',
+    'עגיל עגילים חישוק earring | תכשיט',
+    'צמיד צמידים אצעדה bracelet bangle | תכשיט',
+    'סיכה ברוש brooch pin | תכשיט',
+    'נזם פירסינג nose piercing | תכשיט',
+    'תיק ילקוט תרמיל תיקים bag backpack satchel | | ארנק',
+    'ארנק קלמר פאוץ ארנקים wallet purse pouch | תיק',
+    'נרתיק כיסוי עטיפה case sleeve cover',
+    'חגורה חגורות אבזם belt buckle | | רצועה',
+    'רצועה רצועות קולר strap leash',
+    'נעל נעליים סנדל כפכף מגף נעלים shoe sandal boot',
+    'בגד בגדים לבוש חולצה שמלה סינר קימונו apron dress shirt',
+    'כובע כובעים כיפה hat kippah | בגד',
+    'צעיף שאל מטפחת רדיד scarf shawl | בגד',
+    'כרית כריות pillow cushion | טקסטילבית',
+    'שמיכה כירבולית פוך שמיכות blanket quilt | טקסטילבית',
+    'מפה מפית ראנר מגבת tablecloth towel | טקסטילבית',
+    'שטיח שטיחים rug carpet | טקסטילבית',
+    'טקסטילבית',
+    'צעצוע משחק צעצועים משחקים בובה פאזל toy game doll puzzle | | ילדים',
+    'ציור תמונה איור ציורים תמונות painting picture drawing illustration | אמנות | הדפס',
+    'פורטרט דיוקן קריקטורה portrait | ציור',
+    'הדפס פוסטר כרזה print poster | אמנות',
+    'פסל פסלון פיסול פסלים sculpture statue | אמנות | נוי',
+    'אמנות אומנות art',
+    'צילום צלם תצלום photo photography | אמנות',
+    'מחברת יומן פנקס מחברות notebook journal diary | נייר',
+    'אלבום אלבומים album | נייר | מחברת',
+    'ברכה גלויה כרטיס הזמנה הזמנות card invitation postcard | נייר',
+    'זר זרים שזירה bouquet | פרחים',
+    'פרחים פרח צמחים flowers flower | נוי',
+    'סבון סבונים קוסמטיקה soap cosmetics',
+    'מעקה שער סורג פרגולה railing gate pergola | מתכת',
+  ],
+  material: [
+    'עץ עצים נגרות נגר מעץ wood wooden carpentry carpenter',
+    'אלון אגוז אורן בוק מייפל אקליפטוס זית דובדבן שיטה oak walnut pine maple olive | עץ',
+    'קרמיקה חרס חימר פורצלן קדרות קדר קדרית אובניים ceramic ceramics clay pottery porcelain',
+    'עור עורות סנדלר leather',
+    'מתכת ברזל פלדה נירוסטה אלומיניום ריתוך נפחות נפח metal iron steel',
+    'נחושת פליז ברונזה copper brass bronze | מתכת',
+    'כסף זהב צורף צורפות צורפת silver gold goldsmith',
+    'זכוכית ויטראז ניפוח פיוזינג glass',
+    'בד בדים טקסטיל אריג כותנה פשתן fabric textile cotton linen',
+    'סריגה סרוג קרושה צמר מקרמה knit knitting crochet wool macrame | בד',
+    'אריגה נול weaving | בד',
+    'רקמה רקום embroidery | בד',
+    'תפירה תפור תופרת sewing | בד',
+    'קליעה קלוע קש ראטן wicker rattan straw',
+    'נייר כריכה כורך קרטון paper bookbinding',
+    'קליגרפיה כתיבה אותיות calligraphy lettering',
+    'שרף אפוקסי resin epoxy',
+    'אבן שיש בטון גרניט stone marble concrete',
+    'פסיפס מוזאיקה mosaic',
+  ],
+  look: [
+    'כחול כחולה תכלת טורקיז אינדיגו blue turquoise',
+    'אדום אדומה בורדו ארגמן red burgundy',
+    'ירוק ירוקה זיתי מנטה green',
+    'לבן לבנה שמנת קרם white cream',
+    'שחור שחורה פחם black',
+    'חום חומה שוקולד קרמל brown',
+    'צהוב צהובה כתום כתומה חרדל yellow orange',
+    'ורוד ורודה סגול סגולה לילך pink purple',
+    'אפור אפורה grey gray',
+    'צבעוני צבעונית ססגוני colorful',
+    'כפרי כפרית טבעי טבעית גולמי גולמית אורגני rustic natural raw',
+    'מודרני מודרנית מינימליסטי מינימליסטית נקי פשוט פשוטה modern minimal minimalist',
+    'עתיק עתיקה וינטג וינטג׳ רטרו ישן קלאסי מסורתי vintage retro antique classic',
+    'אלגנטי אלגנטית יוקרתי יוקרתית עדין עדינה elegant delicate',
+    'גדול גדולה ענקי large big',
+    'קטן קטנה זעיר מיניאטורה small mini',
+    'חריטה חרוט לחרוט צריבה צרוב גילוף מגולף engraving engraved carving',
+    'אישי אישית בהתאמה הקדשה שם שמות מונוגרמה personalized custom name',
+    'תיקון לתקן שיפוץ לשפץ שחזור חידוש repair restore',
+  ],
+  occasion: [
+    'חתונה אירוסין נישואים זוג חופה כלה חתן wedding engagement | | טבעת גביע',
+    'תינוק תינוקת לידה ברית בריתה יולדת baby birth | | צעצוע שמיכה',
+    'ילדים ילד ילדה kids children | | צעצוע',
+    'בתמצווה מצווה בר bar mitzvah | | יודאיקה תכשיט',
+    'חנוכת דירה בית home housewarming | | נוי כלים מזוזה',
+    'יומהולדת הולדת birthday',
+    'מתנה מתנות שי gift present',
+    'סדנה סדנאות חוג שיעור קורס workshop class',
+  ],
+};
+let LEX = null;
+function lexicon() {
+  if (LEX) return LEX;
+  const by = new Map(), at = new Map(), add = (k, v) => { if (!at.has(k)) at.set(k, new Set()); at.get(k).add(v); };
+  Object.entries(LEX_SRC).forEach(([type, lines]) => lines.forEach(line => {
+    const [words, up = [], near = []] = line.split('|').map(x => x.split(' ').filter(Boolean).map(norm));
+    const c = { type, words, up, near: new Set(near), kids: new Set() };
+    by.set(words[0], c); words.forEach(w => add(w, c));
+  }));
+  by.forEach(c => {
+    c.up = c.up.map(k => by.get(k) || [...(at.get(k) || [])][0]).filter(Boolean); c.up.forEach(u => u.kids.add(c));
+    c.near = new Set([...c.near].map(k => by.get(k) || [...(at.get(k) || [])][0]).filter(Boolean));
+  });
+  by.forEach(c => c.near.forEach(n => n.near.add(c)));   /* closeness goes both ways */
+  return (LEX = { at, seen: new Map() });
+}
+/* the ideas a written word stands for. The word as written is trusted first, then its singular and joined forms, and only then with a prefix taken off */
+function conceptsOf(word) {
+  const { at, seen } = lexicon(); let out = seen.get(word); if (out) return out;
+  const shapes = w => { const f = sing(w); if (isHe(w) && w.length >= 4) { if (w.endsWith('ת') && !w.endsWith('ות')) f.push(w.slice(0, -1) + 'ה'); if (w.endsWith('י')) f.push(w.slice(0, -1)); } return f; };
+  const look = list => [...new Set(list.flatMap(x => [...(at.get(x) || [])]))];
+  out = look([word]);
+  if (!out.length) out = look(shapes(word));
+  if (!out.length && isHe(word)) out = look(PREFIXES.filter(p => word.startsWith(p) && word.length - p.length >= 2).flatMap(p => shapes(word.slice(p.length))));
+  if (seen.size > 20000) seen.clear();
+  seen.set(word, out); return out;
+}
+const STRONG = .8;   /* the same thing, or one kind of it */
+/* everything a searched word reaches: each idea with how close it is */
+function lexExpand(word) {
+  const out = new Map(), put = (c, v) => { if ((out.get(c) || 0) < v) out.set(c, v); };
+  let found = conceptsOf(word);
+  /* a slip of one letter is still understood */
+  if (!found.length && word.length >= 4) found = [...new Set([...lexicon().at].filter(([w]) => w.length >= 4 && near(w, word)).flatMap(([, c]) => [...c]))];
+  found.forEach(c => {
+    put(c, 1);
+    c.kids.forEach(k => { put(k, .85); k.kids.forEach(g => put(g, STRONG)); });
+    c.near.forEach(n => put(n, .5));
+    c.up.forEach(u => put(u, .3));
+  });
+  return out;
+}
+/* how well a written word answers a searched one: 1 the same word, less for related ones, 0 not at all */
+function hitStrength(term, word) {
+  if (wordHit(term, word) || [...photoForms(word)].some(x => term.alts.has(x))) return 1;
+  const exp = term.exp || (term.exp = lexExpand(term.w)); let best = 0;
+  if (exp.size) for (const c of conceptsOf(word)) { const v = exp.get(c) || 0; if (v > best) best = v; }
+  return best;
+}
+const bestHit = (term, words) => { let best = 0; for (const w of words) { const v = hitStrength(term, w); if (v > best) { best = v; if (best === 1) break; } } return best; };
 function parseQuery(q) {
   const ws = toks(q).filter(w => !STOPW.has(w) && w.length >= 2);
   return ws.map((w, i) => ({ w, alts: forms(w), fz: new Set(sing(w)), pre: i === ws.length - 1 ? [w, ...PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => w.slice(p.length))] : [] }));
@@ -4244,32 +4431,33 @@ const wordHit = (term, word) => {
   for (const a of term.fz) if (a.length >= 4) for (const y of fs) if (y.length >= 4 && near(a, y)) return true;
   return term.pre.some(p => p.length >= 4 && word.startsWith(p));
 };
-/* the best weight each query word reaches in a maker's fields (0 = that word is not found) */
+/* the best score each query word reaches in a maker's fields (0 = not found at all); .strong says whether it was the thing itself */
 function termScores(terms, fields) {
-  const fw = fields.map(([t, wt]) => [toks(t), wt]);
-  return terms.map(term => { let best = 0; fw.forEach(([ws, wt]) => { if (wt > best && ws.some(w => wordHit(term, w))) best = wt; }); return best; });
+  const fw = fields.map(([t, wt]) => [[...new Set(toks(t))], wt]), strong = [];
+  const out = terms.map((term, i) => { let best = 0, top = 0; for (const [ws, wt] of fw) { const v = bestHit(term, ws); if (v * wt > best) best = v * wt; if (v > top) top = v; } strong[i] = top >= STRONG; return best; });
+  out.strong = strong; return out;
 }
 function scoreDoc(terms, fields) {
-  const fw = fields.map(([t, wt]) => [toks(t), wt]);
-  let score = 0;
-  for (const term of terms) { let best = 0; fw.forEach(([ws, wt]) => { if (wt > best && ws.some(w => wordHit(term, w))) best = wt; }); if (!best) return 0; score += best; }
-  return score;
+  const ts = termScores(terms, fields);
+  return ts.strong.every(Boolean) ? ts.reduce((a, b) => a + b, 0) : 0;
 }
 function hl(text, terms) {
   if (!terms || !terms.length) return esc(text);
   return String(text).split(/([א-ת֑-ׇa-zA-Z0-9׳״'"]+)/).map((part, i) => {
     if (i % 2 === 0) return esc(part);
-    const t = toks(part); return t.length && t.some(w => terms.some(term => wordHit(term, w))) ? `<mark>${esc(part)}</mark>` : esc(part);
+    const t = toks(part); return t.length && t.some(w => terms.some(term => hitStrength(term, w) >= STRONG)) ? `<mark>${esc(part)}</mark>` : esc(part);
   }).join('');
 }
 function searchMakers(q) {
   const terms = parseQuery(q);
   if (!terms.length) return { terms, list: [], partial: [] };
-  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m) + ' ' + mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 2], [m.story, 1], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2]]) }));
-  const sum = x => x.ts.reduce((a, b) => a + b, 0);
-  const list = scored.filter(x => x.ts.every(Boolean)).sort((a, b) => sum(b) - sum(a)).map(x => x.m);
-  /* "שולחן אוכל": nobody wrote both words, but the carpenter who makes tables is still the closest answer */
-  const partial = terms.length > 1 ? scored.filter(x => !x.ts.every(Boolean) && x.ts.some(Boolean)).sort((a, b) => sum(b) - sum(a)).map(x => x.m) : [];
+  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m), 2], [worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' '), 2.5], [m.story, 2], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), .6]]) }));
+  /* words of colour, size and style order the answers but do not push a maker out */
+  const must = terms.map(t => { const c = conceptsOf(t.w); return !c.length || c.some(x => x.type !== 'look'); });
+  const sum = x => x.ts.reduce((a, b) => a + b, 0), all = x => x.ts.strong.every((v, i) => v || (!must[i] && must.some(Boolean)));
+  const list = scored.filter(all).sort((a, b) => sum(b) - sum(a)).map(x => x.m);
+  /* what is only close (a related thing, or part of the words) comes after, under its own heading */
+  const partial = scored.filter(x => !all(x) && x.ts.some(Boolean)).sort((a, b) => b.ts.strong.filter(Boolean).length - a.ts.strong.filter(Boolean).length || sum(b) - sum(a)).map(x => x.m);
   return { terms, list, partial };
 }
 
@@ -5231,7 +5419,7 @@ function homeStrip() {
 function searchListings(q) {
   const terms = parseQuery(q); if (!terms.length || SHOP.gone) return [];
   return shopOf('all').list.map(l => ({ l, ts: termScores(terms, [[l.title, 3], [l.mname, 2], [craftText(l.mcraft, l.mother) + ' ' + (CRAFT_WORDS[l.mcraft] || ''), 2], [l.mcity, 1], [l.desc, 1]]) }))
-    .filter(x => x.ts.every(Boolean)).sort((a, b) => b.ts.reduce((p, n) => p + n, 0) - a.ts.reduce((p, n) => p + n, 0)).map(x => x.l);
+    .filter(x => x.ts.strong.every(Boolean)).sort((a, b) => b.ts.reduce((p, n) => p + n, 0) - a.ts.reduce((p, n) => p + n, 0)).map(x => x.l);
 }
 const waListing = l => `${l.phone.wa}?text=${encodeURIComponent(`היי ${firstOf(l.mname)}, ראיתי את ״${l.title}״ בבהזמנה. אפשר לשמוע עוד?`)}`;
 const mailListing = l => `mailto:${l.email}?subject=${encodeURIComponent('לגבי ״' + l.title + '״ בבהזמנה')}`;
@@ -6008,21 +6196,16 @@ async function askPick() {
 }
 /* ----- who fits: the craft decides who may be chosen, what the buyer wrote decides who comes first ----- */
 const PICK_HITS = new Map();   /* "word of the request + word of the maker" asked once */
-const pickHit = (t, word) => { const k = t.w + ' ' + word; let v = PICK_HITS.get(k); if (v === undefined) { if (PICK_HITS.size > 60000) PICK_HITS.clear(); PICK_HITS.set(k, v = photoHit(t, word)); } return v; };
+const pickHit = (t, word) => { const k = t.w + ' ' + word; let v = PICK_HITS.get(k); if (v === undefined) { if (PICK_HITS.size > 60000) PICK_HITS.clear(); PICK_HITS.set(k, v = hitStrength(t, word)); } return v; };
 /* the meaningful words of a request, each with how much it says: the thing itself most, then the material, then look and finish */
 function pickTerms(text) {
   const skip = new Set([...MATCH_STOP, ...'צריכים משהו כזה כזאת שיהיה שתהיה יהיה תהיה בבית שלנו שלהם קצת יותר מתנה למשל בערך אחד אחת שני שתי אותו אותה עבורי'.split(' ').map(finalLetters)]);
   const seen = new Set(), out = [];
   for (const raw of String(text).match(/[\u0591-\u05c7\u05d0-\u05ea׳״'"a-zA-Z0-9]+/g) || []) {
     const t = photoTerms(raw)[0]; if (!t || t.w.length < 2 || seen.has(t.w) || skip.has(t.w)) continue;
-    /* joined forms as buyers write them: "ספלי קרמיקה" is about ספל, "קערת חרס" about קערה */
-    if (isHe(t.w) && t.w.length >= 4) {
-      const joined = t.w.endsWith('י') ? t.w.slice(0, -1) : t.w.endsWith('ת') && !t.w.endsWith('ות') ? t.w.slice(0, -1) + 'ה' : '';
-      if (joined) { forms(joined).forEach(x => t.alts.add(x)); PHOTO_SYN.forEach(g => { const all = g.map(norm); if (all.some(w => t.alts.has(w))) all.forEach(w => t.syn.add(w)); }); }
-    }
-    seen.add(t.w); t.pre = [];   /* matching the start of a word is for typing in a search box, not for a written request */
     const B = bag(raw), is = list => list.some(x => inBag(B, x));
-    out.push({ t, w: is(Object.keys(PRODUCT_CRAFT)) ? 5 : is(MATERIALS) ? 4 : is(CUSTOMS) || is(LOOKS) ? 2 : 1, label: raw.replace(/^["'׳״]+|["'׳״]+$/g, '') });
+    const kinds = conceptsOf(t.w).map(c => c.type);
+    out.push({ t, w: is(Object.keys(PRODUCT_CRAFT)) || kinds.includes('thing') ? 5 : is(MATERIALS) || kinds.includes('material') ? 4 : is(CUSTOMS) || is(LOOKS) || kinds.includes('look') ? 2 : kinds.includes('occasion') ? 1.5 : 1, label: raw.replace(/^["'׳״]+|["'׳״]+$/g, '') });
     if (out.length === 40) break;
   }
   return out;
@@ -6032,20 +6215,21 @@ function pickEvidence(m) {
   const set = x => [...new Set(toks(x))];
   return [[set(worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' ')), 1], [set(`${m.story || ''} ${craftsLine(m)}`), .7], [set(m.workshops ? wsPlain(m.workshopInfo) : ''), .3]];
 }
-const pickFound = (ev, t) => { for (const [words, tier] of ev) if (words.some(w => pickHit(t, w))) return tier; return 0; };
+const pickFound = (ev, t) => { let best = 0; for (const [words, tier] of ev) for (const w of words) { const v = pickHit(t, w) * tier; if (v > best) best = v; } return best; };
 function pickRows(f) {
   const fd = new FormData(f), want = fd.getAll('crafts').filter(hasCraft), city = String(fd.get('city') || '').trim();
   const other = fd.get('otherOn') ? String(fd.get('other') || '').trim() : '';
   const title = String(fd.get('title') || ''), text = String(fd.get('text') || '');
   const terms = pickTerms(`${title} ${text} ${other}`), otherTerms = pickTerms(other);
-  const implied = new Set(understand({ title, text }).products.flatMap(p => PRODUCT_CRAFT[p] || [])), at = city ? cityPoint(city) : null;
+  const byWord = new Map(Object.entries(PRODUCT_CRAFT).map(([k, v]) => [norm(k), v]));
+  const implied = new Set([...understand({ title, text }).products.flatMap(p => PRODUCT_CRAFT[p] || []), ...terms.flatMap(o => conceptsOf(o.t.w).flatMap(c => c.words.flatMap(w => byWord.get(w) || [])))]), at = city ? cityPoint(city) : null;
   const list = REAL.list.filter(m => m.id !== PV_ID || PV !== 'admin').map((m, i) => ({ m, i, ev: pickEvidence(m) }));
   list.forEach(x => { x.found = terms.map(o => pickFound(x.ev, o.t)); });
   /* a word that few makers answer says more than a word everybody answers */
   const rare = terms.map((o, k) => 1 + Math.log(list.length / Math.max(1, list.filter(x => x.found[k]).length)));
   return list.map(({ m, i, ev, found }) => {
     const cr = mcrafts(m), shared = want.filter(c => cr.includes(c)).length, mp = at && cityPoint(m.city);
-    const fit = shared > 0 || otherTerms.some(o => pickFound(ev, o.t) > 0);
+    const fit = shared > 0 || otherTerms.some(o => pickFound(ev, o.t) >= STRONG * .7);
     const hits = terms.map((o, k) => ({ o, v: o.w * rare[k] * found[k] })).filter(h => h.v > 0).sort((a, b) => b.v - a.v);
     let sc = shared * 10 + (cr.some(c => implied.has(c)) ? 12 : 0) + hits.reduce((a, h) => a + h.v * 6, 0);
     if (mp) { const km = kmBetween(at, mp); sc += km <= 30 ? 8 : km <= 100 ? 4 : 0; }
@@ -7005,28 +7189,23 @@ function areaOf(city) {
 const fitsFeed = m => (!FEED.crafts.length || mcrafts(m).some(c => FEED.crafts.includes(c))) && (!FEED.ws || m.workshops) && (!FEED.area || areaOf(m.city) === FEED.area);
 const feedFiltered = () => !!(FEED.crafts.length || FEED.ws || FEED.area);
 /* ---- free search in the photos: a photo's name, description and tags first, then what its maker wrote and does ---- */
-const PHOTO_SYN = ['ספל כוס מאג mug cup', 'קערה קערית bowl', 'צלחת מגש plate tray', 'אגרטל ואזה כד vase jug', 'כיסא כסא שרפרף chair stool', 'שולחן table', 'מדף כוננית shelf', 'קופסה תיבה ארגז box', 'קרש בוצר board', 'ארנק wallet', 'תיק ילקוט bag', 'חגורה belt', 'טבעת טבעות ring', 'שרשרת תליון ענק necklace pendant', 'עגיל earring', 'צמיד bracelet', 'מנורה אהיל נברשת lamp', 'פמוט חנוכיה חנוכייה candle', 'ציור איור תמונה painting', 'צעצוע משחק toy', 'סכין להב knife', 'עציץ אדנית planter', 'כרית pillow', 'שמיכה blanket', 'צעיף scarf', 'מחברת יומן notebook', 'שעון clock', 'מראה mirror', 'כף מצקת spoon', 'כחול תכלת blue', 'חימר חרס קרמיקה clay ceramic', 'עץ wood'].map(g => g.split(' '));
-function photoTerms(q) {
-  const terms = parseQuery(q);
-  terms.forEach(t => { t.syn = new Set(); PHOTO_SYN.forEach(g => { const all = g.map(norm); if (all.some(w => t.alts.has(w))) all.forEach(w => t.syn.add(w)); }); });
-  return terms;
-}
+const photoTerms = q => parseQuery(q);
 /* the forms of a written word, with the joined forms too: "קערת" meets "קערה", "עגילי" meets "עגיל" */
 function photoForms(w) {
   const f = forms(w);
   if (isHe(w) && w.length >= 4) { if (w.endsWith('ת')) f.add(w.slice(0, -1) + 'ה'); if (w.endsWith('י')) f.add(w.slice(0, -1)); }
   return f;
 }
-const photoHit = (t, word) => wordHit(t, word) || [...photoForms(word)].some(x => t.alts.has(x) || t.syn.has(x));
 function photoSearch(terms) {
-  const best = fields => { const fw = fields.map(([x, wt]) => [toks(x), wt]); return terms.map(t => fw.reduce((top, [ws, wt]) => wt > top && ws.some(w => photoHit(t, w)) ? wt : top, 0)); };
+  const best = fields => termScores(terms, fields);
   const found = [];
   REAL.list.filter(fitsFeed).forEach(m => {
     const mk = best([[m.name, 3], [m.city, 2], [craftsLine(m), 2], [m.story, 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 1], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 1]]);
     let direct = 0, related = 0;
     worksOf(m).forEach(p => {
       const own = best([[capOf(m.id, p), 5], [noteOf(m.id, p), 4], [TAGS.get(p) || '', 4]]);
-      const hits = terms.filter((t, i) => own[i] || mk[i]).length; if (!hits) return;
+      if (!terms.some((t, i) => own[i] || mk[i])) return;
+      const hits = terms.filter((t, i) => own.strong[i] || mk.strong[i]).length;
       const mine = own.reduce((a, b) => a + b, 0);
       found.push({ k: 'p', p, m, hits, mine, score: mine * 10 + mk.reduce((a, b) => a + b, 0), turn: mine ? direct++ : related++ });
     });

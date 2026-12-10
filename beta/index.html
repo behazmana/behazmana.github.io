@@ -793,8 +793,8 @@ body.sheet-open { overflow: hidden; }
 .cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
-.who { display: flex; flex-direction: column; gap: 8px; }
-.who p { margin: 0 0 10px; }
+.who { display: flex; flex-direction: column; gap: 10px; }
+
 .pickbox.found { max-height: min(580px, 68vh); }
 .pickgroup { margin: 6px 2px 8px; font-weight: 700; }
 .pickpro { margin-inline-start: auto; min-height: 44px; }
@@ -6753,9 +6753,9 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
     <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
-const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p></div>
-    <div class="who"><button type="button" class="btn block" data-act="regmaker">כן</button><p class="small muted">פרופיל עם העבודות שלכם, וקבלת בקשות.</p>
-    <button type="button" class="btn ghost block" data-act="regbuyer">לא</button><p class="small muted">לשמור יוצרים מועדפים ולעקוב אחרי הבקשות.</p></div>
+const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
+    <div class="who"><button type="button" class="btn block" data-act="regmaker">כן</button>
+    <button type="button" class="btn ghost block" data-act="regbuyer">לא</button></div>
     ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
 /* nothing to ask when only one kind of sign-up is possible */
 function openRegister() {

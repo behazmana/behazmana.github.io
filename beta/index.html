@@ -5084,7 +5084,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 14:11, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 14:45, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -6275,11 +6275,11 @@ const SCREENS = {
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },
 
-  makers: () => { const found = REAL.list.filter(fitCraft), list = S.mpop && POP.any ? [...found].sort((a, b) => popN(b.id) - popN(a.id)) : found, crafts = new Set(REAL.list.flatMap(mcrafts));
+  makers: () => { const list = REAL.list.filter(fitCraft), crafts = new Set(REAL.list.flatMap(mcrafts));
     return `${head('היוצרים', REAL.list.length ? findBtn() : '')}
     <div class="stack tight g">
       <p class="muted">כולם אושרו אצלנו אישית.</p>
-      ${(REAL.list.length > 1 && crafts.size > 1) || REAL.list.some(m => m.workshops) ? `<div class="filters bleed" role="group" aria-label="סינון לפי תחום">${POP.any ? `<button data-act="mpop" aria-pressed="${!!S.mpop}">הכי פונים אליהם</button>` : ''}${[['all', 'הכל'], ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : []), ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : [])].map(([k, v]) => `<button data-act="mcraft" data-v="${k}" aria-pressed="${S.mcraft === k}">${v}</button>`).join('')}</div>` : ''}
+      ${(REAL.list.length > 1 && crafts.size > 1) || REAL.list.some(m => m.workshops) ? `<div class="filters bleed" role="group" aria-label="סינון לפי תחום">${[['all', 'הכל'], ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : []), ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : [])].map(([k, v]) => `<button data-act="mcraft" data-v="${k}" aria-pressed="${S.mcraft === k}">${v}</button>`).join('')}</div>` : ''}
       ${REAL.list.length && !list.length ? `<p class="empty">עוד אין יוצרים ב${CRAFTS[S.mcraft] || (S.mcraft === 'workshops' ? 'סדנאות' : 'תחום הזה')}.</p>` : makersBlock(list)}
       ${REAL.list.length ? '<button class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>' : ''}
     </div>`; },
@@ -7713,20 +7713,16 @@ async function loadRatings() {
   Object.values(m).forEach(x => { x.avg = x.sum / x.n; }); RATE.map = m; RATE.loaded = true; drawMatch(); drawPick();
 }
 const fmtAvg = v => v.toFixed(1).replace('.0', '');
-/* ----- who people turn to: one number per maker (requests that reached them and contact taps), never shown, only ordered by.
-   Until add-popularity.sql is run there is no such view, and nothing of this appears or is sent ----- */
-const POP = { st: '', on: false, any: false, map: {} };
-const popN = id => (POP.map[id] || {}).n || 0;
+/* ----- who people turn to: one number per maker (requests that reached them and contact taps), never shown: it only weighs a little when a buyer chooses.
+   Until add-popularity.sql is run there is no such view, and nothing of this counts or is sent ----- */
+const POP = { st: '', on: false, map: {} };
 async function loadPopularity() {
   if (!SB || POP.st) return;
   POP.st = 'busy';
   const r = await dbq(s => s.from('public_maker_popularity').select('maker_id,n,is_new').limit(2000));
   if (r.error || !Array.isArray(r.data)) { POP.st = r.gone ? 'off' : ''; return; }
   POP.map = {}; r.data.forEach(x => { POP.map[String(x.maker_id)] = { n: Math.max(0, +x.n || 0), fresh: !!x.is_new }; });
-  POP.st = 'ready'; POP.on = true; POP.any = r.data.some(x => +x.n > 0);
-  if (!POP.any) return;
-  const sel = document.getElementById('mt-sort'); if (sel && !sel.querySelector('[value="pop"]')) sel.insertBefore(new Option('הכי פונים אליהם', 'pop'), sel.options[3] || null);
-  if (cur().s === 'makers') render();
+  POP.st = 'ready'; POP.on = true;
   drawPick();
 }
 /* a tap on WhatsApp, phone or mail of a maker: once a day per maker on this device. The owner, the maker and a preview are not counted */
@@ -7757,7 +7753,7 @@ function matchList() {
   if (MT.dist && bp) rows = rows.filter(x => x.km === null || x.km <= MT.dist);
   if (MT.stars) rows = rows.filter(x => x.rt && x.rt.avg >= MT.stars);
   const nl = (a, b) => (a === null ? 1e9 : a) - (b === null ? 1e9 : b), byRt = (a, b) => (b.rt ? b.rt.avg : -1) - (a.rt ? a.rt.avg : -1) || (b.rt ? b.rt.n : 0) - (a.rt ? a.rt.n : 0), byName = (a, b) => a.m.name.localeCompare(b.m.name, 'he');
-  rows.sort(MT.sort === 'pop' ? (a, b) => popN(b.m.id) - popN(a.m.id) || b.fit - a.fit || nl(a.km, b.km) : MT.sort === 'near' ? (a, b) => nl(a.km, b.km) || byRt(a, b) : MT.sort === 'rating' ? (a, b) => byRt(a, b) || nl(a.km, b.km) : MT.sort === 'name' ? byName : (a, b) => b.fit - a.fit || nl(a.km, b.km) || byRt(a, b));
+  rows.sort(MT.sort === 'near' ? (a, b) => nl(a.km, b.km) || byRt(a, b) : MT.sort === 'rating' ? (a, b) => byRt(a, b) || nl(a.km, b.km) : MT.sort === 'name' ? byName : (a, b) => b.fit - a.fit || nl(a.km, b.km) || byRt(a, b));
   return rows;
 }
 function matchResults() {
@@ -7789,7 +7785,7 @@ SCREENS.match = () => `${head('יוצרים שמתאימים לכם')}
     <fieldset class="field"><legend class="lbl">תחום</legend><div class="filters" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="תחום הבקשה">${Object.entries(CRAFTS).map(([k, v]) => `<button type="button" data-act="mtcraft" data-v="${k}" aria-pressed="${MT.crafts.includes(k)}">${v}</button>`).join('')}</div>
       <label class="opt"><input type="checkbox" data-mt="only" ${MT.only ? 'checked' : ''}><span class="grow">רק יוצרים בתחומים שבחרתי</span></label></fieldset>
     <div class="field"><label for="mt-city">עיר מגורים</label><input class="input" id="mt-city" data-mt="city" data-city maxlength="60" autocomplete="off" value="${esc(MT.city)}"></div>
-    <div class="field"><label for="mt-sort">סדר</label><select class="input" id="mt-sort" data-mt="sort">${[['fit', 'התאמה לבקשה'], ['near', 'הכי קרוב אליי'], ['rating', 'דירוג גבוה'], ...(POP.any ? [['pop', 'הכי פונים אליהם']] : []), ['name', 'לפי שם']].map(([k, l]) => `<option value="${k}" ${MT.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="mt-sort">סדר</label><select class="input" id="mt-sort" data-mt="sort">${[['fit', 'התאמה לבקשה'], ['near', 'הכי קרוב אליי'], ['rating', 'דירוג גבוה'], ['name', 'לפי שם']].map(([k, l]) => `<option value="${k}" ${MT.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label for="mt-dist">מרחק</label><select class="input" id="mt-dist" data-mt="dist">${[[0, 'לא משנה'], [25, 'עד 25 ק״מ'], [50, 'עד 50 ק״מ'], [100, 'עד 100 ק״מ']].map(([k, l]) => `<option value="${k}" ${MT.dist === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label for="mt-stars">דירוג</label><select class="input" id="mt-stars" data-mt="stars">${[[0, 'לא משנה'], [4, '4 ומעלה'], [4.5, '4.5 ומעלה']].map(([k, l]) => `<option value="${k}" ${MT.stars === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <button type="button" class="btn small mt-done" data-act="mtfilter">להציג את היוצרים</button>
@@ -7800,7 +7796,7 @@ SCREENS.match = () => `${head('יוצרים שמתאימים לכם')}
   </div>`;
 document.addEventListener('change', e => {
   const t = e.target, k = t && t.dataset && t.dataset.mt; if (!k) return;
-  if (k === 'only') MT.only = t.checked; else if (k === 'city') MT.city = String(t.value || '').trim().slice(0, 60); else if (k === 'sort') MT.sort = ['fit', 'near', 'rating', 'pop', 'name'].includes(t.value) ? t.value : 'fit'; else if (k === 'dist') MT.dist = +t.value || 0; else if (k === 'stars') MT.stars = +t.value || 0;
+  if (k === 'only') MT.only = t.checked; else if (k === 'city') MT.city = String(t.value || '').trim().slice(0, 60); else if (k === 'sort') MT.sort = ['fit', 'near', 'rating', 'name'].includes(t.value) ? t.value : 'fit'; else if (k === 'dist') MT.dist = +t.value || 0; else if (k === 'stars') MT.stars = +t.value || 0;
   drawMatch();
 });
 SCREENS.sent = ({ demo, tr, ns, em, to }) => `${head('<span class="sr">הבקשה</span>')}
@@ -8550,7 +8546,6 @@ const ACT = {
   pickmore: () => { PICK.more = !PICK.more; drawPick(); },
   pickretry: async () => { const c = cur(), x = c.s === 'sent' && c.to; if (!x || x.ok || !x.token) return; const r = await dbq(s => s.rpc('send_request', { p_token: x.token, p_makers: x.ids })); if (!r.error && Number(r.data) > 0) { x.ok = true; replaceH(); render(); toast('הבקשה נשלחה'); } else toast('לא נשלח. נסו שוב בעוד כמה דקות'); },
   mcraft: v => { S.mcraft = v; render(); },
-  mpop: () => { S.mpop = !S.mpop; render(); },
   closesheet: () => closeSheet(),
   jvresend: () => jvSend(),
   google: v => googleStart(v),

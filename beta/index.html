@@ -260,7 +260,7 @@
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3524">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a2e22">
 <meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
@@ -272,7 +272,7 @@
 <meta property="og:image" content="https://behazmana.github.io/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="../admin-apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">' : '<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#211611'; } })();</script>
+<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="../admin-apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">' : '<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#1c2116'; } })();</script>
 <script>/* the home photo changes on every visit: four photos of professionals at work in turn (the next one each load, a random one the first time).
    Chosen here, before paint, so that only the chosen photo is preloaded and the page then uses that same download. */
 (function () {
@@ -316,13 +316,13 @@ const MAKER_PAGES = [
 :root {
   color-scheme: light;
   --on-dark: #fbfaf6; --stamp-text: var(--stamp); --clay-text: var(--clay);
-  --ground: #e8e2d3;      /* Jerusalem stone in shade */
+  --ground: #ebe9e0;      /* stone with a breath of olive */
   --paper: #fbfaf6;       /* stone in sun: slips, fields, sheets */
-  --tone: #cec5b0;        /* one step darker than the ground: chips, resting buttons, photo mats (ink 10.4:1) */
-  --ink: #211611;         /* warm brown-black, 13:1 on the ground */
-  --muted: #50443a;       /* 5.6:1 on the ground, 6.8:1 on paper, 4.7:1 on tone */
+  --tone: #dbdccb;        /* one step darker than the ground: chips, resting buttons, photo mats */
+  --ink: #1c2116;         /* olive black */
+  --muted: #4b4f40;       /* quiet olive grey */
   --olive: #d3dfba;       /* olive leaf, light sage: the one tinted field (ink 11:1) */
-  --on-olive: #211611;
+  --on-olive: #1c2116;
   --olive-soft: #3d462f;  /* secondary type on sage, 8:1 */
   --clay: #5b2c19;        /* chocolate: warnings, the closing field (11:1 with paper type) */
   --stamp: #1040c3;       /* the signature: stamp ink (7.9:1 with paper type) */
@@ -335,7 +335,7 @@ const MAKER_PAGES = [
   --top-h: 64px;
   --r: 12px;              /* soft corners: everything a thumb touches */
   --ease: cubic-bezier(.16, 1, .3, 1);   /* exponential ease-out: every arrival on the site */
-  --stamp-hover: #1b3685; --stamp-press: #16296b; --tone-press: #c5bdae;
+  --stamp-hover: #1b3685; --stamp-press: #16296b; --tone-press: #cdcfbb;
 }
 html { background: var(--tone); }
 html, body { color: var(--ink); margin: 0; }
@@ -426,7 +426,7 @@ body.gallery .lhint .link { color: var(--ink); }
 .hero .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .zig { position: relative; }
 /* the torn edge of an order slip is a drawn strip of paper-coloured teeth, not a cut-out */
-.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%23f2f1ee'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
+.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
 .hero .below-slip { height: 28px; }
 /* short phones: the letterhead is already in the top bar, so the slip drops it and the action stays above the tab bar */
 @media (max-height: 640px) {
@@ -626,7 +626,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 /* the back of the card */
 .stack > .bleed:last-child { margin-top: -56px; margin-bottom: calc(-1 * (var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px))); }
 .backside { background: var(--paper); position: relative; padding: 48px var(--gr) calc(28px + var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)) var(--gl); display: flex; flex-direction: column; gap: 10px; }
-.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%23f2f1ee'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
+.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
 .backside .logo-line { display: block; height: 96px; width: auto; align-self: flex-start; margin-inline-start: -12px; }
 .backside .sign { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .backside .imprint { font-size: var(--fs-1); color: var(--muted); }
@@ -873,7 +873,7 @@ body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: non
 body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
 .pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(33, 22, 17, .24); display: grid; gap: 8px; text-align: center; }
+.pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(28, 33, 22, .24); display: grid; gap: 8px; text-align: center; }
 .pl-wrap { position: relative; width: min(300px, 100%); }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
@@ -957,7 +957,7 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
   .btn.ghost:hover, .round:hover, .chip:hover, .filters button:not([aria-pressed="true"]):hover, .pick:hover span { background: var(--tone-press); }
   .on-dark .round:hover { background: #a5b08b; }
   .mrow:hover, .entry:hover { background: #fff; }
-  .cbtn:hover { background: #c5bdae; }
+  .cbtn:hover { background: #cdcfbb; }
   .link:hover { text-decoration-thickness: 3px; }
   .nav button:not([aria-current="page"]):hover { background: #b3bd9b; }
 }
@@ -1194,33 +1194,33 @@ body.mp .skip { display: none; }
 .mp-step-t { font-size: var(--fs-3); line-height: 1.3; color: var(--clay-text); font-weight: 700; }
 .mp-step .btn { min-height: 64px; font-size: var(--fs-3); }
 
-/* ----- dark mode: olive night, from Realtime Colors (text edefe8, background 101210, secondary 262d22, accent d3dfba).
+/* ----- dark mode: olive and stone night, from Realtime Colors (text eeefe9, background 131412, secondary 2a2e22, accent d3dfba).
    Three clearly different steps (page, card, tile) and a thin edge round whatever is tapped or chosen. Screens only, printing stays light ----- */
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ground: #101210; --paper: #1d211b; --tone: #343c2e; --tone-press: #414a39; --edge: #4d5843;
-    --ink: #edefe8; --muted: #bcc2b1;
-    --olive: #262d22; --on-olive: #edefe8; --olive-soft: #c5d0ac;
+    --ground: #131412; --paper: #20221d; --tone: #33372c; --tone-press: #42473a; --edge: #50563f;
+    --ink: #eeefe9; --muted: #b9bcae;
+    --olive: #2a2e22; --on-olive: #eeefe9; --olive-soft: #d3dfba;
     --clay: #8f3d27; --clay-text: #f2ab8f;
-    --stamp: #2f58d6; --stamp-hover: #3a65e2; --stamp-press: #2548b4; --stamp-text: #abc0ff;
+    --stamp: #2f5bdc; --stamp-hover: #3a66e6; --stamp-press: #2549b8; --stamp-text: #a9bdff;
   }
-  html, body { background: #0a0b0a; }
+  html, body { background: #0b0c0a; }
   ::placeholder { color: #98a08c; }
   :focus-visible { outline-color: var(--stamp-text); }
   .tile .face, .input, .opt, .mrow, .entry, .pickm, .likeref { box-shadow: inset 0 0 0 1px var(--edge); }
-  .tile .face { background: #272d22; }
+  .tile .face { background: #33372c; }
   .pickm.on { box-shadow: inset 0 0 0 2px var(--ink); }
   .pickm.best.on { box-shadow: inset 0 0 0 3px var(--stamp-text); }
   .pickm.best { border-color: var(--stamp-text); }
   .input[aria-invalid="true"] { outline-color: var(--clay-text); }
   .hworks { background: var(--paper); color: var(--ink); }
   .mrow:hover, .entry:hover { background: var(--tone); }
-  img[src$="logo-primary-warm.svg"] { content: url("../logo/logo-primary-dark.svg"); }
-  img[src$="logo-wordmark-warm.svg"] { content: url("../logo/logo-wordmark-dark.svg"); }
-  .hworks .btn.paper { background: #edefe8; color: #191c13; }
-  .backside::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%231d211b'/%3E%3C/svg%3E"); }
-  .zig::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%231d211b'/%3E%3C/svg%3E"); }
+  img[src$="logo-primary-olive.svg"] { content: url("../logo/logo-primary-dark.svg"); }
+  img[src$="logo-wordmark-olive.svg"] { content: url("../logo/logo-wordmark-dark.svg"); }
+  .hworks .btn.paper { background: #eeefe9; color: #191c13; }
+  .backside::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%2320221d'/%3E%3C/svg%3E"); }
+  .zig::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%2320221d'/%3E%3C/svg%3E"); }
 }
 </style>
 <style id="bz-beta-style">
@@ -3614,7 +3614,7 @@ const craftName = c => Object.prototype.hasOwnProperty.call(CRAFTS, c) ? CRAFTS[
    tags, control characters and line breaks become spaces, invisible direction marks and angle brackets go, spaces collapse, 40 characters at most. */
 const cleanOther = s => Array.from(String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 40).join('').trim();
 /* every craft a maker works in (the older rows have only the one in craft) and the same as one line of text */
-const THEMES = { stone: { l: 'אבן', b: '#cec5b0', t: '#191c13', s: '#4e4e41' }, olive: { l: 'זית', b: '#d3e1bd', t: '#191c13', s: '#3d462f' }, clay: { l: 'חימר', b: '#933d1c', t: '#fbfaf6', s: '#f3dfd6' }, blue: { l: 'כחול', b: '#1040c3', t: '#fbfaf6', s: '#dfe3ef' }, ink: { l: 'שחור זית', b: '#191c13', t: '#fbfaf6', s: '#d3e1bd' }, sand: { l: 'חול', b: '#e8dcc0', t: '#191c13', s: '#5a4e2e' }, mist: { l: 'ערפל', b: '#d5dad6', t: '#191c13', s: '#3f4a44' }, sage: { l: 'מרווה', b: '#b8c4a5', t: '#191c13', s: '#2f3a26' }, moss: { l: 'אזוב', b: '#a9b58a', t: '#191c13', s: '#2a3320' }, straw: { l: 'קש', b: '#e0cf94', t: '#191c13', s: '#5a4a14' }, ochre: { l: 'אוכרה', b: '#dfb86a', t: '#191c13', s: '#4f3600' }, honey: { l: 'דבש', b: '#e2b24f', t: '#191c13', s: '#4a3200' }, peach: { l: 'אפרסק', b: '#efc3a5', t: '#191c13', s: '#6a3420' }, blush: { l: 'סומק', b: '#ecc9bd', t: '#191c13', s: '#6a3a2c' }, rose: { l: 'ורד', b: '#dba9a0', t: '#191c13', s: '#5e2a22' }, lilac: { l: 'לילך', b: '#cfc6d6', t: '#191c13', s: '#4a3f5a' }, sky: { l: 'שמיים', b: '#bccbdc', t: '#191c13', s: '#2c3f5e' }, sea: { l: 'ים', b: '#b4cdc6', t: '#191c13', s: '#244640' }, brick: { l: 'לבנה', b: '#8a3a2a', t: '#fbfaf6', s: '#f1d9cf' }, rust: { l: 'חלודה', b: '#a04b24', t: '#fbfaf6', s: '#f6e0d2' }, wine: { l: 'יין', b: '#6e2b3a', t: '#fbfaf6', s: '#ecd3d9' }, plum: { l: 'שזיף', b: '#5b3a5a', t: '#fbfaf6', s: '#e6d5e5' }, night: { l: 'כחול לילה', b: '#1c2e5e', t: '#fbfaf6', s: '#d5dcf0' }, teal: { l: 'טורקיז כהה', b: '#1f5a5a', t: '#fbfaf6', s: '#cfe6e3' }, pine: { l: 'אורן', b: '#2d4a34', t: '#fbfaf6', s: '#d3e4d6' }, deepolive: { l: 'זית כהה', b: '#55612f', t: '#fbfaf6', s: '#e3e9cf' }, umber: { l: 'אדמה', b: '#5a3d2a', t: '#fbfaf6', s: '#ecdccf' }, slate: { l: 'צפחה', b: '#3e4650', t: '#fbfaf6', s: '#d9dee3' } };
+const THEMES = { stone: { l: 'אבן', b: '#dbdccb', t: '#191c13', s: '#4b4f40' }, olive: { l: 'זית', b: '#d3e1bd', t: '#191c13', s: '#3d462f' }, clay: { l: 'חימר', b: '#933d1c', t: '#fbfaf6', s: '#f3dfd6' }, blue: { l: 'כחול', b: '#1040c3', t: '#fbfaf6', s: '#dfe3ef' }, ink: { l: 'שחור זית', b: '#191c13', t: '#fbfaf6', s: '#d3e1bd' }, sand: { l: 'חול', b: '#e8dcc0', t: '#191c13', s: '#5a4e2e' }, mist: { l: 'ערפל', b: '#d5dad6', t: '#191c13', s: '#3f4a44' }, sage: { l: 'מרווה', b: '#b8c4a5', t: '#191c13', s: '#2f3a26' }, moss: { l: 'אזוב', b: '#a9b58a', t: '#191c13', s: '#2a3320' }, straw: { l: 'קש', b: '#e0cf94', t: '#191c13', s: '#5a4a14' }, ochre: { l: 'אוכרה', b: '#dfb86a', t: '#191c13', s: '#4f3600' }, honey: { l: 'דבש', b: '#e2b24f', t: '#191c13', s: '#4a3200' }, peach: { l: 'אפרסק', b: '#efc3a5', t: '#191c13', s: '#6a3420' }, blush: { l: 'סומק', b: '#ecc9bd', t: '#191c13', s: '#6a3a2c' }, rose: { l: 'ורד', b: '#dba9a0', t: '#191c13', s: '#5e2a22' }, lilac: { l: 'לילך', b: '#cfc6d6', t: '#191c13', s: '#4a3f5a' }, sky: { l: 'שמיים', b: '#bccbdc', t: '#191c13', s: '#2c3f5e' }, sea: { l: 'ים', b: '#b4cdc6', t: '#191c13', s: '#244640' }, brick: { l: 'לבנה', b: '#8a3a2a', t: '#fbfaf6', s: '#f1d9cf' }, rust: { l: 'חלודה', b: '#a04b24', t: '#fbfaf6', s: '#f6e0d2' }, wine: { l: 'יין', b: '#6e2b3a', t: '#fbfaf6', s: '#ecd3d9' }, plum: { l: 'שזיף', b: '#5b3a5a', t: '#fbfaf6', s: '#e6d5e5' }, night: { l: 'כחול לילה', b: '#1c2e5e', t: '#fbfaf6', s: '#d5dcf0' }, teal: { l: 'טורקיז כהה', b: '#1f5a5a', t: '#fbfaf6', s: '#cfe6e3' }, pine: { l: 'אורן', b: '#2d4a34', t: '#fbfaf6', s: '#d3e4d6' }, deepolive: { l: 'זית כהה', b: '#55612f', t: '#fbfaf6', s: '#e3e9cf' }, umber: { l: 'אדמה', b: '#5a3d2a', t: '#fbfaf6', s: '#ecdccf' }, slate: { l: 'צפחה', b: '#3e4650', t: '#fbfaf6', s: '#d9dee3' } };
 const themeKey = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(THEMES, k) ? k : 'stone';
 const themeOf = m => THEMES[themeKey(m && m.theme)];
 const themeVars = m => { const t = themeOf(m); return `--tb:${t.b};--tt:${t.t};--ts:${t.s}`; };
@@ -3760,14 +3760,14 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer.fe-kb .fe-panel{height:150px}
 #flyer.fe-kb .fe-tabs,#flyer.fe-kb .fe-selname,#flyer.fe-kb .fe-hint{display:none}
 /* the sign itself: one A4 page of 794 x 1122 units. A5 is the same page, printed smaller */
-#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#211611;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
+#flyer .fl-page{position:absolute;left:0;top:0;width:794px;height:1122px;overflow:hidden;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--z,.4));background:#fbfaf6;color:#1c2116;font-family:var(--body);box-shadow:0 10px 30px rgba(31,34,24,.25);direction:rtl;text-align:start;cursor:grab}
 #flyer .fl-page *{box-sizing:border-box}
 #flyer .fl-page img{display:block;pointer-events:none;-webkit-user-drag:none}
 #flyer .fl-page img[data-el]{pointer-events:auto}
 #flyer .fl-page [data-el]:focus{outline:none}
 #flyer .fl-page [data-el]:not(.f-st){position:relative}
 #flyer .fl-page .f-qr{z-index:6}
-#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#211611;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
+#flyer .f-line{flex:none;align-self:center;width:fit-content;max-width:100%;text-align:center;text-wrap:balance;font-family:var(--display);font-size:calc(64px * var(--k,1));line-height:1.02;font-weight:700;background:#fbfaf6;color:#1c2116;padding:10px 24px 12px;border:3px dashed #1040c3;overflow-wrap:anywhere}
 #flyer .f-line.s{font-size:calc(46px * var(--k,1))}
 #flyer .f-nm{width:fit-content;max-width:100%;font-family:var(--display);font-size:calc(var(--fs) * var(--k,1));line-height:.86;font-weight:700;letter-spacing:0;overflow-wrap:anywhere}
 #flyer .f-wh{width:fit-content;max-width:100%;font-size:30px;line-height:1.2}
@@ -3783,7 +3783,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v1 .f-top{flex:none;display:flex;justify-content:space-between;align-items:flex-start}
 #flyer .v1 .f-top img{width:150px;aspect-ratio:466/302;height:auto;object-fit:contain}
 #flyer .v1 .f-hero{flex:none;display:flex;gap:30px;align-items:flex-end}
-#flyer .v1 .f-hero .f-ph{width:calc(280px * var(--k,1));height:calc(280px * var(--k,1));flex:none;background:#cec5b0;padding:10px}
+#flyer .v1 .f-hero .f-ph{width:calc(280px * var(--k,1));height:calc(280px * var(--k,1));flex:none;background:#dbdccb;padding:10px}
 #flyer .v1 .f-hero .f-ph img{width:100%;height:100%;object-fit:cover}
 #flyer .v1 .f-hero .f-tx{flex:1;min-width:0}
 #flyer .v1 .f-works{flex:0 1 165px;min-height:90px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
@@ -3803,7 +3803,7 @@ const FLYER_CSS = `#flyer{display:none}
 #flyer .v2 .f-line.p-bot{margin:0 48px 14px}
 #flyer .v2 .f-bot{flex:1 0 auto;display:flex;gap:34px;align-items:center;padding:12px 48px}
 #flyer .v2 .f-qr{width:calc(270px * var(--kq,1))}
-#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#50443a}
+#flyer .v2 .f-ft{margin:0 48px 30px;align-self:flex-start;color:#4b4f40}
 /* 3: type only, in the stamp blue */
 #flyer .v3{background:#1040c3;color:#fbfaf6;padding:64px 64px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 #flyer .v3::before{content:"";position:absolute;inset:22px;border:3px dashed rgba(242,241,238,.85);pointer-events:none}
@@ -3901,15 +3901,15 @@ function flyerPage(m, v) {
   const ln = String(FL.line || '').trim(), line = at => ln && FL.pos === at ? `<div class="f-line p-${at}${Array.from(ln).length > 28 ? ' s' : ''}" ${el('line')}>${esc(ln)}</div>` : '';
   if (v === '2') return `<div class="fl-page v2">${line('top')}<div class="f-big" ${el('photo')}>${face ? `<img class="f-photo" src="${u(face)}" alt="">` : `<div class="f-init">${esc(Array.from(shownName)[0] || '')}</div>`}<img class="f-st" ${el('mark')} src="../logo/mark-slip.svg" alt=""></div>
     <div class="f-card" ${el('card')}>${name(150, false)}${where(false)}</div>${line('mid')}${bot}${line('bot')}<div class="f-ft" ${el('host')}>${host}</div></div>`;
-  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="../logo/logo-primary-warm.svg" alt="בהזמנה">${line('top')}
+  if (v === '3') return `<div class="fl-page v3"><img class="f-lg" ${el('logo')} src="../logo/logo-primary-olive.svg" alt="בהזמנה">${line('top')}
     <div>${name(270)}${where()}</div>${line('mid')}
     <div>${bot}<div class="f-ft" ${el('host')}>${host}</div></div>${line('bot')}</div>`;
   if (v === '4') { const imgs = all; return `<div class="fl-page v4">${line('top')}${imgs.length ? `<div class="f-mos n${imgs.length}" ${el('photo')}>${imgs.map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="../logo/logo-wordmark-warm.svg" alt="בהזמנה"></div></div></div>`; }
-  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="../logo/logo-primary-warm.svg" alt="בהזמנה"></div>${line('top')}
+    <div class="f-info">${line('mid')}<div>${name(130)}${where()}</div>${bot}${line('bot')}<div class="f-ft"><span ${el('host')}>${host}</span><img ${el('logo')} src="../logo/logo-wordmark-olive.svg" alt="בהזמנה"></div></div></div>`; }
+  return `<div class="fl-page v1"><div class="f-top"><img ${el('logo')} src="../logo/logo-primary-olive.svg" alt="בהזמנה"></div>${line('top')}
     <div class="f-hero">${face ? `<div class="f-ph" ${el('photo')}><img src="${u(face)}" alt=""></div>` : ''}<div class="f-tx">${name(face ? 118 : 160)}${where(true, 'margin-top:12px')}</div></div>${line('mid')}
     ${works.length ? `<div class="f-works" ${el('works')}>${works.slice(0, 3).map(p => `<img src="${u(p)}" alt="">`).join('')}</div>` : ''}
-    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#50443a">${host}</div></div>`;
+    ${bot}${line('bot')}<div class="f-ft" ${el('host')} style="color:#4b4f40">${host}</div></div>`;
 }
 
 /* ----- geometry, all in page units (794 x 1122) ----- */
@@ -5058,7 +5058,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 05:08, שום דבר לא נשמר. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 09:07, שום דבר לא נשמר. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -6214,7 +6214,7 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="../logo/logo-primary-warm.svg" width="466" height="302" alt="" draggable="false"></header>
+      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="../logo/logo-primary-olive.svg" width="466" height="302" alt="" draggable="false"></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
@@ -6226,7 +6226,7 @@ const SCREENS = {
       ${latestReviewsHTML()}
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
-        <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+        <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-olive.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
@@ -6235,7 +6235,7 @@ const SCREENS = {
   wait: () => { const reg = JOINED || MYREQ.length || AD.session;
     return `<header class="top g on-dark"><img class="corner-mark" src="../logo/mark-slip.svg" width="22" height="28" alt="בהזמנה"><span class="grow"></span><button type="button" class="link sm" data-act="tab" data-v="mine">החשבון שלי</button></header>
     <section class="hero"><div class="photo"><img${driftAttr()} src="../img/h/${HERO.k}-880.jpg" srcset="../img/h/${HERO.k}-480.jpg 480w, ../img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
-      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="../logo/logo-primary-warm.svg" width="168" height="109" alt="">
+      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="../logo/logo-primary-olive.svg" width="168" height="109" alt="">
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
         <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${authPair()}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
@@ -6244,7 +6244,7 @@ const SCREENS = {
           <div class="tale-row"><div class="what"><b>מחפשים התאמה</b><span>לפי תחום, מקום ועבודות.</span></div></div>
           <div class="tale-row"><div class="what"><b>חוזרים אליכם</b><span>במייל או בטלפון.</span></div></div></div></section>
       ${REAL.list.length || realState() === 'loading' ? `<section aria-labelledby="h-who"><div class="sec-head"><h2 class="sec-title" id="h-who">מי כבר איתנו</h2></div>${makersBlock(REAL.list)}</section>` : ''}
-      <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-warm.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+      <footer class="backside g"><img class="logo-line" src="../logo/logo-wordmark-olive.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },
@@ -7274,7 +7274,7 @@ body.dp-open{overflow:hidden}
 .ffilters{flex:none}
 .fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
 .fbtn:focus-visible{clip-path:none}
-@media screen and (prefers-color-scheme:dark){.fbtn{background:#343c2e;color:#eef0e8}}
+@media screen and (prefers-color-scheme:dark){.fbtn{background:#33372c;color:#eeefe9}}
 .fbtn svg{width:22px;height:22px}
 .fbtn .fn{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:17px;height:17px;background:var(--stamp);color:#fbfaf6;font-size:11px;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}

@@ -676,8 +676,6 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .invite { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; padding-inline-start: 14px; background: var(--olive); color: var(--on-olive); }
 .invite-t { min-width: 0; }
 .invite-h { margin: 0; font-size: min(var(--fs-2), 4.4vw); font-weight: 700; white-space: nowrap; }
-.btn.invite-share { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; }
-.invite-share svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .mecard { background: var(--paper); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .mecard-h { display: flex; align-items: center; gap: 12px; }
 .mecard-h .sec-title { flex: 1; margin: 0; font-size: var(--fs-3); }
@@ -852,7 +850,15 @@ body.sheet-open { overflow: hidden; }
 .pickm label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; cursor: pointer; }
 .pickm input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); }
 .pickm .info { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.quiet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiet-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+/* sharing is the familiar sign and nothing round it */
+.shico { flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; justify-self: center; align-self: center; cursor: pointer; }
+.shico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bgrid.bgrid.withshare { grid-template-columns: 1fr auto; }
+/* going back is the arrow alone, on the page's own edge */
+body .round.round[data-act="back"], body.gallery #view .round.round[data-act="back"] { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; clip-path: none; margin-inline-start: -12px; }
+body .round.round[data-act="back"] svg { width: 24px; height: 24px; stroke-width: 2; }
+.pl :focus-visible { outline-color: #fff8f4; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px; background: transparent; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 0; font: inherit; font-size: var(--fs-1); font-weight: 700; cursor: pointer; }
 .quiet svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .quiet:hover { background: var(--tone-press); } }
@@ -909,12 +915,13 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pl .btn.pl-join { width: 100%; min-height: 44px; padding: 6px 14px; background: var(--olive); color: var(--ink); }
 .pl .btn.pl-join.quiet { background: transparent; color: inherit; border: 1px solid rgba(255, 248, 244, .75); clip-path: none; }
-.pl .btn.pl-share { justify-self: center; width: 76px; min-height: 52px; padding: 0; display: grid; place-items: center; background: var(--olive); color: var(--ink); }
-.pl .btn.pl-share svg { width: 26px; height: 26px; stroke-width: 1.9; }
+.pl-share { width: 44px; height: 44px; margin-inline-start: auto; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.wagroup a { display: flex; align-items: center; gap: 14px; background: var(--paper); color: var(--ink); padding: 14px; text-decoration: none; }
+.wagroup a > span { display: grid; gap: 2px; min-width: 0; }
+.wagroup .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wagroup svg { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wagroup svg .solid { fill: currentColor; stroke: none; }
 .pl p.pl-wa a { display: block; width: fit-content; margin: 0 auto -6px; padding: 5px 8px 8px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.wagroup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: var(--paper); padding: 12px 14px; }
-.wagroup .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-.wagroup .btn svg { width: 18px; height: 18px; }
 .pl-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-1); }
 .pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
@@ -4225,7 +4232,7 @@ function flClose() {
 }
 const qrTile = (act, id, icon, label, cls = '') => `<button type="button" class="btn ghost qr-tile${cls}" data-act="${act}" data-v="${esc(id)}">${svg(icon)}<span>${label}</span></button>`;
 /* share the code (only where the phone has a share screen), copy the link, download the code: the same three on both sheets */
-const qrActions = id => (navigator.share ? qrTile('qrsend', id, UI.share, 'שיתוף ה־QR') : '') + qrTile('sharecopy', id, UI.copy, 'העתקת הקישור') + qrTile('shareqr', id, UI.download, 'הורדת ה־QR');
+const qrActions = id => (navigator.share ? `<button type="button" class="shico" data-act="qrsend" data-v="${esc(id)}" aria-label="שיתוף ה־QR">${svg(UI.share)}</button>` : '') + qrTile('sharecopy', id, UI.copy, 'העתקת הקישור') + qrTile('shareqr', id, UI.download, 'הורדת ה־QR');
 const qrBlock = (url, label) => `<div class="qr-box">${qrSvg(url)}</div><input class="input" id="share-url" readonly dir="ltr" value="${esc(url)}" aria-label="${label}" hidden>`;
 const reviewKitSheet = m => { const url = makerLink(m.id);
   return `<div class="sheet-body qr-sheet"><div><h2 class="sec-title">קוד לשיתוף</h2><p class="small" style="margin-top:2px">מי שסורק מגיע לדף שלכם באתר, ויכול לכתוב בקשה או ביקורת.</p></div>
@@ -4307,7 +4314,7 @@ const saveCanvas = (cv, name) => cv.toBlob(b => { if (!b) return; const a = docu
 async function qrDownload(text, name) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1200; await qrCanvas(cv.getContext('2d'), text, 0, 0, 1200); saveCanvas(cv, name);
 }
-const shareBtn = m => `<button type="button" class="quiet" data-act="share" data-v="${esc(m.id)}">${svg(UI.share)}<span>שיתוף וקוד QR</span></button>`;
+const shareBtn = m => `<button type="button" class="shico" data-act="share" data-v="${esc(m.id)}" aria-label="שיתוף וקוד QR">${svg(UI.share)}</button>`;
 function shareSheet(m) {
   const url = makerLink(m.id);
   return `<div class="sheet-body qr-sheet"><div><h2 class="sec-title">שיתוף של ${esc(m.name)}</h2><p class="small" style="margin-top:2px">מי שיפתח את הקישור או יסרוק את הקוד יגיע ישר לפרופיל.</p></div>
@@ -4981,6 +4988,7 @@ const mailHref = m => `mailto:${m.email}?subject=${encodeURIComponent('הפרו�
 const firstName = m => String(m.name).trim().split(/\s+/)[0].slice(0, 40);
 const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstName(m)}, ראיתי את הפרופיל שלך בבהזמנה. אשמח לדבר על יצירה.`)}`;
 const OUT = 'target="_blank" rel="noopener noreferrer"';
+const WA_MARK = '<path d="M3.2 20.8l1.3-4.7a8.9 8.9 0 1 1 3.4 3.4z"/><path class="solid" d="M8.9 7.6c.3 0 .6 0 .8.5l.9 2.1c.1.2 0 .4-.1.6l-.6.7c-.1.2-.2.3 0 .6.8 1.4 2 2.5 3.5 3.1.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5 0 .9-.6 1.700-1.500 1.900-.9.3-2.100.3-4.100-.6-2.400-1.100-4.300-3.400-5-5-.5-1.100-.5-2.200 0-3 .4-.8.9-1.300 1.800-1.300z"/>';
 const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
 let PENDING_LOGIN = null;
 (function () { const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } })();
@@ -5089,7 +5097,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 15:41, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 15:58, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -6305,7 +6313,7 @@ const SCREENS = {
     </div>`; },
 
   search: () => `<header class="top g">${S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">חיפוש יוצרים</h1>
-      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" placeholder="שם, עיר או מה תרצו שיכינו" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
+      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
     <div class="stack tight g"><p class="small muted sq-status" id="sq-status" role="status" aria-live="polite">${esc(searchStatus())}</p><div id="sq-results" class="stack tight" style="padding:0">${searchHTML()}</div></div>`,
 
   /* joining as a maker. Whoever came here to sign up sees only this form: no tab bar and no way into the site until it is sent. */
@@ -6562,7 +6570,7 @@ function pickHTML(x) {
     ${!x.asked ? '<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>' : !x.fits.length ? '<p class="note">אין כרגע יוצרים שמתאימים לבקשה. אפשר לשלוח, ונחפש לכם.</p>' : `<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.${x.ready ? '' : ' כתבו פרטים על היצירה, ונסדר אותם לפי ההתאמה.'}</p>`}
     ${fits.length || others.length ? `<div class="pickbox${x.ready ? ' found' : ''}">${x.ready && best.length ? '<p class="pickgroup">הכי מתאימים לכם</p>' : ''}<ul class="picklist">${best.map(r => pickRow(r, true, x.ready)).join('')}</ul>
       ${next.length || others.length ? `<div class="pickrest">
-        <input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">
+        <div class="search sq pfind">${svg(UI.search)}<input id="p-find" type="search" maxlength="60" autocomplete="off" aria-label="חיפוש יוצר לפי שם"></div>
         <ul class="picklist picknext">${next.map(r => pickRow(r, true)).join('')}</ul>
         ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
         <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>
@@ -6576,7 +6584,7 @@ function syncPick(box, x) {
   /* closed: the five, and anyone already chosen from further down. Open: everyone, with search by name */
   const rest = box.querySelector('.pickrest'), others = box.querySelector('.pickothers'), find = box.querySelector('#p-find');
   box.querySelectorAll('.pickm').forEach(li => { li.hidden = q ? !li.dataset.name.includes(q) : !PICK.more && !!li.closest('.picknext') && !li.classList.contains('on'); });
-  if (find) find.hidden = !PICK.more;
+  if (find) find.closest('.pfind').hidden = !PICK.more;
   if (others) others.hidden = !PICK.more || !others.querySelector('.pickm:not([hidden])');
   const head = box.querySelector('.pickgroup'); if (head) head.hidden = !!q;
   const none = box.querySelector('.pickno'); if (none) none.hidden = !q || !!box.querySelector('.pickm:not([hidden])');
@@ -7666,7 +7674,7 @@ const feedRow = () => {
   return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog" aria-label="${n ? `סינון, ${n} פעילים` : 'סינון'}">${svg(UI.sliders)}${n ? `<b class="fn" aria-hidden="true">${n}</b>` : ''}</button>`;
 };
 function feedFilters() {
-  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
+  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
 }
 function feedSheet() {
   const crafts = feedChips().filter(([k]) => k !== 'all' && k !== 'workshops'), ws = REAL.list.some(m => m.workshops);
@@ -7834,7 +7842,7 @@ const profileHTML = () => { const m = AU.maker, face = m.portrait || m.photos[0]
     <dl class="specs"><div><dt>הטלפון באתר</dt><dd>${m.phonePublic ? 'מוצג' : 'לא מוצג'}</dd></div><div><dt>המייל באתר</dt><dd>${m.emailPublic ? 'מוצג' : 'לא מוצג'}</dd></div></dl>
     ${m.story ? `<p class="small rstory">${esc(m.story)}</p>` : ''}
     ${ok ? reviewsPanel(m) : ''}
-    <div class="bgrid"><button type="button" class="btn${ok ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${ok ? `<button type="button" class="btn ghost" data-act="rvkit" data-v="${esc(m.id)}">קוד לשיתוף</button>` : ''}</div>
+    <div class="bgrid${ok ? ' withshare' : ''}"><button type="button" class="btn${ok ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${ok ? `<button type="button" class="shico" data-act="rvkit" data-v="${esc(m.id)}" aria-label="קוד לשיתוף">${svg(UI.share)}</button>` : ''}</div>
     <p class="small muted">לעזרה כתבו לנו.</p><div class="links-col">${mailLink('שינוי פרטים בפרופיל בבהזמנה')}</div></div>${capsLine(m)}${likesLine(m)}`; };
 /* the 'אני' tab: a choice page (buyer / maker) for an approved maker; everyone else has only the buyer page, so it opens directly.
    The two pages never share buttons. favoritesHTML() (favourite makers) is added by another change; it is called from the buyer page if it exists. */
@@ -7881,7 +7889,7 @@ function buyerPageHTML(title) {
     </div>`;
 }
 /* a small invitation for makers to pass the site on: one share button. It opens the phone's own share sheet; where there is none it copies the message with the join link */
-const inviteCard = () => `<section class="invite" aria-labelledby="h-invite"><div class="invite-t"><h2 class="invite-h" id="h-invite">שתפו את המתנה של בהזמנה</h2></div><button type="button" class="btn paper invite-share" data-act="invitesend" aria-label="שיתוף קישור להצטרפות כיוצרים">${svg(UI.share)}</button></section>`;
+const inviteCard = () => `<section class="invite" aria-labelledby="h-invite"><div class="invite-t"><h2 class="invite-h" id="h-invite">שתפו את המתנה של בהזמנה</h2></div><button type="button" class="shico invite-share" data-act="invitesend" aria-label="שיתוף קישור להצטרפות כיוצרים">${svg(UI.share)}</button></section>`;
 function copyInvite() {
   const t = inviteText(), done = () => toast('הקישור הועתק. אפשר להדביק ולשלוח'), fail = () => toast('ההעתקה לא הצליחה, נסו שוב');
   const old = () => { const i = document.createElement('textarea'); i.value = t; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); try { if (document.execCommand('copy')) done(); else fail(); } catch (e) { fail(); } i.remove(); };
@@ -8011,7 +8019,7 @@ function makerPageHTML() {
       <div class="row wrap mk-hi" style="justify-content:space-between"><p><b>היי ${esc(firstOf(AU.maker.name))}</b> <span class="small muted">מחוברים כיוצרים</span></p>${signoutBtn()}</div>
       <div class="mtabs" role="tablist" aria-label="האזור שלכם כיוצרים">${tabs.map(([k, l, n, ic]) => `<button type="button" role="tab" id="mt-${k}" aria-selected="${ME.tab === k}" aria-controls="mp" data-act="mtab" data-v="${k}">${svg(ic)}<span>${l}</span>${n ? ` <span class="cnt" aria-label="${n} חדשות">${n}</span>` : ''}</button>`).join('')}</div>
       <div id="mp" role="tabpanel" aria-labelledby="mt-${ME.tab}" class="mp">${body}</div>
-      <div class="wagroup"><p class="small">קבוצת וואטסאפ ליוצרים, לעדכונים מאיתנו.</p><a class="btn small ghost" href="${WA_GROUP}" ${OUT}>${svg(UI.wa)}<span>להצטרף לקבוצה</span></a></div>
+      <div class="wagroup"><a href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span><b>בואו לקבוצת היוצרים</b><span class="small muted">שם תשמעו ראשונים מתי פותחים לקונים</span><span class="small go">להצטרף לקבוצה</span></span></a></div>
       ${meEntry(UI.user, 'אני', 'הבקשות והמועדפים שלי', 'tab', 'mine')}
       ${isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : ''}
     </div>`;
@@ -8412,7 +8420,15 @@ function screenHooks(c) {
 }
 /* ---------- before the opening: the floating note. It opens on every new visit; closing it is remembered only until the visit ends ---------- */
 const PL_KEY = 'behazmana.prelaunch.visit';
-const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed'; } catch (e) { return true; } })(), sig: '' };
+/* an installed app is rarely closed, it only goes to the back: coming back after more than a few minutes counts as a new entry */
+const PL_LEFT = PL_KEY + '.left', PL_AWAY = 5 * 60000;
+const plLongAway = () => { try { const t = +sessionStorage.getItem(PL_LEFT) || 0; return t > 0 && Date.now() - t > PL_AWAY; } catch (e) { return false; } };
+const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed' || plLongAway(); } catch (e) { return true; } })(), sig: '' };
+const plLeft = () => { try { sessionStorage.setItem(PL_LEFT, String(Date.now())); } catch (e) { /* private mode */ } };
+const plBack = () => { if (!PRE.open && plLongAway()) { PRE.open = true; try { sessionStorage.removeItem(PL_KEY); } catch (e) { /* private mode */ } plDraw(); } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plLeft(); else plBack(); });
+window.addEventListener('pagehide', plLeft);
+window.addEventListener('pageshow', e => { if (e.persisted) plBack(); });
 const PL_OFF = ['radmin'];   /* the owner's screen. The printable page and open sheets are handled in the styles */
 const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sessionStorage.setItem(PL_KEY, 'closed'); } catch (e) { /* private mode: it just opens again */ } };
 const plOpen = () => PRE.open;
@@ -8421,10 +8437,9 @@ function plHTML() {
   const nets = pages.map(([url, name, at, icon]) => `<a href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? name : 'לעקוב אחרינו ' + at}</span></a>`).join('');
   return plOpen() ? `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שבאתם</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
     <p>לקונים עוד לא פתחנו, אבל ממש בא לנו. מכירים ידיים טובות? שלחו להן, וככה נפתח מהר יותר.</p>
-    <button type="button" class="btn pl-share" data-pl="share" aria-label="לשתף ליוצרים">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>')}</button>
     ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join quiet" data-act="join">יוצרים? בואו להירשם</button>'}
     <p class="pl-wa">קבוצת וואטסאפ ליוצרים, לעדכונים מאיתנו. <a href="${WA_GROUP}" ${OUT}>להצטרף לקבוצה</a></p>
-    ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div></div>`
+    <div class="pl-follow">${nets && pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}<button type="button" class="pl-share" data-pl="share" aria-label="לשתף ליוצרים">${svg(UI.share)}</button></div></div></div>`
     : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
 }
 function plDraw() {
@@ -8438,14 +8453,15 @@ function plDraw() {
 }
 /* sending the sign-up page to a maker one knows: always the address of the live site, also from the beta */
 const PL_LINK = 'https://behazmana.github.io/#join';
+const PL_MSG = 'היי 👋 יש אתר חדש בשם בהזמנה: אנשים מבקשים עבודת יד בדיוק כמו שהם רוצים, ויוצרים מכינים להם. עוד לא פתחו לקונים, ועכשיו מצרפים את הראשונים. חשבתי עליכם 🙂 יוצרים, בואו להירשם';
 function plShare() {
   const copy = () => {
-    const done = () => toast('הקישור הועתק'), old = () => { const i = document.createElement('textarea'); i.value = PL_LINK; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ } i.remove(); if (ok) done(); else toast('ההעתקה לא הצליחה, נסו שוב'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PL_LINK).then(done, old); else old();
+    const done = () => toast('הקישור הועתק'), old = () => { const i = document.createElement('textarea'); i.value = PL_MSG + '\n' + PL_LINK; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ } i.remove(); if (ok) done(); else toast('ההעתקה לא הצליחה, נסו שוב'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PL_MSG + '\n' + PL_LINK).then(done, old); else old();
   };
   if (!navigator.share) { copy(); return; }
   const failed = e => { if (!e || e.name !== 'AbortError') copy(); };   /* closing the share sheet is not a failure */
-  try { const q = navigator.share({ title: 'בהזמנה', text: 'בהזמנה, עבודת יד לפי הזמנה. יוצרים, בואו להירשם', url: PL_LINK }); if (q && q.catch) q.catch(failed); } catch (e) { failed(e); }
+  try { const q = navigator.share({ title: 'בהזמנה', text: PL_MSG, url: PL_LINK }); if (q && q.catch) q.catch(failed); } catch (e) { failed(e); }
 }
 function preToggle(open) { PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
 document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; if (b.dataset.pl === 'share') plShare(); else preToggle(b.dataset.pl === 'open'); });

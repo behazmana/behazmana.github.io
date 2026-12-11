@@ -868,7 +868,7 @@ body.sheet-open { overflow: hidden; }
 /* the "not open yet" note: a small soft red bubble at the top of the page; closed, it is a thin strip there */
 .pl { --pl-red: rgba(154, 56, 46, .92); --pl-ink: #fff8f4; position: fixed; z-index: 24; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; display: flex; justify-content: center; }
 .pl[hidden] { display: none; }
-body:has(> .beta-back) .pl:not(.strip) { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+body:has(.beta-back) .pl:not(.strip) { top: calc(env(safe-area-inset-top, 0px) + 52px); }
 body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: none; }
 body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
@@ -877,20 +877,23 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 .pl-wrap { position: relative; width: min(300px, 100%); }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
-.pl-strip { width: 100%; min-height: calc(34px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; background: var(--pl-red); color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
+.pl-strip { width: 100%; min-height: calc(30px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 6px; background: #9a382e; color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .mast { padding-top: 14px; }
+body.pl-striped .mast-search { top: 10px; }
 body.beta { --o-beta: 44px; }
-body.pl-striped { --o-pl: 34px; }
+body.pl-striped { --o-pl: 30px; }
 body.pv { --o-pv: var(--pv-h, 60px); }
 body.beta .beta-back { min-height: calc(44px + env(safe-area-inset-top, 0px)); }
-body.beta .pl.strip { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px)); }
-body.beta .pl-strip { min-height: 34px; padding-top: 4px; }
+/* the red strip is the topmost thing on the screen: the phone's status-bar area takes its colour, and the beta bar sits under it */
+body.pl-striped:not(.strips-away):not(.sheet-open):not(:has(.dp))::before { background: #9a382e; }
+body.beta.pl-striped .beta-back { top: calc(env(safe-area-inset-top, 0px) + var(--o-pl)); min-height: 44px; padding-top: 4px; }
 #pvbar { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px)); }
 body .top { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px) + var(--o-pv, 0px)); }
 .pl.strip, #pvbar, .top { transition: transform .25s ease, top .25s ease; }
 /* each strip moves exactly as far as it needs, at the same pace as the header under it, so no gap opens between them */
 body.strips-away .beta-back { transform: translateY(-100%); }
-body.strips-away .pl.strip { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-beta, 0px))); }
+body.strips-away.pl-striped .beta-back { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-pl))); }
+body.strips-away .pl.strip { transform: translateY(-100%); }
 body.strips-away #pvbar { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-beta, 0px) - var(--o-pl, 0px))); }
 body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
 body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
@@ -5058,7 +5061,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 09:07, שום דבר לא נשמר. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 09:56, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -8292,6 +8295,14 @@ try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
 let PL = 0, PON = null;                              // depth and current tab of the screen on show
 let STRIP_Y = 0;                                     // where the finger last turned, for the strips at the top
 const stripsAway = on => document.body.classList.toggle('strips-away', on);
+/* the browser and the installed app colour the status bar from theme-color: red while the strip is at the top, as before otherwise */
+new MutationObserver(() => {
+  const c = document.body.classList, red = c.contains('pl-striped') && !c.contains('strips-away') && !c.contains('sheet-open');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => {
+    if (!m.dataset.was) m.dataset.was = m.content;
+    const want = red ? '#9a382e' : m.dataset.was; if (m.content !== want) m.content = want;
+  });
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
   if (y < 60) stripsAway(false); else if (y - STRIP_Y > 8) stripsAway(true); else if (STRIP_Y - y > 8) stripsAway(false); else return;

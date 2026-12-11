@@ -4743,6 +4743,11 @@ async function approvedRows() {
 }
 /* the beta is a copy of the site in the beta/ folder. "#home" keeps the owner's home-screen app from jumping straight to its admin screen */
 const IS_BETA = /\/beta\//.test(location.pathname);
+/* the owner works on the newest version: from the live admin, the other pages open in the beta. Everyone else is not touched */
+function toBeta(kind, v) {
+  if (IS_BETA || !isOwner()) return false;
+  const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
+}
 if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'אתם בבטא. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
@@ -8049,7 +8054,7 @@ function revealCards(view) {
 
 const ACT = {
   thrun: () => thumbsRun(), thcheck: () => thumbsCheck(),
-  pvmode: v => pvSwitch(v),
+  pvmode: v => { if (IS_BETA && v === 'admin') { document.querySelector('.beta-back').click(); return; } if (v !== 'admin' && toBeta('pv', v)) return; pvSwitch(v); },
   pvfold: () => pvFold(),
   reach: v => { const m = makerById(v); if (!m) return;
     const row = (href, label, icon, out) => `<a class="btn ghost block" href="${esc(href)}" ${out ? OUT : ''}>${svg(icon)}<span>${label}</span></a>`;
@@ -8057,7 +8062,7 @@ const ACT = {
   wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); if (m) openViewer(m, +(t && t.dataset.k) || 0, wsList(m.wsPhotos)); },
   pzoom: (v, t) => { const m = makerById(v), el = t || document.activeElement; if (m) openViewer(m, +(el && el.dataset.k) || 0); },
   vstep: v => viewerStep(+v),
-  back, tab: v => tab(v),
+  back, tab: v => { if (!toBeta('tab', v)) tab(v); },
   rmaker: (v, t) => { const from = (DPO && t && t.dataset.post) || '', to = from ? { id: v, from } : { id: v }; if (from) trackPost(v, from, 'profile'); if (DPO) { dpClose(true); setTimeout(() => go('rmaker', to), 80); } else go('rmaker', to); },
   share: v => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); if (m) { openSheet(shareSheet(m), 'שיתוף הפרופיל'); qrPrepare(makerLink(m.id)); } },
   invitesend: () => {
@@ -8724,6 +8729,13 @@ window.addEventListener('hashchange', () => {
 loadLocalHearts();
 render();
 BOOTED = true;
+/* arriving in the beta from the live admin: open the page or the view that was asked for there */
+(function () {
+  const m = IS_BETA && /^#bz-(tab|pv)=(home|shop|post|makers|mine|maker|buyer|guest)$/.exec(location.hash); if (!m) return;
+  replaceH(location.pathname + location.search);
+  if (m[1] === 'tab') { if (m[2] !== 'home') tab(m[2]); return; }
+  let n = 0; const t = setInterval(() => { if (isOwner() && pvAllowed()) { clearInterval(t); pvSwitch(m[2]); } else if (++n > 60) clearInterval(t); }, 250);
+})();
 googleRestore().catch(() => {}).then(loadBackend);
 </script>
 </body>

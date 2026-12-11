@@ -259,7 +259,6 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
 <meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a2e22">
 <meta name="theme-color" content="#d3dfba">
@@ -5061,7 +5060,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 10:01, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 10:11, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();

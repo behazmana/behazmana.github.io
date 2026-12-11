@@ -425,13 +425,13 @@ body.gallery .lhint .link { color: var(--ink); }
 .hero .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: brightness(1.12) saturate(1.05); }
 .hero .slip-wrap { position: relative; margin-top: -72px; display: flex; flex-direction: column; }
 .hero .slip { background: var(--paper); padding: 26px 24px 30px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-.hero .logo-big { display: block; width: 168px; height: auto; margin: -10px -14px -6px; }
+.hero .logo-big { display: block; width: 168px; aspect-ratio: 466 / 302; margin: -10px -14px -6px; }
 .hero h1 { font-family: var(--display); font-size: var(--fs-5); line-height: .98; }
 .hero p { max-width: 32ch; }
 .hero .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .zig { position: relative; }
 /* the torn edge of an order slip is a drawn strip of paper-coloured teeth, not a cut-out */
-.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
+.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: var(--paper); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; }
 .hero .below-slip { height: 28px; }
 /* short phones: the letterhead is already in the top bar, so the slip drops it and the action stays above the tab bar */
 @media (max-height: 640px) {
@@ -489,7 +489,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .f-arr { stroke-dasharray: none; } .f-mini { opacity: 0; } .f-glass { opacity: 0; } .f-lens { fill: var(--paper); fill-opacity: .35; stroke: var(--ink); stroke-width: 3; } .f-handle { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: square; }
 /* home: the letterhead, how it works, the works */
 .mast { position: relative; background: var(--paper); display: flex; justify-content: center; padding-block: calc(14px + env(safe-area-inset-top, 0px)) 6px; margin-bottom: 12px; }
-.mast-logo { display: block; width: min(212px, 58vw); height: auto; }
+.mast-logo { display: block; width: min(212px, 58vw); aspect-ratio: 466 / 302; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
@@ -631,8 +631,8 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 /* the back of the card */
 .stack > .bleed:last-child { margin-top: -56px; margin-bottom: calc(-1 * (var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px))); }
 .backside { background: var(--paper); position: relative; padding: 48px var(--gr) calc(28px + var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)) var(--gl); display: flex; flex-direction: column; gap: 10px; }
-.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
-.backside .logo-line { display: block; height: 96px; width: auto; align-self: flex-start; margin-inline-start: -12px; }
+.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: var(--paper); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; }
+.backside .logo-line { display: block; height: 96px; aspect-ratio: 466 / 220; align-self: flex-start; margin-inline-start: -12px; }
 .backside .sign { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .backside .imprint { font-size: var(--fs-1); color: var(--muted); }
 .links-col { display: flex; flex-direction: column; align-items: flex-start; }
@@ -1204,7 +1204,24 @@ body.mp .skip { display: none; }
 
 /* ----- dark mode: olive and stone night, from Realtime Colors (text eeefe9, background 131412, secondary 2a2e22, accent d3dfba).
    Three clearly different steps (page, card, tile) and a thin edge round whatever is tapped or chosen. Screens only, printing stays light ----- */
-picture { display: contents; }
+/* ----- for browsers that darken every site by force (Brave): they lighten text, never fills. So a copy in TEXT colour lies
+   over what is drawn with an ink fill. Normally it is ink on ink and nothing changes ----- */
+.how .hw-line, .how .hw-bub i, .how .hw-dots i { position: relative; }
+.how .hw-line::after, .how .hw-msg:not(.me) .hw-bub i::after, .how .hw-dots i::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/5px Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 40px; }
+/* what is chosen (a dark fill) gets a thin frame the same way */
+.filters button[aria-pressed="true"], body.gallery #view .filters button[aria-pressed="true"], .pick input:checked + span, .tile input:checked + .face, .mtabs button[aria-selected="true"], .ftiles button[aria-pressed="true"], .fopts button[aria-pressed="true"] { position: relative; }
+.filters button[aria-pressed="true"]::after, body.gallery #view .filters button[aria-pressed="true"]::after, .pick input:checked + span::after, .tile input:checked + .face::after, .mtabs button[aria-selected="true"]::after, .ftiles button[aria-pressed="true"]::after, .fopts button[aria-pressed="true"]::after, .toast::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/1 Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 300px; pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+/* the logo is painted with text colour and cut to shape: a browser that darkens every site by force (Brave) lightens
+   text but leaves pictures alone, so a picture logo vanished there */
+.blogo { position: relative; --logo-ink: #1c2116; --logo-dash: #1040c3; }
+.blogo::before, .blogo::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; white-space: pre; font: 100px/1 Arial, sans-serif; letter-spacing: 0; text-decoration: line-through; text-decoration-thickness: 900px; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.blogo::before { color: var(--logo-ink); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo::after { color: var(--logo-dash); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo-primary::before { -webkit-mask-image: url(../logo/mask-primary-ink.svg); mask-image: url(../logo/mask-primary-ink.svg); }
+.blogo-primary::after { -webkit-mask-image: url(../logo/mask-primary-dash.svg); mask-image: url(../logo/mask-primary-dash.svg); }
+.blogo-word::before { -webkit-mask-image: url(../logo/mask-word-ink.svg); mask-image: url(../logo/mask-word-ink.svg); }
+.blogo-word::after { -webkit-mask-image: url(../logo/mask-word-dash.svg); mask-image: url(../logo/mask-word-dash.svg); }
+@media screen and (prefers-color-scheme: dark) { .blogo { --logo-ink: #edefe8; --logo-dash: #8aa3ff; } }
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -1226,8 +1243,6 @@ picture { display: contents; }
   .hworks { background: var(--paper); color: var(--ink); }
   .mrow:hover, .entry:hover { background: var(--tone); }
   .hworks .btn.paper { background: #eeefe9; color: #191c13; }
-  .backside::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%2320221d'/%3E%3C/svg%3E"); }
-  .zig::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%2320221d'/%3E%3C/svg%3E"); }
 }
 </style>
 <style id="bz-beta-style">
@@ -5065,7 +5080,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 10:47, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 11:31, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -6139,7 +6154,7 @@ const HOW = [
 const flowCaps = () => '<div class="flow-caps" aria-hidden="true"><span class="f-c1">כותבים בקשה</span><span class="f-c2">בוחרים יוצרים</span><span class="f-c3">מדברים ישירות</span></div>';
 const HOW_STEPS = ['כותבים בקשה', 'בוחרים יוצרים', 'מדברים ישירות', 'מתחדשים בהזמנה'];
 /* the finished piece: a wrapped box opens and a handmade mug comes up out of it */
-const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false">
+const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false"><rect width="220" height="170" style="fill:var(--ground)"/>
   <rect class="g-in" x="58" y="92" width="104" height="14"/>
   <g class="g-cup">
     <path class="g-steam" d="M98 38c-7-7 7-12 0-20"/><path class="g-steam" d="M118 38c-7-7 7-12 0-20"/>
@@ -6221,7 +6236,7 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><picture><source media="screen and (prefers-color-scheme: dark)" srcset="../logo/logo-primary-dark.svg"><img class="mast-logo" src="../logo/logo-primary-olive.svg" width="466" height="302" alt="" draggable="false"></picture></header>
+      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><span class="blogo blogo-primary mast-logo" aria-hidden="true"></span></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
@@ -6233,7 +6248,7 @@ const SCREENS = {
       ${latestReviewsHTML()}
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
-        <footer class="backside g"><picture><source media="screen and (prefers-color-scheme: dark)" srcset="../logo/logo-wordmark-dark.svg"><img class="logo-line" src="../logo/logo-wordmark-olive.svg" width="204" height="96" alt=""></picture><p class="sign">כתבו לנו</p>
+        <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
@@ -6242,7 +6257,7 @@ const SCREENS = {
   wait: () => { const reg = JOINED || MYREQ.length || AD.session;
     return `<header class="top g on-dark"><img class="corner-mark" src="../logo/mark-slip.svg" width="22" height="28" alt="בהזמנה"><span class="grow"></span><button type="button" class="link sm" data-act="tab" data-v="mine">החשבון שלי</button></header>
     <section class="hero"><div class="photo"><img${driftAttr()} src="../img/h/${HERO.k}-880.jpg" srcset="../img/h/${HERO.k}-480.jpg 480w, ../img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
-      <div class="slip-wrap g"><div class="slip zig"><picture><source media="screen and (prefers-color-scheme: dark)" srcset="../logo/logo-primary-dark.svg"><img class="logo-big" src="../logo/logo-primary-olive.svg" width="168" height="109" alt=""></picture>
+      <div class="slip-wrap g"><div class="slip zig"><span class="blogo blogo-primary logo-big" aria-hidden="true"></span>
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
         <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${authPair()}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
@@ -6251,7 +6266,7 @@ const SCREENS = {
           <div class="tale-row"><div class="what"><b>מחפשים התאמה</b><span>לפי תחום, מקום ועבודות.</span></div></div>
           <div class="tale-row"><div class="what"><b>חוזרים אליכם</b><span>במייל או בטלפון.</span></div></div></div></section>
       ${REAL.list.length || realState() === 'loading' ? `<section aria-labelledby="h-who"><div class="sec-head"><h2 class="sec-title" id="h-who">מי כבר איתנו</h2></div>${makersBlock(REAL.list)}</section>` : ''}
-      <footer class="backside g"><picture><source media="screen and (prefers-color-scheme: dark)" srcset="../logo/logo-wordmark-dark.svg"><img class="logo-line" src="../logo/logo-wordmark-olive.svg" width="204" height="96" alt=""></picture><p class="sign">כתבו לנו</p>
+      <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },

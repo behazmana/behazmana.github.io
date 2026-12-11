@@ -911,6 +911,10 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
 .pl .btn.pl-join.quiet { background: transparent; color: inherit; border: 1px solid rgba(255, 248, 244, .75); clip-path: none; }
 .pl .btn.pl-share { justify-self: center; width: 76px; min-height: 52px; padding: 0; display: grid; place-items: center; background: var(--olive); color: var(--ink); }
 .pl .btn.pl-share svg { width: 26px; height: 26px; stroke-width: 1.9; }
+.pl p.pl-wa a { display: block; width: fit-content; margin: 0 auto -6px; padding: 5px 8px 8px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wagroup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: var(--paper); padding: 12px 14px; }
+.wagroup .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.wagroup .btn svg { width: 18px; height: 18px; }
 .pl-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-1); }
 .pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
@@ -4977,6 +4981,7 @@ const mailHref = m => `mailto:${m.email}?subject=${encodeURIComponent('הפרו�
 const firstName = m => String(m.name).trim().split(/\s+/)[0].slice(0, 40);
 const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstName(m)}, ראיתי את הפרופיל שלך בבהזמנה. אשמח לדבר על יצירה.`)}`;
 const OUT = 'target="_blank" rel="noopener noreferrer"';
+const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
 let PENDING_LOGIN = null;
 (function () { const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } })();
 /* a maker's social pages. Typed as a link, or just a user name for Instagram, TikTok and Facebook. Only https links are kept. */
@@ -5084,7 +5089,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 14:45, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 15:41, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -8006,6 +8011,7 @@ function makerPageHTML() {
       <div class="row wrap mk-hi" style="justify-content:space-between"><p><b>היי ${esc(firstOf(AU.maker.name))}</b> <span class="small muted">מחוברים כיוצרים</span></p>${signoutBtn()}</div>
       <div class="mtabs" role="tablist" aria-label="האזור שלכם כיוצרים">${tabs.map(([k, l, n, ic]) => `<button type="button" role="tab" id="mt-${k}" aria-selected="${ME.tab === k}" aria-controls="mp" data-act="mtab" data-v="${k}">${svg(ic)}<span>${l}</span>${n ? ` <span class="cnt" aria-label="${n} חדשות">${n}</span>` : ''}</button>`).join('')}</div>
       <div id="mp" role="tabpanel" aria-labelledby="mt-${ME.tab}" class="mp">${body}</div>
+      <div class="wagroup"><p class="small">קבוצת וואטסאפ ליוצרים, לעדכונים מאיתנו.</p><a class="btn small ghost" href="${WA_GROUP}" ${OUT}>${svg(UI.wa)}<span>להצטרף לקבוצה</span></a></div>
       ${meEntry(UI.user, 'אני', 'הבקשות והמועדפים שלי', 'tab', 'mine')}
       ${isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : ''}
     </div>`;
@@ -8417,6 +8423,7 @@ function plHTML() {
     <p>לקונים עוד לא פתחנו, אבל ממש בא לנו. מכירים ידיים טובות? שלחו להן, וככה נפתח מהר יותר.</p>
     <button type="button" class="btn pl-share" data-pl="share" aria-label="לשתף ליוצרים">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>')}</button>
     ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join quiet" data-act="join">יוצרים? בואו להירשם</button>'}
+    <p class="pl-wa">קבוצת וואטסאפ ליוצרים, לעדכונים מאיתנו. <a href="${WA_GROUP}" ${OUT}>להצטרף לקבוצה</a></p>
     ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div></div>`
     : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
 }

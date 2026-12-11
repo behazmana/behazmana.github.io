@@ -264,6 +264,11 @@
 <meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
+<script>(function () { /* say which one mode is on now: "only light" in day, so the browser does not darken the page on its own; "dark" at night, our own design */
+  var q = window.matchMedia('(prefers-color-scheme: dark)');
+  function say() { var v = q.matches ? 'dark' : 'only light'; var m = document.querySelectorAll('meta[name="color-scheme"], meta[name="supported-color-schemes"]'); for (var i = 0; i < m.length; i++) m[i].content = v; }
+  say(); if (q.addEventListener) q.addEventListener('change', say);
+})();</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://behazmana.github.io/">
@@ -314,7 +319,7 @@ const MAKER_PAGES = [
    on the order slip (primary actions, stamps, the logo). Five type sizes (13 / 16 / 20 / 28 / 44 px, written in rem so they follow the reader's font size),
    two faces (Karantina, Miriam Libre), no lines, no resting shadows, no gradients. Motion: the stamp landing on "how it works", plus quiet continuity (see the motion block). */
 :root {
-  color-scheme: light;
+  color-scheme: only light;   /* "only": a browser that darkens every site (Brave, Chrome, Samsung) is asked to leave day mode alone */
   --on-dark: #fbfaf6; --stamp-text: var(--stamp); --clay-text: var(--clay);
   --ground: #ebe9e0;      /* stone with a breath of olive */
   --paper: #fbfaf6;       /* stone in sun: slips, fields, sheets */
@@ -5060,7 +5065,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 10:11, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 10:47, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();

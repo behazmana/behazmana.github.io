@@ -888,7 +888,10 @@ body.beta .pl-strip { min-height: 34px; padding-top: 4px; }
 #pvbar { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px)); }
 body .top { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px) + var(--o-pv, 0px)); }
 .pl.strip, #pvbar, .top { transition: transform .25s ease, top .25s ease; }
-body.strips-away .beta-back, body.strips-away .pl.strip, body.strips-away #pvbar { transform: translateY(calc(-100% - 200px - env(safe-area-inset-top, 0px))); }
+/* each strip moves exactly as far as it needs, at the same pace as the header under it, so no gap opens between them */
+body.strips-away .beta-back { transform: translateY(-100%); }
+body.strips-away .pl.strip { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-beta, 0px))); }
+body.strips-away #pvbar { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-beta, 0px) - var(--o-pl, 0px))); }
 body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
 body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
@@ -1217,6 +1220,14 @@ body.mp .skip { display: none; }
 #bz-beta-say.on { opacity: 1; }
 @media print { #bz-beta-say, .beta-back { display: none !important; } }
 </style>
+<script id="bz-beta-fresh">
+(function () {
+  var seen = '', ask = function () { return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? r.headers.get('last-modified') || '' : ''; }, function () { return ''; }); };
+  var shown = Date.parse(document.lastModified);
+  function look() { if (document.visibilityState !== 'visible') return; ask().then(function (now) { if (!now) return; if (!(seen ? now !== seen : Date.parse(now) - shown > 2000)) { seen = now; return; } if (sessionStorage.getItem('fresh') === now) return; sessionStorage.setItem('fresh', now); location.reload(); }); }
+  document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look);
+})();
+</script>
 </head>
 <body>
 <script>/* the page may not be framed by another site (frame-ancestors cannot be set from a meta tag on GitHub Pages) */
@@ -5034,7 +5045,7 @@ async function approvedRows() {
 }
 /* the beta is a copy of the site in the beta/ folder. "#home" keeps the owner's home-screen app from jumping straight to its admin screen */
 const IS_BETA = /\/beta\//.test(location.pathname);
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא: שום דבר לא נשמר ולא נשלח. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 04:58, שום דבר לא נשמר. חזרה לניהול'; document.body.prepend(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();

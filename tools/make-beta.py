@@ -1,6 +1,7 @@
 """Builds the practice-mode copy of the site: beta/index.html + beta/manifest.webmanifest, from index.html.
 Run again after every change:   python tools/make-beta.py
 Stops with an error, and writes nothing, if the page changed in a way that could let the beta send or save."""
+import datetime
 import json
 import pathlib
 import re
@@ -49,7 +50,7 @@ html = sub(r'\$\{location\.origin\}\$\{location\.pathname\}#', '${window.__bzBet
 html = sub(r"location\.host \+ location\.pathname\.replace\(/\\/\$/, ''\)", "'behazmana.github.io'", html, 'the printed address', need=False)
 
 # --- the site already puts a way-back bar on top under /beta/: it also says that this is practice (one place only)
-html = sub(r'אתם בבטא\. חזרה לניהול', 'בטא: שום דבר לא נשמר ולא נשלח. חזרה לניהול', html, 'the beta bar of the site')
+html = sub(r'אתם בבטא\. חזרה לניהול', 'בטא מ־' + datetime.datetime.now().strftime('%d.%m %H:%M') + ', שום דבר לא נשמר. חזרה לניהול', html, 'the beta bar of the site')
 
 # --- own manifest and name (the admin manifest is never used here)
 html = html.replace('admin.webmanifest', 'manifest.webmanifest')
@@ -69,7 +70,16 @@ head = '<meta charset="utf-8">'
 if html.count(head) < 1 or html.find(head) > html.find('<script'):
     die('the <meta charset> line must come before the first script')
 html = html.replace(head, head + '\n<meta name="robots" content="noindex, nofollow">\n<script>' + guard + '</script>', 1)
-html = html.replace('</head>', STYLE + '\n</head>', 1)
+# an app left open never loads again by itself: on coming back to it, load the newer beta if there is one
+FRESH = """<script id="bz-beta-fresh">
+(function () {
+  var seen = '', ask = function () { return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? r.headers.get('last-modified') || '' : ''; }, function () { return ''; }); };
+  var shown = Date.parse(document.lastModified);
+  function look() { if (document.visibilityState !== 'visible') return; ask().then(function (now) { if (!now) return; if (!(seen ? now !== seen : Date.parse(now) - shown > 2000)) { seen = now; return; } if (sessionStorage.getItem('fresh') === now) return; sessionStorage.setItem('fresh', now); location.reload(); }); }
+  document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look);
+})();
+</script>"""
+html = html.replace('</head>', STYLE + '\n' + FRESH + '\n</head>', 1)
 
 manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
 manifest.update({'id': '/beta/', 'name': 'בהזמנה בטא', 'short_name': 'בטא', 'start_url': './', 'scope': './',

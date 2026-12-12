@@ -909,21 +909,19 @@ body.strips-away #pvbar { transform: translateY(calc(-100% - env(safe-area-inset
 body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
 body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
+.pl-btns { display: grid; gap: 8px; }
+.pl-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 14px; background: transparent; color: inherit; border: 1px solid rgba(255, 248, 244, .75); font: inherit; font-size: var(--fs-1); font-weight: 700; text-decoration: none; cursor: pointer; }
+.pl-btn svg { width: 20px; height: 20px; flex: none; }
+.pl-btn svg .solid { fill: currentColor; stroke: none; }
 .pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
 .pl-x { grid-column: 3; grid-row: 1; width: 44px; height: 44px; margin: -10px -10px -10px -6px; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pl .btn.pl-join { width: 100%; min-height: 44px; padding: 6px 14px; background: var(--olive); color: var(--ink); }
-.pl .btn.pl-join.quiet { background: transparent; color: inherit; border: 1px solid rgba(255, 248, 244, .75); clip-path: none; }
-.pl-share { width: 44px; height: 44px; margin-inline-start: auto; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
 .wagroup a { display: flex; align-items: center; gap: 14px; background: var(--paper); color: var(--ink); padding: 14px; text-decoration: none; }
 .wagroup a > span { display: grid; gap: 2px; min-width: 0; }
 .wagroup .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .wagroup svg { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .wagroup svg .solid { fill: currentColor; stroke: none; }
-.pl p.pl-wa a { display: block; width: fit-content; margin: 0 auto -6px; padding: 5px 8px 8px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.pl-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-1); }
-.pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
@@ -5097,7 +5095,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־11.12 15:58, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־12.12 06:04, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -8434,12 +8432,12 @@ const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sess
 const plOpen = () => PRE.open;
 function plHTML() {
   const pages = [[CONFIG.SOCIAL.instagram, 'אינסטגרם', 'באינסטגרם', UI.s_ig], [CONFIG.SOCIAL.facebook, 'פייסבוק', 'בפייסבוק', UI.s_fb]].filter(x => /^https:\/\//.test(x[0] || ''));
-  const nets = pages.map(([url, name, at, icon]) => `<a href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? name : 'לעקוב אחרינו ' + at}</span></a>`).join('');
+  const nets = pages.map(([url, name, at, icon]) => `<a class="pl-btn" href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? 'לעקוב אחרינו ' + at : 'לעקוב אחרינו ' + at}</span></a>`).join('');
   return plOpen() ? `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שבאתם</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
     <p>לקונים עוד לא פתחנו, אבל ממש בא לנו. מכירים ידיים טובות? שלחו להן, וככה נפתח מהר יותר.</p>
-    ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join quiet" data-act="join">יוצרים? בואו להירשם</button>'}
-    <p class="pl-wa">קבוצת וואטסאפ ליוצרים, לעדכונים מאיתנו. <a href="${WA_GROUP}" ${OUT}>להצטרף לקבוצה</a></p>
-    <div class="pl-follow">${nets && pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}<button type="button" class="pl-share" data-pl="share" aria-label="לשתף ליוצרים">${svg(UI.share)}</button></div></div></div>`
+    <div class="pl-btns">${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : `<button type="button" class="pl-btn" data-act="join">${svg(UI.user)}<span>יוצרים? בואו להירשם</span></button>`}
+      <a class="pl-btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>לקבוצת וואטסאפ ליוצרים</span></a>
+      ${nets}</div></div></div>`
     : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
 }
 function plDraw() {
@@ -8451,20 +8449,8 @@ function plDraw() {
   const html = plHTML(); if (html === PRE.sig) return;
   el.innerHTML = PRE.sig = html;
 }
-/* sending the sign-up page to a maker one knows: always the address of the live site, also from the beta */
-const PL_LINK = 'https://behazmana.github.io/#join';
-const PL_MSG = 'היי 👋 יש אתר חדש בשם בהזמנה: אנשים מבקשים עבודת יד בדיוק כמו שהם רוצים, ויוצרים מכינים להם. עוד לא פתחו לקונים, ועכשיו מצרפים את הראשונים. חשבתי עליכם 🙂 יוצרים, בואו להירשם';
-function plShare() {
-  const copy = () => {
-    const done = () => toast('הקישור הועתק'), old = () => { const i = document.createElement('textarea'); i.value = PL_MSG + '\n' + PL_LINK; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ } i.remove(); if (ok) done(); else toast('ההעתקה לא הצליחה, נסו שוב'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PL_MSG + '\n' + PL_LINK).then(done, old); else old();
-  };
-  if (!navigator.share) { copy(); return; }
-  const failed = e => { if (!e || e.name !== 'AbortError') copy(); };   /* closing the share sheet is not a failure */
-  try { const q = navigator.share({ title: 'בהזמנה', text: PL_MSG, url: PL_LINK }); if (q && q.catch) q.catch(failed); } catch (e) { failed(e); }
-}
 function preToggle(open) { PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
-document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; if (b.dataset.pl === 'share') plShare(); else preToggle(b.dataset.pl === 'open'); });
+document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; preToggle(b.dataset.pl === 'open'); });
 document.getElementById('prelaunch').addEventListener('keydown', e => { if (e.key === 'Escape' && PRE.open) preToggle(false); });
 /* someone who started filling in the page is not met by the card again on that screen: leaving a field must not bring it back under the finger */
 document.getElementById('view').addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) document.body.classList.add('pl-typed'); });

@@ -11,6 +11,11 @@
 <meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
+<script>(function () { /* say which one mode is on now: "only light" in day, so the browser does not darken the page on its own; "dark" at night, our own design */
+  var q = window.matchMedia('(prefers-color-scheme: dark)');
+  function say() { var v = q.matches ? 'dark' : 'only light'; var m = document.querySelectorAll('meta[name="color-scheme"], meta[name="supported-color-schemes"]'); for (var i = 0; i < m.length; i++) m[i].content = v; }
+  say(); if (q.addEventListener) q.addEventListener('change', say);
+})();</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://behazmana.github.io/">
@@ -61,7 +66,7 @@ const MAKER_PAGES = [
    on the order slip (primary actions, stamps, the logo). Five type sizes (13 / 16 / 20 / 28 / 44 px, written in rem so they follow the reader's font size),
    two faces (Karantina, Miriam Libre), no lines, no resting shadows, no gradients. Motion: the stamp landing on "how it works", plus quiet continuity (see the motion block). */
 :root {
-  color-scheme: light;
+  color-scheme: only light;   /* "only": a browser that darkens every site (Brave, Chrome, Samsung) is asked to leave day mode alone */
   --on-dark: #fbfaf6; --stamp-text: var(--stamp); --clay-text: var(--clay);
   --ground: #ebe9e0;      /* stone with a breath of olive */
   --paper: #fbfaf6;       /* stone in sun: slips, fields, sheets */
@@ -87,7 +92,7 @@ const MAKER_PAGES = [
 html { background: var(--tone); }
 html, body { color: var(--ink); margin: 0; }
 body { background: var(--tone); font-family: var(--body); font-size: var(--fs-2); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-wrap: anywhere; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--olive); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--olive); pointer-events: none; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 button, input, textarea, select { font: inherit; color: inherit; border-radius: 0; }
 button, a, label, input, textarea { touch-action: manipulation; }
@@ -167,13 +172,13 @@ body.gallery .lhint .link { color: var(--ink); }
 .hero .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: brightness(1.12) saturate(1.05); }
 .hero .slip-wrap { position: relative; margin-top: -72px; display: flex; flex-direction: column; }
 .hero .slip { background: var(--paper); padding: 26px 24px 30px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-.hero .logo-big { display: block; width: 168px; height: auto; margin: -10px -14px -6px; }
+.hero .logo-big { display: block; width: 168px; aspect-ratio: 466 / 302; margin: -10px -14px -6px; }
 .hero h1 { font-family: var(--display); font-size: var(--fs-5); line-height: .98; }
 .hero p { max-width: 32ch; }
 .hero .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .zig { position: relative; }
 /* the torn edge of an order slip is a drawn strip of paper-coloured teeth, not a cut-out */
-.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
+.zig::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 12px; background: var(--paper); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; }
 .hero .below-slip { height: 28px; }
 /* short phones: the letterhead is already in the top bar, so the slip drops it and the action stays above the tab bar */
 @media (max-height: 640px) {
@@ -231,7 +236,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .f-arr { stroke-dasharray: none; } .f-mini { opacity: 0; } .f-glass { opacity: 0; } .f-lens { fill: var(--paper); fill-opacity: .35; stroke: var(--ink); stroke-width: 3; } .f-handle { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: square; }
 /* home: the letterhead, how it works, the works */
 .mast { position: relative; background: var(--paper); display: flex; justify-content: center; padding-block: calc(14px + env(safe-area-inset-top, 0px)) 6px; margin-bottom: 12px; }
-.mast-logo { display: block; width: min(212px, 58vw); height: auto; }
+.mast-logo { display: block; width: min(212px, 58vw); aspect-ratio: 466 / 302; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
@@ -373,8 +378,8 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 /* the back of the card */
 .stack > .bleed:last-child { margin-top: -56px; margin-bottom: calc(-1 * (var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px))); }
 .backside { background: var(--paper); position: relative; padding: 48px var(--gr) calc(28px + var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)) var(--gl); display: flex; flex-direction: column; gap: 10px; }
-.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%23fbfaf6'/%3E%3C/svg%3E") repeat-x left top / 24px 12px; }
-.backside .logo-line { display: block; height: 96px; width: auto; align-self: flex-start; margin-inline-start: -12px; }
+.backside::before { content: ""; position: absolute; inset-inline: 0; top: -11px; height: 12px; background: var(--paper); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z'/%3E%3C/svg%3E") 0 0 / 24px 12px repeat-x; }
+.backside .logo-line { display: block; height: 96px; aspect-ratio: 466 / 220; align-self: flex-start; margin-inline-start: -12px; }
 .backside .sign { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
 .backside .imprint { font-size: var(--fs-1); color: var(--muted); }
 .links-col { display: flex; flex-direction: column; align-items: flex-start; }
@@ -418,8 +423,6 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .invite { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; padding-inline-start: 14px; background: var(--olive); color: var(--on-olive); }
 .invite-t { min-width: 0; }
 .invite-h { margin: 0; font-size: min(var(--fs-2), 4.4vw); font-weight: 700; white-space: nowrap; }
-.btn.invite-share { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; }
-.invite-share svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .mecard { background: var(--paper); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .mecard-h { display: flex; align-items: center; gap: 12px; }
 .mecard-h .sec-title { flex: 1; margin: 0; font-size: var(--fs-3); }
@@ -594,7 +597,15 @@ body.sheet-open { overflow: hidden; }
 .pickm label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; cursor: pointer; }
 .pickm input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); }
 .pickm .info { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.quiet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiet-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+/* sharing is the familiar sign and nothing round it */
+.shico { flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; justify-self: center; align-self: center; cursor: pointer; }
+.shico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bgrid.bgrid.withshare { grid-template-columns: 1fr auto; }
+/* going back is the arrow alone, on the page's own edge */
+body .round.round[data-act="back"], body.gallery #view .round.round[data-act="back"] { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; clip-path: none; margin-inline-start: -12px; }
+body .round.round[data-act="back"] svg { width: 24px; height: 24px; stroke-width: 2; }
+.pl :focus-visible { outline-color: #fff8f4; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px; background: transparent; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 0; font: inherit; font-size: var(--fs-1); font-weight: 700; cursor: pointer; }
 .quiet svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .quiet:hover { background: var(--tone-press); } }
@@ -615,13 +626,16 @@ body.sheet-open { overflow: hidden; }
 /* the "not open yet" note: a small soft red bubble at the top of the page; closed, it is a thin strip there */
 .pl { --pl-red: rgba(154, 56, 46, .92); --pl-ink: #fff8f4; position: fixed; z-index: 24; left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); padding-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; display: flex; justify-content: center; }
 .pl[hidden] { display: none; }
-body:has(.beta-back) .pl:not(.strip) { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+body:has(.beta-back) .pl.open .pl-wrap { top: calc(env(safe-area-inset-top, 0px) + var(--o-pl, 30px) + 52px); }
 body.pv-admin .pl, body:has(#flyer:not([hidden]):not(:empty)) .pl { display: none; }
-body.sheet-open .pl:not(.strip), body.pl-typed .pl:not(.strip), body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl:not(.strip) { display: none; }
+body.sheet-open .pl.open .pl-wrap, body.pl-typed .pl.open .pl-wrap, body:has(#view input:focus, #view textarea:focus, #view select:focus) .pl.open .pl-wrap { display: none; }
 body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* keeps its place, so the page behind does not jump */
 .pl-card, .pl-strip { pointer-events: auto; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(28, 33, 22, .24); display: grid; gap: 8px; text-align: center; }
-.pl-wrap { position: relative; width: min(300px, 100%); }
+.pl-wrap { position: fixed; z-index: 24; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 0; right: 0; margin-inline: auto; width: min(300px, calc(100% - 24px)); }
+.pl.open { z-index: 24; }
+/* open: the strip stays where it is, under the card, so the page below never moves */
+.pl.open .pl-strip { color: transparent; pointer-events: none; }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
 .pl-strip { width: 100%; min-height: calc(30px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 6px; background: #9a382e; color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
@@ -636,25 +650,31 @@ body.pl-striped:not(.strips-away):not(.sheet-open):not(:has(.dp))::before { back
 body.beta.pl-striped .beta-back { top: calc(env(safe-area-inset-top, 0px) + var(--o-pl)); min-height: 44px; padding-top: 4px; }
 #pvbar { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px)); }
 body .top { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px) + var(--o-pv, 0px)); }
-.pl.strip, #pvbar, .top { transition: transform .25s ease, top .25s ease; }
+.pl-strip, #pvbar, .top { transition: transform .25s ease, top .25s ease; }
 /* each strip moves exactly as far as it needs, at the same pace as the header under it, so no gap opens between them */
 body.strips-away .beta-back { transform: translateY(-100%); }
 body.strips-away.pl-striped .beta-back { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-pl))); }
-body.strips-away .pl.strip { transform: translateY(-100%); }
+body.strips-away .pl.strip .pl-strip { transform: translateY(-100%); }
 body.strips-away #pvbar { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - var(--o-beta, 0px) - var(--o-pl, 0px))); }
 body.strips-away.strips-away.strips-away .top { top: env(safe-area-inset-top, 0px); }
-body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
+body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-within .pl-strip, body.strips-away #pvbar:focus-within:has(:focus-visible) { transform: none; }
 .pl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; }
+.pl-btns { display: grid; gap: 8px; }
+.pl-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 14px; background: transparent; color: inherit; border: 1px solid rgba(255, 248, 244, .75); font: inherit; font-size: var(--fs-1); font-weight: 700; text-decoration: none; cursor: pointer; }
+.pl-btn svg { width: 20px; height: 20px; flex: none; }
+.pl-btn svg .solid { fill: currentColor; stroke: none; }
 .pl h2 { grid-column: 2; margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
 .pl-x { grid-column: 3; grid-row: 1; width: 44px; height: 44px; margin: -10px -10px -10px -6px; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pl .btn.pl-join { width: 100%; min-height: 44px; padding: 6px 14px; background: var(--olive); color: var(--ink); }
-.pl-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-1); }
-.pl-follow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid rgba(255, 248, 244, .75); color: inherit; text-decoration: none; font-weight: 700; }
+.wagroup a { display: flex; align-items: center; gap: 14px; background: var(--paper); color: var(--ink); padding: 14px; text-decoration: none; }
+.wagroup a > span { display: grid; gap: 2px; min-width: 0; }
+.wagroup .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wagroup svg { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wagroup svg .solid { fill: currentColor; stroke: none; }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
-@media (prefers-reduced-motion: no-preference) { .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
+@media (prefers-reduced-motion: no-preference) { .pl.closing .pl-wrap { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; } .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
 @media (forced-colors: active) { .pl-card, .pl-strip { border: 2px solid CanvasText; clip-path: none; } }
 @media print { .pl { display: none !important; } }
 
@@ -944,8 +964,52 @@ body.mp .skip { display: none; }
 .mp-step-t { font-size: var(--fs-3); line-height: 1.3; color: var(--clay-text); font-weight: 700; }
 .mp-step .btn { min-height: 64px; font-size: var(--fs-3); }
 
+/* ----- the clean pass: fewer boxes, the picture does the work -----
+   Icons that only open something are the sign alone (like the back arrow and the share sign); the animation stands on the page without a card round it;
+   the collage has one large picture and even gutters; a maker's name sits under the picture, not over it. ----- */
+.round[data-act="search"], .round[data-act="discshuffle"], .round[data-act="settings"], .round[data-act="rqedit"],
+body.gallery #view .round[data-act="search"], body.gallery #view .round[data-act="discshuffle"], .on-dark .round[data-act="settings"] { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; clip-path: none; color: inherit; }
+.round[data-act="search"] svg, .round[data-act="discshuffle"] svg, .round[data-act="settings"] svg, .round[data-act="rqedit"] svg { width: 24px; height: 24px; stroke-width: 2; }
+.mast-search { inset-inline-end: calc(var(--gl) - 12px); }
+.top .round[data-act="search"]:last-child, .top .round[data-act="settings"]:last-child { margin-inline-end: -12px; }
+.how { background: none; padding: 0; }
+.how .hw-win { background: none; }
+.how:not(.still) .hw-steps b { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.how-cta { gap: 0; margin-top: 18px; }
+.how-cta .authpair { display: flex; justify-content: center; gap: 28px; width: auto; }
+.how-cta .authpair .btn.ghost { width: auto; min-width: 0; background: none; color: var(--ink); clip-path: none; padding: 6px 4px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.hw-grid { gap: 4px; }
+.hw-grid button:nth-child(7) { grid-column: auto; grid-row: auto; }
+.hworks > .btn.btn.paper { align-self: center; width: auto; background: none; color: inherit; clip-path: none; padding: 6px 4px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.stack.g > .mgrid, .stack.g > section > .mgrid { margin-inline: 0; }
+.mgrid { gap: 22px 8px; }
+.mcard { aspect-ratio: auto; overflow: visible; background: none; }
+.mcard .mopen { position: static; display: flex; flex-direction: column; gap: 10px; width: 100%; height: auto; color: var(--ink); }
+.mcard .mpic { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tone); }
+.mcard .mcap { position: static; padding: 0 2px; background: none; text-shadow: none; gap: 3px; }
+.mcard .nm { font-size: var(--fs-2); }
+.mcard .sub { color: var(--muted); font-size: var(--fs-1); min-height: calc(2 * 1.3em); }
+.mcard .wstag { align-self: flex-start; margin: 2px 0 0; font-size: 11.5px; }
 /* ----- dark mode: olive and stone night, from Realtime Colors (text eeefe9, background 131412, secondary 2a2e22, accent d3dfba).
    Three clearly different steps (page, card, tile) and a thin edge round whatever is tapped or chosen. Screens only, printing stays light ----- */
+/* ----- for browsers that darken every site by force (Brave): they lighten text, never fills. So a copy in TEXT colour lies
+   over what is drawn with an ink fill. Normally it is ink on ink and nothing changes ----- */
+.how .hw-line, .how .hw-bub i, .how .hw-dots i { position: relative; }
+.how .hw-line::after, .how .hw-msg:not(.me) .hw-bub i::after, .how .hw-dots i::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/5px Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 40px; }
+/* what is chosen (a dark fill) gets a thin frame the same way */
+.filters button[aria-pressed="true"], body.gallery #view .filters button[aria-pressed="true"], .pick input:checked + span, .tile input:checked + .face, .mtabs button[aria-selected="true"], .ftiles button[aria-pressed="true"], .fopts button[aria-pressed="true"] { position: relative; }
+.filters button[aria-pressed="true"]::after, body.gallery #view .filters button[aria-pressed="true"]::after, .pick input:checked + span::after, .tile input:checked + .face::after, .mtabs button[aria-selected="true"]::after, .ftiles button[aria-pressed="true"]::after, .fopts button[aria-pressed="true"]::after, .toast::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/1 Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 300px; pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+/* the logo is painted with text colour and cut to shape: a browser that darkens every site by force (Brave) lightens
+   text but leaves pictures alone, so a picture logo vanished there */
+.blogo { position: relative; --logo-ink: #1c2116; --logo-dash: #1040c3; }
+.blogo::before, .blogo::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; white-space: pre; font: 100px/1 Arial, sans-serif; letter-spacing: 0; text-decoration: line-through; text-decoration-thickness: 900px; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.blogo::before { color: var(--logo-ink); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo::after { color: var(--logo-dash); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo-primary::before { -webkit-mask-image: url(logo/mask-primary-ink.svg); mask-image: url(logo/mask-primary-ink.svg); }
+.blogo-primary::after { -webkit-mask-image: url(logo/mask-primary-dash.svg); mask-image: url(logo/mask-primary-dash.svg); }
+.blogo-word::before { -webkit-mask-image: url(logo/mask-word-ink.svg); mask-image: url(logo/mask-word-ink.svg); }
+.blogo-word::after { -webkit-mask-image: url(logo/mask-word-dash.svg); mask-image: url(logo/mask-word-dash.svg); }
+@media screen and (prefers-color-scheme: dark) { .blogo { --logo-ink: #edefe8; --logo-dash: #8aa3ff; } }
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -966,11 +1030,7 @@ body.mp .skip { display: none; }
   .input[aria-invalid="true"] { outline-color: var(--clay-text); }
   .hworks { background: var(--paper); color: var(--ink); }
   .mrow:hover, .entry:hover { background: var(--tone); }
-  img[src$="logo-primary-olive.svg"] { content: url("logo/logo-primary-dark.svg"); }
-  img[src$="logo-wordmark-olive.svg"] { content: url("logo/logo-wordmark-dark.svg"); }
   .hworks .btn.paper { background: #eeefe9; color: #191c13; }
-  .backside::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12L12 0L24 12Z' fill='%2320221d'/%3E%3C/svg%3E"); }
-  .zig::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0L12 12L24 0Z' fill='%2320221d'/%3E%3C/svg%3E"); }
 }
 </style>
 </head>
@@ -3934,7 +3994,7 @@ function flClose() {
 }
 const qrTile = (act, id, icon, label, cls = '') => `<button type="button" class="btn ghost qr-tile${cls}" data-act="${act}" data-v="${esc(id)}">${svg(icon)}<span>${label}</span></button>`;
 /* share the code (only where the phone has a share screen), copy the link, download the code: the same three on both sheets */
-const qrActions = id => (navigator.share ? qrTile('qrsend', id, UI.share, 'שיתוף ה־QR') : '') + qrTile('sharecopy', id, UI.copy, 'העתקת הקישור') + qrTile('shareqr', id, UI.download, 'הורדת ה־QR');
+const qrActions = id => (navigator.share ? `<button type="button" class="shico" data-act="qrsend" data-v="${esc(id)}" aria-label="שיתוף ה־QR">${svg(UI.share)}</button>` : '') + qrTile('sharecopy', id, UI.copy, 'העתקת הקישור') + qrTile('shareqr', id, UI.download, 'הורדת ה־QR');
 const qrBlock = (url, label) => `<div class="qr-box">${qrSvg(url)}</div><input class="input" id="share-url" readonly dir="ltr" value="${esc(url)}" aria-label="${label}" hidden>`;
 const reviewKitSheet = m => { const url = makerLink(m.id);
   return `<div class="sheet-body qr-sheet"><div><h2 class="sec-title">קוד לשיתוף</h2><p class="small" style="margin-top:2px">מי שסורק מגיע לדף שלכם באתר, ויכול לכתוב בקשה או ביקורת.</p></div>
@@ -4016,7 +4076,7 @@ const saveCanvas = (cv, name) => cv.toBlob(b => { if (!b) return; const a = docu
 async function qrDownload(text, name) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1200; await qrCanvas(cv.getContext('2d'), text, 0, 0, 1200); saveCanvas(cv, name);
 }
-const shareBtn = m => `<button type="button" class="quiet" data-act="share" data-v="${esc(m.id)}">${svg(UI.share)}<span>שיתוף וקוד QR</span></button>`;
+const shareBtn = m => `<button type="button" class="shico" data-act="share" data-v="${esc(m.id)}" aria-label="שיתוף וקוד QR">${svg(UI.share)}</button>`;
 function shareSheet(m) {
   const url = makerLink(m.id);
   return `<div class="sheet-body qr-sheet"><div><h2 class="sec-title">שיתוף של ${esc(m.name)}</h2><p class="small" style="margin-top:2px">מי שיפתח את הקישור או יסרוק את הקוד יגיע ישר לפרופיל.</p></div>
@@ -4649,6 +4709,7 @@ async function loadReal() {
     await setTestAside();
     loadTags();
     REAL.loaded = true;
+    loadPopularity();
   } catch (e) { REAL.failed = true; }
   realChanged(); if (cur().s === 'shop') render();   /* a feed restored by a reload was drawn before the makers came */
   if (REAL.loaded) { loadLatestReviews(); loadCaptions(); openPhotoLink(); }
@@ -4689,6 +4750,8 @@ const mailHref = m => `mailto:${m.email}?subject=${encodeURIComponent('הפרו�
 const firstName = m => String(m.name).trim().split(/\s+/)[0].slice(0, 40);
 const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstName(m)}, ראיתי את הפרופיל שלך בבהזמנה. אשמח לדבר על יצירה.`)}`;
 const OUT = 'target="_blank" rel="noopener noreferrer"';
+const WA_MARK = '<path d="M3.2 20.8l1.3-4.7a8.9 8.9 0 1 1 3.4 3.4z"/><path class="solid" d="M8.9 7.6c.3 0 .6 0 .8.5l.9 2.1c.1.2 0 .4-.1.6l-.6.7c-.1.2-.2.3 0 .6.8 1.4 2 2.5 3.5 3.1.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5 0 .9-.6 1.700-1.500 1.900-.9.3-2.100.3-4.100-.6-2.400-1.100-4.300-3.400-5-5-.5-1.100-.5-2.200 0-3 .4-.8.9-1.300 1.800-1.300z"/>';
+const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
 let PENDING_LOGIN = null;
 (function () { const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } })();
 /* a maker's social pages. Typed as a link, or just a user name for Instagram, TikTok and Facebook. Only https links are kept. */
@@ -4760,7 +4823,7 @@ const cardActs = m => `<span class="macts">${favBtn(m)}${contactActs(m).replace(
 const realAv = m => `<span class="av">${m.portrait || m.photos[0] ? rImg(m.portrait || m.photos[0]) : `<span class="ini">${esc(initials(m.name))}</span>`}</span>`;
 const realRow = (m, h = esc, extra = '') => `<div class="mrow"><button type="button" class="mmain" data-act="rmaker" data-v="${esc(m.id)}">${realAv(m)}<span class="info"><span class="nm">${h(m.name)}</span><span class="small muted">${h(craftsLine(m))}${m.city ? ` · ${h(m.city)}` : ''}</span>${m.workshops ? '<span class="wstag">גם סדנאות</span>' : ''}${extra || (m.story ? `<span class="small clamp">${esc(m.story)}</span>` : '')}</span></button>${cardActs(m)}</div>`;
 const makerCard = m => { const pic = m.portrait || m.photos[0];
-  return `<div class="mcard"><button type="button" class="mopen" data-act="rmaker" data-v="${esc(m.id)}">${pic ? rImg(pic, '') : `<span class="ini" aria-hidden="true">${esc(initials(m.name))}</span>`}<span class="mcap">${m.workshops ? '<span class="wstag">גם סדנאות</span>' : ''}<span class="nm">${esc(m.name)}</span><span class="sub">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></span></button>${favBtn(m)}</div>`; };
+  return `<div class="mcard"><button type="button" class="mopen" data-act="rmaker" data-v="${esc(m.id)}"><span class="mpic">${pic ? rImg(pic, '') : `<span class="ini" aria-hidden="true">${esc(initials(m.name))}</span>`}</span><span class="mcap">${m.workshops ? '<span class="wstag">גם סדנאות</span>' : ''}<span class="nm">${esc(m.name)}</span><span class="sub">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></span></button>${favBtn(m)}</div>`; };
 const makerGrid = list => `<div class="mgrid">${list.map(makerCard).join('')}</div>`;
 const emptyMakers = () => `<div class="s-empty"><p class="say">עוד אין כאן יוצרים, האתר חדש.</p>${AU.maker ? '' : JOINED ? '<p class="small muted">אחרי האישור הפרופיל יופיע כאן.</p>'
   : `<p class="small muted">יוצרים? ספרו לנו על העבודה. אחרי האישור הפרופיל יופיע כאן.</p>
@@ -5870,7 +5933,7 @@ const HOW = [
 const flowCaps = () => '<div class="flow-caps" aria-hidden="true"><span class="f-c1">כותבים בקשה</span><span class="f-c2">בוחרים יוצרים</span><span class="f-c3">מדברים ישירות</span></div>';
 const HOW_STEPS = ['כותבים בקשה', 'בוחרים יוצרים', 'מדברים ישירות', 'מתחדשים בהזמנה'];
 /* the finished piece: a wrapped box opens and a handmade mug comes up out of it */
-const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false">
+const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false"><rect width="220" height="170" style="fill:var(--ground)"/>
   <rect class="g-in" x="58" y="92" width="104" height="14"/>
   <g class="g-cup">
     <path class="g-steam" d="M98 38c-7-7 7-12 0-20"/><path class="g-steam" d="M118 38c-7-7 7-12 0-20"/>
@@ -5952,7 +6015,7 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><img class="mast-logo" src="logo/logo-primary-olive.svg" width="466" height="302" alt="" draggable="false"></header>
+      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><span class="blogo blogo-primary mast-logo" aria-hidden="true"></span></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
@@ -5964,7 +6027,7 @@ const SCREENS = {
       ${latestReviewsHTML()}
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
-        <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-olive.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+        <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
@@ -5973,7 +6036,7 @@ const SCREENS = {
   wait: () => { const reg = JOINED || MYREQ.length || AD.session;
     return `<header class="top g on-dark"><img class="corner-mark" src="logo/mark-slip.svg" width="22" height="28" alt="בהזמנה"><span class="grow"></span><button type="button" class="link sm" data-act="tab" data-v="mine">החשבון שלי</button></header>
     <section class="hero"><div class="photo"><img${driftAttr()} src="img/h/${HERO.k}-880.jpg" srcset="img/h/${HERO.k}-480.jpg 480w, img/h/${HERO.k}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="640" alt="${esc(HERO.alt)}" loading="eager" fetchpriority="high" decoding="async" draggable="false"></div>
-      <div class="slip-wrap g"><div class="slip zig"><img class="logo-big" src="logo/logo-primary-olive.svg" width="168" height="109" alt="">
+      <div class="slip-wrap g"><div class="slip zig"><span class="blogo blogo-primary logo-big" aria-hidden="true"></span>
         <h1>${reg ? 'שמרנו את הפרטים' : 'שומרים לכם מקום'}</h1><p>${reg ? 'שמרנו את הפרטים. נחזור אליכם כשיש התאמה.' : 'האתר עוד לא נפתח. אפשר להירשם כבר עכשיו, ונחזור אליכם כשיש התאמה.'}</p>
         <div class="acts"><button class="btn" data-act="ask">מחפשים יצירה? כתבו לנו</button>${authPair()}</div></div></div><div class="below-slip"></div></section>
     <div class="stack g">
@@ -5982,7 +6045,7 @@ const SCREENS = {
           <div class="tale-row"><div class="what"><b>מחפשים התאמה</b><span>לפי תחום, מקום ועבודות.</span></div></div>
           <div class="tale-row"><div class="what"><b>חוזרים אליכם</b><span>במייל או בטלפון.</span></div></div></div></section>
       ${REAL.list.length || realState() === 'loading' ? `<section aria-labelledby="h-who"><div class="sec-head"><h2 class="sec-title" id="h-who">מי כבר איתנו</h2></div>${makersBlock(REAL.list)}</section>` : ''}
-      <footer class="backside g"><img class="logo-line" src="logo/logo-wordmark-olive.svg" width="204" height="96" alt=""><p class="sign">כתבו לנו</p>
+      <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer>
     </div>`; },
@@ -6012,7 +6075,7 @@ const SCREENS = {
     </div>`; },
 
   search: () => `<header class="top g">${S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">חיפוש יוצרים</h1>
-      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" placeholder="שם, עיר או מה תרצו שיכינו" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
+      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
     <div class="stack tight g"><p class="small muted sq-status" id="sq-status" role="status" aria-live="polite">${esc(searchStatus())}</p><div id="sq-results" class="stack tight" style="padding:0">${searchHTML()}</div></div>`,
 
   /* joining as a maker. Whoever came here to sign up sees only this form: no tab bar and no way into the site until it is sent. */
@@ -6232,6 +6295,8 @@ function pickRows(f) {
     if (mp) { const km = kmBetween(at, mp); sc += km <= 30 ? 8 : km <= 100 ? 4 : 0; }
     const rt = RATE.map[m.id] || null;
     if (rt) sc += (rt.avg - 3) * 8 + Math.min(8, rt.n) * 1.5;   /* what buyers wrote: lifts among similar makers, never above one who makes the thing */
+    const pop = POP.map[m.id];
+    if (pop) sc += Math.max(Math.min(9, Math.log2(1 + pop.n) * 2), pop.fresh ? 6 : 0);   /* small: never above fit, close to what being near is worth */
     return { m, fit, sc, rt, i, why: pickWhy(hits), works: works.map(w => w.p), shown: seen.length };
   }).sort((a, b) => b.fit - a.fit || b.sc - a.sc || a.i - b.i);
 }
@@ -6267,7 +6332,7 @@ function pickHTML(x) {
     ${!x.asked ? '<p class="small muted">בחרו תחום, ונציג את היוצרים שמתאימים.</p>' : !x.fits.length ? '<p class="note">אין כרגע יוצרים שמתאימים לבקשה. אפשר לשלוח, ונחפש לכם.</p>' : `<p class="small muted">אפשר עד ${PICK_MAX} יוצרים. הם יקבלו את הבקשה ואת פרטי הקשר שלכם.${x.ready ? '' : ' כתבו פרטים על היצירה, ונסדר אותם לפי ההתאמה.'}</p>`}
     ${fits.length || others.length ? `<div class="pickbox${x.ready ? ' found' : ''}">${x.ready && best.length ? '<p class="pickgroup">הכי מתאימים לכם</p>' : ''}<ul class="picklist">${best.map(r => pickRow(r, true, x.ready)).join('')}</ul>
       ${next.length || others.length ? `<div class="pickrest">
-        <input class="input" id="p-find" type="search" maxlength="60" autocomplete="off" placeholder="חיפוש יוצר לפי שם" aria-label="חיפוש יוצר לפי שם">
+        <div class="search sq pfind">${svg(UI.search)}<input id="p-find" type="search" maxlength="60" autocomplete="off" aria-label="חיפוש יוצר לפי שם"></div>
         <ul class="picklist picknext">${next.map(r => pickRow(r, true)).join('')}</ul>
         ${others.length ? `<div class="pickothers"><p class="small muted">מתחומים אחרים, לא מתאימים לבקשה הזו</p><ul class="picklist">${others.map(r => pickRow(r, false)).join('')}</ul></div>` : ''}
         <p class="small muted pickno" hidden>לא נמצא יוצר בשם הזה.</p></div>
@@ -6281,7 +6346,7 @@ function syncPick(box, x) {
   /* closed: the five, and anyone already chosen from further down. Open: everyone, with search by name */
   const rest = box.querySelector('.pickrest'), others = box.querySelector('.pickothers'), find = box.querySelector('#p-find');
   box.querySelectorAll('.pickm').forEach(li => { li.hidden = q ? !li.dataset.name.includes(q) : !PICK.more && !!li.closest('.picknext') && !li.classList.contains('on'); });
-  if (find) find.hidden = !PICK.more;
+  if (find) find.closest('.pfind').hidden = !PICK.more;
   if (others) others.hidden = !PICK.more || !others.querySelector('.pickm:not([hidden])');
   const head = box.querySelector('.pickgroup'); if (head) head.hidden = !!q;
   const none = box.querySelector('.pickno'); if (none) none.hidden = !q || !!box.querySelector('.pickm:not([hidden])');
@@ -7010,9 +7075,7 @@ body.dp-open{overflow:hidden}
 .fbar{display:flex;align-items:center;gap:8px}
 .fbar .fsearch{flex:1;min-width:0;margin:0}
 .ffilters{flex:none}
-.fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:#fbfaf6;color:#14150f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
-.fbtn:focus-visible{clip-path:none}
-@media screen and (prefers-color-scheme:dark){.fbtn{background:#33372c;color:#eeefe9}}
+.fbtn{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;cursor:pointer;background:none;color:var(--ink)}
 .fbtn svg{width:22px;height:22px}
 .fbtn .fn{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:17px;height:17px;background:var(--stamp);color:#fbfaf6;font-size:11px;font-weight:700}
 .fsheet h2,.fsheet h3{color:var(--ink)}
@@ -7371,7 +7434,7 @@ const feedRow = () => {
   return `<button type="button" class="fbtn" data-act="fsheet" aria-haspopup="dialog" aria-label="${n ? `סינון, ${n} פעילים` : 'סינון'}">${svg(UI.sliders)}${n ? `<b class="fn" aria-hidden="true">${n}</b>` : ''}</button>`;
 };
 function feedFilters() {
-  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" placeholder="מה לחפש ביצירות" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
+  return `<div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="fq" type="search" value="${esc(FEED.q)}" maxlength="80" aria-label="חיפוש ביצירות" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div><div class="ffilters">${feedRow()}</div></div>`;
 }
 function feedSheet() {
   const crafts = feedChips().filter(([k]) => k !== 'all' && k !== 'workshops'), ws = REAL.list.some(m => m.workshops);
@@ -7423,6 +7486,36 @@ async function loadRatings() {
   Object.values(m).forEach(x => { x.avg = x.sum / x.n; }); RATE.map = m; RATE.loaded = true; drawMatch(); drawPick();
 }
 const fmtAvg = v => v.toFixed(1).replace('.0', '');
+/* ----- who people turn to: one number per maker (requests that reached them and contact taps), never shown: it only weighs a little when a buyer chooses.
+   Until add-popularity.sql is run there is no such view, and nothing of this counts or is sent ----- */
+const POP = { st: '', on: false, map: {} };
+async function loadPopularity() {
+  if (!SB || POP.st) return;
+  POP.st = 'busy';
+  const r = await dbq(s => s.from('public_maker_popularity').select('maker_id,n,is_new').limit(2000));
+  if (r.error || !Array.isArray(r.data)) { POP.st = r.gone ? 'off' : ''; return; }
+  POP.map = {}; r.data.forEach(x => { POP.map[String(x.maker_id)] = { n: Math.max(0, +x.n || 0), fresh: !!x.is_new }; });
+  POP.st = 'ready'; POP.on = true;
+  drawPick();
+}
+/* a tap on WhatsApp, phone or mail of a maker: once a day per maker on this device. The owner, the maker and a preview are not counted */
+function trackContact(mid) {
+  if (!POP.on || !SB || PV !== 'admin' || isOwner() || !mid || (AU.maker && AU.maker.id === mid)) return;
+  const day = new Date().toISOString().slice(0, 10);
+  let seen; try { seen = JSON.parse(localStorage.getItem('behazmana.reached') || '{}'); } catch (e) { seen = {}; }
+  if (seen.day !== day || !Array.isArray(seen.ids)) seen = { day, ids: [] };
+  if (seen.ids.includes(mid)) return;
+  seen.ids.push(mid); try { localStorage.setItem('behazmana.reached', JSON.stringify(seen)); } catch (e) { /* counted once more at most */ }
+  try { SB.rpc('track_maker_contact', { p_maker: mid }).then(() => {}, () => {}); } catch (e) { /* a count is never worth an error */ }
+}
+let REACH_ID = '';
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || !/^(tel:|mailto:|https:\/\/(wa\.me|api\.whatsapp\.com)\/)/.test(a.getAttribute('href') || '')) return;
+  const c = cur();
+  if (a.closest('.reach')) trackContact(REACH_ID);
+  else if (DPO && a.closest('.dp') && a.matches('[data-write]')) { const x = DPO.list[DPO.at]; if (x) trackContact(x.m.id); }
+  else if (c.s === 'rmaker' && a.closest('#view')) trackContact(c.id);
+}, true);
 function matchList() {
   const bp = MT.city ? cityPoint(MT.city) : null, want = MT.crafts;
   let rows = REAL.list.map(m => {
@@ -7509,7 +7602,7 @@ const profileHTML = () => { const m = AU.maker, face = m.portrait || m.photos[0]
     <dl class="specs"><div><dt>הטלפון באתר</dt><dd>${m.phonePublic ? 'מוצג' : 'לא מוצג'}</dd></div><div><dt>המייל באתר</dt><dd>${m.emailPublic ? 'מוצג' : 'לא מוצג'}</dd></div></dl>
     ${m.story ? `<p class="small rstory">${esc(m.story)}</p>` : ''}
     ${ok ? reviewsPanel(m) : ''}
-    <div class="bgrid"><button type="button" class="btn${ok ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${ok ? `<button type="button" class="btn ghost" data-act="rvkit" data-v="${esc(m.id)}">קוד לשיתוף</button>` : ''}</div>
+    <div class="bgrid${ok ? ' withshare' : ''}"><button type="button" class="btn${ok ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${ok ? `<button type="button" class="shico" data-act="rvkit" data-v="${esc(m.id)}" aria-label="קוד לשיתוף">${svg(UI.share)}</button>` : ''}</div>
     <p class="small muted">לעזרה כתבו לנו.</p><div class="links-col">${mailLink('שינוי פרטים בפרופיל בבהזמנה')}</div></div>${capsLine(m)}${likesLine(m)}`; };
 /* the 'אני' tab: a choice page (buyer / maker) for an approved maker; everyone else has only the buyer page, so it opens directly.
    The two pages never share buttons. favoritesHTML() (favourite makers) is added by another change; it is called from the buyer page if it exists. */
@@ -7556,7 +7649,7 @@ function buyerPageHTML(title) {
     </div>`;
 }
 /* a small invitation for makers to pass the site on: one share button. It opens the phone's own share sheet; where there is none it copies the message with the join link */
-const inviteCard = () => `<section class="invite" aria-labelledby="h-invite"><div class="invite-t"><h2 class="invite-h" id="h-invite">שתפו את המתנה של בהזמנה</h2></div><button type="button" class="btn paper invite-share" data-act="invitesend" aria-label="שיתוף קישור להצטרפות כיוצרים">${svg(UI.share)}</button></section>`;
+const inviteCard = () => `<section class="invite" aria-labelledby="h-invite"><div class="invite-t"><h2 class="invite-h" id="h-invite">שתפו את המתנה של בהזמנה</h2></div><button type="button" class="shico invite-share" data-act="invitesend" aria-label="שיתוף קישור להצטרפות כיוצרים">${svg(UI.share)}</button></section>`;
 function copyInvite() {
   const t = inviteText(), done = () => toast('הקישור הועתק. אפשר להדביק ולשלוח'), fail = () => toast('ההעתקה לא הצליחה, נסו שוב');
   const old = () => { const i = document.createElement('textarea'); i.value = t; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); try { if (document.execCommand('copy')) done(); else fail(); } catch (e) { fail(); } i.remove(); };
@@ -7686,6 +7779,7 @@ function makerPageHTML() {
       <div class="row wrap mk-hi" style="justify-content:space-between"><p><b>היי ${esc(firstOf(AU.maker.name))}</b> <span class="small muted">מחוברים כיוצרים</span></p>${signoutBtn()}</div>
       <div class="mtabs" role="tablist" aria-label="האזור שלכם כיוצרים">${tabs.map(([k, l, n, ic]) => `<button type="button" role="tab" id="mt-${k}" aria-selected="${ME.tab === k}" aria-controls="mp" data-act="mtab" data-v="${k}">${svg(ic)}<span>${l}</span>${n ? ` <span class="cnt" aria-label="${n} חדשות">${n}</span>` : ''}</button>`).join('')}</div>
       <div id="mp" role="tabpanel" aria-labelledby="mt-${ME.tab}" class="mp">${body}</div>
+      <div class="wagroup"><a href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span><b>בואו לקבוצת היוצרים</b><span class="small muted">שם תשמעו ראשונים מתי פותחים לקונים</span><span class="small go">להצטרף לקבוצה</span></span></a></div>
       ${meEntry(UI.user, 'אני', 'הבקשות והמועדפים שלי', 'tab', 'mine')}
       ${isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : ''}
     </div>`;
@@ -8030,6 +8124,14 @@ try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
 let PL = 0, PON = null;                              // depth and current tab of the screen on show
 let STRIP_Y = 0;                                     // where the finger last turned, for the strips at the top
 const stripsAway = on => document.body.classList.toggle('strips-away', on);
+/* switching the phone between night and day with the page open: phones (iPhone above all) can leave parts in the old
+   colours, so the status-bar colour is handed over again and the whole page is drawn anew, in the same place */
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.replaceWith(m.cloneNode()));
+  const y = window.scrollY, page = document.documentElement;
+  page.style.display = 'none'; void page.offsetHeight; page.style.display = '';
+  window.scrollTo(0, y);
+});
 /* the browser and the installed app colour the status bar from theme-color: red while the strip is at the top, as before otherwise */
 new MutationObserver(() => {
   const c = document.body.classList, red = c.contains('pl-striped') && !c.contains('strips-away') && !c.contains('sheet-open');
@@ -8078,30 +8180,42 @@ function screenHooks(c) {
 }
 /* ---------- before the opening: the floating note. It opens on every new visit; closing it is remembered only until the visit ends ---------- */
 const PL_KEY = 'behazmana.prelaunch.visit';
-const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed'; } catch (e) { return true; } })(), sig: '' };
+/* an installed app is rarely closed, it only goes to the back: coming back after more than a few minutes counts as a new entry */
+const PL_LEFT = PL_KEY + '.left', PL_AWAY = 5 * 60000;
+const plLongAway = () => { try { const t = +sessionStorage.getItem(PL_LEFT) || 0; return t > 0 && Date.now() - t > PL_AWAY; } catch (e) { return false; } };
+const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed' || plLongAway(); } catch (e) { return true; } })(), sig: '' };
+const plLeft = () => { try { sessionStorage.setItem(PL_LEFT, String(Date.now())); } catch (e) { /* private mode */ } };
+const plBack = () => { if (!PRE.open && plLongAway()) { PRE.open = true; try { sessionStorage.removeItem(PL_KEY); } catch (e) { /* private mode */ } plDraw(); } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plLeft(); else plBack(); });
+window.addEventListener('pagehide', plLeft);
+window.addEventListener('pageshow', e => { if (e.persisted) plBack(); });
 const PL_OFF = ['radmin'];   /* the owner's screen. The printable page and open sheets are handled in the styles */
 const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sessionStorage.setItem(PL_KEY, 'closed'); } catch (e) { /* private mode: it just opens again */ } };
 const plOpen = () => PRE.open;
 function plHTML() {
   const pages = [[CONFIG.SOCIAL.instagram, 'אינסטגרם', 'באינסטגרם', UI.s_ig], [CONFIG.SOCIAL.facebook, 'פייסבוק', 'בפייסבוק', UI.s_fb]].filter(x => /^https:\/\//.test(x[0] || ''));
-  const nets = pages.map(([url, name, at, icon]) => `<a href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? name : 'לעקוב אחרינו ' + at}</span></a>`).join('');
-  return plOpen() ? `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שאתם כאן</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
-    <p>האתר עוד לא נפתח רשמית. נשמח להישאר בקשר.</p>
-    ${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : '<button type="button" class="btn pl-join" data-act="join">יוצרים? בואו להירשם</button>'}
-    ${nets ? `<div class="pl-follow">${pages.length > 1 ? '<span>עקבו אחרינו:</span>' : ''}${nets}</div>` : ''}</div></div>`
-    : '<button type="button" class="pl-strip" data-pl="open" aria-expanded="false">עוד תופרים את הקצוות</button>';
+  const nets = pages.map(([url, name, at, icon]) => `<a class="pl-btn" href="${esc(url)}" ${OUT}>${svg(icon)}<span>${pages.length > 1 ? 'לעקוב אחרינו ' + at : 'לעקוב אחרינו ' + at}</span></a>`).join('');
+  const strip = open => `<button type="button" class="pl-strip" data-pl="open" aria-expanded="${open}"${open ? ' tabindex="-1" aria-hidden="true"' : ''}>עוד תופרים את הקצוות</button>`;
+  return plOpen() ? strip(true) + `<div class="pl-wrap"><div class="pl-card"><div class="pl-head"><h2>איזה כיף שבאתם</h2><button type="button" class="pl-x" data-pl="close" aria-label="לסגור את ההודעה">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
+    <p>לקונים עוד לא פתחנו, אבל ממש בא לנו. מכירים ידיים טובות? שלחו להן, וככה נפתח מהר יותר.</p>
+    <div class="pl-btns">${JOINED || AU.maker || cur().s === 'join' || cur().s === 'joined' ? '' : `<button type="button" class="pl-btn" data-act="join">${svg(UI.user)}<span>יוצרים? בואו להירשם</span></button>`}
+      <a class="pl-btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>לקבוצת וואטסאפ ליוצרים</span></a>
+      ${nets}</div></div></div>` : strip(false);
 }
 function plDraw() {
   const el = document.getElementById('prelaunch'); if (!el) return;
   if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); }
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
-  el.hidden = !show; el.classList.toggle('strip', show && !plOpen()); document.body.classList.toggle('pl-striped', show && !plOpen());
+  el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show);
   if (!show) return;
   const html = plHTML(); if (html === PRE.sig) return;
   el.innerHTML = PRE.sig = html;
 }
-function preToggle(open) { PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
-document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (b) preToggle(b.dataset.pl === 'open'); });
+function preToggle(open, now) {
+  const el = document.getElementById('prelaunch');
+  if (!open && PRE.open && !now && !el.classList.contains('closing') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('closing'); setTimeout(() => { el.classList.remove('closing'); preToggle(false, true); }, 170); return; }
+  PRE.open = open; plSave(); plDraw(); const b = document.querySelector(open ? '#prelaunch .pl-x' : '#prelaunch .pl-strip'); if (b) b.focus({ preventScroll: true }); }
+document.getElementById('prelaunch').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; preToggle(b.dataset.pl === 'open'); });
 document.getElementById('prelaunch').addEventListener('keydown', e => { if (e.key === 'Escape' && PRE.open) preToggle(false); });
 /* someone who started filling in the page is not met by the card again on that screen: leaving a field must not bring it back under the finger */
 document.getElementById('view').addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) document.body.classList.add('pl-typed'); });
@@ -8174,7 +8288,7 @@ const ACT = {
   thrun: () => thumbsRun(), thcheck: () => thumbsCheck(),
   pvmode: v => { if (IS_BETA && v === 'admin') { document.querySelector('.beta-back').click(); return; } if (v !== 'admin' && toBeta('pv', v)) return; pvSwitch(v); },
   pvfold: () => pvFold(),
-  reach: v => { const m = makerById(v); if (!m) return;
+  reach: v => { const m = makerById(v); if (!m) return; REACH_ID = m.id;
     const row = (href, label, icon, out) => `<a class="btn ghost block" href="${esc(href)}" ${out ? OUT : ''}>${svg(icon)}<span>${label}</span></a>`;
     openSheet(`<div class="sheet-body"><h2 class="sec-title">צור קשר עם ${esc(firstName(m))}</h2><div class="reach">${m.contact ? row(waHref(m), 'וואטסאפ', UI.wa, true) + row(m.contact.tel, 'שיחת טלפון', UI.phone) : ''}${m.email ? row(mailHref(m), 'מייל', UI.mail) : ''}</div></div>`, 'צור קשר'); },
   wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); if (m) openViewer(m, +(t && t.dataset.k) || 0, wsList(m.wsPhotos)); },

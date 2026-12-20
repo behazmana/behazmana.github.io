@@ -945,8 +945,8 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 .pl-card { position: relative; width: 100%; max-height: calc(100dvh - 80px); overflow-y: auto; background: var(--pl-red); color: var(--pl-ink); padding: 12px 14px 14px; box-shadow: 0 10px 26px rgba(28, 33, 22, .24); display: grid; gap: 8px; text-align: center; }
 .pl-wrap { position: fixed; z-index: 24; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 0; right: 0; margin-inline: auto; width: min(300px, calc(100% - 24px)); }
 .pl.open { z-index: 24; }
-/* open: the strip stays where it is, under the card, so the page below never moves */
-.pl.open .pl-strip { color: transparent; pointer-events: none; }
+/* open: the strip slides up out of sight while the card is shown, and slides back on closing. It keeps its place, so the page below never moves */
+.pl.open .pl-strip { transform: translateY(-100%); color: transparent; pointer-events: none; }
 /* the strip is part of the page (sticky), so it never lies on the header, its buttons or the beta bar */
 .pl.strip { position: sticky; top: 0; bottom: auto; width: 100%; padding: 0; z-index: 21; }
 .pl-strip { width: 100%; min-height: calc(30px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 6px; background: #9a382e; color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
@@ -957,7 +957,7 @@ body.pl-striped { --o-pl: 30px; }
 body.pv { --o-pv: var(--pv-h, 60px); }
 body.beta .beta-back { min-height: calc(44px + env(safe-area-inset-top, 0px)); }
 /* the red strip is the topmost thing on the screen: the phone's status-bar area takes its colour, and the beta bar sits under it */
-body.pl-striped:not(.strips-away):not(.sheet-open):not(:has(.dp))::before { background: #9a382e; }
+body.pl-striped:not(.pl-carded):not(.strips-away):not(.sheet-open):not(:has(.dp))::before { background: #9a382e; }
 body.beta.pl-striped .beta-back { top: calc(env(safe-area-inset-top, 0px) + var(--o-pl)); min-height: 44px; padding-top: 4px; }
 #pvbar { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px)); }
 body .top { top: calc(env(safe-area-inset-top, 0px) + var(--o-beta, 0px) + var(--o-pl, 0px) + var(--o-pv, 0px)); }
@@ -988,6 +988,23 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
 @media (prefers-reduced-motion: no-preference) { .pl.closing .pl-wrap { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; } .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
 @media (forced-colors: active) { .pl-card, .pl-strip { border: 2px solid CanvasText; clip-path: none; } }
 @media print { .pl { display: none !important; } }
+/* ----- the beta: one small blue square on the right instead of the two bars; a tap drops both down from the top ----- */
+body.bdock { --o-beta: 0px; --o-pv: 0px; }
+body.bdock:has(.beta-back) .pl.open .pl-wrap { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+.bdock-btn { position: fixed; z-index: 46; right: 0; top: calc(env(safe-area-inset-top, 0px) + 34vh); width: 20px; height: 36px; padding: 0; border: 0; background: var(--stamp); color: #fff; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(16, 64, 195, .3); cursor: pointer; font: 700 14px/1 'Miriam Libre', sans-serif; transition: width .2s ease, opacity .2s ease; }
+.bdock-btn::after { content: ''; position: absolute; inset: -6px 0 -6px -22px; }   /* a finger-sized target, while only a sliver shows */
+#bdock.open .bdock-btn { width: 36px; }
+.bdock-btn svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#bdock.open .bdock-btn svg { display: block; }
+#bdock.open .bdock-b { display: none; }
+body.sheet-open .bdock-btn, body:has(.dp) .bdock-btn { opacity: 0; pointer-events: none; }
+.bdock-panel { position: fixed; z-index: 45; left: 0; right: 0; top: 0; padding-top: env(safe-area-inset-top, 0px); background: #1f2619; box-shadow: 0 10px 26px rgba(28, 33, 22, .3); }
+.bdock-panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .bdock-panel:not([hidden]) { animation: bdock-in .22s var(--ease); } @keyframes bdock-in { from { transform: translateY(-100%); } to { transform: none; } } }
+body.beta #bdock .beta-back, body.beta.pl-striped #bdock .beta-back { position: static; transform: none; top: auto; min-height: 44px; padding: 4px 12px; }
+#bdock #pvbar, body.strips-away #bdock #pvbar { position: static; transform: none; top: auto; grid-template-columns: 1fr 1fr 1fr; }
+#bdock #pvbar .pvfold { display: none; }
+@media print { #bdock { display: none !important; } }
 
 /* motion. Everything is visible from the first frame without any of this; it only runs when the person has not asked for less motion.
    One easing (--ease), compositor-only properties (transform, opacity), nothing that moves layout.
@@ -4950,11 +4967,13 @@ function pvBar() {
   document.body.classList.toggle('pv-admin', on && PV === 'admin' && cur().s === 'radmin');
   if (!on) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'pvbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'איך להציג את האפליקציה'); const view = document.getElementById('view'); view.parentNode.insertBefore(bar, view); }
+  const dock = document.getElementById('bdock-panel'); if (dock && bar.parentNode !== dock) dock.append(bar);
+  const folded = PV_FOLD && !dock;   /* the dock in the beta always shows the whole bar */
   const pvBtn = (k, l, cls = '') => `<button type="button" ${cls ? `class="${cls}"` : ''} data-act="pvmode" data-v="${k}" aria-pressed="${PV === k}">${l}</button>`;
-  const names = { admin: 'ניהול', maker: 'יוצר', buyer: 'קונה', guest: 'קונה לא רשום' }, label = PV_FOLD ? 'פתיחת פס התצוגה' : 'כיווץ פס התצוגה';
-  const fold = `<button type="button" class="pvfold" data-act="pvfold" aria-expanded="${!PV_FOLD}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PV_FOLD ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>`;
-  bar.classList.toggle('folded', PV_FOLD);
-  bar.innerHTML = PV_FOLD ? `<span class="pvnote">${PV === 'admin' ? names.admin : `תצוגה בלבד: ${names[PV]}`}</span>` + fold
+  const names = { admin: 'ניהול', maker: 'יוצר', buyer: 'קונה', guest: 'קונה לא רשום' }, label = folded ? 'פתיחת פס התצוגה' : 'כיווץ פס התצוגה';
+  const fold = `<button type="button" class="pvfold" data-act="pvfold" aria-expanded="${!folded}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>`;
+  bar.classList.toggle('folded', folded);
+  bar.innerHTML = folded ? `<span class="pvnote">${PV === 'admin' ? names.admin : `תצוגה בלבד: ${names[PV]}`}</span>` + fold
     : pvBtn('admin', names.admin) + pvBtn('maker', names.maker) + pvBtn('buyer', names.buyer) + fold + (PV === 'admin' ? '' : '<span class="pvnote">תצוגה בלבד</span>') + pvBtn('guest', names.guest, 'pvsub');
   document.documentElement.style.setProperty('--pv-h', bar.offsetHeight + 'px');
 }
@@ -5190,7 +5209,20 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 13:32, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+/* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
+if (IS_BETA) {
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 13:45, שום דבר לא נשמר. חזרה לניהול';
+  const dock = document.createElement('div'); dock.id = 'bdock';
+  dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
+  const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
+  panel.append(a); const pv = document.getElementById('pvbar'); if (pv) panel.append(pv);
+  document.getElementById('prelaunch').after(dock); document.body.classList.add('beta', 'bdock');
+  const set = open => { panel.hidden = !open; dock.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'לסגור את פס הבטא והניהול' : 'לפתוח את פס הבטא והניהול'); if (open) pvBar(); };
+  btn.addEventListener('click', () => set(panel.hidden));
+  panel.addEventListener('click', e => { if (e.target.closest('[data-act="pvmode"]')) setTimeout(() => set(false), 0); });
+  document.addEventListener('click', e => { if (!panel.hidden && !dock.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus({ preventScroll: true }); } });
+}
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -8548,7 +8580,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (
 });
 /* the browser and the installed app colour the status bar from theme-color: red while the strip is at the top, as before otherwise */
 new MutationObserver(() => {
-  const c = document.body.classList, red = c.contains('pl-striped') && !c.contains('strips-away') && !c.contains('sheet-open');
+  const c = document.body.classList, red = c.contains('pl-striped') && !c.contains('pl-carded') && !c.contains('strips-away') && !c.contains('sheet-open');
   document.querySelectorAll('meta[name=theme-color]').forEach(m => {
     if (!m.dataset.was) m.dataset.was = m.content;
     const want = red ? '#9a382e' : m.dataset.was; if (m.content !== want) m.content = want;
@@ -8598,14 +8630,17 @@ const PL_KEY = 'behazmana.prelaunch.visit';
 /* an installed app is rarely closed, it only goes to the back: coming back after more than a few minutes counts as a new entry */
 const PL_LEFT = PL_KEY + '.left', PL_AWAY = 5 * 60000;
 const plLongAway = () => { try { const t = +sessionStorage.getItem(PL_LEFT) || 0; return t > 0 && Date.now() - t > PL_AWAY; } catch (e) { return false; } };
-const PRE = { open: (() => { try { return sessionStorage.getItem(PL_KEY) !== 'closed' || plLongAway(); } catch (e) { return true; } })(), sig: '' };
+/* the owner's device: once closed, the card stays closed there for good, and opens only from a tap on the strip */
+const PL_MINE = PL_KEY + '.owner';
+const plMineShut = () => { try { return ownerDevice() && localStorage.getItem(PL_MINE) === 'closed'; } catch (e) { return false; } };
+const PRE = { open: (() => { if (plMineShut()) return false; try { return sessionStorage.getItem(PL_KEY) !== 'closed' || plLongAway(); } catch (e) { return true; } })(), sig: '' };
 const plLeft = () => { try { sessionStorage.setItem(PL_LEFT, String(Date.now())); } catch (e) { /* private mode */ } };
-const plBack = () => { if (!PRE.open && plLongAway()) { PRE.open = true; try { sessionStorage.removeItem(PL_KEY); } catch (e) { /* private mode */ } plDraw(); } };
+const plBack = () => { if (!PRE.open && plLongAway() && !plMineShut()) { PRE.open = true; try { sessionStorage.removeItem(PL_KEY); } catch (e) { /* private mode */ } plDraw(); } };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plLeft(); else plBack(); });
 window.addEventListener('pagehide', plLeft);
 window.addEventListener('pageshow', e => { if (e.persisted) plBack(); });
 const PL_OFF = ['radmin'];   /* the owner's screen. The printable page and open sheets are handled in the styles */
-const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sessionStorage.setItem(PL_KEY, 'closed'); } catch (e) { /* private mode: it just opens again */ } };
+const plSave = () => { try { PRE.open ? sessionStorage.removeItem(PL_KEY) : sessionStorage.setItem(PL_KEY, 'closed'); if (ownerDevice() && !PRE.open) localStorage.setItem(PL_MINE, 'closed'); } catch (e) { /* private mode: it just opens again */ } };
 const plOpen = () => PRE.open;
 function plHTML() {
   const pages = [[CONFIG.SOCIAL.instagram, 'אינסטגרם', 'באינסטגרם', UI.s_ig], [CONFIG.SOCIAL.facebook, 'פייסבוק', 'בפייסבוק', UI.s_fb]].filter(x => /^https:\/\//.test(x[0] || ''));
@@ -8621,7 +8656,7 @@ function plDraw() {
   const el = document.getElementById('prelaunch'); if (!el) return;
   if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); }
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
-  el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show);
+  el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show); document.body.classList.toggle('pl-carded', show && plOpen());
   if (!show) return;
   const html = plHTML(); if (html === PRE.sig) return;
   el.innerHTML = PRE.sig = html;

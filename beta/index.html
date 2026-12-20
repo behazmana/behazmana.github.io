@@ -172,7 +172,7 @@
   }
 
   /* ---------- what may really leave the page ---------- */
-  var READ_RPC = ['storage_usage', 'my_photo_stats'];   /* both "stable" in the database: they cannot write */
+  var READ_RPC = ['storage_usage', 'my_photo_stats', 'setup_check'];   /* all "stable" in the database: they cannot write */
   function allowed(method, url, bodyText) {
     if (url.protocol === 'blob:' || url.protocol === 'data:') return true;
     var read = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
@@ -5129,7 +5129,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־18.12 15:32, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 09:13, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -7252,6 +7252,13 @@ async function saveProfile(f) {
 .br-fold summary::-webkit-details-marker{display:none}
 .br-fold summary b::after{content:"+";display:inline-block;width:20px;text-align:end;font-weight:400}
 .br-fold[open] summary b::after{content:"−"}
+.sc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sc-row{padding:10px 0;border-bottom:1px solid var(--tone);display:flex;flex-direction:column;gap:4px}
+.sc-line{display:flex;align-items:center;gap:10px}
+.sc-line .grow{flex:1;min-width:0}
+.sc-no .sc-line>.small,.sc-part .sc-line>.small{font-weight:700}
+.sc-miss{margin:0;padding-inline-start:18px}
+.sc-file{display:block;text-align:right;white-space:nowrap}
 .brief ul{list-style:none;margin:0;padding:0}
 .br-item{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:start}
 .br-quiet p{margin:10px 0 0}
@@ -8195,6 +8202,67 @@ function briefHTML() {
     ${needs || rest ? (AD.moreR || AD.moreM ? '<p class="small muted">לפי מה שנטען למסך. יש עוד בהמשך.</p>' : '') : '<p class="muted">אין חדש היום, ואין מה שמחכה לכם.</p>'}</section>`;
 }
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.br) { if (d.open) BR_OPEN.add(d.dataset.br); else BR_OPEN.delete(d.dataset.br); } }, true);
+/* ---------- the database check (owner only): which add-*.sql files are active. Only reads: public.setup_check() (supabase/add-setup-check.sql)
+   answers with the names the database has, and they are compared here with what each file makes. Keep this list in step with supabase/ ---------- */
+const SC_FILES = [
+  ['add-socials.sql', 'קישורים לרשתות, ו״יש לי סדנה״', ['col:makers.socials', 'col:makers.gives_workshops', 'col:makers.workshop_info', 'col:public_makers.socials', 'col:public_makers.workshop_info', 'col:my_maker.workshop_info']],
+  ['add-workshop-photos.sql', 'תמונות מהסדנה', ['col:makers.workshop_photos', 'col:public_makers.workshop_photos', 'col:my_maker.workshop_photos']],
+  ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
+  ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
+  ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
+  ['add-photo-tags.sql', 'מילות חיפוש לתמונות', ['rel:photo_tags', 'rel:public_photo_tags', 'pol:photo_tags.photo_tags_owner']],
+  ['add-robot.sql', 'הסקריפט העוזר (מיילים ליוצרים, מילות חיפוש)', ['rel:robot_settings', 'rel:route_mail', 'rel:photo_tag_tries', 'fn:set_robot_key', 'fn:robot_check', 'fn:robot_take_mail', 'fn:robot_mail_done', 'fn:robot_take_photos', 'fn:robot_save_tags', 'fn:robot_release_photo']],
+  ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
+  ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
+  ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
+  ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
+  ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
+];
+const SC_KIND = { col: 'עמודה', rel: 'טבלה', fn: 'פעולה', trg: 'טריגר', pol: 'כלל גישה', ext: 'הרחבה', nopol: 'כלל ישן שעדיין קיים', noanon: 'מי שלא נכנס עם קוד עדיין יכול להירשם' };
+const SC = { st: 'idle', data: null, at: 0 };
+function scHas(d, item) {
+  const i = item.indexOf(':'), k = item.slice(0, i), v = item.slice(i + 1), list = x => Array.isArray(d[x]) ? d[x] : [];
+  if (k === 'nopol') return !list('pol').includes(v);
+  if (k === 'noanon') return d.anon_insert_makers === false;
+  return list(k).includes(v);
+}
+async function scRun() {
+  if (SC.st === 'busy') return;
+  SC.st = 'busy'; scDraw();
+  const r = await dbq(s => s.rpc('setup_check'));
+  if (!r.error && r.data && typeof r.data === 'object') { SC.st = 'ok'; SC.data = r.data; SC.at = Date.now(); }
+  else if (r.error && (errCode(r.error) === 'PGRST202' || /could not find the function/i.test(String(r.error.message || '')))) SC.st = 'nohelper';
+  else if (r.error && errCode(r.error) === '42501') SC.st = 'denied';
+  else SC.st = 'failed';
+  scDraw();
+}
+const scLink = f => `<a class="link sm" href="https://github.com/behazmana/behazmana.github.io/blob/main/supabase/${esc(f)}" ${OUT}><bdi dir="ltr">${esc(f)}</bdi></a>`;
+function scBody() {
+  if (SC.st === 'idle') return '<p class="small muted">בודק אילו מקבצי העדכון (add-…sql) כבר רצו במסד הנתונים. רק קורא, לא משנה כלום.</p><button type="button" class="btn" data-act="sccheck">לבדוק</button>';
+  if (SC.st === 'busy') return '<p class="muted" role="status">בודקים...</p>';
+  if (SC.st === 'nohelper') return `<p class="note" role="note">כדי שהבדיקה תעבוד, צריך להריץ פעם אחת את הקובץ ${scLink('add-setup-check.sql')} באתר של Supabase, במסך SQL Editor. הוא רק קורא, ולא משנה שום דבר במסד.</p><button type="button" class="btn ghost" data-act="sccheck">לבדוק שוב</button>`;
+  if (SC.st === 'denied') return '<p class="form-err" role="alert">המסד ענה שהבדיקה רק לבעלים. צאו והיכנסו שוב עם המייל של הבעלים.</p>';
+  if (SC.st === 'failed') return '<p class="form-err" role="alert">הבדיקה לא הצליחה. בדקו שיש אינטרנט ונסו שוב.</p><button type="button" class="btn ghost" data-act="sccheck">לבדוק שוב</button>';
+  const d = SC.data;
+  const rows = SC_FILES.map(([f, title, need]) => {
+    const miss = need.filter(x => !scHas(d, x)), st = !miss.length ? 'ok' : miss.length === need.length ? 'no' : 'part';
+    const icon = { ok: '✅', no: '❌', part: '⚠️' }[st], word = { ok: 'פעיל', no: 'חסר', part: 'חלקי' }[st];
+    const notes = [];
+    if (f === 'add-robot.sql' && st === 'ok' && d.robot_key !== true) notes.push('הקובץ רץ, אבל עוד לא הוגדר המפתח של הסקריפט העוזר.');
+    if (f === 'add-push.sql' && st === 'ok') notes.push('את החלק שבשרת (Edge Function בשם push) אי אפשר לבדוק מכאן. הכפתור ״שליחת בדיקה״ בהתראות בודק אותו.');
+    const more = st === 'ok' ? '' : `<p class="small">${st === 'no' ? 'להריץ את הקובץ' : 'כדאי להריץ שוב את הקובץ'} ${scLink(f)} באתר של Supabase, במסך SQL Editor.${st === 'part' ? ' מה שחסר:' : ''}</p>${st === 'part' ? `<ul class="sc-miss">${miss.map(x => { const i = x.indexOf(':'); const k = x.slice(0, i); return `<li class="small muted">${SC_KIND[k]}${k === 'noanon' ? '' : `: <bdi dir="ltr">${esc(x.slice(i + 1))}</bdi>`}</li>`; }).join('')}</ul>` : ''}`;
+    return { st, html: `<li class="sc-row sc-${st}"><div class="sc-line"><span aria-hidden="true">${icon}</span><span class="grow"><b>${esc(title)}</b><span class="small muted sc-file" dir="ltr">${esc(f)}</span></span><span class="small">${word}</span></div>${more}${notes.map(n => `<p class="small muted">${esc(n)}</p>`).join('')}</li>` };
+  });
+  const ok = rows.filter(x => x.st === 'ok').length;
+  const when = new Date(SC.at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  return `<p role="status"><b>${ok === rows.length ? `כל ${rows.length} העדכונים פעילים.` : `${ok} מתוך ${rows.length} עדכונים פעילים.`}</b> <span class="small muted">נבדק ב־${when}</span></p>
+    ${ok === rows.length ? '' : '<p class="small muted">מריצים את מה שחסר לפי הסדר כאן, מלמעלה למטה, ואז בודקים שוב.</p>'}
+    <ul class="sc-list">${rows.map(x => x.html).join('')}</ul>
+    <p class="small muted">הבדיקה לא כוללת את הבסיס (schema.sql), שהאתר לא היה עובד בלעדיו.</p>
+    <button type="button" class="btn ghost" data-act="sccheck">לבדוק שוב</button>`;
+}
+const setupPanel = () => `<section class="panel" aria-labelledby="a-sc"><h2 class="sec-title" id="a-sc">בדיקת מסד הנתונים</h2><div id="sc-body" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${scBody()}</div></section>`;
+function scDraw() { const el = document.getElementById('sc-body'); if (el) el.innerHTML = scBody(); }
 function adminBody() {
   const gapList = 'display:flex;flex-direction:column;gap:12px';
   return `<div class="adm-bar"><p class="muted">${plural(AD.makers.length, 'יוצר אחד ממתין', 'יוצרים ממתינים', 'אין יוצרים ממתינים')}${AD.moreM ? ' ויש עוד' : ''} · ${plural(AD.requests.length, 'בקשה פתוחה אחת', 'בקשות פתוחות', 'אין בקשות פתוחות')}${AD.moreR ? ' ויש עוד' : ''}${AD.lst === 'ok' && AD.lpend.length ? ` · ${plural(AD.lpend.length, 'יצירה אחת ממתינה', 'יצירות ממתינות')}` : ''}</p><span class="row"><button class="chip" data-act="radrefresh">רענון</button><button class="chip" data-act="radlogout">יציאה</button></span></div>
@@ -8206,6 +8274,7 @@ function adminBody() {
       ${IS_BETA ? '' : '<a class="btn ghost block" href="beta/#home">לפתוח את הבטא</a>'}
       ${installCard()}
       ${thumbsPanel()}
+      ${setupPanel()}
       <section aria-labelledby="a-mk"><div class="sec-head"><h2 class="sec-title" id="a-mk">יוצרים שמחכים לאישור</h2></div>
         <p class="small muted" style="margin-bottom:12px">בודקים שהעבודות באמת שלהם לפני שמאשרים. החדשות למעלה.</p>
         <div style="${gapList}">${AD.makers.map(m => `<article class="panel" id="mk-${esc(m.id)}">
@@ -8563,7 +8632,7 @@ function revealCards(view) {
 }
 
 const ACT = {
-  thrun: () => thumbsRun(), thcheck: () => thumbsCheck(),
+  sccheck: () => scRun(), thrun: () => thumbsRun(), thcheck: () => thumbsCheck(),
   pvmode: v => { if (IS_BETA && v === 'admin') { document.querySelector('.beta-back').click(); return; } if (v !== 'admin' && toBeta('pv', v)) return; pvSwitch(v); },
   pvfold: () => pvFold(),
   reach: v => { const m = makerById(v); if (!m) return; REACH_ID = m.id;

@@ -479,7 +479,8 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .mdot { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--m-town); opacity: .55; }
 .mtown { font-size: var(--fs-1); line-height: 1; color: var(--m-town); white-space: nowrap; margin-top: 5px; translate: -50% 0; text-shadow: 0 0 2px var(--m-c), 0 0 2px var(--m-c), 0 0 3px var(--m-c); }
 .mreg { font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .08em; color: var(--m-reg); white-space: nowrap; translate: -50% -50%; }
-.msea { font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .18em; color: var(--m-sealbl); white-space: nowrap; rotate: -74deg; }
+.msea { width: 0; height: 0; }
+.msea > span { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .18em; color: var(--m-sealbl); white-space: nowrap; translate: -50% -50%; rotate: -74deg; }
 .mico { width: 0; height: 0; overflow: visible; }
 .mico svg { position: absolute; left: -12px; top: -24px; width: 24px; height: 24px; overflow: visible; }
 .mpin { pointer-events: auto; width: 46px; height: 46px; margin: -60px 0 0 -23px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
@@ -746,6 +747,7 @@ legend { padding: 0; margin-bottom: 8px; }
 .field > label, .field .lbl { font-weight: 700; font-size: var(--fs-2); }
 .field > label .m, .field .lbl .m { font-weight: 400; font-size: var(--fs-1); color: var(--muted); }
 .hint { font-size: var(--fs-1); color: var(--muted); }
+.raddr { display: flex; gap: 8px; flex-wrap: wrap; }
 .look { gap: 6px; margin-top: 8px; }
 .look .sec-title { margin: 0; }
 .look-sub { margin: 0 0 4px; }
@@ -5009,13 +5011,16 @@ async function loadReal() {
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
     const wsp = Promise.resolve(q('id,workshop_photos')).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
-    const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
+    const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
     let data = null, error = null;
     for (const extra of ladder) {
       ({ data, error } = await q(BASE + extra));
       if (!error || /failed to fetch|networkerror|network request failed|load failed/i.test(String(error.message || ''))) break;   /* a missing column is worth another try; no network is not */
     }
     if (error || !Array.isArray(data)) throw error || new Error('no data');
+    REAL.address = !!data.length && 'address' in data[0];
+    if (!data.length) REAL.address = !(await q('address').limit(1)).error;
+    if (REAL.address) document.querySelectorAll('.addrfield[hidden]').forEach(x => { x.hidden = false; });   /* add-address.sql was run: the sign-up form asks for it */
     REAL.socials = !!data.length && 'socials' in data[0];
     if (!data.length) REAL.socials = !(await q('socials').limit(1)).error;
     if (REAL.socials) document.querySelectorAll('.socfields[hidden]').forEach(x => { x.hidden = false; });   /* a form that is already open gets the fields without losing what was typed */
@@ -5023,7 +5028,7 @@ async function loadReal() {
     REAL.workshops = !!data.length && 'gives_workshops' in data[0];
     if (!data.length) REAL.workshops = !(await q('gives_workshops').limit(1)).error;
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]:not(.wsjoin), .joinoffer[hidden]').forEach(x => { x.hidden = false; });
-    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone), email: contactEmail(m.contact_email), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
+    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone), email: contactEmail(m.contact_email), address: cleanText(m.address, 120), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
       .sort(byMix);
     const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), wsList(r.workshop_photos)]));
     REAL.list.forEach(m => { m.wsPhotos = WSP.get(m.id) || []; });
@@ -5185,7 +5190,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 10:10, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 13:32, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -5463,7 +5468,7 @@ async function submitJoin(f) {
       if (error) { if (isTaken(error)) delete jobs[i].smBase; throw error; } jobs[i].path = path;
     }
     stage = ''; btn.textContent = 'שומרים את ההרשמה...';
-    const { error } = await SB.from('makers').insert({ name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending' });
+    const { error } = await SB.from('makers').insert({ name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(REAL.address && v('address') ? { address: v('address').slice(0, 120) } : {}), ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending' });
     if (error) throw error;
   } catch (e) {
     console.error('join failed', errCode(e), e);
@@ -5592,10 +5597,10 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
-  <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
+  <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה), תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
@@ -5916,7 +5921,8 @@ async function loadMe(force) {
   if (!force && AU.uid === uid && (AU.st === 'loading' || AU.st === 'ready')) return;
   if (AU.uid !== uid) AU = freshAU();
   AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes();
-  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
+  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
+  if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme').order('created_at', { ascending: false }));
@@ -5925,7 +5931,7 @@ async function loadMe(force) {
   if (r.gone) { AU.st = 'gone'; AU.probe = 'gone'; }
   else if (r.error || !Array.isArray(r.data)) AU.st = 'failed';
   else {
-    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
+    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasAddress: 'address' in x, address: cleanText(x.address, 120), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
     AU.maker = AU.rows.find(x => x.status === 'approved') || null; AU.st = 'ready';
     if (AU.maker) { if (ME_SCREENS.includes(cur().s)) { S.stack = S.stack.map(x => ({ ...x })); } loadInbox(); }
   }
@@ -6394,6 +6400,7 @@ const SCREENS = {
     return `${head(`<span class="sr">פרופיל של ${esc(m.name)}</span>`)}<section class="banner" style="${themeVars(m)}">${face ? zoomBtn(m, face, rImg(face, `${m.name}`, BUCKET, true)) : ''}
       <div class="copy g"><h2>${esc(m.name)}</h2><span class="where">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></div></section>
     <div class="stack g">
+      ${m.address ? `<p class="raddr"><span class="muted">כתובת</span> ${esc(m.address)}</p>` : ''}
       ${profileButtons(m)}
       ${m.story ? `<section><div class="sec-head"><h2 class="sec-title">הסיפור</h2></div><p class="rstory">${esc(m.story)}</p></section>` : ''}
       ${workshopSection(m)}
@@ -6421,6 +6428,7 @@ const SCREENS = {
           <span class="hint">אפשר לבחור את שתיהן.</span></fieldset>
         <div class="field"><label for="j-name">שם ${STAR}</label><input class="input" id="j-name" name="name" maxlength="80" autocomplete="name" aria-required="true"></div>
         <div class="field"><label for="j-city">עיר מגורים ${STAR}</label><input class="input" id="j-city" name="city" data-city maxlength="60" autocomplete="off" aria-required="true"></div>
+        <div class="field addrfield" ${REAL.address ? '' : 'hidden'}><label for="j-addr">כתובת</label><input class="input" id="j-addr" name="address" maxlength="120" autocomplete="street-address" aria-describedby="j-addr-h"><span class="hint" id="j-addr-h">זה יעזור לקונים למצוא אתכם. הכתובת תופיע בעמוד שלכם.</span></div>
         <fieldset class="field"><legend class="lbl"><span id="j-craft-l">תחום</span> ${STAR} <span class="m">(אפשר לבחור כמה)</span></legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => `<label class="tile"><input type="checkbox" name="crafts" value="${k}" id="jc-${k}"><span class="face">${svg(UI['c_' + k])}<span class="tl">${v}</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label>`).join('')}
             <label class="tile"><input type="checkbox" name="crafts" value="other" id="jc-other"><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
@@ -7231,6 +7239,7 @@ SCREENS.editprofile = () => {
     <form class="f" data-form="editprofile" novalidate>
       <div class="field"><label for="ep-name">שם</label><input class="input" id="ep-name" name="name" maxlength="80" value="${esc(m.name)}" aria-required="true"></div>
       <div class="field"><label for="ep-city">עיר מגורים</label><input class="input" id="ep-city" name="city" data-city maxlength="60" value="${esc(m.city)}" aria-required="true"></div>
+      ${m.hasAddress ? `<div class="field"><label for="ep-addr">כתובת</label><input class="input" id="ep-addr" name="address" maxlength="120" autocomplete="street-address" value="${esc(m.address)}" aria-describedby="ep-addr-h"><span class="hint" id="ep-addr-h">זה יעזור לקונים למצוא אתכם. הכתובת תופיע בעמוד שלכם.</span></div>` : ''}
       <fieldset class="field"><legend class="lbl">תחום <span class="m">(אפשר לבחור כמה)</span></legend><div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}${tile('other', 'אחר')}</div>
         <input class="input" id="ep-other" name="craft_other" maxlength="40" placeholder="איזה תחום?" value="${esc(m.other || '')}"></fieldset>
       <div class="field"><label for="ep-story">הסיפור שלכם</label><textarea class="input" id="ep-story" name="story" rows="5" maxlength="1000" aria-describedby="ep-story-c">${esc(m.story || '')}</textarea>${storyHint('ep-story-c', m.story)}</div>
@@ -7273,6 +7282,7 @@ async function saveProfile(f) {
   err.hidden = true; btn.disabled = true; btn.textContent = 'שומרים...';
   const theme = themeKey(fd.get('theme'));
   const payload = { theme, name, city, crafts: picked, craft_other: picked.includes('other') ? other : null, story, phone: phone || null, phone_public: !!phone && !!fd.get('phone_public'), email_public: !!fd.get('email_public'), portrait: EP.portrait, photos: EP.works.map(x => x.path) };
+  if (AU.maker.hasAddress) payload.address = v('address').slice(0, 120);
   if (AU.maker.hasSocials) payload.socials = soc.links;
   if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
   if (AU.maker.hasWsPhotos) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
@@ -8263,6 +8273,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 const SC_FILES = [
   ['add-socials.sql', 'קישורים לרשתות, ו״יש לי סדנה״', ['col:makers.socials', 'col:makers.gives_workshops', 'col:makers.workshop_info', 'col:public_makers.socials', 'col:public_makers.workshop_info', 'col:my_maker.workshop_info']],
   ['add-workshop-photos.sql', 'תמונות מהסדנה', ['col:makers.workshop_photos', 'col:public_makers.workshop_photos', 'col:my_maker.workshop_photos']],
+  ['add-address.sql', 'כתובת של יוצר', ['col:makers.address', 'col:public_makers.address', 'col:my_maker.address']],
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
@@ -9342,12 +9353,23 @@ function mapLoad() {
   s.onerror = () => { MP.st = 'failed'; s.remove(); if (cur().s === 'map') render(); };
   document.head.appendChild(s);
 }
+/* a city the site does not know: look for it among all the settlements (map-israel.js), forgiving spelling ("קרית" / "קריית") and one wrong letter */
+let MAP_PN = null;
+const placeKey = t => cityKey(String(t || '').replace(/^\s*(קיבוץ|מושב|ישוב|יישוב)\s+/, '')).replace(/יי/g, 'י').replace(/וו/g, 'ו');
+function mapPoint(city) {
+  const c = cityPoint(city); if (c) return c;
+  if (!Array.isArray(window.MAP_PLACES)) return null;
+  if (!MAP_PN) MAP_PN = window.MAP_PLACES.map(([n, la, lo]) => ({ k: placeKey(n), la, lo }));
+  const q = placeKey(city); if (q.length < 2) return null;
+  const hit = MAP_PN.find(x => x.k === q) || (q.length >= 4 && (MAP_PN.find(x => near(x.k, q)) || MAP_PN.find(x => x.k.length >= 4 && Math.min(x.k.length, q.length) / Math.max(x.k.length, q.length) >= .75 && (x.k.startsWith(q) || q.startsWith(x.k)))));
+  return hit ? { la: hit.la, lo: hit.lo } : null;
+}
 const mapFits = m => MP.craft === 'all' || (MP.craft === 'workshops' ? m.workshops : mcrafts(m).includes(MP.craft));
 function mapMakers() {
   const q = S.sq.trim(); let list = REAL.list;
   if (q) { const r = searchMakers(q); list = r.terms.length ? (r.list.length ? r.list : r.partial) : list; }
   const on = list.filter(mapFits), placed = [];
-  on.forEach(m => { const c = cityPoint(m.city); if (c) placed.push({ m, p: mapXY(c.la, c.lo) }); });
+  on.forEach(m => { const c = mapPoint(m.city); if (c) placed.push({ m, p: mapXY(c.la, c.lo) }); });
   return { placed, lost: on.length - placed.length, none: !on.length };
 }
 const mapChips = () => {
@@ -9414,7 +9436,7 @@ function mapBuild() {
   /* drawn things that do not move with a finger: trees, hills, the names of the regions and the sea */
   MAP_ICONS.forEach(([t, la, lo]) => parts.push({ p: mapXY(la, lo), h: `<span class="mico">${svg(MICO[t]).replace('viewBox="0 0 24 24"', 'viewBox="0 0 24 24" style="overflow:visible"')}</span>` }));
   if (!zoomed) MAP_REGIONS.forEach(([n, la, lo]) => parts.push({ p: mapXY(la, lo), h: `<span class="mreg" aria-hidden="true">${n}</span>` }));
-  if (!zoomed) parts.push({ p: mapXY(32.1, 34.25), h: '<span class="msea" aria-hidden="true">הים התיכון</span>' });
+  if (!zoomed) parts.push({ p: mapXY(32.1, 34.25), h: '<span class="msea" aria-hidden="true"><span>הים התיכון</span></span>' });
   /* the places the site knows: a small square each, and when zoomed in their names, never over a maker */
   const pins = MP.cl.map(c => mapScr(c.p)), used = [];
   CITY_N.forEach(c => {
@@ -9533,7 +9555,7 @@ function mapCard() {
     return;
   }
   const m = makerById(MP.sel); if (!m) { box.innerHTML = ''; return; }
-  const here = cityPoint(m.city), near = here ? mapMakers().placed.filter(o => o.m.id !== m.id).map(o => ({ m: o.m, km: (() => { const c = cityPoint(o.m.city); return c ? kmBetween(here, c) : 999; })() })).filter(o => o.km <= 25).sort((a, b) => a.km - b.km).slice(0, 3) : [];
+  const here = mapPoint(m.city), near = here ? mapMakers().placed.filter(o => o.m.id !== m.id).map(o => ({ m: o.m, km: (() => { const c = mapPoint(o.m.city); return c ? kmBetween(here, c) : 999; })() })).filter(o => o.km <= 25).sort((a, b) => a.km - b.km).slice(0, 3) : [];
   const works = worksOf(m).slice(0, 3);
   box.innerHTML = `<div class="mpcard" role="dialog" aria-label="${esc(m.name)}">${x}<div class="mc-head"><span class="mc-big">${mapImg(mapPic(m))}</span><div><b class="mc-nm">${esc(m.name)}</b><span class="mc-sub">${esc([craftsLine(m), m.city].filter(Boolean).join(' · '))}</span>${works.length ? `<div class="mc-ths">${works.map(p => `<span class="mc-th">${mapImg(p)}</span>`).join('')}</div>` : ''}</div></div>
     ${near.length ? `<p class="mc-more">עוד בסביבה: ${near.map(o => `<button type="button" data-act="mapsel" data-v="${esc(o.m.id)}">${esc(o.m.name)}</button>`).join(', ')}</p>` : '<div style="height:12px"></div>'}

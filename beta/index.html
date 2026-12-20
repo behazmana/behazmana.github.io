@@ -400,9 +400,6 @@ body.gallery #view :is(.note, .s-empty) { color: var(--ink); }
 body.gallery #view :is(.note, .s-empty) .muted { color: var(--muted); }
 body.gallery #view :is(.round, .chip, .filters button) { background: var(--tone); color: var(--ink); }
 body.gallery #view .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.likeref { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; background: var(--paper); padding: 8px; }
-.likeref .art { width: 84px; aspect-ratio: 4 / 5; }
-.likeref p { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 body.gallery .lhint, .lhint { font-size: var(--fs-1); padding: 10px 12px; background: var(--paper); color: var(--ink); }
 body.gallery .lhint .link { color: var(--ink); }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -846,9 +843,54 @@ body.sheet-open { overflow: hidden; }
 .order { overflow-anchor: none; }
 #p-err { scroll-margin-top: 150px; }
 .pdnote { margin: 0; }
-.refpic { display: grid; gap: 4px; width: 132px; margin-block: 10px; text-decoration: none; }
+.refpics { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin-block: 10px; }
+.refpics > .small { flex-basis: 100%; }
+.refpic { display: block; width: 84px; text-decoration: none; }
 .refpic .art { aspect-ratio: 1; overflow: hidden; }
 .refpic img { width: 100%; height: 100%; object-fit: cover; }
+/* reference photos in a request: a row of small squares, then two ways to add */
+.refrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
+.refrow:empty { display: none; }
+.refrow .art { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--tone); }
+.refrow img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.refrow .rm { position: absolute; top: 4px; inset-inline-start: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(28,33,22,.72); color: var(--on-dark); display: grid; place-items: center; padding: 0; }
+.refrow .rm svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.refadd { display: flex; gap: 8px; margin-top: 10px; }
+.refadd .btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 8px; }
+.refadd svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* collections: a sheet to save a photo, a grid of collections, a sheet to pick reference photos */
+.colpick { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 4px; }
+.colrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 6px 0; text-align: start; min-height: 64px; }
+.colrow .cov { width: 56px; height: 56px; flex: none; overflow: hidden; background: var(--tone); }
+.colrow .cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.colrow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.colrow .chk { width: 28px; height: 28px; flex: none; display: grid; place-items: center; background: var(--tone); }
+.colrow .chk svg { width: 16px; height: 16px; stroke: transparent; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.colrow[aria-pressed="true"] .chk { background: var(--stamp); }
+.colrow[aria-pressed="true"] .chk svg { stroke: var(--on-dark); }
+.colnew .row { display: flex; gap: 8px; align-items: stretch; }
+.colnew .input { flex: 1; min-width: 0; }
+.colgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.colcard { border: 0; background: none; padding: 0; text-align: start; display: flex; flex-direction: column; gap: 2px; color: inherit; }
+.colcard .cv { aspect-ratio: 1; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; overflow: hidden; background: var(--tone); margin-bottom: 6px; }
+.colcard .cv > :first-child { grid-row: span 2; }
+.colcard .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.colcard .cv.one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.colcard .cv.one > :first-child { grid-row: auto; }
+.colcard.add .cv { place-items: center; grid-template-columns: 1fr; grid-template-rows: 1fr; background: var(--paper); }
+.colcard.add .cv svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.colcard b { font-weight: 700; }
+.colacts { display: flex; gap: 8px; flex-wrap: wrap; }
+.refpick h3 { font-family: var(--display); font-size: var(--fs-3); margin: 14px 0 8px; }
+.refgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.refgrid button { position: relative; border: 0; padding: 0; aspect-ratio: 1; overflow: hidden; background: var(--tone); }
+.refgrid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.refgrid .chk { position: absolute; top: 6px; inset-inline-end: 6px; width: 26px; height: 26px; display: grid; place-items: center; background: rgba(251,250,246,.85); }
+.refgrid .chk svg { width: 15px; height: 15px; stroke: transparent; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.refgrid button[aria-pressed="true"] { outline: 3px solid var(--stamp); outline-offset: -3px; }
+.refgrid button[aria-pressed="true"] .chk { background: var(--stamp); }
+.refgrid button[aria-pressed="true"] .chk svg { stroke: var(--on-dark); }
+.refpick-go { position: sticky; bottom: 0; padding-top: 10px; background: var(--paper); }
 .pickbox { display: grid; gap: 8px; padding: 6px; background: var(--ground); }
 .pickrest { display: grid; gap: 6px; }
 .pickrest[hidden], .pickrest [hidden] { display: none; }
@@ -1352,7 +1394,7 @@ body.gallery #view .round[data-act="search"], body.gallery #view .round[data-act
   html, body { background: #0b0c0a; }
   ::placeholder { color: #98a08c; }
   :focus-visible { outline-color: var(--stamp-text); }
-  .tile .face, .input, .opt, .mrow, .entry, .pickm, .likeref { box-shadow: inset 0 0 0 1px var(--edge); }
+  .tile .face, .input, .opt, .mrow, .entry, .pickm, .refrow .art { box-shadow: inset 0 0 0 1px var(--edge); }
   .tile .face { background: #33372c; }
   .pickm.on { box-shadow: inset 0 0 0 2px var(--ink); }
   .pickm.best.on { box-shadow: inset 0 0 0 3px var(--stamp-text); }
@@ -3729,6 +3771,8 @@ const UI = {
   grid: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
   pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   heart: '<path d="M12 19.5c-4.6-3.3-7-6-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 3-2.4 5.7-7 9z"/>',
+  bookmark: '<path d="M6.500 3.500h11v17l-5.500-4.200-5.500 4.200z"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="1.500"/><circle cx="9" cy="10.500" r="1.800"/><path d="M20.500 16l-5-5-8.500 8"/>',
   mail: '<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/>',
   wa: '<path d="M3 21l1.65-4.9A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c0 3.4 2.9 6.4 6.4 6.4l1.1-1.6-2-1-.9.7a4.6 4.6 0 0 1-2-2l.7-.9-1-2z"/>'
 };
@@ -3805,6 +3849,7 @@ window.addEventListener('popstate', e => {
   const st = e.state, sheetOpen = !document.getElementById('sheet').hidden;
   if (DPO && !(st && st.dp)) { dpHide(DPN); DPN = false; }
   if (sheetOpen) hideSheet(SHEET_NOW); SHEET_NOW = false;
+  if (SHEET_THEN) { const fn = SHEET_THEN; SHEET_THEN = null; setTimeout(fn, 0); return; }   /* the sheet closed on the way to another screen: that step comes next */
   if (st && st.bz) HN = st.n;
   /* someone who came to sign up stays on the form until they send it: back does not leave it */
   if (gated()) { if (!st || !st.bz || st.n < 1) { HN = 1; try { history.pushState(hState(), ''); } catch (x) { /* ignore */ } } return; }
@@ -5213,7 +5258,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 13:54, שום דבר לא נשמר. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 14:10, שום דבר לא נשמר. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5414,7 +5459,7 @@ function sendWhy(e) {
   if (/makers_email_ck/.test(msg)) return 'המייל לא נראה נכון.';
   if (/makers_craft_other_ck|makers_craft_other_req_ck/.test(msg)) return 'כתבו את התחום ב״אחר״ במילה או שתיים (עד 40 תווים).';
   if (/requests_title_ck/.test(msg)) return 'הכותרת ארוכה מדי (עד 120 תווים).';
-  if (/requests_text_ck/.test(msg)) return 'התיאור ארוך מדי (עד 2000 תווים).';
+  if (/requests_text_ck/.test(msg)) return 'התיאור ארוך מדי. קצרו אותו קצת, או הורידו כמה תמונות.';
   if (/requests_contact_ck/.test(msg)) return 'פרטי הקשר לא נראים נכון.';
   if (/^(23514|22001)$/.test(code) || /violates check|too long/i.test(msg)) { const c = /constraint "([^"]+)"/.exec(msg); return 'אחד הפרטים לא התקבל, אבל לא הצלחנו לזהות איזה.' + (c ? ` (קוד לתקלה: ${c[1]})` : '') + ' כתבו לנו במייל עם הקוד הזה ונתקן מיד.'; }
   return 'תקלה אצלנו. נסו שוב עוד מעט.';
@@ -5527,7 +5572,7 @@ async function rejectMaker(f, id) {
 
 /* ---------- a buyer's request: saved for the owner, who routes it by hand ---------- */
 /* ---------- bottom sheets: a close button on top, Escape and the phone's back button close them, Tab stays inside ---------- */
-let sheetReturn = null, SHEET_NOW = false;
+let sheetReturn = null, SHEET_NOW = false, SHEET_THEN = null;
 const sheetFocusables = () => [...document.querySelectorAll('#sheet .sheet-panel :is(a[href], button:not([disabled]), input:not([type=hidden]), textarea, select)')].filter(el => el.offsetParent !== null);
 /* tap a photo on a maker's page to see it large. It uses the sheet, so the back button, Escape and the X all close it. Swipe or the arrows move between photos */
 const viewPhotos = m => [...new Set([m.portrait || m.photos[0], ...(m.portrait ? m.photos : m.photos.slice(1))].filter(okPath))];
@@ -5619,6 +5664,8 @@ function hideSheet() {
   ['view', 'nav'].forEach(id => { document.getElementById(id).inert = false; }); document.querySelector('.skip').inert = false;
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
 }
+/* close the sheet, then move on (the move waits until the sheet's own step back in history is done) */
+function closeSheetThen(fn) { if (history.state && history.state.sheet) { SHEET_THEN = fn; closeSheet(true); } else { hideSheet(); fn(); } }
 function closeSheet(now) {
   if (document.getElementById('sheet').hidden) return;
   if (history.state && history.state.sheet) { SHEET_NOW = !!now; history.back(); } else hideSheet();
@@ -5631,7 +5678,7 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה), תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
@@ -5954,7 +6001,7 @@ async function loadMe(force) {
   if (!SB || !uid) return;
   if (!force && AU.uid === uid && (AU.st === 'loading' || AU.st === 'ready')) return;
   if (AU.uid !== uid) AU = freshAU();
-  AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes();
+  AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes(); loadCols();
   let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info').order('created_at', { ascending: false }));
@@ -5984,7 +6031,7 @@ const authPair = () => { if (AD.session) return ''; const up = canJoin() || sign
 const IBCOLS = 'route_id,request_id,route_status,seen_at,offer_note,offer_price_ils,routed_at,title,crafts,text,due,contact,created_at,request_status';
 const IBNEW = 'city,delivery,occasion,due_date';
 const IBPAGE = 20;
-const normIb = r => ({ route: String(r.route_id), rid: String(r.request_id || ''), rs: String(r.route_status || 'sent'), offerNote: r.offer_note == null ? '' : cleanBlock(r.offer_note, 500), offerPrice: intOrNull(r.offer_price_ils), routedAt: String(r.routed_at || ''), title: cleanText(r.title, 120), crafts: Array.isArray(r.crafts) ? r.crafts.map(c => String(c).slice(0, 30)) : [], text: cleanBlock(r.text, 2000), due: cleanText(r.due, 80), contact: r.contact == null ? '' : String(r.contact).slice(0, 120), created: String(r.created_at || ''), rstatus: String(r.request_status || ''), edited: r.edited_at ? String(r.edited_at) : '', city: r.city || '', delivery: Array.isArray(r.delivery) ? r.delivery : [], occasion: r.occasion || '', due_date: r.due_date || '', err: '' });
+const normIb = r => ({ route: String(r.route_id), rid: String(r.request_id || ''), rs: String(r.route_status || 'sent'), offerNote: r.offer_note == null ? '' : cleanBlock(r.offer_note, 500), offerPrice: intOrNull(r.offer_price_ils), routedAt: String(r.routed_at || ''), title: cleanText(r.title, 120), crafts: Array.isArray(r.crafts) ? r.crafts.map(c => String(c).slice(0, 30)) : [], text: cleanBlock(r.text, TEXT_MAX), due: cleanText(r.due, 80), contact: r.contact == null ? '' : String(r.contact).slice(0, 120), created: String(r.created_at || ''), rstatus: String(r.request_status || ''), edited: r.edited_at ? String(r.edited_at) : '', city: r.city || '', delivery: Array.isArray(r.delivery) ? r.delivery : [], occasion: r.occasion || '', due_date: r.due_date || '', err: '' });
 async function loadInbox(more) {
   const ib = AU.inbox; if (!SB || !AU.maker || ib.busy) return;
   ib.busy = true; if (!more && !ib.list.length) ib.st = 'loading'; ib.err = ''; meRedraw();
@@ -6199,7 +6246,7 @@ const reqRedraw = () => { if (cur().s === 'myreq') render(); };
 function normReq(d) {
   const routes = (Array.isArray(d.routes) ? d.routes : []).filter(r => r && typeof r === 'object').map(r => ({ id: String(r.maker_id || ''), name: cleanText(r.maker_name, 80), city: cleanText(r.maker_city, 60), craft: String(r.maker_craft || '').slice(0, 20), other: cleanOther(r.maker_craft_other), portrait: okPath(r.maker_portrait) ? String(r.maker_portrait) : '',
     rs: ['sent', 'seen', 'thinking', 'offered', 'declined'].includes(r.route_status) ? r.route_status : 'sent', note: r.offer_note == null ? '' : cleanBlock(r.offer_note, 500), price: intOrNull(r.offer_price_ils), phone: contactPhone(r.contact_phone), email: contactEmail(r.contact_email) }));
-  return { title: cleanText(d.title, 120), text: cleanBlock(d.text, 2000), crafts: (Array.isArray(d.crafts) ? d.crafts : []).map(c => String(c).slice(0, 30)), due: cleanText(d.due, 80), status: ['new', 'routed', 'closed'].includes(d.status) ? d.status : 'new', created: String(d.created_at || ''), closed: !!d.closed || d.status === 'closed', routes };
+  return { title: cleanText(d.title, 120), text: cleanBlock(d.text, TEXT_MAX), crafts: (Array.isArray(d.crafts) ? d.crafts : []).map(c => String(c).slice(0, 30)), due: cleanText(d.due, 80), status: ['new', 'routed', 'closed'].includes(d.status) ? d.status : 'new', created: String(d.created_at || ''), closed: !!d.closed || d.status === 'closed', routes };
 }
 async function loadReq(token) {
   if (PV !== 'admin') return;
@@ -6274,15 +6321,17 @@ const editScreen = ({ token }) => {
 };
 async function submitEdit(f) {
   const d = Object.fromEntries(new FormData(f)), token = f.dataset.v, err = f.querySelector('#p-err'), btn = f.querySelector('button[type="submit"]');
-  const v = readPost(f); if (v.bad) { showBad(f, v.bad); return; }
+  let v = readPost(f); if (v.bad) { showBad(f, v.bad); return; }
   err.hidden = true; btn.disabled = true; btn.textContent = 'שומרים...';
+  try { await refUpload(f, btn); } catch (e) { showErr(err, 'התמונות להשראה לא עלו. מה שכתבתם עדיין כאן.', sendWhy(e)); btn.disabled = false; btn.textContent = 'שמירת השינויים'; return; }
+  btn.textContent = 'שומרים...'; v = readPost(f);
   const r = await dbq(s => s.rpc('update_request', { p_token: token, p_title: v.title, p_crafts: v.crafts, p_text: v.text, p_due: v.due, p_contact: v.contact }));
   const fail = m => { showErr(err, 'השינויים לא נשמרו. מה שכתבתם עדיין כאן.', m); btn.disabled = false; btn.textContent = 'שמירת השינויים'; };
   if (r.gone) { EDIT.st = 'gone'; return fail('העריכה עוד לא פעילה.'); }
   if (r.error) return fail(friendly(r.error, 'edit'));
   if (r.data !== true) return fail('הבקשה לא נמצאה.');
   const loc = MYREQ.find(x => x.token === token); if (loc) { loc.title = v.title.slice(0, 120); saveMyReq(); }
-  const o = RQ[token] || (RQ[token] = { st: 'loading' }); o.saved = true; EDIT.data = null;
+  const o = RQ[token] || (RQ[token] = { st: 'loading' }); o.saved = true; EDIT.data = null; RF.tok = '';
   back(); loadReq(token); toast('נשמר');
 }
 
@@ -6580,12 +6629,56 @@ const todayStr = () => new Date().toLocaleDateString('en-CA');
 
 /* the inspiration picture travels as a line with a link inside the request words: people see the picture, not the link */
 const REF_LINE = /(?:^|\n)תמונה להשראה: (\S+)/;
-const refPath = text => { const m = REF_LINE.exec(text || ''); if (!m) return ''; const base = photoURL('a/b').slice(0, -3); if (!m[1].startsWith(base)) return ''; try { const p = decodeURIComponent(m[1].slice(base.length)); return okPath(p) ? p : ''; } catch (e) { return ''; } };
-const refText = text => refPath(text) ? text.replace(REF_LINE, '').trim() : text;
-const refPic = text => { const p = refPath(text); return p ? `<a class="refpic" href="${esc(photoURL(p))}" ${OUT}>${rImg(p, 'התמונה להשראה')}<span class="small muted">תמונה להשראה</span></a>` : ''; };
+const REF_ALL = /(?:^|\n)תמונה להשראה: (\S+)/g, RB = 'request-refs', REF_MAX = 10, TEXT_MAX = 4000;
+/* a picture link in a request, back to { b: bucket, p: path }. Only our own two places: the makers' photos, and the pictures buyers add to a request */
+const refOf = url => { for (const b of [BUCKET, RB]) { const base = photoURL('a/b', b).slice(0, -3); if (String(url).startsWith(base)) { try { const p = decodeURIComponent(String(url).slice(base.length)); if (okPath(p)) return { b, p }; } catch (e) { /* not ours */ } } } return null; };
+const refList = text => [...String(text || '').matchAll(REF_ALL)].map(m => refOf(m[1])).filter(Boolean).slice(0, REF_MAX);
+
+const refText = text => String(text || '').replace(REF_ALL, (all, u) => refOf(u) ? '' : all).trim();
+const refPic = text => { const L = refList(text); return L.length ? `<div class="refpics">${L.map((r, i) => `<a class="refpic" href="${esc(photoURL(r.p, r.b))}" ${OUT} aria-label="${esc('תמונה להשראה ' + (i + 1) + ', בגודל מלא')}">${rImg(r.p, '', r.b)}</a>`).join('')}<span class="small muted">${L.length === 1 ? 'תמונה להשראה' : L.length + ' תמונות להשראה'}</span></div>` : ''; };
 /* ---------- the request form (new and edit share one layout) ---------- */
 let PT = null;                                       // the token of the request being sent: kept across retries so a retry never saves it twice
-const likeCard = p => okPath(p) ? `<div class="likeref">${rImg(p, 'התמונה שבחרתם')}<p><b>התמונה תצורף לבקשה</b><span class="small muted">כתבו מה לשנות: גודל, צבע, חומר.</span><button type="button" class="link sm" data-act="unlike">להסיר את התמונה</button></p><input type="hidden" name="like" value="${esc(p)}"></div>` : '';
+/* the reference pictures of the request being written (post) and of the one being edited: { b, p } is already online, { blob, url } waits on the phone until sending */
+const RF = { post: [], edit: [], tok: '' };
+const rfOf = f => f && f.dataset.form === 'editreq' ? RF.edit : RF.post;
+const refsInner = L => `<div class="refrow">${L.map((x, i) => `<div class="art"><img src="${esc(x.url || photoURL(smallPath(x.p) || x.p, x.b))}" alt="${esc('תמונה להשראה ' + (i + 1))}" decoding="async" draggable="false"><button type="button" class="rm" data-act="refrm" data-v="${i}" aria-label="${esc('הסרת תמונה ' + (i + 1))}">${svg(UI.close)}</button></div>`).join('')}</div>
+  ${L.length < REF_MAX ? `<div class="refadd"><button type="button" class="btn ghost small" data-act="refcoll">${svg(UI.bookmark)}מהאוספים שלי</button><button type="button" class="btn ghost small" data-act="refdev">${svg(UI.image)}מהמכשיר</button></div>` : `<p class="small muted">הגעתם ל־${REF_MAX} תמונות.</p>`}`;
+const refsBox = L => `<div class="field" id="p-refs"><span class="lbl" id="p-refs-h">תמונות להשראה <span class="m">(לא חובה, עד ${REF_MAX})</span></span>
+  <p class="hint">תמונות עוזרות ליוצר להבין מה אתם רוצים. אפשר לבחור מהאוספים שלכם באתר, או מהטלפון.</p>
+  <div id="p-refbox">${refsInner(L)}</div><p class="small" id="p-refmsg" role="status"></p>
+  <input type="file" id="p-reffile" accept="image/*" multiple hidden></div>`;
+function drawRefs(f) { const box = f && f.querySelector('#p-refbox'); if (box) box.innerHTML = refsInner(rfOf(f)); }
+/* a picture from the phone: drawn again on a canvas (no camera details or location leave the phone), up to 1600px, as JPEG */
+async function refPrep(file) {
+  if (!typeOf(file) || file.size > HARD_MAX) return null;
+  try {
+    const img = await decodeImg(file), W = img.naturalWidth, H = img.naturalHeight; if (!W || !H || W * H > 150e6) return null;
+    const k = Math.min(1, 1600 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+    const c = scaledCanvas(img, W, H, w, h), blob = await jpegOf(c, .85); c.width = c.height = 0;
+    return blob && blob.size < 3e6 ? { blob, url: URL.createObjectURL(blob) } : null;
+  } catch (e) { return null; }
+}
+async function refAddFiles(f, files) {
+  const L = rfOf(f), msg = f.querySelector('#p-refmsg'), notes = [];
+  if (msg) msg.textContent = 'מכינים את התמונות...';
+  for (const file of files) {
+    if (L.length >= REF_MAX) { notes.push(`אפשר עד ${REF_MAX} תמונות. את השאר לא הוספנו.`); break; }
+    const x = await refPrep(file); if (x) L.push(x); else notes.push(`לא הצלחנו לקרוא את ${fileLabel(file)}. נסו תמונה אחרת.`);
+  }
+  if (msg) msg.textContent = notes.join(' ');
+  drawRefs(f); pdSoon(f);
+}
+/* before sending: the pictures from the phone go up one at a time, each under a random name that cannot be guessed */
+async function refUpload(f, btn) {
+  const L = rfOf(f), wait = L.filter(x => x.blob && !x.p);
+  for (let i = 0; i < wait.length; i++) {
+    btn.textContent = `מעלים תמונה ${i + 1} מתוך ${wait.length}`;
+    const p = `r/${crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 36)}.jpg`;
+    const { error } = await SB.storage.from(RB).upload(p, wait[i].blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+    if (error) throw error;
+    wait[i].b = RB; wait[i].p = p;
+  }
+}
 /* ---------- the buyer chooses who gets the request ----------
    Needs the database function send_request (supabase/add-buyer-routing.sql). Until it exists nothing here shows, and a request works as before. */
 const PICK_MAX = 5, PICK_SHOW = 5;   /* how many may be chosen, and how many are shown before "more makers" */
@@ -6793,17 +6886,17 @@ function pickSentHTML(x) {
   return `${failed}<p class="small">${x.ok ? 'רוצים שיראו מהר? שלחו להם גם הודעה. היא כבר כתובה.' : 'אפשר גם לשלוח להם הודעה. היא כבר כתובה.'}</p><ul class="picklist sent">${rows.map(m => { const l = pickMsg(m, x.v); return `<li class="pickm"><span class="info"><b>${esc(m.name)}</b></span>${l ? `<a class="btn small ghost" href="${esc(l.href)}" ${l.out ? OUT : ''}>${l.label}</a>` : '<span class="small muted">יראו באזור שלהם</span>'}</li>`; }).join('')}</ul>`;
 }
 
-function postForm({ edit = false, token = '', title = '', hint, vals = null, like = '' } = {}) {
+function postForm({ edit = false, token = '', title = '', hint, vals = null } = {}) {
   let t = vals ? vals.title : title, text = vals ? vals.text : '', who = '', other = '', due = vals ? vals.due : '', contact = vals ? vals.contact : '';
   const set = vals ? new Set(vals.crafts) : new Set(hint ? [hint] : []), otherOn = vals ? set.has('other') : false;
-  if (vals) { const n = POST_NAME.exec(text); if (n) { who = n[1]; text = text.replace(POST_NAME, ''); } const m = POST_OTHER.exec(text); if (m) { other = m[1]; text = text.replace(POST_OTHER, '').trim(); } const rp = refPath(text); if (rp) { like = rp; text = refText(text); } }
+  if (vals) { const n = POST_NAME.exec(text); if (n) { who = n[1]; text = text.replace(POST_NAME, ''); } const m = POST_OTHER.exec(text); if (m) { other = m[1]; text = text.replace(POST_OTHER, '').trim(); } if (RF.tok !== token) { RF.edit = refList(text); RF.tok = token; } text = refText(text); }
   const tile = (k, v) => `<label class="tile"><input type="checkbox" name="crafts" value="${k}" id="pc-${k}" ${set.has(k) ? 'checked' : ''}><span class="face">${svg(UI['c_' + k])}<span class="tl">${v}</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label>`;
   return `<div class="order zig">
                 <p class="order-intro">${edit ? 'אפשר לשנות הכול.' : 'כמה מילים, ובחרו למי לשלוח.'}</p>
       <form class="f" data-form="${edit ? 'editreq' : 'post'}" data-v="${esc(token)}" novalidate>
         <p class="hint">כוכבית (<span aria-hidden="true">*</span><span class="sr">כוכבית</span>) מסמנת שדה חובה.</p>
         <div class="field"><label for="p-title">מה תרצו להזמין? ${STAR}</label><input class="input" id="p-title" name="title" maxlength="120" aria-required="true" autocomplete="off" placeholder="למשל: ספלים לזוג שמתחתן" value="${esc(t)}"></div>
-        ${likeCard(like)}
+        ${refsBox(edit ? RF.edit : RF.post)}
         <fieldset class="field"><legend class="lbl">תחום (אפשר כמה) ${STAR}</legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}
             <label class="tile"><input type="checkbox" id="pc-other" name="otherOn" value="1" ${otherOn ? 'checked' : ''}><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
@@ -6834,8 +6927,8 @@ function pdSave(f) {
   if (PV !== 'admin' || !f.dataset.typed) return;
   const fd = new FormData(f), v = {};
   PD_FIELDS.forEach(k => { v[k] = String(fd.get(k) || ''); });
-  v.crafts = fd.getAll('crafts'); v.otherOn = !!fd.get('otherOn'); v.like = String(fd.get('like') || '');
-  if (!PD_FIELDS.some(k => v[k].trim()) && !v.like) return pdDrop();
+  v.crafts = fd.getAll('crafts'); v.otherOn = !!fd.get('otherOn'); v.refs = RF.post.filter(x => x.p).map(x => ({ b: x.b, p: x.p }));
+  if (!PD_FIELDS.some(k => v[k].trim()) && !v.refs.length && !RF.post.length) return pdDrop();
   lsSet(PD_KEY, { at: Date.now(), v, ids: [...PICK.ids] });
 }
 /* put it back into a freshly drawn form. What the buyer just chose (a craft, a picture, a maker) stays on top of it */
@@ -6848,7 +6941,7 @@ function pdRestore(f) {
   f.dataset.typed = '1';
   (v.crafts || []).forEach(k => { const el = f.querySelector('#pc-' + CSS.escape(k)); if (el) el.checked = true; });
   if (v.otherOn) { const el = f.querySelector('#pc-other'); if (el) { el.checked = true; const o = f.querySelector('#p-other'); if (o) o.hidden = false; } }
-  if (v.like && !f.querySelector('[name="like"]')) f.querySelector('#p-title').closest('.field').insertAdjacentHTML('afterend', likeCard(v.like));
+  if (!RF.post.length) { const old = Array.isArray(v.refs) ? v.refs : okPath(v.like) ? [{ b: BUCKET, p: v.like }] : []; RF.post = old.filter(x => x && [BUCKET, RB].includes(x.b) && okPath(x.p)).slice(0, REF_MAX).map(x => ({ b: x.b, p: x.p })); drawRefs(f); }
   if (!PICK.ids.size && Array.isArray(d.ids)) PICK.ids = new Set(d.ids);
   const hint = f.querySelector('.hint');
   if (hint) hint.insertAdjacentHTML('afterend', '<p class="small pdnote">מה שכתבתם נשמר. <button type="button" class="link sm" data-act="draftclear">להתחיל מחדש</button></p>');
@@ -6879,8 +6972,8 @@ function readPost(f) {
     : !contact ? ['p-contact', 'השאירו מייל או טלפון.'] : !(EMAIL_RE.test(contact) || phoneOK(contact)) ? ['p-contact', 'המייל או הטלפון לא נראים נכון. בדקו שוב.']
     : String(d.due_date || '') && !(/^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date)) && String(d.due_date) >= todayStr()) ? ['p-date', 'התאריך עבר. בחרו תאריך עתידי.'] : null;
   const city = String(d.city || '').trim().slice(0, 60), delivery = fd.getAll('delivery').filter(k => DELIV[k]), occasion = OCC[d.occasion] ? String(d.occasion) : '', due_date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due_date || '')) ? String(d.due_date) : '';
-  const like = String(d.like || ''), ref = okPath(like) ? `תמונה להשראה: ${photoURL(like)}` : '', words = ref ? [body.slice(0, 1750), ref].filter(Boolean).join(String.fromCharCode(10)) : body;
-  return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: [`מאת: ${who}`, words + (other ? `${words ? '\n' : ''}תחום נוסף: ${other}` : '')].filter(Boolean).join('\n').slice(0, 2000), due: String(d.due || '').trim(), contact };
+  const refs = rfOf(f).filter(x => x.p).map(x => `תמונה להשראה: ${photoURL(x.p, x.b)}`), words = refs.length ? [body.slice(0, 1800), ...refs].filter(Boolean).join(String.fromCharCode(10)) : body;
+  return { bad, city, delivery, occasion, due_date, title, crafts: [...crafts, ...(other ? ['other'] : [])], text: [`מאת: ${who}`, words + (other ? `${words ? '\n' : ''}תחום נוסף: ${other}` : '')].filter(Boolean).join('\n').slice(0, TEXT_MAX), due: String(d.due || '').trim(), contact };
 }
 function showBad(f, bad) {
   const el = f.querySelector('#' + bad[0]), err = f.querySelector('#p-err');
@@ -6920,6 +7013,8 @@ async function submitPost(f) {
   /* never say "sent" when nothing was saved: the library is still loading, or it could not load at all */
   if (!SB) { err.textContent = AD.failed ? 'אין חיבור, והבקשה לא נשמרה. רעננו ונסו שוב.' : 'החיבור נטען. נסו שוב.'; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); return; }
   btn.disabled = true; btn.textContent = 'שולחים...';
+  try { await refUpload(f, btn); } catch (e) { console.warn('reference upload failed', errCode(e), e); showErr(err, 'התמונות להשראה לא עלו, והבקשה עוד לא נשלחה. נסו שוב, או הסירו את התמונות מהטלפון.', sendWhy(e)); btn.disabled = false; btn.textContent = 'שליחת הבקשה'; return; }
+  btn.textContent = 'שולחים...'; Object.assign(v, readPost(f));
   PT = PT || newToken();
   const row = { title: v.title, crafts: v.crafts, text: v.text, due: v.due, contact: v.contact, consent: true, status: 'new' };
   let tracked = true, kept = true;
@@ -6938,7 +7033,7 @@ async function submitPost(f) {
     to = { ids: chosen, ok, token: tracked ? PT : '', v: { title: v.title, body: lines.filter((l, i) => !(i === 0 && POST_NAME.test(l))).join('\n').slice(0, 900), who, due: v.due_date ? v.due_date.split('-').reverse().join('.') : v.due } };
   }
   PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = '';
-  clearTimeout(PD_T); f.dataset.form = 'sent'; pdDrop();
+  clearTimeout(PD_T); f.dataset.form = 'sent'; pdDrop(); RF.post = [];
   if (tracked) { MYREQ = [{ token: PT, title: v.title.slice(0, 120), createdAt: new Date().toISOString() }, ...MYREQ.filter(x => x.token !== PT)].slice(0, 50); if (!saveMyReq()) kept = false; }
   else { MINE = [{ t: v.title.slice(0, 120), d: new Date().toISOString() }, ...MINE].slice(0, 30); lsSet(MINE_KEY, MINE); }
   PT = null; sent(false, tracked, kept);
@@ -7424,6 +7519,10 @@ const DISC_CSS = `.disc{column-count:2;column-gap:4px;margin-inline:calc(6px - v
 .dp .dheart{position:absolute;inset-block-start:0;inset-inline-end:0;width:44px;height:44px;border:0;padding:0;display:grid;place-items:center;background:none;color:var(--ink);cursor:pointer}
 .dp .dheart svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dp .dheart[aria-pressed="true"] svg{fill:var(--clay);stroke:var(--clay)}
+#dp-heart{display:flex;align-items:center}
+.dp .dsave{width:44px;height:44px;border:0;padding:0;display:grid;place-items:center;background:none;cursor:pointer}
+.dp .dsave svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+.dp .dsave[aria-pressed="true"] svg{fill:currentColor}
 body.dp-open{overflow:hidden}
 .dp .dopen{padding:0;background:var(--paper)}.dp .dbtns{display:flex;gap:2px;background:var(--paper)}.dp .dbtns .btn{flex:1 1 0;min-width:0;padding-inline:8px;clip-path:none;text-decoration:none}.dp .dinfo{margin:0;padding:10px 12px}
 .dp .dclose{position:absolute;inset-block-start:0;inset-inline-start:0;width:44px;height:44px;border:0;padding:0;display:grid;place-items:center;background:none;color:var(--ink);cursor:pointer}.dp .dclose svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
@@ -7478,7 +7577,6 @@ body.dp-open{overflow:hidden}
 .fend{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 12px 8px}
 .fend .say{font-family:var(--display);font-size:var(--fs-4);line-height:1.1}
 .dp.full .dtop-end{display:flex;align-items:center}.dp.full .dtop .dshare{border:0;background:none;display:grid;place-items:center;padding:0}.dp.full .dshare svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.dp.full .dwant{display:block;width:100%;margin:0 0 6px;min-height:48px}
 .dp.full .dbtns .btn{font-size:var(--fs-1);min-height:44px}
 .dp.full .dmore{position:absolute;inset:0;z-index:6;overflow-y:auto;overscroll-behavior:contain;background:#0f100c;padding:calc(env(safe-area-inset-top,0px) + 10px) 6px calc(env(safe-area-inset-bottom,0px) + 20px)}
 .dp.full .dmore[hidden]{display:none}.dp.full .dmore,.dp.full .dmore *{touch-action:pan-y}
@@ -7513,7 +7611,7 @@ async function loadPhotoLikes() {
   plPaint(); if (['liked', 'mine', 'mebuyer', 'memaker'].includes(cur().s) && !DPO) render();
 }
 function plPaint(i) {
-  const items = cur().s === 'liked' ? LKI : FEED.items;
+  const items = cur().s === 'liked' || cur().s === 'coll' ? tileItems() : FEED.items;
   document.querySelectorAll('.dheart').forEach(b => {
     const x = b.dataset.v === 'dp' ? DPO && DPO.list[DPO.at] : items[+b.dataset.v]; if (!x) return; const on = plOn(x.m.id, x.p);
     b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'הסרת הלב מהתמונה' : 'לב לתמונה');
@@ -7545,7 +7643,7 @@ document.addEventListener('load', e => { const t = e.target; if (t && t.tagName 
 /* the photos this person hearted (their own photo_likes rows), from the makers' real data; photos that are gone are skipped */
 let LKI = [];
 function likedItems() { const out = []; REAL.list.forEach(m => m.photos.forEach(p => { if (plOn(m.id, p)) out.push({ k: 'p', p, m }); })); return out; }
-const tileItems = () => cur().s === 'liked' ? LKI : cur().s === 'home' ? HOMEI : discItems();
+const tileItems = () => cur().s === 'liked' ? LKI : cur().s === 'coll' ? CLI : cur().s === 'home' ? HOMEI : discItems();
 SCREENS.liked = () => {
   LKI = likedItems();
   if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
@@ -7553,6 +7651,147 @@ SCREENS.liked = () => {
     : '<p class="empty">עוד אין. <button type="button" class="link" data-act="tab" data-v="shop">לפיד</button></p>'}</div>`;
 };
 const likedSpot = () => AD.session || LKS.set.size ? meEntry(UI.grid, 'תמונות שאהבתי', likedItems().length ? plural(likedItems().length, 'תמונה אחת', 'תמונות') : 'עוד אין', 'go', 'liked') : '';
+/* ---------- collections: named folders of saved photos, like saved posts on Instagram (Yoav, 20.12).
+   Signed out they live on this phone; signed in, in the person's own row of saved_collections (one row per person, only they can read it).
+   After signing in, what was saved on the phone joins the account (a folder with the same name is merged). ---------- */
+const COL_KEY = 'behazmana.collections', COL_MAX = 50, COL_ITEMS = 500;
+const COL = { list: [], uid: '', st: 'idle', t: 0, cur: null, dirty: false };
+const colId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function colClean(a) {
+  const out = [];
+  (Array.isArray(a) ? a : []).forEach(c => {
+    if (!c || typeof c !== 'object' || out.length >= COL_MAX) return;
+    const name = cleanText(String(c.name || ''), 40), id = String(c.id || '').replace(/[^a-z0-9]/g, '').slice(0, 20);
+    if (!name || !id || out.some(x => x.id === id)) return;
+    const items = [...new Set((Array.isArray(c.items) ? c.items : []).filter(k => typeof k === 'string' && k.length < 300 && k.includes('\n')))].slice(-COL_ITEMS);
+    out.push({ id, name, items });
+  });
+  return out;
+}
+function loadLocalCols() { COL.list = colClean(lsGet(COL_KEY, Array.isArray, [])); COL.uid = ''; COL.st = 'idle'; }
+const colHas = key => COL.list.some(c => c.items.includes(key));
+async function loadCols() {
+  const uid = AD.session && AD.session.user ? String(AD.session.user.id || '') : '';
+  if (!SB || !uid) return;
+  const r = await dbq(s => s.from('saved_collections').select('data').eq('user_id', uid).maybeSingle());
+  if (!AD.session || String(AD.session.user.id) !== uid) return;
+  if (r.error) { COL.st = 'off'; return; }   /* the database update is not in yet: keep what is on the phone */
+  const remote = colClean(r.data && r.data.data), local = PV === 'admin' ? colClean(lsGet(COL_KEY, Array.isArray, [])) : [];
+  local.forEach(c => { const same = remote.find(x => x.name === c.name); if (same) same.items = [...new Set([...same.items, ...c.items])].slice(-COL_ITEMS); else if (remote.length < COL_MAX) remote.push(c); });
+  COL.list = remote; COL.uid = uid; COL.st = 'ready';
+  if (local.length) { const ok = await colPush(); if (ok) lsSet(COL_KEY, []); }
+  colPaint(); if (['colls', 'coll', 'mine', 'mebuyer', 'memaker'].includes(cur().s) && !DPO) render();
+}
+async function colPush() {
+  const uid = COL.uid; if (!SB || !uid || !AD.session || String(AD.session.user.id) !== uid) return false;
+  const r = await dbq(s => s.from('saved_collections').upsert({ user_id: uid, data: COL.list, updated_at: new Date().toISOString() }));
+  if (r.error) { toast('לא הצלחנו לשמור את האוספים. נסו שוב.'); return false; }
+  return true;
+}
+/* every change: on the phone right away, or to the account a moment later (several taps, one save) */
+function colSave() {
+  COL.dirty = true;
+  if (PV !== 'admin') return;
+  if (COL.uid && COL.st === 'ready') { clearTimeout(COL.t); COL.t = setTimeout(colPush, 500); }
+  else lsSet(COL_KEY, COL.list);
+}
+function colPaint() {
+  document.querySelectorAll('[data-act="psave"]').forEach(b => { const x = DPO && DPO.list[DPO.at]; if (!x) return; const on = colHas(plKey(x.m.id, x.p)); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'שמור באוסף. לשינוי' : 'שמירה לאוסף'); });
+}
+const saveBtn = x => { const on = colHas(plKey(x.m.id, x.p)); return `<button type="button" class="dsave" data-act="psave" aria-pressed="${on}" aria-label="${on ? 'שמור באוסף. לשינוי' : 'שמירה לאוסף'}">${svg(UI.bookmark)}</button>`; };
+/* the photos of a collection that still exist on the site, newest first */
+function colItems(c) { const out = []; [...c.items].reverse().forEach(k => { const [mid, p] = k.split('\n'), m = REAL.list.find(y => y.id === mid); if (m && m.photos.includes(p)) out.push({ k: 'p', p, m }); }); return out; }
+const colCover = c => colItems(c).slice(0, 3);
+const colCount = c => plural(colItems(c).length, 'תמונה אחת', 'תמונות', 'עוד ריק');
+/* the sheet that saves the open photo: tick one or more collections, or make a new one */
+function saveSheetHTML() {
+  const key = COL.cur, rows = COL.list.map(c => { const on = c.items.includes(key), cv = colCover(c)[0];
+    return `<li><button type="button" class="colrow" data-act="colput" data-v="${esc(c.id)}" aria-pressed="${on}"><span class="cov">${cv ? `<img ${smAttrs(cv.p)} alt="" loading="lazy" decoding="async">` : ''}</span><span class="tx"><b>${esc(c.name)}</b><span class="small muted">${colCount(c)}</span></span><span class="chk" aria-hidden="true">${svg(UI.tick)}</span></button></li>`; }).join('');
+  return `<div class="sheet-body"><h2 class="sec-title">לשמור לאוסף</h2>
+    <p class="small muted">${COL.list.length ? 'אפשר לשמור את אותה תמונה בכמה אוספים.' : 'תנו שם לאוסף הראשון שלכם, והתמונה תישמר בו.'}</p>
+    ${rows ? `<ul class="colpick">${rows}</ul>` : ''}
+    ${COL.list.length < COL_MAX ? `<form class="colnew" data-form="colnew" novalidate><label class="lbl" for="col-name">${COL.list.length ? 'אוסף חדש' : 'שם האוסף'}</label><div class="row"><input class="input" id="col-name" name="name" maxlength="40" autocomplete="off" placeholder="למשל: מטבח, מתנה לנועה"><button class="btn small" type="submit">${key ? 'יצירה ושמירה' : 'יצירה'}</button></div></form>` : ''}
+    ${!AD.session && COL.list.length ? '<p class="small muted" style="margin-top:12px">האוספים שמורים בטלפון הזה. אחרי הרשמה הם יישמרו בחשבון.</p>' : ''}
+    ${key && COL.list.length ? '<button type="button" class="btn block" style="margin-top:12px" data-act="closesheet">סיום</button>' : ''}</div>`;
+}
+function saveSheet(key) { COL.cur = key || null; openSheet(saveSheetHTML(), key ? 'שמירה לאוסף' : 'אוסף חדש'); if (!COL.list.length) { const i = document.getElementById('col-name'); if (i) i.focus({ preventScroll: true }); } }
+function saveSheetRedraw() { const b = document.querySelector('#sheet .sheet-body'); if (!b) return; const at = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.v : ''; b.outerHTML = saveSheetHTML(); const back = at && document.querySelector(`#sheet [data-act="colput"][data-v="${CSS.escape(at)}"]`); if (back) back.focus({ preventScroll: true }); }
+function colPut(id) {
+  const c = COL.list.find(x => x.id === id), key = COL.cur; if (!c || !key) return;
+  if (AD.session && PV !== 'admin') { toast(PV_NOTE); return; }
+  const i = c.items.indexOf(key); if (i >= 0) c.items.splice(i, 1); else { c.items.push(key); if (c.items.length > COL_ITEMS) c.items.shift(); }
+  colSave(); saveSheetRedraw(); colPaint();
+}
+function colNew(f) {
+  const name = cleanText(String(new FormData(f).get('name') || ''), 40), i = f.querySelector('#col-name');
+  if (!name) { i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+  if (AD.session && PV !== 'admin') { toast(PV_NOTE); return; }
+  if (COL.list.some(c => c.name === name)) { toast('כבר יש אוסף בשם הזה'); i.focus(); return; }
+  if (COL.list.length >= COL_MAX) return;
+  const c = { id: colId(), name, items: COL.cur ? [COL.cur] : [] }; COL.list.push(c); colSave(); colPaint();
+  if (COL.cur) { toast(`נשמר ב״${name}״`); closeSheet(); } else { closeSheetThen(() => go('coll', { id: c.id })); }
+}
+/* the person's collections, in "אני" */
+const colSpot = () => AD.session || COL.list.length ? meEntry(UI.bookmark, 'האוספים שלי', COL.list.length ? plural(COL.list.length, 'אוסף אחד', 'אוספים') : 'עוד אין', 'go', 'colls') : '';
+const colCard = c => { const cv = colCover(c); return `<button type="button" class="colcard" data-act="opencoll" data-v="${esc(c.id)}"><span class="cv${cv.length < 3 ? ' one' : ''}">${(cv.length < 3 ? cv.slice(0, 1) : cv).map(x => `<img ${smAttrs(x.p)} alt="" loading="lazy" decoding="async">`).join('')}</span><b>${esc(c.name)}</b><span class="small muted">${colCount(c)}</span></button>`; };
+SCREENS.colls = () => `${head('האוספים שלי')}<div class="stack tight g">
+  <p class="small muted">שומרים תמונה בלחיצה על הסימנייה ${svg(UI.bookmark).replace('<svg ', '<svg style="width:16px;height:16px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8" ')} כשפותחים אותה ביצירות.</p>
+  <div class="colgrid">${COL.list.map(colCard).join('')}${COL.list.length < COL_MAX ? `<button type="button" class="colcard add" data-act="colnew"><span class="cv">${svg(UI.plus)}</span><b>אוסף חדש</b></button>` : ''}</div>
+  ${!AD.session && COL.list.length ? `<p class="lhint">האוספים שמורים בטלפון הזה. ${signinOK() ? '<button type="button" class="link sm" data-act="signupbuyer">להרשמה, כדי לשמור אותם בכל מכשיר</button>' : ''}</p>` : ''}</div>`;
+let CLI = [];
+SCREENS.coll = ({ id }) => {
+  const c = COL.list.find(x => x.id === id);
+  if (!c) return `${head('אוסף')}<div class="stack g"><div class="s-empty"><p>האוסף הזה לא נמצא.</p><button type="button" class="btn" data-act="go" data-v="colls">לאוספים שלי</button></div></div>`;
+  CLI = colItems(c);
+  if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
+  return `${head(esc(c.name))}<div class="stack tight g"><div class="colacts"><button type="button" class="chip" data-act="colrename" data-v="${esc(c.id)}">שינוי שם</button><button type="button" class="chip" data-act="coldel" data-v="${esc(c.id)}">מחיקת האוסף</button></div>
+    ${CLI.length ? `<div class="disc">${CLI.map(photoTile).join('')}</div>` : '<p class="empty">עוד אין כאן תמונות. פותחים תמונה ביצירות ולוחצים על הסימנייה. <button type="button" class="link" data-act="tab" data-v="shop">ליצירות</button></p>'}</div>`;
+};
+function colRenameSheet(id) {
+  const c = COL.list.find(x => x.id === id); if (!c) return;
+  openSheet(`<div class="sheet-body"><h2 class="sec-title">שינוי שם</h2><form class="colnew" data-form="colrename" data-v="${esc(c.id)}" novalidate><label class="lbl" for="col-name">שם האוסף</label><div class="row"><input class="input" id="col-name" name="name" maxlength="40" autocomplete="off" value="${esc(c.name)}"><button class="btn small" type="submit">שמירה</button></div></form></div>`, 'שינוי שם האוסף');
+}
+function colRename(f) {
+  const c = COL.list.find(x => x.id === f.dataset.v), name = cleanText(String(new FormData(f).get('name') || ''), 40), i = f.querySelector('#col-name'); if (!c) return;
+  if (!name) { i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+  if (AD.session && PV !== 'admin') { toast(PV_NOTE); return; }
+  if (COL.list.some(x => x !== c && x.name === name)) { toast('כבר יש אוסף בשם הזה'); return; }
+  c.name = name; colSave(); closeSheet(true); render();
+}
+function colDelSheet(id) {
+  const c = COL.list.find(x => x.id === id); if (!c) return;
+  openSheet(`<div class="sheet-body"><h2 class="sec-title">למחוק את ״${esc(c.name)}״?</h2><p>התמונות לא נמחקות מהאתר, רק האוסף.</p><div class="row" style="margin-top:14px;gap:8px"><button type="button" class="btn danger" data-act="coldelok" data-v="${esc(c.id)}">מחיקה</button><button type="button" class="btn ghost" data-act="closesheet">ביטול</button></div></div>`, 'מחיקת אוסף');
+}
+function colDel(id) {
+  if (AD.session && PV !== 'admin') { toast(PV_NOTE); return; }
+  COL.list = COL.list.filter(x => x.id !== id); colSave();
+  closeSheetThen(() => { S.stack[S.stack.length - 1] = { s: 'colls' }; replaceH(); render(true); toast('האוסף נמחק'); });
+}
+/* choosing reference pictures for a request: every collection (and the hearts) with its photos; a tap marks, one button adds */
+const RP = { f: null, sel: [] };
+function refPickHTML() {
+  const L = rfOf(RP.f), room = REF_MAX - L.filter(x => !(x.b === BUCKET && RP.sel.includes(x.p))).length;
+  const srcs = [...COL.list.map(c => [c.name, colItems(c)]), ['תמונות שאהבתי', likedItems()]].filter(([, items]) => items.length);
+  const grid = items => `<div class="refgrid">${items.map(x => { const on = RP.sel.includes(x.p); return `<button type="button" data-act="refsel" data-v="${esc(x.p)}" aria-pressed="${on}" aria-label="${esc((capOf(x.m.id, x.p) || 'עבודה של ' + x.m.name))}"><img ${smAttrs(x.p)} alt="" loading="lazy" decoding="async"><span class="chk" aria-hidden="true">${svg(UI.tick)}</span></button>`; }).join('')}</div>`;
+  return `<div class="sheet-body refpick"><h2 class="sec-title">מהאוספים שלי</h2>
+    ${srcs.length ? `<p class="small muted">בחרו עד ${REF_MAX} תמונות בסך הכול. ${room > 0 ? '' : 'הגעתם למקסימום.'}</p>${srcs.map(([name, items]) => `<h3>${esc(name)}</h3>${grid(items)}`).join('')}
+      <div class="refpick-go"><button type="button" class="btn block" data-act="refadd">${RP.sel.length ? `להוסיף לבקשה (${RP.sel.length})` : 'סיום'}</button></div>`
+    : `<p>עוד אין לכם תמונות שמורות. פותחים תמונה ביצירות ולוחצים על הסימנייה או על הלב, והיא תופיע כאן.</p><button type="button" class="btn ghost block" style="margin-top:12px" data-act="closesheet">הבנתי</button>`}</div>`;
+}
+function refPickOpen(f) { if (!f) return; RP.f = f; RP.sel = rfOf(f).filter(x => x.b === BUCKET && x.p).map(x => x.p); openSheet(refPickHTML(), 'בחירת תמונות מהאוספים'); }
+function refPickToggle(p, t) {
+  const i = RP.sel.indexOf(p), others = rfOf(RP.f).filter(x => !(x.b === BUCKET)).length;
+  if (i >= 0) RP.sel.splice(i, 1); else if (RP.sel.length + others < REF_MAX) RP.sel.push(p); else { toast(`אפשר עד ${REF_MAX} תמונות`); return; }
+  document.querySelectorAll(`#sheet [data-act="refsel"]`).forEach(b => b.setAttribute('aria-pressed', String(RP.sel.includes(b.dataset.v))));
+  const go = document.querySelector('#sheet [data-act="refadd"]'); if (go) go.textContent = RP.sel.length ? `להוסיף לבקשה (${RP.sel.length})` : 'סיום';
+}
+function refPickDone() {
+  const f = RP.f; if (!f || !f.isConnected) { closeSheet(); return; }
+  const L = rfOf(f), keep = L.filter(x => x.b !== BUCKET || RP.sel.includes(x.p)), have = new Set(keep.filter(x => x.b === BUCKET).map(x => x.p));
+  RP.sel.forEach(p => { if (!have.has(p) && keep.length < REF_MAX) keep.push({ b: BUCKET, p }); });
+  L.splice(0, L.length, ...keep); closeSheet(); drawRefs(f); f.dataset.typed = '1'; pdSoon(f);
+}
+
 /* the enlarged photo: an overlay card over the still feed (nothing underneath moves). The photo grows from its tile (FLIP) and shrinks back.
    Back button, Escape, the backdrop and the close button all collapse it. */
 let DPO = null, DPN = false;
@@ -7588,7 +7827,7 @@ function dpOpen(i) {
     el.querySelector('.dopen').animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: DP_MS * 0.8 });
   }
   DPO.first0 = '';
-  const b = el.querySelector('[data-act="wantlike"]'); if (b) b.focus({ preventScroll: true });
+  const b = el.querySelector('[data-act="psave"]') || el.querySelector('.dclose'); if (b) b.focus({ preventScroll: true });
 }
 const SHARE_ICON = '<circle cx="18" cy="5" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.300 10.800l7.400-4.500M8.300 13.200l7.400 4.500"/>';
 function dpBuild(at) {
@@ -7617,9 +7856,8 @@ function dpShow(k) {
   document.querySelectorAll('.dp-src').forEach(t => t.classList.remove('dp-src'));
   const tile = DPO.i >= 0 && document.getElementById('dt-' + DPO.i); if (tile) tile.classList.add('dp-src');
   const m = x.m, cap = capOf(m.id, x.p), on = plOn(m.id, x.p);
-  DPO.el.querySelector('#dp-heart').innerHTML = `<button type="button" class="dheart" data-act="plike" data-v="dp" aria-pressed="${on}" aria-label="${on ? 'הסרת הלב מהתמונה' : 'לב לתמונה'}">${svg(UI.heart)}</button>`;
+  DPO.el.querySelector('#dp-heart').innerHTML = `${saveBtn(x)}<button type="button" class="dheart" data-act="plike" data-v="dp" aria-pressed="${on}" aria-label="${on ? 'הסרת הלב מהתמונה' : 'לב לתמונה'}">${svg(UI.heart)}</button>`;
   DPO.el.querySelector('#dp-info').innerHTML = `${cap ? `<p class="dcaption">${esc(cap)}</p>` : ''}${noteOf(m.id, x.p) ? `<p class="dnote">${esc(noteOf(m.id, x.p))}</p>` : ''}<p class="dwho">${esc(m.name)} · ${esc(craftsLine(m))}${m.city ? ' · ' + esc(m.city) : ''}</p>
-    <button type="button" class="btn small dwant" data-act="wantlike">אני רוצה כזה</button>
     <div class="dbtns"><button type="button" class="btn small ghost" data-act="rmaker" data-v="${esc(m.id)}" data-post="${esc(x.p)}">לפרופיל</button>${writeBtn(m, x.p, "btn small ghost")}<button type="button" class="btn small ghost" data-act="dpmore">עוד כמו זה</button></div>`;
   trackPost(m.id, x.p, 'open');
 }
@@ -7645,6 +7883,7 @@ function dpClose(now) {
 }
 function dpHide(now) {
   const o = DPO; if (!o) return; DPO = null;
+  if (COL.dirty && cur().s === 'coll') { COL.dirty = false; setTimeout(() => { if (!DPO && cur().s === 'coll') render(); }, DP_MS + 80); }
   if (!o.story) {
     if (o.i >= 0 && o.i >= FEED.shown && document.querySelector('.feed')) feedGrow(o.i + 1);
     const last = o.i >= 0 ? document.getElementById('dt-' + o.i) : null;
@@ -8025,6 +8264,7 @@ function buyerPageHTML(title) {
       ${reqCard}
       ${favSpot()}
       ${likedSpot()}
+      ${colSpot()}
       ${showJoin ? joined : ''}
       ${wrongMail}
       ${adminHint}
@@ -8065,7 +8305,7 @@ async function loadCaptions() {
   REAL.caps = ok; REAL.notes = ok && notes; REAL.posts = CONFIG.POSTS && ok;   /* REAL.posts also switches the anonymous counting on */
   if (!ok) return;
   r.data.forEach(x => { const c = cleanText(x.caption, 60), n = cleanText(x.note, 200); if (c) CAP.set(plKey(x.maker_id, x.photo), c); if (n) NOTE.set(plKey(x.maker_id, x.photo), n); });
-  realChanged(); if (cur().s === 'liked' || cur().s === 'memaker') render();
+  realChanged(); if (['liked', 'coll', 'colls', 'memaker'].includes(cur().s)) render();
 }
 /* words that a picture model saw in a photo (tools/robot.gs writes them). Until supabase/add-photo-tags.sql is run the read fails quietly and search works as before */
 const TAGS = new Map(Object.entries(window.PHOTO_WORDS || {}));   /* photo-words.js; words added by the robot join them */
@@ -8308,6 +8548,7 @@ const SC_FILES = [
   ['add-socials.sql', 'קישורים לרשתות, ו״יש לי סדנה״', ['col:makers.socials', 'col:makers.gives_workshops', 'col:makers.workshop_info', 'col:public_makers.socials', 'col:public_makers.workshop_info', 'col:my_maker.workshop_info']],
   ['add-workshop-photos.sql', 'תמונות מהסדנה', ['col:makers.workshop_photos', 'col:public_makers.workshop_photos', 'col:my_maker.workshop_photos']],
   ['add-address.sql', 'כתובת של יוצר', ['col:makers.address', 'col:public_makers.address', 'col:my_maker.address']],
+  ['add-collections.sql', 'אוספים של תמונות שמורות, ותמונות להשראה בבקשה', ['rel:saved_collections', 'pol:saved_collections.saved_collections_own']],
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
@@ -8681,7 +8922,7 @@ function paint(scroll, top) {
   document.body.classList.toggle('no-nav', noNav);
   document.body.classList.toggle('mp', c.s === 'mpage');
   mpTitle(c);
-  document.body.classList.toggle('gallery', c.s === 'shop' || c.s === 'liked');
+  document.body.classList.toggle('gallery', c.s === 'shop' || c.s === 'liked' || c.s === 'coll');
   drawNav(noNav, navOn());
   drawAskBar(c);
   plDraw();
@@ -8763,7 +9004,7 @@ const ACT = {
   /* search opens fresh (empty, with the keyboard up); coming back to it keeps the words and the results */
   search: () => { S.sq = ''; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
   sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
-  draftclear: () => { clearTimeout(PD_T); const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
+  draftclear: () => { clearTimeout(PD_T); RF.post = []; const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m && !x.wsOnly)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },
   pickfold: () => { PICK.fold = !PICK.fold; drawPick(); },
@@ -8802,7 +9043,7 @@ const ACT = {
     AD.requests = AD.requests.filter(x => x.id !== v); redrawAdmin(); toast('סימנו שהבקשה הועברה'); }
 };
 /* ---------- actions added to the site ---------- */
-const resetMe = () => { AU = freshAU(); ME.tab = 'inbox'; loadLocalHearts(); favPaint(); };
+const resetMe = () => { AU = freshAU(); ME.tab = 'inbox'; loadLocalHearts(); loadLocalCols(); favPaint(); };
 const confirmSheet = (title, text, yes, v, yesLabel) => `<div class="sheet-body"><h2 class="sec-title">${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block warnbtn" data-act="${yes}" data-v="${esc(v)}">${esc(yesLabel)}</button></div></div>`;
 async function rejectListing(f, id) {
   const note = f.querySelector('#lr-note').value.trim(), err = f.querySelector('#lr-err'), l = AD.lpend.find(x => x.id === id);
@@ -8891,12 +9132,22 @@ Object.assign(ACT, {
   fav: v => favToggle(v),
   dphoto: v => dpOpen(v), dstory: v => dqOpen(v), dpclose: () => dpClose(),
   dpmore: () => dpMore(), dpmoreclose: () => { const b = DPO && DPO.el.querySelector('#dp-more'); if (b) b.hidden = true; }, dpjump: v => dpJump(v),
-  wantlike: () => { const x = DPO && DPO.list[DPO.at]; if (!x) return; PICK.ids = new Set([x.m.id]); const to = { title: `משהו בסגנון העבודה של ${x.m.name}`.slice(0, 120), hint: mcrafts(x.m).find(hasCraft), like: x.p }; dpClose(true); setTimeout(() => go('post', to), 80); },
-  unlike: () => { const c = document.querySelector('.likeref'); if (c) c.remove(); },
+  refrm: (v, t) => { const f = t.closest('form'), L = rfOf(f), x = L[+v]; if (!x) return; if (x.url) URL.revokeObjectURL(x.url); L.splice(+v, 1); drawRefs(f); pdSoon(f); const b = f.querySelector('[data-act="refdev"]'); if (b) b.focus({ preventScroll: true }); },
+  refdev: (v, t) => { const f = t.closest('form'), i = f && f.querySelector('#p-reffile'); if (i) i.click(); },
+  refcoll: (v, t) => refPickOpen(t.closest('form')),
+  refsel: (v, t) => refPickToggle(v, t),
+  refadd: () => refPickDone(),
   sharephoto: async () => { const x = DPO && DPO.list[DPO.at]; if (!x) return; const url = `${window.__bzBeta.live}#photo=${x.p}`;
     try { if (navigator.share) await navigator.share({ title: `עבודה של ${x.m.name} בבהזמנה`, url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* the person closed the share sheet */ } },
   dpinfo: (v, b) => { const p = b.closest('.dopen').querySelector('.dinfo'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); },
   plike: v => plToggle(v),
+  psave: () => { const x = DPO && DPO.list[DPO.at]; if (x) saveSheet(plKey(x.m.id, x.p)); },
+  colput: v => colPut(v),
+  colnew: () => saveSheet(null),
+  opencoll: v => go('coll', { id: v }),
+  colrename: v => colRenameSheet(v),
+  coldel: v => colDelSheet(v),
+  coldelok: v => colDel(v),
   buyeracct: v => { SI.sent = 0; SI.err = ''; SI.busy = false; SI.email = v; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); sendLink(v); },
   siresend: () => { if (Date.now() - SI.sent >= RESEND_MS) sendLink(SI.email); },
   signout: async () => { try { if (SB) await SB.auth.signOut(); } catch (e) { /* the local session goes either way */ } AD.session = null; AD.loaded = false; resetMe(); if (cur().s === 'mebuyer' || cur().s === 'memaker') tab('mine'); else render(); toast('התנתקתם'); },
@@ -8942,7 +9193,7 @@ Object.assign(ACT, {
     if (r.error) { toast(friendly(r.error, 'edit')); return; }
     const d = r.data; if (!d || typeof d !== 'object') { toast('הבקשה לא נמצאה'); return; }
     if (d.closed) { toast('הבקשה נסגרה, אי אפשר לערוך אותה'); loadReq(t); return; }
-    EDIT.st = 'ok'; EDIT.data = { token: t, title: cleanText(d.title, 120), crafts: (Array.isArray(d.crafts) ? d.crafts : []).map(c => String(c).slice(0, 30)), text: cleanBlock(d.text, 2000), due: cleanText(d.due, 80), contact: String(d.contact || '').slice(0, 120) };
+    EDIT.st = 'ok'; EDIT.data = { token: t, title: cleanText(d.title, 120), crafts: (Array.isArray(d.crafts) ? d.crafts : []).map(c => String(c).slice(0, 30)), text: cleanBlock(d.text, TEXT_MAX), due: cleanText(d.due, 80), contact: String(d.contact || '').slice(0, 120) };
     go('editreq', { token: t }); },
   toreqs: () => { tab('mine'); go('myreqs'); },
   adclose: v => { const r = AD.requests.find(x => x.id === v); if (r) openSheet(confirmSheet('לסגור את הבקשה?', `״${oneLine(r.title, 80)}״ תרד מהרשימה, יוצרים לא יוכלו להשיב ופרטי הקשר יוסתרו מהם. אי אפשר לפתוח שוב מהאתר.`, 'adcloseyes', v, 'כן, לסגור'), 'לסגור את הבקשה'); },
@@ -9007,6 +9258,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'mp-nodate') { const d = document.getElementById('mp-date'); if (d) { if (e.target.checked) { d.value = ''; d.removeAttribute('aria-invalid'); } d.disabled = e.target.checked; } return; }
   if (e.target.id === 'l-file') { addPhotos([...e.target.files], LP, MAX_LP, 'l-pmsg', drawLP).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'l-onreq') { const p = document.getElementById('l-price'); p.disabled = e.target.checked; if (e.target.checked) { p.value = ''; p.removeAttribute('aria-invalid'); } return; }
+  if (e.target.id === 'p-reffile') { const f = e.target.closest('form'), files = [...e.target.files]; e.target.value = ''; if (f && files.length) refAddFiles(f, files); return; }
   if (e.target.id === 'pc-other') { const o = document.getElementById('p-other'); o.hidden = !e.target.checked; if (e.target.checked) o.focus(); }
 });
 document.addEventListener('submit', e => {
@@ -9015,6 +9267,8 @@ document.addEventListener('submit', e => {
   if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); runSearch(); f.querySelector('input').blur(); return; }
   if (kind === 'post') { submitPost(f); return; }
   if (kind === 'mpage') { submitMp(f); return; }
+  if (kind === 'colnew') { colNew(f); return; }
+  if (kind === 'colrename') { colRename(f); return; }
   if (kind === 'editreq') { submitEdit(f); return; }
   if (kind === 'signin') { const em = String(new FormData(f).get('email') || '').trim(), er = f.querySelector('#si-err'), i = f.querySelector('#si-email');
     if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
@@ -9714,7 +9968,7 @@ window.addEventListener('hashchange', () => {
   if (photoUrl() && !gated()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }, { s: 'shop' }]; replaceH(location.pathname + location.search); render(true); openPhotoLink(); return; }
   if (CFG_ON && adminUrl() && cur().s !== 'radmin') { S.stack = [{ s: 'radmin' }]; BH = 0; replaceH(); render(true); if (isOwner() && !AD.loaded) adminLoad(); }
 });
-loadLocalHearts();
+loadLocalHearts(); loadLocalCols();
 render();
 BOOTED = true;
 /* arriving in the beta from the live admin: open the page or the view that was asked for there */

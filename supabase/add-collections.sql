@@ -5,6 +5,7 @@
 --      Anyone may upload (a request needs no account), only JPEG, up to 3 MB, only under r/ with a random name.
 --      No one can LIST the bucket; a picture opens only with its exact link, which goes into the request text.
 --   c. A request's text may be up to 4000 characters (was 2000), because each picture adds one line with its link.
+--   d. photos_saved_with(): "saved together" photos for "עוד כמו זה", from everyone's collections and hearts, as counts only.
 --   Safe to run more than once. Everything is inside one transaction: if any line fails, nothing changes.
 -- =====================================================================
 begin;
@@ -115,5 +116,37 @@ end
 $$;
 revoke all on function public.update_request(uuid, text, text[], text, text, text) from public, anon, authenticated;
 grant execute on function public.update_request(uuid, text, text[], text, text, text) to anon, authenticated;
+
+-- d. "Saved together": for one photo, the photos that the same people keep with it (in the same collection, or among their hearts).
+--    Answers only counts of people, never who. A photo comes back only when at least 2 different people put the two together,
+--    so no single person's collection can be read from it. The owner's own collections and hearts are never counted.
+create or replace function public.photos_saved_with(p_maker uuid, p_photo text)
+returns table (maker_id text, photo text, n int)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with g as (
+    select sc.user_id, 'c:' || coalesce(c.value ->> 'id', '') as grp,
+           split_part(it.value, E'\n', 1) as maker_id, split_part(it.value, E'\n', 2) as photo
+      from public.saved_collections sc
+      cross join lateral jsonb_array_elements(sc.data) c
+      cross join lateral jsonb_array_elements_text(case when jsonb_typeof(c.value -> 'items') = 'array' then c.value -> 'items' else '[]'::jsonb end) it
+    union all
+    select pl.user_id, 'h', pl.maker_id::text, pl.photo from public.photo_likes pl
+  ),
+  ok as (select * from g where user_id <> '0f048760-7882-45d3-8c2b-2fa090e4d0a2'::uuid),
+  hit as (select distinct user_id, grp from ok where ok.maker_id = p_maker::text and ok.photo = p_photo)
+  select ok.maker_id, ok.photo, count(distinct ok.user_id)::int as n
+    from ok join hit on hit.user_id = ok.user_id and hit.grp = ok.grp
+   where not (ok.maker_id = p_maker::text and ok.photo = p_photo)
+   group by ok.maker_id, ok.photo
+  having count(distinct ok.user_id) >= 2
+   order by n desc, ok.photo
+   limit 12
+$$;
+revoke all on function public.photos_saved_with(uuid, text) from public, anon, authenticated;
+grant execute on function public.photos_saved_with(uuid, text) to anon, authenticated;
 
 commit;

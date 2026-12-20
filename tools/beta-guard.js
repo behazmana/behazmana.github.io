@@ -167,7 +167,7 @@
   }
 
   /* ---------- what may really leave the page ---------- */
-  var READ_RPC = ['storage_usage', 'my_photo_stats'];   /* both "stable" in the database: they cannot write */
+  var READ_RPC = ['storage_usage', 'my_photo_stats', 'setup_check'];   /* all "stable" in the database: they cannot write */
   function allowed(method, url, bodyText) {
     if (url.protocol === 'blob:' || url.protocol === 'data:') return true;
     var read = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';

@@ -463,6 +463,62 @@ body.gallery .lhint .link { color: var(--ink); }
 .top .sq input::-webkit-search-decoration, .top .sq input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .sq-clear { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; flex: none; }
 .sq-clear svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+/* ----- the makers map (from the search): the land drawn at ₪0, a square photo for each maker on their city ----- */
+:root { --m-sea: #d3e1dc; --m-wave: #5f8a88; --m-nb: #e7e2d4; --m-n: #e5ecd2; --m-c: #faf8ef; --m-s: #f1e2c4; --m-water: #b9d0cb; --m-river: #6f9a98; --m-road: #d99a6c; --m-road2: #d8c7a6; --m-case: #fbfaf6; --m-town: #55554a; --m-tree: #a9ba86; --m-tree2: #c3d0a4; --m-trunk: #6f6a4e; --m-mtn: #cfb27e; --m-sealbl: #4f7674; --m-reg: rgba(85, 85, 74, .62); }
+@media screen and (prefers-color-scheme: dark) { :root { --m-sea: #142220; --m-wave: #7fb0ad; --m-nb: #1a1c17; --m-n: #263021; --m-c: #23251e; --m-s: #2e291e; --m-water: #2a4643; --m-river: #5f8f8c; --m-road: #b87a4e; --m-road2: #4a4436; --m-case: #20221d; --m-town: #b9bcae; --m-tree: #6f845a; --m-tree2: #84996c; --m-trunk: #8b8566; --m-mtn: #806c49; --m-sealbl: #8fbab6; --m-reg: rgba(185, 188, 174, .6); } }
+.mapbtn { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 11px; margin-inline-end: -6px; border: 0; border-radius: var(--r); background: var(--olive); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; flex: none; cursor: pointer; }
+.mapbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mapbtn.on { background: var(--ink); color: var(--paper); }
+html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
+.mapscr .filters { padding-bottom: 10px; }
+.mapbox { position: relative; overflow: hidden; height: 60vh; background: var(--m-sea); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -3px; }
+.mapbox.drag { cursor: grabbing; }
+.mapbox > svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; overflow: visible; }
+.mlay { position: absolute; inset: 0; pointer-events: none; }
+.mlay > * { position: absolute; left: 0; top: 0; }
+.mdot { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--m-town); opacity: .55; }
+.mtown { font-size: var(--fs-1); line-height: 1; color: var(--m-town); white-space: nowrap; margin-top: 5px; translate: -50% 0; text-shadow: 0 0 2px var(--m-c), 0 0 2px var(--m-c), 0 0 3px var(--m-c); }
+.mreg { font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .08em; color: var(--m-reg); white-space: nowrap; translate: -50% -50%; }
+.msea { font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .18em; color: var(--m-sealbl); white-space: nowrap; rotate: -74deg; }
+.mico { width: 0; height: 0; overflow: visible; }
+.mico svg { position: absolute; left: -12px; top: -24px; width: 24px; height: 24px; overflow: visible; }
+.mpin { pointer-events: auto; width: 46px; height: 46px; margin: -60px 0 0 -23px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.mpin .mpic { position: absolute; inset: 0; overflow: hidden; border: 3px solid var(--paper); border-radius: 3px; background: var(--tone); box-shadow: 0 3px 8px rgba(28, 33, 22, .28), 0 1px 2px rgba(28, 33, 22, .2); }
+.mpin .mpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mpin .mpic.under { rotate: 8deg; translate: -5px -3px; }
+.mpin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); }
+.mpin::before { content: ""; position: absolute; left: 50%; top: calc(100% + 10px); width: 7px; height: 7px; margin-left: -3.5px; background: var(--ink); border: 1.5px solid var(--paper); border-radius: 50%; box-sizing: border-box; }
+.mpin .mcnt { position: absolute; top: -10px; inset-inline-start: -12px; z-index: 1; background: var(--stamp); color: #fff; font-size: var(--fs-1); font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: 2px; rotate: -6deg; box-shadow: 0 1px 2px rgba(28, 33, 22, .3); }
+.mpin.sel { width: 60px; height: 60px; margin: -74px 0 0 -30px; z-index: 3; }
+.mpin.sel .mpic:not(.under) { border-color: var(--stamp); }
+.mpin.sel::after, .mpin.sel::before { background: var(--stamp); }
+.mpin:focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+.mzoom { position: absolute; left: 12px; bottom: 16px; z-index: 4; display: grid; background: var(--paper); border-radius: var(--r); box-shadow: 0 2px 8px rgba(28, 33, 22, .18); }
+.mzoom button { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.mzoom button + button { border-top: 1px solid var(--tone); }
+.mzoom svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.mnote { position: absolute; top: 8px; inset-inline: 12px; z-index: 4; background: var(--paper); padding: 6px 44px 6px 12px; padding-inline: 12px 44px; font-size: var(--fs-1); line-height: 1.4; color: var(--muted); border-radius: var(--r); box-shadow: 0 2px 8px rgba(28, 33, 22, .14); }
+.mnote .mx { position: absolute; top: 50%; inset-inline-end: 0; translate: 0 -50%; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.mnote .mx svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.mpcard { position: absolute; bottom: 10px; inset-inline: 10px; z-index: 5; background: var(--paper); border-radius: var(--r); padding: 12px 14px 14px; box-shadow: 0 -2px 18px rgba(28, 33, 22, .2); cursor: auto; }
+.mpcard .mx { position: absolute; top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.mpcard .mx svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.mc-head { display: flex; gap: 12px; padding-inline-end: 34px; }
+.mc-big { width: 84px; height: 84px; flex: none; overflow: hidden; border-radius: 3px; background: var(--tone); }
+.mc-big img, .mc-th img, .mc-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-nm { display: block; font-family: var(--display); font-weight: 700; font-size: var(--fs-4); line-height: 1; }
+.mc-sub { font-size: var(--fs-1); color: var(--muted); }
+.mc-ths { display: flex; gap: 5px; margin-top: 6px; }
+.mc-th { width: 40px; height: 40px; overflow: hidden; border-radius: 2px; background: var(--tone); }
+.mc-more { font-size: var(--fs-1); color: var(--muted); margin: 10px 0; }
+.mc-more button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--stamp-text, var(--stamp)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.mc-list { display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; margin-top: 4px; }
+.mc-row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: var(--ground); padding: 6px; border-radius: var(--r); text-align: start; color: var(--ink); font: inherit; cursor: pointer; }
+.mc-row > span:first-child { width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 2px; background: var(--tone); }
+.mc-row b { display: block; font-family: var(--display); font-size: var(--fs-3); line-height: 1; }
+.mpcard .btn { width: 100%; }
+.mapfail { padding: 40px var(--gr) 0 var(--gl); }
+@media (prefers-reduced-motion: no-preference) { .mpcard { animation: mcIn .26s var(--ease, cubic-bezier(.16, 1, .3, 1)); } @keyframes mcIn { from { opacity: 0; translate: 0 12px; } } }
 .sq-status:empty { display: none; }
 .s-empty { display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper); align-items: flex-start; }
 .s-empty .say { font-family: var(--display); font-size: var(--fs-4); line-height: 1.1; }
@@ -3628,7 +3684,7 @@ const CONFIG = { SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, 
 const CRAFTS = { wood: 'עץ', leather: 'עור', ceramic: 'קרמיקה', jewelry: 'תכשיטים', metal: 'מתכת', glass: 'זכוכית', textile: 'בדים', paper: 'נייר', art: 'ציור' };
 const UI = {
   share: '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/>',
-  back: '<path d="M9 6l6 6-6 6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M9 6l6 6-6 6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', map: '<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>', list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -4797,7 +4853,7 @@ const G_BACK = (() => {
 const adminUrl = () => /(^#admin)|[?&]admin=1/.test(location.hash + location.search) || (/access_token=/.test(location.hash) && !meUrl() && !G_BACK);
 const redrawAdmin = () => { if (cur().s === 'radmin') render(); };
 const REAL_SCREENS = new Set(['home', 'makers', 'rmaker', 'wait', 'match']);
-function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const s = cur().s; if (s === 'shop' && document.activeElement && document.activeElement.id === 'fq') return feedApply(false); if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'mpage') mpRefresh(); }
+function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const s = cur().s; if (s === 'shop' && document.activeElement && document.activeElement.id === 'fq') return feedApply(false); if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'map') { if (document.getElementById('mapbox') && !document.querySelector('.mapscr .filters') && REAL.list.length) render(); else mapBuild(); } else if (s === 'mpage') mpRefresh(); }
 
 /* ---------- the owner's app: three buttons that are always on top (admin, maker, buyer) ----------
    Maker and buyer show the screens the way those people see them. It is a preview only: nothing can be saved, sent or signed out while it is on.
@@ -5129,7 +5185,7 @@ function toBeta(kind, v) {
   if (IS_BETA || !isOwner()) return false;
   const a = document.createElement('a'); a.href = 'beta/#bz-' + kind + '=' + v; document.body.append(a); a.click(); a.remove(); return true;
 }
-if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־18.12 15:32, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
+if (IS_BETA) { const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 10:10, שום דבר לא נשמר. חזרה לניהול'; document.getElementById('prelaunch').after(a); document.body.classList.add('beta'); }
 async function adminLoad(which) {
   if (!SB || !isOwner() || AD.loading) return;
   probePick();
@@ -6347,7 +6403,7 @@ const SCREENS = {
     </div>`; },
 
   search: () => `<header class="top g">${S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">חיפוש יוצרים</h1>
-      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
+      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button><button type="button" class="mapbtn" data-act="openmap" aria-label="מפת היוצרים">${svg(UI.map)}<span aria-hidden="true">מפה</span></button></form></header>
     <div class="stack tight g"><p class="small muted sq-status" id="sq-status" role="status" aria-live="polite">${esc(searchStatus())}</p><div id="sq-results" class="stack tight" style="padding:0">${searchHTML()}</div></div>`,
 
   /* joining as a maker. Whoever came here to sign up sees only this form: no tab bar and no way into the site until it is sent. */
@@ -8449,6 +8505,7 @@ function drawAskBar(c) {
 function screenHooks(c) {
   if (c.s === 'post') { const f = document.querySelector('#view form[data-form="post"]'); if (f) pdRestore(f); drawPick(); probePick(); }
   if (c.s === 'mpage') mpWatch(c);
+  if (c.s === 'map') requestAnimationFrame(mapInit);
   if (LF.active && c.s !== 'lform') clearListingForm(true);
   if (c.s === 'listing' && !LST.has(c.id) && !LFETCH[c.id]) fetchListing(c.id);
   if (c.s === 'shop' && shopOf(S.scraft).st === 'idle') loadShop(S.scraft);
@@ -8502,7 +8559,8 @@ function paint(scroll, top) {
   const c = cur(), view = document.getElementById('view');
   view.innerHTML = SCREENS[c.s](c);
   screenHooks(c);
-  const noNav = c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
+  document.documentElement.classList.toggle('mapon', c.s === 'map');
+  const noNav = c.s === 'map' || c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
   document.body.classList.toggle('no-nav', noNav);
   document.body.classList.toggle('mp', c.s === 'mpage');
   mpTitle(c);
@@ -9193,6 +9251,249 @@ async function submitMp(f) {
   const x = mpSend(d, sent);
   try { if (x.wa) { const w = window.open(x.href, '_blank'); if (w) w.opener = null; } else window.__bzBeta.go(x.href); } catch (e) { /* the button does the same */ }
 }
+/* ---------- the makers map: from the search, the land drawn by hand at ₪0, every maker a square photo standing on their city ----------
+   Only the city a maker wrote is used, never an address. The drawing (map-israel.js) loads only when the map opens.
+   One finger moves, two fingers or the wheel zoom, the buttons zoom too. Makers close to each other stack, with a stamp saying how many. */
+const MP = { st: 'idle', k: 0, x: 0, y: 0, w: 0, h: 0, sel: '', craft: 'all', cl: [], moved: false, kBuilt: 0 };
+const MAP_ICONS = [['t', 33.02, 35.25], ['t', 32.98, 35.33], ['t', 32.88, 35.40], ['t', 32.62, 35.0], ['t', 31.70, 35.05], ['t', 31.66, 35.12], ['m', 30.85, 35.12], ['m', 30.35, 34.98], ['m', 29.95, 34.95], ['p', 29.62, 34.92], ['p', 31.30, 35.40]];
+const MAP_REGIONS = [['הגליל', 32.78, 35.42], ['השרון', 32.47, 35.13], ['הנגב', 30.55, 34.95]];
+const MICO = {
+  t: '<path d="M12 24v-5" style="stroke:var(--m-trunk)" stroke-width="1.6"/><circle cx="12" cy="13" r="5.6" style="fill:var(--m-tree)"/><circle cx="10.3" cy="11.4" r="2.1" style="fill:var(--m-tree2)"/>',
+  m: '<path d="M0 24 L8 13 L13 20 L17 16 L25 24Z" style="fill:var(--m-mtn)"/><path d="M8 13 L10.6 16.5 L8 17.2 L5.8 16Z" style="fill:var(--m-c)"/>',
+  p: '<path d="M12 24 C12.6 19 12.3 15 11.4 11" style="stroke:var(--m-trunk)" stroke-width="1.6" fill="none"/><path d="M11.4 11 C7 8.5 4.5 11 3.5 13 M11.4 11 C15.5 8.5 18 11 19 13 M11.4 11 C8.5 7 9.5 4.5 11 4 M11.4 11 C14 7 17 7 18 7.6" style="stroke:var(--m-tree)" stroke-width="2" fill="none" stroke-linecap="round"/>'
+};
+const mapXY = (la, lo) => { const d = window.MAP_IL; return [(lo - d.lo0) * d.kx, (d.la1 - la) * d.ky]; };
+const mapScr = ([mx, my]) => [MP.x + mx * MP.k, MP.y + my * MP.k];
+function mapLoad() {
+  if (window.MAP_IL) { MP.st = 'ready'; return; }
+  if (MP.st === 'loading') return;
+  MP.st = 'loading';
+  const s = document.createElement('script'); s.src = '../map-israel.js'; s.async = true;
+  s.onload = () => { MP.st = window.MAP_IL ? 'ready' : 'failed'; if (cur().s === 'map') render(); };
+  s.onerror = () => { MP.st = 'failed'; s.remove(); if (cur().s === 'map') render(); };
+  document.head.appendChild(s);
+}
+const mapFits = m => MP.craft === 'all' || (MP.craft === 'workshops' ? m.workshops : mcrafts(m).includes(MP.craft));
+function mapMakers() {
+  const q = S.sq.trim(); let list = REAL.list;
+  if (q) { const r = searchMakers(q); list = r.terms.length ? (r.list.length ? r.list : r.partial) : list; }
+  const on = list.filter(mapFits), placed = [];
+  on.forEach(m => { const c = cityPoint(m.city); if (c) placed.push({ m, p: mapXY(c.la, c.lo) }); });
+  return { placed, lost: on.length - placed.length, none: !on.length };
+}
+const mapChips = () => {
+  const crafts = new Set(REAL.list.flatMap(mcrafts));
+  return [['all', 'הכול'], ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : []), ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : [])];
+};
+function mapSvg() {
+  const d = window.MAP_IL, ns = 'vector-effect="non-scaling-stroke"';
+  const [, y0] = mapXY(33.3, 35), [, y1] = mapXY(29.5, 35);
+  return `<svg width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}" aria-hidden="true" focusable="false"><defs><linearGradient id="m-terr" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}"><stop offset="0" style="stop-color:var(--m-n)"/><stop offset=".3" style="stop-color:var(--m-c)"/><stop offset=".52" style="stop-color:var(--m-c)"/><stop offset="1" style="stop-color:var(--m-s)"/></linearGradient></defs>
+    ${d.waves.map((w, i) => `<path d="${w}" fill="none" style="stroke:var(--m-wave)" stroke-opacity="${(.34 - i * .06).toFixed(2)}" stroke-width=".9" ${ns}/>`).join('')}
+    <path d="${d.nb}" style="fill:var(--m-nb);stroke:var(--ink)" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="2 3" ${ns}/>
+    <path d="${d.land}" fill="url(#m-terr)" style="stroke:var(--ink)" stroke-width="1.3" stroke-linejoin="round" ${ns}/>
+    <path d="${d.minor}" fill="none" style="stroke:var(--m-road2)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
+    <path d="${d.major}" fill="none" style="stroke:var(--m-case)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
+    <path d="${d.major}" fill="none" style="stroke:var(--m-road)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
+    <path d="${d.river}" fill="none" style="stroke:var(--m-river)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
+    <path d="${d.lakes}" style="fill:var(--m-water);stroke:var(--ink)" stroke-width=".8" ${ns}/></svg>`;
+}
+const mapImg = p => okPath(p) ? `<img ${smAttrs(p)} alt="" draggable="false" decoding="async">` : '';
+const mapPic = m => m.portrait || m.photos[0] || '';
+function mapScreen() {
+  const back = S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : '';
+  const head = `<header class="top g">${back}<h1 class="sr">מפת היוצרים</h1><div class="search sq" role="search">${svg(UI.search)}<input id="mq" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים על המפה" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="mapbtn on" data-act="maplist">${svg(UI.list)}<span>רשימה</span></button></div></header>`;
+  const chips = REAL.list.length ? `<div class="filters bleed" role="group" aria-label="סינון לפי תחום">${mapChips().map(([k, v]) => `<button type="button" data-act="mapcraft" data-v="${k}" aria-pressed="${MP.craft === k}">${v}</button>`).join('')}</div>` : '';
+  if (MP.st === 'failed') return `<div class="mapscr">${head}<div class="mapfail stack tight"><p class="say">המפה לא נטענה.</p><p class="small muted">בדקו את החיבור ונסו שוב, או חזרו לרשימה.</p><button type="button" class="btn" data-act="mapretry">לנסות שוב</button></div></div>`;
+  return `<div class="mapscr">${head}${chips}<div class="mapbox" id="mapbox" tabindex="0" aria-label="מפת היוצרים. גוררים כדי לזוז, צובטים או לוחצים על הפלוס כדי להגדיל. כל תמונה היא יוצר, בעיר שלו.">
+    ${MP.st === 'ready' ? mapSvg() : ''}<div class="mlay" id="mlay"></div>
+    <div class="mzoom"><button type="button" data-act="mapzoom" data-v="1" aria-label="להגדיל">${svg('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" data-act="mapzoom" data-v="-1" aria-label="להקטין">${svg('<path d="M5 12h14"/>')}</button></div>
+    <div id="mapnote"></div><div id="mapcard"></div></div></div>`;
+}
+/* the map fills the screen under the filters; the first time it shows the whole land */
+function mapInit() {
+  const box = document.getElementById('mapbox'); if (!box) return;
+  if (MP.st !== 'ready') { mapLoad(); return; }
+  const top = box.getBoundingClientRect().top;
+  box.style.height = Math.max(240, window.innerHeight - top) + 'px';
+  const w = box.clientWidth, h = box.clientHeight, f = window.MAP_IL.fit;
+  if (!MP.k || w !== MP.w || h !== MP.h) {
+    const pad = 18, k = Math.min((w - pad * 2) / (f[2] - f[0]), (h - pad * 2 - 30) / (f[3] - f[1]));
+    if (!MP.k) { MP.k = MP.k0 = k; MP.x = (w - (f[0] + f[2]) * k) / 2; MP.y = (h - (f[1] + f[3]) * k) / 2 + 22; }
+    else MP.k0 = k;
+    MP.w = w; MP.h = h;
+  }
+  mapBind(box); mapBuild();
+}
+/* stacks: makers whose photos would cover each other at this zoom become one stack */
+function mapCluster(placed) {
+  const cl = [], R = 46;
+  placed.forEach(o => {
+    const [sx, sy] = mapScr(o.p);
+    const c = cl.find(c => { const [cx, cy] = mapScr(c.p); return Math.abs(cx - sx) < R && Math.abs(cy - sy) < R * 1.1; });
+    if (c) { c.ms.push(o); c.p = [c.ms.reduce((a, x) => a + x.p[0], 0) / c.ms.length, c.ms.reduce((a, x) => a + x.p[1], 0) / c.ms.length]; }
+    else cl.push({ p: o.p, ms: [o] });
+  });
+  return cl;
+}
+function mapBuild() {
+  const lay = document.getElementById('mlay'); if (!lay || MP.st !== 'ready') return;
+  const { placed, lost, none } = mapMakers();
+  if (MP.sel.startsWith('c:') ? MP.k !== MP.kBuilt : MP.sel && !placed.some(o => o.m.id === MP.sel)) MP.sel = '';
+  MP.cl = mapCluster(placed); MP.kBuilt = MP.k;
+  const zoomed = MP.k >= MP.k0 * 1.8, parts = [];
+  /* drawn things that do not move with a finger: trees, hills, the names of the regions and the sea */
+  MAP_ICONS.forEach(([t, la, lo]) => parts.push({ p: mapXY(la, lo), h: `<span class="mico">${svg(MICO[t]).replace('viewBox="0 0 24 24"', 'viewBox="0 0 24 24" style="overflow:visible"')}</span>` }));
+  if (!zoomed) MAP_REGIONS.forEach(([n, la, lo]) => parts.push({ p: mapXY(la, lo), h: `<span class="mreg" aria-hidden="true">${n}</span>` }));
+  if (!zoomed) parts.push({ p: mapXY(32.1, 34.25), h: '<span class="msea" aria-hidden="true">הים התיכון</span>' });
+  /* the places the site knows: a small square each, and when zoomed in their names, never over a maker */
+  const pins = MP.cl.map(c => mapScr(c.p)), used = [];
+  CITY_N.forEach(c => {
+    const p = mapXY(c.la, c.lo); parts.push({ p, h: '<span class="mdot"></span>' });
+    if (!zoomed) return;
+    const [x, y] = mapScr(p); if (x < -40 || x > MP.w + 40 || y < -20 || y > MP.h + 20) return;
+    const n = c.n.replace(/-.*/, ''), w = n.length * 7.6 + 8, b = [x - w / 2, y + 3, x + w / 2, y + 20];
+    if (pins.some(([px, py]) => px - 34 < b[2] && b[0] < px + 34 && py - 76 < b[3] && b[1] < py + 4)) return;
+    if (used.some(u => u[0] < b[2] && b[0] < u[2] && u[1] < b[3] && b[1] < u[3])) return;
+    used.push(b); parts.push({ p, h: `<span class="mtown" aria-hidden="true">${esc(n)}</span>` });
+  });
+  MP.cl.forEach((c, i) => {
+    const m = c.ms[0].m, n = c.ms.length, sel = MP.sel === m.id && n === 1 || MP.sel === 'c:' + i;
+    const label = n === 1 ? `${m.name}, ${craftsLine(m)}, ${m.city}` : `${n} יוצרים: ${c.ms.map(o => o.m.name).join(', ')}`;
+    parts.push({ p: c.p, h: `<button type="button" class="mpin${sel ? ' sel' : ''}" data-act="mappin" data-v="${i}" aria-label="${esc(label)}">${n > 1 ? `<span class="mpic under">${mapImg(mapPic(c.ms[1].m))}</span>` : ''}<span class="mpic">${mapImg(mapPic(m))}</span>${n > 1 ? `<b class="mcnt" aria-hidden="true">${n}</b>` : ''}</button>` });
+  });
+  lay.innerHTML = parts.map(x => x.h).join('');
+  [...lay.children].forEach((el, i) => { el._p = parts[i].p; });
+  mapPlace();
+  const note = document.getElementById('mapnote');
+  if (note) note.innerHTML = realState() === 'loading' ? '<p class="mnote" role="status">טוענים את היוצרים</p>' : none && REAL.list.length ? `<p class="mnote" role="status">${S.sq.trim() ? 'לא מצאנו יוצרים לחיפוש הזה.' : 'אין יוצרים בסינון הזה.'}</p>` : lost && !MP.noteOff ? '<p class="mnote">חלק מהיוצרים לא על המפה, כי לא הכרנו את העיר שלהם. הם ברשימה.<button type="button" class="mx" data-act="mapnoteoff" aria-label="סגירה">' + svg(UI.close) + '</button></p>' : '';
+  mapCard();
+}
+function mapPlace() {
+  const box = document.getElementById('mapbox'); if (!box) return;
+  const s = box.querySelector(':scope > svg'); if (s) s.style.transform = `translate(${MP.x}px, ${MP.y}px) scale(${MP.k})`;
+  const lay = document.getElementById('mlay'); if (!lay) return;
+  for (const el of lay.children) { const [x, y] = mapScr(el._p); el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
+}
+let MAP_RAF = 0;
+const mapFrame = () => { if (!MAP_RAF) MAP_RAF = requestAnimationFrame(() => { MAP_RAF = 0; mapPlace(); }); };
+/* the land never leaves the screen completely */
+function mapClamp() {
+  const f = window.MAP_IL.fit, k = MP.k = Math.min(MP.k0 * 9, Math.max(MP.k0 * .85, MP.k));
+  const l = MP.x + f[0] * k, r = MP.x + f[2] * k, t = MP.y + f[1] * k, b = MP.y + f[3] * k;
+  if (r < MP.w * .35) MP.x += MP.w * .35 - r; if (l > MP.w * .65) MP.x -= l - MP.w * .65;
+  if (b < MP.h * .35) MP.y += MP.h * .35 - b; if (t > MP.h * .65) MP.y -= t - MP.h * .65;
+}
+function mapZoomAt(cx, cy, f) {
+  const k = MP.k; MP.k = k * f; mapClamp(); const g = MP.k / k;
+  MP.x = cx - (cx - MP.x) * g; MP.y = cy - (cy - MP.y) * g; mapClamp();
+}
+let MAP_TW = 0;
+function mapAnimate(to, done) {   /* to: {k, x, y} */
+  cancelAnimationFrame(MAP_TW);
+  if (RM.matches) { Object.assign(MP, to); mapClamp(); mapPlace(); done(); return; }
+  const from = { k: MP.k, x: MP.x, y: MP.y }, t0 = performance.now(), D = 320;
+  const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(2, -10 * p);
+    MP.k = from.k + (to.k - from.k) * e; MP.x = from.x + (to.x - from.x) * e; MP.y = from.y + (to.y - from.y) * e; mapPlace();
+    if (p < 1) MAP_TW = requestAnimationFrame(step); else { mapClamp(); mapPlace(); done(); } };
+  MAP_TW = requestAnimationFrame(step);
+}
+function mapZoomTo(cx, cy, f) {
+  const save = { k: MP.k, x: MP.x, y: MP.y }; mapZoomAt(cx, cy, f); const to = { k: MP.k, x: MP.x, y: MP.y };
+  Object.assign(MP, save); mapAnimate(to, mapBuild);
+}
+const mapSettle = () => { if (Math.abs(MP.k / MP.kBuilt - 1) > .01) mapBuild(); };
+/* fingers, mouse and keys on the map */
+function mapBind(box) {
+  if (box._bound) return; box._bound = true;
+  const pts = new Map(); let last = null, startAt = null, tapT = 0, tapP = null;
+  const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const shape = () => { const v = [...pts.values()]; if (v.length === 1) return { c: v[0], d: 0 }; const [a, b] = v; return { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; };
+  box.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('.mpcard, .mzoom, .mnote')) return;
+    cancelAnimationFrame(MAP_TW);
+    pts.set(e.pointerId, local(e)); last = shape(); if (pts.size === 1) { startAt = local(e); MP.moved = false; }
+  });
+  const move = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, local(e)); const s = shape();
+    if (pts.size === 1 && startAt && Math.hypot(s.c[0] - startAt[0], s.c[1] - startAt[1]) > 6) MP.moved = true;
+    if (pts.size > 1) MP.moved = true;
+    if (!MP.moved) { last = s; return; }
+    box.classList.add('drag');
+    MP.x += s.c[0] - last.c[0]; MP.y += s.c[1] - last.c[1];
+    if (s.d && last.d) mapZoomAt(s.c[0], s.c[1], s.d / last.d); else mapClamp();
+    last = s; mapFrame();
+  };
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); last = pts.size ? shape() : null;
+    if (pts.size) return;
+    box.classList.remove('drag');
+    if (MP.moved) { mapSettle(); return; }
+    const onPin = e.target.closest && e.target.closest('.mpin');
+    const p = local(e), now = performance.now();
+    if (!onPin && e.pointerType !== 'mouse' && tapP && now - tapT < 320 && Math.hypot(p[0] - tapP[0], p[1] - tapP[1]) < 30) { tapT = 0; mapZoomTo(p[0], p[1], 2); return; }
+    tapT = now; tapP = p;
+    if (!onPin && MP.sel) { MP.sel = ''; mapBuild(); }
+  };
+  if (MP.unbind) MP.unbind();   /* one set of window listeners, for the map on the screen now */
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  MP.unbind = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  box.addEventListener('click', e => { if (MP.moved) { e.stopPropagation(); e.preventDefault(); MP.moved = false; } }, true);
+  box.addEventListener('dblclick', e => { if (e.target.closest('.mpin, .mpcard, .mzoom, .mnote')) return; const p = local(e); mapZoomTo(p[0], p[1], 2); });
+  let wheelT = 0;
+  box.addEventListener('wheel', e => { e.preventDefault(); const p = local(e); mapZoomAt(p[0], p[1], Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022))); mapFrame(); clearTimeout(wheelT); wheelT = setTimeout(mapSettle, 160); }, { passive: false });
+  box.addEventListener('keydown', e => {
+    if (e.target !== box) return;
+    const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+    if (k) { e.preventDefault(); MP.x += k[0]; MP.y += k[1]; mapClamp(); mapPlace(); return; }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); mapZoomTo(MP.w / 2, MP.h / 2, 1.6); }
+    if (e.key === '-') { e.preventDefault(); mapZoomTo(MP.w / 2, MP.h / 2, 1 / 1.6); }
+  });
+}
+window.addEventListener('resize', () => { if (cur().s === 'map' && MP.st === 'ready') { clearTimeout(MP.rt); MP.rt = setTimeout(mapInit, 120); } });
+/* the card at the foot of the map: one maker with three works, or the makers of one stack */
+function mapCard() {
+  const box = document.getElementById('mapcard'); if (!box) return;
+  if (!MP.sel) { box.innerHTML = ''; return; }
+  const x = `<button type="button" class="mx" data-act="mapclose" aria-label="סגירה">${svg(UI.close)}</button>`;
+  if (MP.sel.startsWith('c:')) {
+    const c = MP.cl[+MP.sel.slice(2)]; if (!c) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="mpcard" role="dialog" aria-label="יוצרים במקום הזה">${x}<p class="mc-sub">${esc([...new Set(c.ms.map(o => o.m.city))].join(', '))}</p><div class="mc-list">${c.ms.map(({ m }) => `<button type="button" class="mc-row" data-act="mapsel" data-v="${esc(m.id)}"><span>${mapImg(mapPic(m))}</span><span><b>${esc(m.name)}</b><span class="mc-sub">${esc(craftsLine(m))}</span></span></button>`).join('')}</div></div>`;
+    return;
+  }
+  const m = makerById(MP.sel); if (!m) { box.innerHTML = ''; return; }
+  const here = cityPoint(m.city), near = here ? mapMakers().placed.filter(o => o.m.id !== m.id).map(o => ({ m: o.m, km: (() => { const c = cityPoint(o.m.city); return c ? kmBetween(here, c) : 999; })() })).filter(o => o.km <= 25).sort((a, b) => a.km - b.km).slice(0, 3) : [];
+  const works = worksOf(m).slice(0, 3);
+  box.innerHTML = `<div class="mpcard" role="dialog" aria-label="${esc(m.name)}">${x}<div class="mc-head"><span class="mc-big">${mapImg(mapPic(m))}</span><div><b class="mc-nm">${esc(m.name)}</b><span class="mc-sub">${esc([craftsLine(m), m.city].filter(Boolean).join(' · '))}</span>${works.length ? `<div class="mc-ths">${works.map(p => `<span class="mc-th">${mapImg(p)}</span>`).join('')}</div>` : ''}</div></div>
+    ${near.length ? `<p class="mc-more">עוד בסביבה: ${near.map(o => `<button type="button" data-act="mapsel" data-v="${esc(o.m.id)}">${esc(o.m.name)}</button>`).join(', ')}</p>` : '<div style="height:12px"></div>'}
+    <button type="button" class="btn" data-act="rmaker" data-v="${esc(m.id)}">לעמוד של ${esc(m.name)}</button></div>`;
+}
+Object.assign(SCREENS, { map: mapScreen });
+Object.assign(ACT, {
+  openmap: () => { mapLoad(); go('map'); },
+  maplist: () => { if (S.stack.length > 1 && S.stack[S.stack.length - 2].s === 'search') back(); else go('search'); },
+  mapretry: () => { MP.st = 'idle'; mapLoad(); render(); },
+  mapcraft: v => { MP.craft = MP.craft === v ? 'all' : v; MP.sel = ''; document.querySelectorAll('[data-act="mapcraft"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === MP.craft))); mapBuild(); },
+  mapzoom: v => mapZoomTo(MP.w / 2, MP.h / 2, +v > 0 ? 2 : .5),
+  mapnoteoff: () => { MP.noteOff = true; mapBuild(); },
+  mapclose: () => { MP.sel = ''; mapBuild(); const b = document.getElementById('mapbox'); if (b) b.focus({ preventScroll: true }); },
+  mapsel: v => {
+    MP.sel = v; const o = mapMakers().placed.find(x => x.m.id === v);
+    if (o) { const [sx, sy] = mapScr(o.p), k = Math.max(MP.k, MP.k0 * 2.4); mapAnimate({ k, x: MP.w / 2 - o.p[0] * k, y: MP.h * .38 - o.p[1] * k }, mapBuild); }
+    else mapBuild();
+  },
+  mappin: v => {
+    const c = MP.cl[+v]; if (!c) return;
+    if (c.ms.length === 1) { MP.sel = c.ms[0].m.id; mapBuild(); return; }
+    const far = c.ms.some(o => Math.hypot(o.p[0] - c.ms[0].p[0], o.p[1] - c.ms[0].p[1]) * MP.k * 3 > 46);
+    if (far && MP.k < MP.k0 * 8) { const [sx, sy] = mapScr(c.p); mapZoomTo(sx, sy, 2.5); return; }
+    MP.sel = 'c:' + v; mapBuild();
+  }
+});
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'mq') return; clearTimeout(MP.qt); const v = e.target.value; MP.qt = setTimeout(() => { S.sq = v; MP.sel = ''; mapBuild(); }, 150); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'mq') e.target.blur(); });
 Object.assign(SCREENS, { mpage: mpScreen });
 Object.assign(ACT, {
   mpretry: () => location.reload(),

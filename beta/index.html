@@ -255,7 +255,7 @@
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -764,6 +764,8 @@ legend { padding: 0; margin-bottom: 8px; }
 .field > label, .field .lbl { font-weight: 700; font-size: var(--fs-2); }
 .field > label .m, .field .lbl .m { font-weight: 400; font-size: var(--fs-1); color: var(--muted); }
 .hint { font-size: var(--fs-1); color: var(--muted); }
+.hint.emchk { color: var(--ink); }
+.hint.emchk .link { margin-inline-start: 4px; }
 .raddr { display: flex; gap: 8px; flex-wrap: wrap; }
 .look { gap: 6px; margin-top: 8px; }
 .look .sec-title { margin: 0; }
@@ -5276,7 +5278,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 06:57, שום דבר לא נשמר. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 07:00, שום דבר לא נשמר. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5459,6 +5461,77 @@ async function uploadPhoto(bucket, base, x) {
   return { error, path };
 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/* a second look at an email when the person leaves the field: a likely typo in the address (gmial.com), an address that does not exist or takes no mail, a throwaway inbox.
+   Only a quiet note under the field, never a block: whatever is written is sent as it is. Any failure of the check itself (no connection, slow answer) says nothing.
+   The DNS question carries only the part after the @, never the whole email */
+const EM_KNOWN = ['gmail.com', 'googlemail.com', 'walla.co.il', 'walla.com', 'hotmail.com', 'hotmail.co.il', 'hotmail.co.uk', 'outlook.com', 'outlook.co.il', 'live.com', 'live.co.uk', 'msn.com', 'yahoo.com', 'yahoo.co.il', 'yahoo.co.uk', 'ymail.com', 'rocketmail.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'gmx.com', 'gmx.net', 'mail.com', 'email.com', 'proton.me', 'protonmail.com', 'pm.me', 'zoho.com', 'yandex.com', '012.net.il', 'netvision.net.il', 'bezeqint.net', 'zahav.net.il', 'smile.net.il', 'inter.net.il', 'mail.huji.ac.il', 'post.bgu.ac.il', 'mail.tau.ac.il', 'technion.ac.il', 'campus.technion.ac.il', 'tauex.tau.ac.il'];
+const EM_TEMP = new Set('mailinator.com guerrillamail.com guerrillamail.net guerrillamail.org guerrillamail.biz guerrillamail.de grr.la sharklasers.com pokemail.net spam4.me 10minutemail.com 10minutemail.net 20minutemail.com minuteinbox.com temp-mail.org temp-mail.io tempmail.com tempmail.net tempmail.dev tempmailo.com tempail.com tempr.email tmpmail.org tmpmail.net yopmail.com yopmail.fr yopmail.net cool.fr.nf jetable.org trashmail.com trashmail.de trash-mail.com wegwerfmail.de einrot.com getnada.com nada.email dispostable.com maildrop.cc throwawaymail.com mintemail.com fakeinbox.com fakemail.net emailfake.com mohmal.com emailondeck.com discard.email moakt.com mailnesia.com mytemp.email burnermail.io spamgourmet.com getairmail.com inboxkitten.com mail.tm mail.gw 1secmail.com 1secmail.org 1secmail.net mailcatch.com mailpoof.com harakirimail.com dropmail.me emailtemporanea.com tempinbox.com spambox.us mailtemp.net luxusmail.org'.split(' '));
+const EM_BADEND = /\.(con|cmo|ocm|comm|cpm|vom|xom|om|cm|co)$/;   /* endings that are a slip of .com */
+const EM_DNS = new Map();   /* domain -> 'ok' | 'none' | 'nomail', for this visit only */
+const EM = { t: 0, n: 0 };
+/* how many single changes (a letter added, dropped, swapped with its neighbour or replaced) turn a into b */
+function emDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function emGuess(dom) {
+  if (EM_KNOWN.includes(dom)) return '';
+  const fixed = dom === 'walla.co' ? 'walla.co.il' : dom.replace(EM_BADEND, '.com').replace(/\.co\.(l|i|ill|ol|li)$/, '.co.il').replace(/\.il\.co$/, '.co.il');
+  if (fixed !== dom && EM_KNOWN.includes(fixed)) return fixed;
+  let best = '', bd = 9;
+  for (const k of EM_KNOWN) { const x = emDist(dom, k); if (x < bd) { bd = x; best = k; } }
+  return bd <= (dom.length < 8 ? 1 : 2) ? best : '';
+}
+async function emLook(dom) {
+  if (EM_DNS.has(dom)) return EM_DNS.get(dom);
+  const ask = async type => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 4000);
+    try { const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(dom)}&type=${type}`, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); return r.ok ? await r.json() : null; } finally { clearTimeout(t); }
+  };
+  let v = '';
+  try {
+    const mx = await ask('MX');
+    if (!mx || typeof mx.Status !== 'number') return '';
+    if (mx.Status === 3) v = 'none';
+    else if (mx.Status === 0) {
+      const ans = (mx.Answer || []).filter(a => a.type === 15).map(a => String(a.data || '').trim());
+      if (ans.length) v = ans.every(a => /^0\s+\.?$/.test(a)) ? 'nomail' : 'ok';
+      else { const a = await ask('A'); v = a && a.Status === 0 ? ((a.Answer || []).some(x => x.type === 1 || x.type === 5) ? 'ok' : 'nomail') : ''; }
+    }
+  } catch (e) { return ''; }
+  if (v) EM_DNS.set(dom, v);
+  return v;
+}
+const EM_FIELDS = ['j-email', 'si-email', 'p-contact'];
+function emNote(inp, html) {
+  const f = inp.closest('.field'); if (!f) return;
+  let el = f.querySelector('.emchk');
+  if (!html) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('span'); el.className = 'hint emchk'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); f.appendChild(el); }
+  if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }   /* the same note stays the same element: a tap on its button is not lost when the field loses focus */
+}
+async function emCheck(inp) {
+  const n = ++EM.n, v = String(inp.value || '').trim();
+  if (!v.includes('@') || !EMAIL_RE.test(v)) { emNote(inp, ''); return; }
+  const at = v.lastIndexOf('@'), dom = v.slice(at + 1).toLowerCase().replace(/\.+$/, ''), user = v.slice(0, at);
+  let guess = emGuess(dom);
+  /* the same name with another ending (yahoo.fr, hotmail.de) can be a real address: then only when it has no mail */
+  if (guess && guess.split('.')[0] === dom.split('.')[0] && !(EM_BADEND.test(dom) && guess.endsWith('.com')) && !/^(gmail|googlemail|walla|icloud|bezeqint|netvision|zahav)$/.test(dom.split('.')[0])) { const r = await emLook(dom); if (n !== EM.n || !inp.isConnected || String(inp.value || '').trim() !== v) return; if (r === 'ok') guess = ''; }
+  if (guess) { const s = `${user}@${guess}`; emNote(inp, `אולי התכוונתם ל־<span dir="ltr">${esc(s)}</span>? <button type="button" class="link sm" data-act="emfix" data-v="${esc(inp.id)}" data-s="${esc(s)}">לתקן</button>`); return; }
+  if (EM_TEMP.has(dom)) { emNote(inp, 'זו נראית תיבת מייל זמנית. אם היא תימחק, לא נוכל לחזור אליכם. אפשר להמשיך בכל מקרה.'); return; }
+  if (EM_KNOWN.includes(dom)) { emNote(inp, ''); return; }
+  const r = await emLook(dom);
+  if (n !== EM.n || !inp.isConnected || String(inp.value || '').trim() !== v) return;   /* the field changed meanwhile */
+  emNote(inp, r === 'none' ? `לא מצאנו את הכתובת <span dir="ltr">${esc(dom)}</span>. כדאי לבדוק שהמייל כתוב נכון. אפשר להמשיך בכל מקרה.`
+    : r === 'nomail' ? `נראה שהכתובת <span dir="ltr">${esc(dom)}</span> לא מקבלת מיילים. כדאי לבדוק שהמייל כתוב נכון. אפשר להמשיך בכל מקרה.` : '');
+}
+document.addEventListener('focusout', e => { const t = e.target; if (t && EM_FIELDS.includes(t.id)) emCheck(t).catch(() => {}); });
+document.addEventListener('input', e => { const t = e.target; if (t && EM_FIELDS.includes(t.id)) { EM.n++; emNote(t, ''); } });
 const phoneOK = s => /^[0-9+\-\s().]{7,25}$/.test(s) && s.replace(/\D/g, '').length >= 7;
 const mailLink = subj => (CONFIG.ADMIN_EMAIL || '').trim() ? `<a class="link" href="mailto:${esc(CONFIG.ADMIN_EMAIL.trim())}?subject=${encodeURIComponent(subj)}" dir="ltr">${esc(CONFIG.ADMIN_EMAIL.trim())}</a>` : 'במייל';
 const STAR = '<span aria-hidden="true">*</span>';
@@ -5703,7 +5776,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
-  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
+  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -9051,6 +9124,7 @@ const ACT = {
   mcraft: v => { S.mcraft = v; render(); },
   closesheet: () => closeSheet(),
   jvresend: () => jvSend(),
+  emfix: (v, t) => { const i = document.getElementById(v); if (!i) return; i.value = t.dataset.s; EM.n++; emNote(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })); i.focus({ preventScroll: true }); },
   google: v => googleStart(v),
   brgo: v => { const el = v && document.getElementById(v); if (!el) return; el.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); el.tabIndex = -1; el.focus({ preventScroll: true }); },
   privacy: () => openSheet(privacySheet(), 'מה אנחנו עושים עם הפרטים שלכם'),

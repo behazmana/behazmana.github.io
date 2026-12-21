@@ -255,7 +255,7 @@
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co; connect-src 'self' https://fonts.googleapis.com https://dns.google https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -470,7 +470,9 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .mapscr .mapbar { padding-bottom: 10px; }
 .mapbox { position: relative; overflow: hidden; height: 60vh; background: var(--m-sea); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -3px; }
 .mapbox.drag { cursor: grabbing; }
-.mapbox > svg { position: absolute; left: 0; top: 0; }
+.mapbox > .mgl { position: absolute; inset: 0; }
+.mgl .maplibregl-ctrl-attrib { font-size: 11px; }
+.mlay { z-index: 1; }
 .mlay { position: absolute; inset: 0; pointer-events: none; }
 .mlay > * { position: absolute; left: 0; top: 0; }
 .mtown { font-size: var(--fs-1); line-height: 1; color: var(--m-town); white-space: nowrap; margin-top: 8px; translate: -50% 0; text-shadow: 0 0 2px var(--m-c), 0 0 2px var(--m-c), 0 0 3px var(--m-c); }
@@ -5276,7 +5278,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 06:59, שום דבר לא נשמר. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 07:00, שום דבר לא נשמר. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -9729,21 +9731,26 @@ async function submitMp(f) {
   const x = mpSend(d, sent);
   try { if (x.wa) { const w = window.open(x.href, '_blank'); if (w) w.opener = null; } else window.__bzBeta.go(x.href); } catch (e) { /* the button does the same */ }
 }
-/* ---------- the makers map: from the search, the land drawn by hand at ₪0, every maker a square photo standing on their city ----------
-   Only the city a maker wrote is used, never an address. The drawing (map-israel.js) loads only when the map opens.
-   One finger moves, two fingers or the wheel zoom, the buttons zoom too. Makers close to each other stack, with a stamp saying how many. */
-const MP = { st: 'idle', k: 0, x: 0, y: 0, w: 0, h: 0, sel: '', crafts: [], ws: false, cl: [], moved: false, kBuilt: 0, rc: null, rkm: 0, rmsg: '', pick: false };
-const MAP_REGIONS = [['הגליל', 32.78, 35.42], ['השרון', 32.47, 35.13], ['הנגב', 30.55, 34.95]];
-const mapXY = (la, lo) => { const d = window.MAP_IL; return [(lo - d.lo0) * d.kx, (d.la1 - la) * d.ky]; };
-const mapScr = ([mx, my]) => [MP.x + mx * MP.k, MP.y + my * MP.k];
+/* ---------- the makers map: from the search, a real map of the land (OpenStreetMap through OpenFreeMap, free, no key), every maker a square photo standing on their city ----------
+   Only the city a maker wrote is used, never an address. The map library (MapLibre) and the list of settlements (map-israel.js) load only when the map opens.
+   The map draws the land, the roads, the settlements and their names in the site's colours; the photos, stacks, card and distance circle sit on top of it. */
+const MP = { st: 'idle', sel: '', crafts: [], ws: false, cl: [], zBuilt: -1, rc: null, rkm: 0, rmsg: '', pick: false, gl: null, view: null };
+const mapXY = (la, lo) => [lo, la];   /* a point on the map is [lon, lat] */
+const mapScr = p => { if (!MP.gl) return [-9999, -9999]; const q = MP.gl.project(p); return [q.x, q.y]; };
+const mapZ = () => MP.gl ? MP.gl.getZoom() : 0;
+const ML = { js: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js', jsi: 'sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF',
+  css: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css', cssi: 'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK',
+  rtl: 'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', tiles: 'https://tiles.openfreemap.org/planet', glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf' };
 function mapLoad() {
-  if (window.MAP_IL) { MP.st = 'ready'; return; }
+  if (window.maplibregl && Array.isArray(window.MAP_PLACES)) { MP.st = 'ready'; return; }
   if (MP.st === 'loading') return;
   MP.st = 'loading';
-  const s = document.createElement('script'); s.src = '../map-israel.js'; s.async = true;
-  s.onload = () => { MP.st = window.MAP_IL ? 'ready' : 'failed'; if (cur().s === 'map') render(); };
-  s.onerror = () => { MP.st = 'failed'; s.remove(); if (cur().s === 'map') render(); };
-  document.head.appendChild(s);
+  const done = () => { if (MP.st !== 'loading' || !window.maplibregl || !Array.isArray(window.MAP_PLACES)) return; MP.st = 'ready'; try { maplibregl.setRTLTextPlugin(ML.rtl, true); } catch (e) { /* set once */ } if (cur().s === 'map') render(); };
+  const fail = () => { MP.st = 'failed'; if (cur().s === 'map') render(); };
+  if (!document.getElementById('ml-css')) { const l = document.createElement('link'); l.id = 'ml-css'; l.rel = 'stylesheet'; l.href = ML.css; l.integrity = ML.cssi; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
+  const add = (src, sri) => { const s = document.createElement('script'); s.src = src; if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; } s.async = true; s.onload = done; s.onerror = () => { s.remove(); fail(); }; document.head.appendChild(s); };
+  if (!window.maplibregl) add(ML.js, ML.jsi);
+  if (!Array.isArray(window.MAP_PLACES)) add('../map-israel.js');
 }
 /* a city the site does not know: look for it among all the settlements (map-israel.js), forgiving spelling ("קרית" / "קריית") and one wrong letter */
 let MAP_PN = null;
@@ -9773,8 +9780,6 @@ const mapChips = () => {
   const crafts = new Set(REAL.list.flatMap(mcrafts));
   return [['all', 'הכול'], ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : []), ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : [])];
 };
-/* the map shows only the big cities and the places where makers live: their outline and, when zoomed in, their name */
-const MAP_BIG = new Set('ירושלים|תל אביב-יפו|חיפה|ראשון לציון|פתח תקווה|אשדוד|נתניה|באר שבע|בני ברק|חולון|רמת גן|בת ים|אשקלון|רחובות|הרצליה|כפר סבא|חדרה|מודיעין-מכבים-רעות|לוד|רמלה|רעננה|הוד השרון|גבעתיים|ראש העין|יבנה|נס ציונה|נהריה|עכו|כרמיאל|טבריה|נצרת|נוף הגליל|עפולה|צפת|קריית שמונה|קריית אתא|בית שאן|קריית גת|שדרות|נתיבות|אופקים|דימונה|ערד|מצפה רמון|אילת|בית שמש|מעלה אדומים|רהט|אום אל-פחם'.split('|').map(n => placeKey(n)));
 /* the places where makers live (indices in MAP_PLACES) */
 function mapMine() {
   const P = window.MAP_PLACES; if (!Array.isArray(P)) return new Set();
@@ -9786,25 +9791,40 @@ function mapMine() {
   pts.forEach(c => { let bi = -1, bd = 1.5; P.forEach(([, la, lo], i) => { const d = mapKm(c, { la, lo }); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) on.add(bi); });
   return on;
 }
-function mapShown() {
-  const P = window.MAP_PLACES; if (!Array.isArray(P)) return [];
-  const on = mapMine();
-  P.forEach(([n], i) => { if (MAP_BIG.has(placeKey(n))) on.add(i); });
-  return [...on];
+/* the map's look: the site's own map colours (light or dark), names in Hebrew, and only once the map is close */
+function mapStyle() {
+  const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), C = { sea: v('--m-sea'), land: v('--m-c'), green: v('--m-n'), urban: v('--m-urban'), urban2: v('--m-urban2'), road: v('--m-road'), road2: v('--m-road2'), river: v('--m-river'), town: v('--m-town'), ink: v('--ink'), stamp: v('--stamp') };
+  const he = ['coalesce', ['get', 'name:he'], ['get', 'name']], cls = (...c) => ['match', ['get', 'class'], c, true, false];
+  const label = (id, f, minzoom, size, font) => ({ id, type: 'symbol', source: 'om', 'source-layer': 'place', minzoom, filter: f,
+    layout: { 'text-field': he, 'text-font': [font || 'Noto Sans Regular'], 'text-size': size, 'text-anchor': 'top', 'text-offset': [0, .5], 'text-max-width': 8, 'text-padding': 4 },
+    paint: { 'text-color': C.town, 'text-halo-color': C.land, 'text-halo-width': 1.6 } });
+  return { version: 8, glyphs: ML.glyphs,
+    sources: { om: { type: 'vector', url: ML.tiles, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' },
+      rad: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, mine: { type: 'geojson', data: mapMineGeo() } },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': C.land } },
+      { id: 'green', type: 'fill', source: 'om', 'source-layer': 'landcover', filter: cls('wood', 'grass', 'farmland'), paint: { 'fill-color': C.green, 'fill-opacity': .55 } },
+      { id: 'park', type: 'fill', source: 'om', 'source-layer': 'park', paint: { 'fill-color': C.green, 'fill-opacity': .5 } },
+      { id: 'urban', type: 'fill', source: 'om', 'source-layer': 'landuse', filter: cls('residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail'), paint: { 'fill-color': C.urban, 'fill-outline-color': C.urban2 } },
+      { id: 'water', type: 'fill', source: 'om', 'source-layer': 'water', paint: { 'fill-color': C.sea } },
+      { id: 'river', type: 'line', source: 'om', 'source-layer': 'waterway', minzoom: 8, paint: { 'line-color': C.river, 'line-width': 1 } },
+      { id: 'minor', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 11, filter: cls('minor', 'service'), paint: { 'line-color': C.road2, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, .5, 16, 4] } },
+      { id: 'road2', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 9, filter: cls('secondary', 'tertiary'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road2, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, .4, 16, 4] } },
+      { id: 'road1', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 8, filter: cls('primary'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road, 'line-opacity': .85, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .5, 12, 1.4, 16, 5] } },
+      { id: 'road', type: 'line', source: 'om', 'source-layer': 'transportation', filter: cls('motorway', 'trunk'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road, 'line-opacity': .9, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, .5, 8, 1, 12, 2, 16, 6] } },
+      { id: 'border', type: 'line', source: 'om', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1], ['!=', ['get', 'disputed'], 1], ['has', 'adm0_l'], ['has', 'adm0_r']], paint: { 'line-color': C.ink, 'line-opacity': .45, 'line-width': 1.2, 'line-dasharray': [3, 2] } },
+      { id: 'rad-fill', type: 'fill', source: 'rad', paint: { 'fill-color': C.stamp, 'fill-opacity': .07 } },
+      { id: 'rad-line', type: 'line', source: 'rad', paint: { 'line-color': C.stamp, 'line-width': 1.6, 'line-dasharray': [3, 2.5] } },
+      label('village', cls('village'), 11.5, 12),
+      label('town', cls('town'), 9.5, 13),
+      label('city', cls('city'), 8, 14),
+      /* the places where makers live: their names come first, a little sooner than the others */
+      { id: 'mine', type: 'symbol', source: 'mine', minzoom: 9, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'top', 'text-offset': [0, .6], 'text-padding': 4 }, paint: { 'text-color': C.town, 'text-halo-color': C.land, 'text-halo-width': 1.8 } }
+    ] };
 }
-function mapSvg() {
-  const d = window.MAP_IL, ns = 'vector-effect="non-scaling-stroke"';
-  const [, y0] = mapXY(33.3, 35), [, y1] = mapXY(29.5, 35);
-  return `<svg width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}" aria-hidden="true" focusable="false"><defs><linearGradient id="m-terr" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}"><stop offset="0" style="stop-color:var(--m-n)"/><stop offset=".3" style="stop-color:var(--m-c)"/><stop offset=".52" style="stop-color:var(--m-c)"/><stop offset="1" style="stop-color:var(--m-s)"/></linearGradient></defs>
-    ${d.waves.map((w, i) => `<path d="${w}" fill="none" style="stroke:var(--m-wave)" stroke-opacity="${(.34 - i * .06).toFixed(2)}" stroke-width=".9" ${ns}/>`).join('')}
-    <path d="${d.nb}" style="fill:var(--m-nb);stroke:var(--ink)" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="2 3" ${ns}/>
-    <path d="${d.land}" fill="url(#m-terr)" style="stroke:var(--ink)" stroke-width="1.3" stroke-linejoin="round" ${ns}/>
-    <path class="mset" d="${mapShown().map(i => window.MAP_PLACES[i][3] || '').join('')}" style="fill:var(--m-urban);stroke:var(--m-urban2)" stroke-width=".8" stroke-linejoin="round" ${ns}/>
-    <path d="${d.minor}" fill="none" style="stroke:var(--m-road2)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
-    <path d="${d.major}" fill="none" style="stroke:var(--m-case)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
-    <path d="${d.major}" fill="none" style="stroke:var(--m-road)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
-    <path d="${d.river}" fill="none" style="stroke:var(--m-river)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ${ns}/>
-    <path d="${d.lakes}" style="fill:var(--m-water);stroke:var(--ink)" stroke-width=".8" ${ns}/><g id="mrad"></g></svg>`;
+function mapMineGeo() {
+  const P = window.MAP_PLACES || [];
+  return { type: 'FeatureCollection', features: [...mapMine()].map(i => ({ type: 'Feature', properties: { n: P[i][0].replace(/\s*\(.*\)$/, '') }, geometry: { type: 'Point', coordinates: [P[i][2], P[i][1]] } })) };
 }
 const mapImg = p => okPath(p) ? `<img ${smAttrs(p)} alt="" draggable="false" decoding="async">` : '';
 const mapPic = m => m.portrait || m.photos[0] || '';
@@ -9830,20 +9850,20 @@ function mapRadHtml() {
 function mapRadSet() {
   const g = document.querySelector('.fsheet .mrad'); if (g) g.innerHTML = '<h3>מרחק</h3>' + mapRadHtml();
   mapFiltered();
-  if (mapRadOn() && MP.w) {
-    const [cx, cy] = mapXY(MP.rc.la, MP.rc.lo), r = MP.rkm * 300 / 111 * 1.15, k = Math.min(MP.w, MP.h - 40) / (2 * r);
-    const save = { k: MP.k, x: MP.x, y: MP.y }; Object.assign(MP, { k, x: MP.w / 2 - cx * k, y: (MP.h + 40) / 2 - cy * k }); mapClamp();
-    const t = { k: MP.k, x: MP.x, y: MP.y }; Object.assign(MP, save); mapAnimate(t, mapBuild);
-  }
+  if (mapRadOn() && MP.gl) { const b = mapCircle(MP.rc, MP.rkm * 1.1).bb; MP.gl.fitBounds(b, { padding: 24, duration: RM.matches ? 0 : 500 }); }
 }
 /* the point of the land under the middle of the map */
-function mapMid() { const d = window.MAP_IL, x = (MP.w / 2 - MP.x) / MP.k, y = (MP.h / 2 - MP.y) / MP.k; return { la: d.la1 - y / d.ky, lo: d.lo0 + x / d.kx }; }
+function mapMid() { const c = MP.gl.getCenter(); return { la: c.lat, lo: c.lng }; }
+/* a circle on the ground: its outline as a polygon, and the box around it */
+function mapCircle(c, km) {
+  const pts = [], dla = km / 111.32, dlo = km / (111.32 * Math.cos(c.la * Math.PI / 180));
+  for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI; pts.push([c.lo + dlo * Math.cos(a), c.la + dla * Math.sin(a)]); }
+  return { pts, bb: [[c.lo - dlo, c.la - dla], [c.lo + dlo, c.la + dla]] };
+}
 function mapRadDraw() {
-  const g = document.getElementById('mrad'); if (!g) return;
+  const src = MP.gl && MP.gl.getSource('rad'); if (!src) return;
   const c = MP.pick ? mapMid() : MP.rc;
-  if (!c || !MP.rkm) { g.innerHTML = ''; return; }
-  const [cx, cy] = mapXY(c.la, c.lo), r = MP.rkm * 300 / 111;
-  g.innerHTML = `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${r.toFixed(2)}" class="mcirc" vector-effect="non-scaling-stroke"/>`;
+  src.setData(c && MP.rkm ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [mapCircle(c, MP.rkm).pts] } } : { type: 'FeatureCollection', features: [] });
 }
 function mapPickHtml() {
   if (!MP.pick) return '';
@@ -9865,25 +9885,32 @@ function mapScreen() {
     <div class="g mapbar"><div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="mq" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים על המפה" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>${REAL.list.length ? `<div class="ffilters">${mapFbtn()}</div>` : ''}</div></div>`;
   if (MP.st === 'failed') return `<div class="mapscr">${top}<div class="mapfail stack tight"><p class="say">המפה לא נטענה.</p><p class="small muted">בדקו את החיבור ונסו שוב, או חזרו לרשימה.</p><button type="button" class="btn" data-act="mapretry">לנסות שוב</button></div></div>`;
   return `<div class="mapscr">${top}<div class="mapbox" id="mapbox" tabindex="0" aria-label="מפת היוצרים. גוררים כדי לזוז, צובטים או לוחצים על הפלוס כדי להגדיל. כל תמונה היא יוצר, בעיר שלו.">
-    ${MP.st === 'ready' ? mapSvg() : ''}<div class="mlay" id="mlay"></div>
+    <div class="mgl" id="mgl"></div><div class="mlay" id="mlay"></div>
     <div class="mzoom"><button type="button" data-act="mapzoom" data-v="1" aria-label="להגדיל">${svg('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" data-act="mapzoom" data-v="-1" aria-label="להקטין">${svg('<path d="M5 12h14"/>')}</button></div>
-    <p class="mattr" dir="ltr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.geoboundaries.org" target="_blank" rel="noopener">geoBoundaries</a></p>
     <div id="mapnote"></div><div id="mapcard"></div><div id="mpick"></div></div></div>`;
 }
 /* the map fills the screen under the filters; the first time it shows the whole land */
 function mapInit() {
-  const box = document.getElementById('mapbox'); if (!box) return;
+  const box = document.getElementById('mapbox'), el = document.getElementById('mgl'); if (!box || !el) return;
   if (MP.st !== 'ready') { mapLoad(); return; }
   const top = box.getBoundingClientRect().top;
   box.style.height = Math.max(240, window.innerHeight - top) + 'px';
-  const w = box.clientWidth, h = box.clientHeight, f = window.MAP_IL.fit;
-  if (!MP.k || w !== MP.w || h !== MP.h) {
-    const pad = 18, k = Math.min((w - pad * 2) / (f[2] - f[0]), (h - pad * 2 - 30) / (f[3] - f[1]));
-    if (!MP.k) { MP.k = MP.k0 = k; MP.x = (w - (f[0] + f[2]) * k) / 2; MP.y = (h - (f[1] + f[3]) * k) / 2 + 22; MP.w = w; MP.h = h; mapClamp(); }
-    else MP.k0 = k;
-    MP.w = w; MP.h = h;
-  }
-  mapBind(box); mapBuild();
+  MP.w = box.clientWidth; MP.h = box.clientHeight;
+  if (MP.gl && MP.gl.getContainer() !== el) { MP.gl.remove(); MP.gl = null; }
+  if (MP.gl) { MP.gl.resize(); mapBuild(); return; }
+  let gl;
+  try {
+    gl = MP.gl = new maplibregl.Map({ container: el, style: mapStyle(), bounds: MP.view ? undefined : [[34.25, 29.5], [35.85, 33.3]], fitBoundsOptions: { padding: { top: 40, bottom: 24, left: 16, right: 16 } },
+      center: MP.view ? MP.view.c : undefined, zoom: MP.view ? MP.view.z : undefined, minZoom: 5.3, maxZoom: 16.5, maxBounds: [[31.6, 28.2], [38.2, 34.6]],
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, attributionControl: { compact: true } });
+  } catch (e) { console.warn('map', e); MP.st = 'failed'; render(); return; }
+  gl.touchZoomRotate.disableRotation(); gl.keyboard.disableRotation();
+  gl.on('move', mapFrame);
+  gl.on('moveend', () => { const c = gl.getCenter(); MP.view = { c: [c.lng, c.lat], z: gl.getZoom() }; mapBuild(); });
+  gl.on('load', () => { mapRadDraw(); mapBuild(); const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+  gl.on('click', () => { if (MP.sel) { MP.sel = ''; mapBuild(); } });
+  gl.on('error', e => console.warn('map', e && e.error));
+  mapBuild();
 }
 /* stacks: makers whose photos would cover each other at this zoom become one stack */
 function mapCluster(placed) {
@@ -9899,30 +9926,11 @@ function mapCluster(placed) {
 function mapBuild() {
   const lay = document.getElementById('mlay'); if (!lay || MP.st !== 'ready') return;
   const { placed, lost, none } = mapMakers(), anyFit = REAL.list.some(mapFits);
-  if (MP.sel.startsWith('c:') ? MP.k !== MP.kBuilt : MP.sel && !placed.some(o => o.m.id === MP.sel)) MP.sel = '';
-  MP.cl = mapCluster(placed); MP.kBuilt = MP.k;
-  const zoomed = MP.k >= MP.k0 * 1.8, close_ = MP.k >= MP.k0 * 2.8, parts = [];
-  /* the names of the regions and the sea */
-  if (!zoomed) MAP_REGIONS.forEach(([n, la, lo]) => parts.push({ p: mapXY(la, lo), h: `<span class="mreg" aria-hidden="true">${n}</span>` }));
-  if (!zoomed) parts.push({ p: mapXY(32.1, 34.25), h: '<span class="msea" aria-hidden="true"><span>הים התיכון</span></span>' });
-  const pins = MP.cl.map(c => mapScr(c.p)), used = [];
-  /* the settlements have their real outline in the drawing; here only their names, never over a maker.
-     Only what is on the screen or near it; bigger places get a name sooner */
-  if (Array.isArray(window.MAP_PLACES)) {
-    const near_ = ([x, y]) => x > -MP.w * .5 && x < MP.w * 1.5 && y > -MP.h * .5 && y < MP.h * 1.5, mine = mapMine();
-    /* the names only once the map is close: the places where makers live first, then the big cities */
-    const cand = (close_ ? mapShown() : []).map(i => { const [n, la, lo] = window.MAP_PLACES[i], p = mapXY(la, lo); return { n, p, s: mapScr(p), b: mine.has(i) }; }).filter(o => near_(o.s)).sort((a, b) => b.b - a.b);
-    /* the names, never over another maker's picture or over each other. A maker's own place keeps its name right under the maker's point */
-    cand.forEach(o => {
-      const [x, y] = o.s, n = o.n.replace(/\s*\(.*\)$/, '').replace(/^(?!.*אל-)(.*?)-.*$/, '$1'), w = n.length * 7.6 + 8;
-      /* a maker's point (or the centre of the distance circle) right on the place: the name goes just under it */
-      const dy = Math.max(0, ...[...pins, ...(mapRadOn() ? [mapScr(mapXY(MP.rc.la, MP.rc.lo))] : [])].filter(([px, py]) => Math.abs(px - x) < 30 && py > y - 12 && py < y + 20).map(([, py]) => Math.round(py - y + 10)));
-      const bx = [x - w / 2, y + 5 + dy, x + w / 2, y + 22 + dy];
-      if (pins.some(([px, py]) => px - 30 < bx[2] && bx[0] < px + 30 && py - 66 < bx[3] && bx[1] < (o.b ? py - 8 : py + 4))) return;
-      if (used.some(u => u[0] < bx[2] && bx[0] < u[2] && u[1] < bx[3] && bx[1] < u[3])) return;
-      used.push(bx); parts.push({ p: o.p, h: `<span class="mtown" aria-hidden="true"${dy ? ` style="margin-top:${8 + dy}px"` : ''}>${esc(n)}</span>` });
-    });
-  }
+  if (MP.sel.startsWith('c:') ? Math.abs(mapZ() - MP.zBuilt) > .01 : MP.sel && !placed.some(o => o.m.id === MP.sel)) MP.sel = '';
+  MP.cl = mapCluster(placed); MP.zBuilt = mapZ();
+  /* the names of the places where makers live are part of the map */
+  const ms = MP.gl && MP.gl.getSource('mine'); if (ms) { const g = mapMineGeo(), j = JSON.stringify(g); if (j !== MP.mineJ) { MP.mineJ = j; ms.setData(g); } }
+  const parts = [];
   if (mapRadOn() && !MP.pick) parts.push({ p: mapXY(MP.rc.la, MP.rc.lo), k: 'rc', h: '<button type="button" class="mrc" data-act="mappick" aria-label="להזיז את מרכז המרחק"></button>' });
   MP.cl.forEach((c, i) => {
     const m = c.ms[0].m, n = c.ms.length, sel = MP.sel === m.id && n === 1 || MP.sel === 'c:' + i;
@@ -9945,89 +9953,12 @@ function mapBuild() {
   mapCard();
 }
 function mapPlace() {
-  const box = document.getElementById('mapbox'); if (!box) return;
-  /* the drawing is moved by its viewBox, not by a CSS scale, so lines stay thin at every zoom */
-  const s = box.querySelector(':scope > svg'); if (s) { s.setAttribute('width', MP.w); s.setAttribute('height', MP.h); s.setAttribute('viewBox', `${(-MP.x / MP.k).toFixed(2)} ${(-MP.y / MP.k).toFixed(2)} ${(MP.w / MP.k).toFixed(2)} ${(MP.h / MP.k).toFixed(2)}`); }
   if (MP.pick) mapRadDraw();
-  const lay = document.getElementById('mlay'); if (!lay) return;
+  const lay = document.getElementById('mlay'); if (!lay || !MP.gl) return;
   for (const el of lay.children) { const [x, y] = mapScr(el._p); el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
 }
 let MAP_RAF = 0;
 const mapFrame = () => { if (!MAP_RAF) MAP_RAF = requestAnimationFrame(() => { MAP_RAF = 0; mapPlace(); }); };
-/* the land never leaves the screen completely */
-function mapClamp() {
-  const d = window.MAP_IL, e = 4, lo = Math.max(MP.w / (d.w - 2 * e), MP.h / (d.h - 2 * e));   /* zooming out stops before the drawing ends (and its cut edge): the sea and the neighbours always fill the screen */
-  MP.k = Math.min(MP.k0 * 40, Math.max(lo, MP.k));
-  MP.x = Math.min(-e * MP.k, Math.max(MP.w - (d.w - e) * MP.k, MP.x)); MP.y = Math.min(-e * MP.k, Math.max(MP.h - (d.h - e) * MP.k, MP.y));
-}
-function mapZoomAt(cx, cy, f) {
-  const k = MP.k; MP.k = k * f; mapClamp(); const g = MP.k / k;
-  MP.x = cx - (cx - MP.x) * g; MP.y = cy - (cy - MP.y) * g; mapClamp();
-}
-let MAP_TW = 0;
-function mapAnimate(to, done) {   /* to: {k, x, y} */
-  cancelAnimationFrame(MAP_TW);
-  if (RM.matches) { Object.assign(MP, to); mapClamp(); mapPlace(); done(); return; }
-  const from = { k: MP.k, x: MP.x, y: MP.y }, t0 = performance.now(), D = 320;
-  const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(2, -10 * p);
-    MP.k = from.k + (to.k - from.k) * e; MP.x = from.x + (to.x - from.x) * e; MP.y = from.y + (to.y - from.y) * e; mapPlace();
-    if (p < 1) MAP_TW = requestAnimationFrame(step); else { mapClamp(); mapPlace(); done(); } };
-  MAP_TW = requestAnimationFrame(step);
-}
-function mapZoomTo(cx, cy, f) {
-  const save = { k: MP.k, x: MP.x, y: MP.y }; mapZoomAt(cx, cy, f); const to = { k: MP.k, x: MP.x, y: MP.y };
-  Object.assign(MP, save); mapAnimate(to, mapBuild);
-}
-const mapSettle = () => mapBuild();   /* after every move: the names and houses of the places now on the screen */
-/* fingers, mouse and keys on the map */
-function mapBind(box) {
-  if (box._bound) return; box._bound = true;
-  const pts = new Map(); let last = null, startAt = null, tapT = 0, tapP = null;
-  const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const shape = () => { const v = [...pts.values()]; if (v.length === 1) return { c: v[0], d: 0 }; const [a, b] = v; return { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; };
-  box.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest('.mpcard, .mzoom, .mnote, .mpickbar, .mrc')) return;
-    cancelAnimationFrame(MAP_TW);
-    pts.set(e.pointerId, local(e)); last = shape(); if (pts.size === 1) { startAt = local(e); MP.moved = false; }
-  });
-  const move = e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, local(e)); const s = shape();
-    if (pts.size === 1 && startAt && Math.hypot(s.c[0] - startAt[0], s.c[1] - startAt[1]) > 6) MP.moved = true;
-    if (pts.size > 1) MP.moved = true;
-    if (!MP.moved) { last = s; return; }
-    box.classList.add('drag');
-    MP.x += s.c[0] - last.c[0]; MP.y += s.c[1] - last.c[1];
-    if (s.d && last.d) mapZoomAt(s.c[0], s.c[1], s.d / last.d); else mapClamp();
-    last = s; mapFrame();
-  };
-  const up = e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.delete(e.pointerId); last = pts.size ? shape() : null;
-    if (pts.size) return;
-    box.classList.remove('drag');
-    if (MP.moved) { mapSettle(); return; }
-    const onPin = e.target.closest && e.target.closest('.mpin');
-    const p = local(e), now = performance.now();
-    if (!onPin && e.pointerType !== 'mouse' && tapP && now - tapT < 320 && Math.hypot(p[0] - tapP[0], p[1] - tapP[1]) < 30) { tapT = 0; mapZoomTo(p[0], p[1], 2); return; }
-    tapT = now; tapP = p;
-    if (!onPin && MP.sel) { MP.sel = ''; mapBuild(); }
-  };
-  if (MP.unbind) MP.unbind();   /* one set of window listeners, for the map on the screen now */
-  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  MP.unbind = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
-  box.addEventListener('click', e => { if (MP.moved) { e.stopPropagation(); e.preventDefault(); MP.moved = false; } }, true);
-  box.addEventListener('dblclick', e => { if (e.target.closest('.mpin, .mpcard, .mzoom, .mnote')) return; const p = local(e); mapZoomTo(p[0], p[1], 2); });
-  let wheelT = 0;
-  box.addEventListener('wheel', e => { e.preventDefault(); const p = local(e); mapZoomAt(p[0], p[1], Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022))); mapFrame(); clearTimeout(wheelT); wheelT = setTimeout(mapSettle, 160); }, { passive: false });
-  box.addEventListener('keydown', e => {
-    if (e.target !== box) return;
-    const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
-    if (k) { e.preventDefault(); MP.x += k[0]; MP.y += k[1]; mapClamp(); mapPlace(); return; }
-    if (e.key === '+' || e.key === '=') { e.preventDefault(); mapZoomTo(MP.w / 2, MP.h / 2, 1.6); }
-    if (e.key === '-') { e.preventDefault(); mapZoomTo(MP.w / 2, MP.h / 2, 1 / 1.6); }
-  });
-}
 window.addEventListener('resize', () => { if (cur().s === 'map' && MP.st === 'ready') { clearTimeout(MP.rt); MP.rt = setTimeout(mapInit, 120); } });
 /* the card at the foot of the map: one maker with three works, or the makers of one stack */
 function mapCard() {
@@ -10067,12 +9998,12 @@ Object.assign(ACT, {
     if (!c) { MP.rmsg = `לא מצאנו את "${q}". נסו לכתוב אחרת.`; mapRadSet(); return; }
     MP.rc = { la: c.la, lo: c.lo, n: q }; if (!MP.rkm) MP.rkm = 25; MP.rmsg = ''; mapRadSet();
   },
-  mapzoom: v => mapZoomTo(MP.w / 2, MP.h / 2, +v > 0 ? 2 : .5),
+  mapzoom: v => { if (MP.gl) MP.gl.easeTo({ zoom: mapZ() + (+v > 0 ? 1 : -1), duration: RM.matches ? 0 : 300 }); },
   /* placing the centre by hand: the map opens, the marker stays in the middle, the person moves the map under it */
   mappick: () => {
     const start = () => {
       MP.pick = true; MP.sel = ''; if (!MP.rkm) MP.rkm = 10; mapBuild(); mapPickShow();
-      if (MP.rc && MP.w) { const [cx, cy] = mapXY(MP.rc.la, MP.rc.lo), k = Math.max(MP.k, MP.k0 * 2.4); mapAnimate({ k, x: MP.w / 2 - cx * k, y: MP.h / 2 - cy * k }, mapBuild); }
+      if (MP.rc && MP.gl) MP.gl.easeTo({ center: [MP.rc.lo, MP.rc.la], zoom: Math.max(mapZ(), 9), duration: RM.matches ? 0 : 400 });
       const b = document.querySelector('.mpickbar .btn'); if (b) b.focus({ preventScroll: true });
     };
     if (document.querySelector('.fsheet')) closeSheetThen(start); else start();
@@ -10084,14 +10015,14 @@ Object.assign(ACT, {
   mapclose: () => { MP.sel = ''; mapBuild(); const b = document.getElementById('mapbox'); if (b) b.focus({ preventScroll: true }); },
   mapsel: v => {
     MP.sel = v; const o = mapMakers().placed.find(x => x.m.id === v);
-    if (o) { const [sx, sy] = mapScr(o.p), k = Math.max(MP.k, MP.k0 * 2.4); mapAnimate({ k, x: MP.w / 2 - o.p[0] * k, y: MP.h * .38 - o.p[1] * k }, mapBuild); }
+    if (o && MP.gl) MP.gl.easeTo({ center: o.p, zoom: Math.max(mapZ(), 9), offset: [0, -MP.h * .12], duration: RM.matches ? 0 : 400 });
     else mapBuild();
   },
   mappin: v => {
     const c = MP.cl[+v]; if (!c) return;
     if (c.ms.length === 1) { MP.sel = c.ms[0].m.id; mapBuild(); return; }
-    const far = c.ms.some(o => Math.hypot(o.p[0] - c.ms[0].p[0], o.p[1] - c.ms[0].p[1]) * MP.k * 3 > 46);
-    if (far && MP.k < MP.k0 * 30) { const [sx, sy] = mapScr(c.p); mapZoomTo(sx, sy, 2.5); return; }
+    const a = mapScr(c.ms[0].p), far = c.ms.some(o => { const b = mapScr(o.p); return Math.hypot(b[0] - a[0], b[1] - a[1]) * 3 > 46; });
+    if (far && mapZ() < 15) { MP.gl.easeTo({ center: c.p, zoom: mapZ() + 1.4, duration: RM.matches ? 0 : 400 }); return; }
     MP.sel = 'c:' + v; mapBuild();
   }
 });

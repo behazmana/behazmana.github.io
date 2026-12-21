@@ -5263,7 +5263,7 @@ const FULL_TRIES = [[2400, .92], [2400, .86], [2400, .8], [2000, .78]];
 /* the small copy: 810px on the short side (a two-column tile on a sharp phone screen needs up to about 620 x 770), and no more than 1440px on the long side */
 const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .9;
 /* the tiny copy: 480px on the short side is enough for a tile in the works feed even on a sharp phone, and weighs a few dozen KB */
-const XS_SHORT = 480, XS_LONG = 900, XS_Q = .8;
+const XS_SHORT = 480, XS_LONG = 900, XS_Q = .75;
 /* a sharp way down in size: while the picture is more than twice too big it is halved first, because one big jump looks rough on some phones.
    A step larger than 16 million pixels is skipped, since some phones cannot hold such a canvas */
 function scaledCanvas(src, W, H, w, h) {

@@ -59,12 +59,27 @@ def no_live(page):
 
 STAMP = datetime.datetime.now().strftime('%d.%m %H:%M')
 
+# --- parts of the admin screen that are only in the beta for now (each a file of its own, so any rebuild keeps them)
+BETA_SCRIPTS = ['admin-taste.js']
+
+
+def add_beta_scripts(page):
+    for f in BETA_SCRIPTS:
+        tag = '<script src="../' + f + '" defer></script>'
+        if tag not in page and '<script src="' + f + '"' not in page:
+            if '</body>' not in page:
+                die('</body> was not found')
+            page = page.replace('</body>', tag + '\n</body>', 1)
+    return page
+
+
 if REGUARD:
     # a beta that is already built: swap only the guard and the bar's words, nothing else
     html, n = re.subn(r'(<meta name="robots" content="noindex, nofollow">\n<script>)[\s\S]*?(</script>)', lambda m: m.group(1) + guard + m.group(2), html, count=1)
     if not n:
         die('the guard was not found in beta/index.html')
     html = sub(r'בטא מ־[0-9.: ]+, שום דבר לא נשמר\. חזרה לניהול|בטא מ־[0-9.: ]+, נשמר רק בבטא\. חזרה לניהול', 'בטא מ־' + STAMP + ', נשמר רק בבטא. חזרה לניהול', html, 'the beta bar of the site')
+    html = add_beta_scripts(html)
     no_live(html)
     (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     print('put the current guard and the beta database into beta/index.html')
@@ -124,6 +139,7 @@ manifest.update({'id': '/beta/', 'name': 'בהזמנה בטא', 'short_name': '�
 for icon in manifest['icons']:
     icon['src'] = '../' + icon['src']
 
+html = add_beta_scripts(html)
 no_live(html)
 BETA.mkdir(exist_ok=True)
 (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')

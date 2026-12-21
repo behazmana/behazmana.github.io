@@ -390,6 +390,8 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .mast { position: relative; background: var(--paper); display: flex; justify-content: center; padding-block: calc(14px + env(safe-area-inset-top, 0px)) 6px; margin-bottom: 12px; }
 .mast-logo { display: block; width: min(212px, 58vw); aspect-ratio: 466 / 302; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
+.mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(8px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: flex-start; }
+.mast-auth .link { font-size: var(--fs-1); font-weight: 600; min-height: 34px; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
 /* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
@@ -841,6 +843,7 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 .pl-strip { width: 100%; min-height: calc(30px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 6px; background: #9a382e; color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .mast { padding-top: 14px; }
 body.pl-striped .mast-search { top: 10px; }
+body.pl-striped .mast-auth { top: 8px; }
 body.beta { --o-beta: 44px; }
 body.pl-striped { --o-pl: 30px; }
 body.pv { --o-pv: var(--pv-h, 60px); }
@@ -5955,6 +5958,8 @@ async function probeMe() {
 }
 const signinOK = () => CFG_ON && AU.probe !== 'gone';
 /* sign up and sign in, side by side. Nothing once signed in */
+/* home masthead, top right: two small text links, only for someone not signed in */
+const mastAuth = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<nav class="mast-auth" aria-label="חשבון">${up ? '<button type="button" class="link" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="link" data-act="signin">כניסה</button>' : ''}</nav>` : ''; };
 const authPair = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
 
 /* ---- the maker's inbox (my_inbox) ---- */
@@ -6362,18 +6367,18 @@ const fitCraft = m => S.mcraft === 'all' || (S.mcraft === 'workshops' ? !!m.work
 
 const SCREENS = {
   home: () => `<header class="mast zig g"><button type="button" class="round mast-search" data-act="search" aria-label="חיפוש יוצרים">${svg(UI.search)}</button>
-      <h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><span class="blogo blogo-primary mast-logo" aria-hidden="true"></span></header>
+      ${mastAuth()}<h1 class="sr">בהזמנה · עבודת יד לפי הזמנה</h1><span class="blogo blogo-primary mast-logo" aria-hidden="true"></span></header>
     <div class="stack g home">
       <section aria-labelledby="h-how"><div class="sec-head"><h2 class="sec-title" id="h-how">איך זה עובד</h2></div>
         ${FLOW_A ? `<div class="tale zig"><div class="flow">${FLOW_SVG}${flowCaps()}</div></div>` : howHTML()}
-        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
+        <div class="how-cta"><button type="button" class="btn block" data-act="tab" data-v="post">לכתוב בקשה</button></div></section>
       ${homeWorks()}
       ${CONFIG.SELLING ? homeStrip() : ''}
       <section aria-labelledby="h-real"><div class="sec-head"><h2 class="sec-title" id="h-real">יוצרים שהצטרפו</h2></div>
         ${makersBlock(REAL.list, 6)}${REAL.list.length ? '<p class="approved">כל יוצר אושר אצלנו אישית</p>' : ''}</section>
       ${latestReviewsHTML()}
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
-          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button>${authPair()}</div></section>
+          <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button></div></section>
         <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
           <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>

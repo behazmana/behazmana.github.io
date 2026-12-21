@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co; connect-src 'self' https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -210,6 +210,83 @@ body.gallery .lhint .link { color: var(--ink); }
 .top .sq input::-webkit-search-decoration, .top .sq input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .sq-clear { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; flex: none; }
 .sq-clear svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+/* ----- the makers map (from the search): the land drawn at ₪0, a square photo for each maker on their city ----- */
+:root { --m-sea: #d3e1dc; --m-wave: #5f8a88; --m-nb: #e7e2d4; --m-n: #e5ecd2; --m-c: #faf8ef; --m-s: #f1e2c4; --m-water: #b9d0cb; --m-river: #6f9a98; --m-road: #d99a6c; --m-road2: #d8c7a6; --m-case: #fbfaf6; --m-town: #55554a; --m-tree: #a9ba86; --m-tree2: #c3d0a4; --m-trunk: #6f6a4e; --m-mtn: #cfb27e; --m-sealbl: #4f7674; --m-reg: rgba(85, 85, 74, .62); --m-urban: #ecdcc2; --m-urban2: #d4bf9c; --m-house: #c2a57c; }
+@media screen and (prefers-color-scheme: dark) { :root { --m-sea: #142220; --m-wave: #7fb0ad; --m-nb: #1a1c17; --m-n: #263021; --m-c: #23251e; --m-s: #2e291e; --m-water: #2a4643; --m-river: #5f8f8c; --m-road: #b87a4e; --m-road2: #4a4436; --m-case: #20221d; --m-town: #b9bcae; --m-tree: #6f845a; --m-tree2: #84996c; --m-trunk: #8b8566; --m-mtn: #806c49; --m-sealbl: #8fbab6; --m-reg: rgba(185, 188, 174, .6); --m-urban: #3b3427; --m-urban2: #54493a; --m-house: #7d6a4e; } }
+.mapbtn { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 11px; margin-inline-end: -6px; border: 0; border-radius: var(--r); background: var(--olive); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; flex: none; cursor: pointer; }
+.mapbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mapbtn.on { background: var(--ink); color: var(--paper); }
+html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
+.mapscr .mapbar { padding-bottom: 10px; }
+.mapbox { position: relative; overflow: hidden; height: 60vh; background: var(--m-sea); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -3px; }
+.mapbox.drag { cursor: grabbing; }
+.mapbox > .mgl { position: absolute; inset: 0; }
+.mgl .maplibregl-ctrl-attrib { font-size: 11px; }
+.mlay { z-index: 1; }
+.mlay { position: absolute; inset: 0; pointer-events: none; }
+.mlay > * { position: absolute; left: 0; top: 0; }
+.mtown { font-size: var(--fs-1); line-height: 1; color: var(--m-town); white-space: nowrap; margin-top: 8px; translate: -50% 0; text-shadow: 0 0 2px var(--m-c), 0 0 2px var(--m-c), 0 0 3px var(--m-c); }
+.mreg { font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .08em; color: var(--m-reg); white-space: nowrap; translate: -50% -50%; }
+.msea { width: 0; height: 0; }
+.msea > span { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 700; font-size: var(--fs-3); line-height: 1; letter-spacing: .18em; color: var(--m-sealbl); white-space: nowrap; translate: -50% -50%; rotate: -74deg; }
+.mcirc { fill: var(--stamp); fill-opacity: .07; stroke: var(--stamp); stroke-width: 1.6; stroke-dasharray: 6 5; }
+.mrc { width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: grab; z-index: 2; }
+.mrc::before { left: 15px; top: 15px; content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--stamp); box-shadow: 0 0 0 3px var(--paper), 0 1px 4px rgba(28, 33, 22, .3); }
+.mpickc { position: absolute; left: 50%; top: 50%; z-index: 3; width: 40px; height: 40px; margin: -38px 0 0 -20px; pointer-events: none; color: var(--stamp); filter: drop-shadow(0 2px 3px rgba(28, 33, 22, .35)); }
+.mpickc svg { width: 100%; height: 100%; fill: var(--stamp); stroke: var(--paper); stroke-width: 1.4; }
+.mpickc svg circle { fill: var(--paper); stroke: none; }
+.mpickbar { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 5; display: grid; gap: 10px; padding: 14px; background: var(--paper); border-radius: var(--r); box-shadow: 0 4px 16px rgba(28, 33, 22, .22); }
+.mpickbar p { margin: 0; }
+.mpickrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mpickrow .btn { min-width: 120px; }
+#mpick:not(:empty) ~ .mzoom, .mapbox:has(.mpickbar) .mzoom { bottom: 190px; }
+.mattr { position: absolute; right: 6px; bottom: 4px; z-index: 3; margin: 0; padding: 1px 6px; font-size: 11px; line-height: 1.5; color: var(--muted); background: color-mix(in srgb, var(--paper) 80%, transparent); border-radius: 3px; }
+.mattr a { color: inherit; }
+.mrad .fopts button { display: inline-flex; align-items: center; gap: 6px; }
+.mrad .fopts svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.mrfrom { display: grid; gap: 4px; margin-block: 10px; }
+.mrrow { display: flex; gap: 8px; }
+.mrrow input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); }
+.mrrow .btn { flex: none; min-height: 44px; }
+.mrmsg { margin: 0 0 8px; color: var(--ink); }
+.mpin { pointer-events: auto; width: 46px; height: 46px; margin: -60px 0 0 -23px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.mpin .mpic { position: absolute; inset: 0; overflow: hidden; border: 3px solid var(--paper); border-radius: 3px; background: var(--tone); box-shadow: 0 3px 8px rgba(28, 33, 22, .28), 0 1px 2px rgba(28, 33, 22, .2); }
+.mpin .mpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mpin .mpic.under { rotate: 8deg; translate: -5px -3px; }
+.mpin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); }
+.mpin::before { content: ""; position: absolute; left: 50%; top: calc(100% + 10px); width: 7px; height: 7px; margin-left: -3.5px; background: var(--ink); border: 1.5px solid var(--paper); border-radius: 50%; box-sizing: border-box; }
+.mpin .mcnt { position: absolute; top: -10px; inset-inline-start: -12px; z-index: 1; background: var(--stamp); color: #fff; font-size: var(--fs-1); font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: 2px; rotate: -6deg; box-shadow: 0 1px 2px rgba(28, 33, 22, .3); }
+.mpin.sel { width: 60px; height: 60px; margin: -74px 0 0 -30px; z-index: 3; }
+.mpin.sel .mpic:not(.under) { border-color: var(--stamp); }
+.mpin.sel::after, .mpin.sel::before { background: var(--stamp); }
+@media (prefers-reduced-motion: no-preference) { .mlay > .mnew { animation: mIn .22s var(--ease, ease-out); } @keyframes mIn { from { opacity: 0; } } }
+.mpin:focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+.mzoom { position: absolute; left: 12px; bottom: 16px; z-index: 4; display: grid; background: var(--paper); border-radius: var(--r); box-shadow: 0 2px 8px rgba(28, 33, 22, .18); }
+.mzoom button { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.mzoom button + button { border-top: 1px solid var(--tone); }
+.mzoom svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.mnote { position: absolute; top: 8px; inset-inline: 12px; z-index: 4; background: var(--paper); padding: 6px 44px 6px 12px; padding-inline: 12px 44px; font-size: var(--fs-1); line-height: 1.4; color: var(--muted); border-radius: var(--r); box-shadow: 0 2px 8px rgba(28, 33, 22, .14); }
+.mnote .mx { position: absolute; top: 50%; inset-inline-end: 0; translate: 0 -50%; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.mnote .mx svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.mpcard { position: absolute; bottom: 10px; inset-inline: 10px; z-index: 5; background: var(--paper); border-radius: var(--r); padding: 12px 14px 14px; box-shadow: 0 -2px 18px rgba(28, 33, 22, .2); cursor: auto; }
+.mpcard .mx { position: absolute; top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.mpcard .mx svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.mc-head { display: flex; gap: 12px; padding-inline-end: 34px; }
+.mc-big { width: 84px; height: 84px; flex: none; overflow: hidden; border-radius: 3px; background: var(--tone); }
+.mc-big img, .mc-th img, .mc-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-nm { display: block; font-family: var(--display); font-weight: 700; font-size: var(--fs-4); line-height: 1; }
+.mc-sub { font-size: var(--fs-1); color: var(--muted); }
+.mc-ths { display: flex; gap: 5px; margin-top: 6px; }
+.mc-th { width: 40px; height: 40px; overflow: hidden; border-radius: 2px; background: var(--tone); }
+.mc-more { font-size: var(--fs-1); color: var(--muted); margin: 10px 0; }
+.mc-more button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--stamp-text, var(--stamp)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.mc-list { display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; margin-top: 4px; }
+.mc-row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: var(--ground); padding: 6px; border-radius: var(--r); text-align: start; color: var(--ink); font: inherit; cursor: pointer; }
+.mc-row > span:first-child { width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 2px; background: var(--tone); }
+.mc-row b { display: block; font-family: var(--display); font-size: var(--fs-3); line-height: 1; }
+.mpcard .btn { width: 100%; }
+.mapfail { padding: 40px var(--gr) 0 var(--gl); }
+@media (prefers-reduced-motion: no-preference) { .mpcard { animation: mcIn .26s var(--ease, cubic-bezier(.16, 1, .3, 1)); } @keyframes mcIn { from { opacity: 0; translate: 0 12px; } } }
 .sq-status:empty { display: none; }
 .s-empty { display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper); align-items: flex-start; }
 .s-empty .say { font-family: var(--display); font-size: var(--fs-4); line-height: 1.1; }
@@ -437,6 +514,7 @@ legend { padding: 0; margin-bottom: 8px; }
 .field > label, .field .lbl { font-weight: 700; font-size: var(--fs-2); }
 .field > label .m, .field .lbl .m { font-weight: 400; font-size: var(--fs-1); color: var(--muted); }
 .hint { font-size: var(--fs-1); color: var(--muted); }
+.raddr { display: flex; gap: 8px; flex-wrap: wrap; }
 .look { gap: 6px; margin-top: 8px; }
 .look .sec-title { margin: 0; }
 .look-sub { margin: 0 0 4px; }
@@ -3380,7 +3458,7 @@ const CONFIG = { SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, 
 const CRAFTS = { wood: 'עץ', leather: 'עור', ceramic: 'קרמיקה', jewelry: 'תכשיטים', metal: 'מתכת', glass: 'זכוכית', textile: 'בדים', paper: 'נייר', art: 'ציור' };
 const UI = {
   share: '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/>',
-  back: '<path d="M9 6l6 6-6 6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M9 6l6 6-6 6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', map: '<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>', list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -3480,6 +3558,7 @@ window.addEventListener('popstate', e => {
   const st = e.state, sheetOpen = !document.getElementById('sheet').hidden;
   if (DPO && !(st && st.dp)) { dpHide(DPN); DPN = false; }
   if (sheetOpen) hideSheet(SHEET_NOW); SHEET_NOW = false;
+  if (SHEET_THEN) { const fn = SHEET_THEN; SHEET_THEN = null; setTimeout(fn, 0); return; }   /* the sheet closed on the way to another screen: that step comes next */
   if (st && st.bz) HN = st.n;
   /* someone who came to sign up stays on the form until they send it: back does not leave it */
   if (gated()) { if (!st || !st.bz || st.n < 1) { HN = 1; try { history.pushState(hState(), ''); } catch (x) { /* ignore */ } } return; }
@@ -4549,7 +4628,7 @@ const G_BACK = (() => {
 const adminUrl = () => /(^#admin)|[?&]admin=1/.test(location.hash + location.search) || (/access_token=/.test(location.hash) && !meUrl() && !G_BACK);
 const redrawAdmin = () => { if (cur().s === 'radmin') render(); };
 const REAL_SCREENS = new Set(['home', 'makers', 'rmaker', 'wait', 'match']);
-function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const s = cur().s; if (s === 'shop' && document.activeElement && document.activeElement.id === 'fq') return feedApply(false); if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'mpage') mpRefresh(); }
+function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const s = cur().s; if (s === 'shop' && document.activeElement && document.activeElement.id === 'fq') return feedApply(false); if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'map') { if (document.getElementById('mapbox') && !document.querySelector('.mapscr .ffilters') && REAL.list.length) render(); else mapBuild(); } else if (s === 'mpage') mpRefresh(); }
 
 /* ---------- the owner's app: three buttons that are always on top (admin, maker, buyer) ----------
    Maker and buyer show the screens the way those people see them. It is a preview only: nothing can be saved, sent or signed out while it is on.
@@ -4707,13 +4786,16 @@ async function loadReal() {
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
     const wsp = Promise.resolve(q('id,workshop_photos')).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
-    const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
+    const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
     let data = null, error = null;
     for (const extra of ladder) {
       ({ data, error } = await q(BASE + extra));
       if (!error || /failed to fetch|networkerror|network request failed|load failed/i.test(String(error.message || ''))) break;   /* a missing column is worth another try; no network is not */
     }
     if (error || !Array.isArray(data)) throw error || new Error('no data');
+    REAL.address = !!data.length && 'address' in data[0];
+    if (!data.length) REAL.address = !(await q('address').limit(1)).error;
+    if (REAL.address) document.querySelectorAll('.addrfield[hidden]').forEach(x => { x.hidden = false; });   /* add-address.sql was run: the sign-up form asks for it */
     REAL.socials = !!data.length && 'socials' in data[0];
     if (!data.length) REAL.socials = !(await q('socials').limit(1)).error;
     if (REAL.socials) document.querySelectorAll('.socfields[hidden]').forEach(x => { x.hidden = false; });   /* a form that is already open gets the fields without losing what was typed */
@@ -4721,7 +4803,7 @@ async function loadReal() {
     REAL.workshops = !!data.length && 'gives_workshops' in data[0];
     if (!data.length) REAL.workshops = !(await q('gives_workshops').limit(1)).error;
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]:not(.wsjoin), .joinoffer[hidden]').forEach(x => { x.hidden = false; });
-    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone), email: contactEmail(m.contact_email), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
+    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone), email: contactEmail(m.contact_email), address: cleanText(m.address, 120), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
       .sort(byMix);
     const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), wsList(r.workshop_photos)]));
     REAL.list.forEach(m => { m.wsPhotos = WSP.get(m.id) || []; });
@@ -5144,7 +5226,7 @@ async function submitJoin(f) {
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
   const soc = readSocials(new FormData(f));
   const offOrders = !REAL.workshops || !!d.offer_orders, offWs = REAL.workshops && !!d.offer_ws, wsOnly = offWs && !offOrders;
-  const bad = !offOrders && !offWs ? ['j-off-o', 'בחרו לפחות אחת: עבודות בהזמנה או סדנאות.'] : !name ? ['j-name', 'כתבו שם.'] : !city ? ['j-city', 'כתבו עיר.'] : !picked.length ? ['jc-wood', 'בחרו תחום.']
+  const bad = !offOrders && !offWs ? ['j-off-o', 'בחרו לפחות אחת: עבודות בהזמנה או סדנאות.'] : !name ? ['j-name', 'כתבו שם.'] : !city ? ['j-city', 'כתבו עיר.'] : REAL.address && v('address').length < 3 ? ['j-addr', 'כתבו כתובת: רחוב ומספר, ובמקום בלי רחובות את שם היישוב.'] : !picked.length ? ['jc-wood', 'בחרו תחום.']
     : picked.includes('other') && Array.from(other).length < 2 ? ['j-other', 'כתבו איזה תחום.']
     : !email ? ['j-email', 'כתבו כתובת מייל.'] : !EMAIL_RE.test(email) ? ['j-email', 'המייל לא נראה נכון. בדקו שוב.']
     : !phone ? ['j-phone', 'כתבו מספר טלפון.'] : !phoneOK(phone) ? ['j-phone', 'הטלפון לא נראה נכון. בדקו שוב.']
@@ -5174,7 +5256,7 @@ async function submitJoin(f) {
       if (error) { if (isTaken(error)) delete jobs[i].smBase; throw error; } jobs[i].path = path;
     }
     stage = ''; btn.textContent = 'שומרים את ההרשמה...';
-    const { error } = await SB.from('makers').insert({ name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending' });
+    const { error } = await SB.from('makers').insert({ name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(REAL.address && v('address') ? { address: v('address').slice(0, 120) } : {}), ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending' });
     if (error) throw error;
   } catch (e) {
     console.error('join failed', errCode(e), e);
@@ -5199,7 +5281,7 @@ async function rejectMaker(f, id) {
 
 /* ---------- a buyer's request: saved for the owner, who routes it by hand ---------- */
 /* ---------- bottom sheets: a close button on top, Escape and the phone's back button close them, Tab stays inside ---------- */
-let sheetReturn = null, SHEET_NOW = false;
+let sheetReturn = null, SHEET_NOW = false, SHEET_THEN = null;
 const sheetFocusables = () => [...document.querySelectorAll('#sheet .sheet-panel :is(a[href], button:not([disabled]), input:not([type=hidden]), textarea, select)')].filter(el => el.offsetParent !== null);
 /* tap a photo on a maker's page to see it large. It uses the sheet, so the back button, Escape and the X all close it. Swipe or the arrows move between photos */
 const viewPhotos = m => [...new Set([m.portrait || m.photos[0], ...(m.portrait ? m.photos : m.photos.slice(1))].filter(okPath))];
@@ -5291,6 +5373,8 @@ function hideSheet() {
   ['view', 'nav'].forEach(id => { document.getElementById(id).inert = false; }); document.querySelector('.skip').inert = false;
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
 }
+/* close the sheet, then move on (the move waits until the sheet's own step back in history is done) */
+function closeSheetThen(fn) { if (history.state && history.state.sheet) { SHEET_THEN = fn; closeSheet(true); } else { hideSheet(); fn(); } }
 function closeSheet(now) {
   if (document.getElementById('sheet').hidden) return;
   if (history.state && history.state.sheet) { SHEET_NOW = !!now; history.back(); } else hideSheet();
@@ -5303,14 +5387,14 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת, תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
-  <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
+  <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה), תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
-  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
+  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -5627,7 +5711,8 @@ async function loadMe(force) {
   if (!force && AU.uid === uid && (AU.st === 'loading' || AU.st === 'ready')) return;
   if (AU.uid !== uid) AU = freshAU();
   AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes();
-  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
+  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
+  if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme').order('created_at', { ascending: false }));
@@ -5636,7 +5721,7 @@ async function loadMe(force) {
   if (r.gone) { AU.st = 'gone'; AU.probe = 'gone'; }
   else if (r.error || !Array.isArray(r.data)) AU.st = 'failed';
   else {
-    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
+    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasAddress: 'address' in x, address: cleanText(x.address, 120), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
     AU.maker = AU.rows.find(x => x.status === 'approved') || null; AU.st = 'ready';
     if (AU.maker) { if (ME_SCREENS.includes(cur().s)) { S.stack = S.stack.map(x => ({ ...x })); } loadInbox(); }
   }
@@ -6105,6 +6190,7 @@ const SCREENS = {
     return `${head(`<span class="sr">פרופיל של ${esc(m.name)}</span>`)}<section class="banner" style="${themeVars(m)}">${face ? zoomBtn(m, face, rImg(face, `${m.name}`, BUCKET, true)) : ''}
       <div class="copy g"><h2>${esc(m.name)}</h2><span class="where">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></div></section>
     <div class="stack g">
+      ${m.address ? `<p class="raddr"><span class="muted">כתובת</span> ${esc(m.address)}</p>` : ''}
       ${profileButtons(m)}
       ${m.story ? `<section><div class="sec-head"><h2 class="sec-title">הסיפור</h2></div><p class="rstory">${esc(m.story)}</p></section>` : ''}
       ${workshopSection(m)}
@@ -6114,7 +6200,7 @@ const SCREENS = {
     </div>`; },
 
   search: () => `<header class="top g">${S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">חיפוש יוצרים</h1>
-      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button></form></header>
+      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button><button type="button" class="mapbtn" data-act="openmap" aria-label="מפת היוצרים">${svg(UI.map)}<span aria-hidden="true">מפה</span></button></form></header>
     <div class="stack tight g"><p class="small muted sq-status" id="sq-status" role="status" aria-live="polite">${esc(searchStatus())}</p><div id="sq-results" class="stack tight" style="padding:0">${searchHTML()}</div></div>`,
 
   /* joining as a maker. Whoever came here to sign up sees only this form: no tab bar and no way into the site until it is sent. */
@@ -6132,6 +6218,7 @@ const SCREENS = {
           <span class="hint">אפשר לבחור את שתיהן.</span></fieldset>
         <div class="field"><label for="j-name">שם ${STAR}</label><input class="input" id="j-name" name="name" maxlength="80" autocomplete="name" aria-required="true"></div>
         <div class="field"><label for="j-city">עיר מגורים ${STAR}</label><input class="input" id="j-city" name="city" data-city maxlength="60" autocomplete="off" aria-required="true"></div>
+        <div class="field addrfield" ${REAL.address ? '' : 'hidden'}><label for="j-addr">כתובת ${STAR}</label><input class="input" id="j-addr" name="address" maxlength="120" autocomplete="street-address" aria-required="true" aria-describedby="j-addr-h"><span class="hint" id="j-addr-h">זה יעזור לקונים למצוא אתכם. הכתובת תופיע בעמוד שלכם. במקום בלי רחובות, מספיק שם היישוב.</span></div>
         <fieldset class="field"><legend class="lbl"><span id="j-craft-l">תחום</span> ${STAR} <span class="m">(אפשר לבחור כמה)</span></legend>
           <div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => `<label class="tile"><input type="checkbox" name="crafts" value="${k}" id="jc-${k}"><span class="face">${svg(UI['c_' + k])}<span class="tl">${v}</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label>`).join('')}
             <label class="tile"><input type="checkbox" name="crafts" value="other" id="jc-other"><span class="face">${svg(UI.c_other)}<span class="tl">אחר</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label></div>
@@ -6942,6 +7029,7 @@ SCREENS.editprofile = () => {
     <form class="f" data-form="editprofile" novalidate>
       <div class="field"><label for="ep-name">שם</label><input class="input" id="ep-name" name="name" maxlength="80" value="${esc(m.name)}" aria-required="true"></div>
       <div class="field"><label for="ep-city">עיר מגורים</label><input class="input" id="ep-city" name="city" data-city maxlength="60" value="${esc(m.city)}" aria-required="true"></div>
+      ${m.hasAddress ? `<div class="field"><label for="ep-addr">כתובת</label><input class="input" id="ep-addr" name="address" maxlength="120" autocomplete="street-address" value="${esc(m.address)}" aria-describedby="ep-addr-h"><span class="hint" id="ep-addr-h">זה יעזור לקונים למצוא אתכם. הכתובת תופיע בעמוד שלכם.</span></div>` : ''}
       <fieldset class="field"><legend class="lbl">תחום <span class="m">(אפשר לבחור כמה)</span></legend><div class="tiles">${Object.entries(CRAFTS).map(([k, v]) => tile(k, v)).join('')}${tile('other', 'אחר')}</div>
         <input class="input" id="ep-other" name="craft_other" maxlength="40" placeholder="איזה תחום?" value="${esc(m.other || '')}"></fieldset>
       <div class="field"><label for="ep-story">הסיפור שלכם</label><textarea class="input" id="ep-story" name="story" rows="5" maxlength="1000" aria-describedby="ep-story-c">${esc(m.story || '')}</textarea>${storyHint('ep-story-c', m.story)}</div>
@@ -6984,6 +7072,7 @@ async function saveProfile(f) {
   err.hidden = true; btn.disabled = true; btn.textContent = 'שומרים...';
   const theme = themeKey(fd.get('theme'));
   const payload = { theme, name, city, crafts: picked, craft_other: picked.includes('other') ? other : null, story, phone: phone || null, phone_public: !!phone && !!fd.get('phone_public'), email_public: !!fd.get('email_public'), portrait: EP.portrait, photos: EP.works.map(x => x.path) };
+  if (AU.maker.hasAddress) payload.address = v('address').slice(0, 120);
   if (AU.maker.hasSocials) payload.socials = soc.links;
   if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
   if (AU.maker.hasWsPhotos) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
@@ -7974,6 +8063,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 const SC_FILES = [
   ['add-socials.sql', 'קישורים לרשתות, ו״יש לי סדנה״', ['col:makers.socials', 'col:makers.gives_workshops', 'col:makers.workshop_info', 'col:public_makers.socials', 'col:public_makers.workshop_info', 'col:my_maker.workshop_info']],
   ['add-workshop-photos.sql', 'תמונות מהסדנה', ['col:makers.workshop_photos', 'col:public_makers.workshop_photos', 'col:my_maker.workshop_photos']],
+  ['add-address.sql', 'כתובת של יוצר', ['col:makers.address', 'col:public_makers.address', 'col:my_maker.address']],
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
@@ -8285,6 +8375,8 @@ function drawAskBar(c) {
 function screenHooks(c) {
   if (c.s === 'post') { const f = document.querySelector('#view form[data-form="post"]'); if (f) pdRestore(f); drawPick(); probePick(); }
   if (c.s === 'mpage') mpWatch(c);
+  if (c.s === 'map') requestAnimationFrame(mapInit);
+  if (c.s === 'search' && MP.st === 'idle') (window.requestIdleCallback || setTimeout)(() => { if (MP.st === 'idle') mapLoad(); }, { timeout: 2500 });   /* the map is ready before the button is pressed */
   if (LF.active && c.s !== 'lform') clearListingForm(true);
   if (c.s === 'listing' && !LST.has(c.id) && !LFETCH[c.id]) fetchListing(c.id);
   if (c.s === 'shop' && shopOf(S.scraft).st === 'idle') loadShop(S.scraft);
@@ -8341,7 +8433,8 @@ function paint(scroll, top) {
   const c = cur(), view = document.getElementById('view');
   view.innerHTML = SCREENS[c.s](c);
   screenHooks(c);
-  const noNav = c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
+  document.documentElement.classList.toggle('mapon', c.s === 'map');
+  const noNav = c.s === 'map' || c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
   document.body.classList.toggle('no-nav', noNav);
   document.body.classList.toggle('mp', c.s === 'mpage');
   mpTitle(c);
@@ -9032,6 +9125,307 @@ async function submitMp(f) {
   const x = mpSend(d, sent);
   try { if (x.wa) { const w = window.open(x.href, '_blank'); if (w) w.opener = null; } else location.href = x.href; } catch (e) { /* the button does the same */ }
 }
+/* ---------- the makers map: from the search, a real map of the land (OpenStreetMap through OpenFreeMap, free, no key), every maker a square photo standing on their city ----------
+   Only the city a maker wrote is used, never an address. The map library (MapLibre) and the list of settlements (map-israel.js) load only when the map opens.
+   The map draws the land, the roads, the settlements and their names in the site's colours; the photos, stacks, card and distance circle sit on top of it. */
+const MP = { st: 'idle', sel: '', crafts: [], ws: false, cl: [], zBuilt: -1, rc: null, rkm: 0, rmsg: '', pick: false, gl: null, view: null };
+const mapXY = (la, lo) => [lo, la];   /* a point on the map is [lon, lat] */
+const mapScr = p => { if (!MP.gl) return [-9999, -9999]; const q = MP.gl.project(p); return [q.x, q.y]; };
+const mapZ = () => MP.gl ? MP.gl.getZoom() : 0;
+const ML = { js: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js', jsi: 'sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF',
+  css: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css', cssi: 'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK',
+  rtl: 'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', tiles: 'https://tiles.openfreemap.org/planet', glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf' };
+function mapLoad() {
+  if (window.maplibregl && Array.isArray(window.MAP_PLACES)) { MP.st = 'ready'; return; }
+  if (MP.st === 'loading') return;
+  MP.st = 'loading';
+  const done = () => { if (MP.st !== 'loading' || !window.maplibregl || !Array.isArray(window.MAP_PLACES)) return; MP.st = 'ready'; try { maplibregl.setRTLTextPlugin(ML.rtl, true); } catch (e) { /* set once */ } if (cur().s === 'map') render(); };
+  const fail = () => { MP.st = 'failed'; if (cur().s === 'map') render(); };
+  if (!document.getElementById('ml-css')) { const l = document.createElement('link'); l.id = 'ml-css'; l.rel = 'stylesheet'; l.href = ML.css; l.integrity = ML.cssi; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
+  const add = (src, sri) => { const s = document.createElement('script'); s.src = src; if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; } s.async = true; s.onload = done; s.onerror = () => { s.remove(); fail(); }; document.head.appendChild(s); };
+  if (!window.maplibregl) add(ML.js, ML.jsi);
+  if (!Array.isArray(window.MAP_PLACES)) add('map-israel.js');
+}
+/* a city the site does not know: look for it among all the settlements (map-israel.js), forgiving spelling ("קרית" / "קריית") and one wrong letter */
+let MAP_PN = null;
+const placeKey = t => cityKey(String(t || '').replace(/^\s*(קיבוץ|מושב|ישוב|יישוב)\s+/, '')).replace(/יי/g, 'י').replace(/וו/g, 'ו');
+function mapPoint(city) {
+  const c = cityPoint(city); if (c) return c;
+  if (!Array.isArray(window.MAP_PLACES)) return null;
+  if (!MAP_PN) MAP_PN = window.MAP_PLACES.map(([n, la, lo]) => ({ k: placeKey(n), la, lo }));
+  const q = placeKey(city); if (q.length < 2) return null;
+  const hit = MAP_PN.find(x => x.k === q) || (q.length >= 4 && (MAP_PN.find(x => near(x.k, q)) || MAP_PN.find(x => x.k.length >= 4 && Math.min(x.k.length, q.length) / Math.max(x.k.length, q.length) >= .75 && (x.k.startsWith(q) || q.startsWith(x.k)))));
+  return hit ? { la: hit.la, lo: hit.lo } : null;
+}
+/* search by distance: a centre (my location or a settlement) and a radius in km */
+const mapRadOn = () => !!(MP.rc && MP.rkm);
+const mapKm = (a, b) => { const r = Math.PI / 180, x = (b.lo - a.lo) * r * Math.cos((a.la + b.la) / 2 * r), y = (b.la - a.la) * r; return Math.hypot(x, y) * 6371; };
+const MAP_KMS = [5, 10, 25, 50];
+const mapFits = m => (!MP.crafts.length || mcrafts(m).some(c => MP.crafts.includes(c))) && (!MP.ws || m.workshops);
+function mapMakers() {
+  const q = S.sq.trim(); let list = REAL.list;
+  if (q) { const r = searchMakers(q); list = r.terms.length ? (r.list.length ? r.list : r.partial) : list; }
+  const on = list.filter(mapFits), placed = [];
+  let lost = 0;
+  on.forEach(m => { const c = mapPoint(m.city); if (!c) { lost++; return; } if (mapRadOn() && mapKm(c, MP.rc) > MP.rkm) return; placed.push({ m, p: mapXY(c.la, c.lo) }); });
+  return { placed, lost, none: !on.length || (mapRadOn() && !placed.length) };
+}
+const mapChips = () => {
+  const crafts = new Set(REAL.list.flatMap(mcrafts));
+  return [['all', 'הכול'], ...Object.entries(CRAFTS).filter(([k]) => crafts.has(k)), ...(crafts.has('other') ? [['other', 'אחר']] : []), ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : [])];
+};
+/* the places where makers live (indices in MAP_PLACES) */
+function mapMine() {
+  const P = window.MAP_PLACES; if (!Array.isArray(P)) return new Set();
+  const keys = new Set(), pts = [], names = new Set(P.map(([n]) => placeKey(n)));
+  REAL.list.forEach(m => { const k = placeKey(m.city); if (names.has(k)) keys.add(k); else { const c = mapPoint(m.city); if (c) pts.push(c); } });
+  const on = new Set();
+  P.forEach(([n], i) => { if (keys.has(placeKey(n))) on.add(i); });
+  /* a maker's place written another way ("טבעון") is the place nearest to the point it was put on */
+  pts.forEach(c => { let bi = -1, bd = 1.5; P.forEach(([, la, lo], i) => { const d = mapKm(c, { la, lo }); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) on.add(bi); });
+  return on;
+}
+/* the map's look: the site's own map colours (light or dark), names in Hebrew, and only once the map is close */
+function mapStyle() {
+  const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), C = { nb: v('--m-nb'), sea: v('--m-sea'), land: v('--m-c'), green: v('--m-n'), urban: v('--m-urban'), urban2: v('--m-urban2'), road: v('--m-road'), road2: v('--m-road2'), river: v('--m-river'), town: v('--m-town'), ink: v('--ink'), stamp: v('--stamp') };
+  const he = ['coalesce', ['get', 'name:he'], ['get', 'name']], cls = (...c) => ['match', ['get', 'class'], c, true, false];
+  const NB = window.MAP_NB, out = NB ? ['!', ['within', NB]] : true;
+  const label = (id, f, minzoom, size, font) => ({ id, type: 'symbol', source: 'om', 'source-layer': 'place', minzoom, filter: ['all', f, out],
+    layout: { 'text-field': he, 'text-font': [font || 'Noto Sans Regular'], 'text-size': size, 'text-anchor': 'top', 'text-offset': [0, .5], 'text-max-width': 8, 'text-padding': 4 },
+    paint: { 'text-color': C.town, 'text-halo-color': C.land, 'text-halo-width': 1.6 } });
+  return { version: 8, glyphs: ML.glyphs,
+    sources: { om: { type: 'vector', url: ML.tiles, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.geoboundaries.org" target="_blank" rel="noopener">geoBoundaries</a>' },
+      rad: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, nb: { type: 'geojson', data: NB || { type: 'FeatureCollection', features: [] } }, mine: { type: 'geojson', data: mapMineGeo() } },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': C.land } },
+      { id: 'green', type: 'fill', source: 'om', 'source-layer': 'landcover', filter: cls('wood', 'grass', 'farmland'), paint: { 'fill-color': C.green, 'fill-opacity': .55 } },
+      { id: 'park', type: 'fill', source: 'om', 'source-layer': 'park', paint: { 'fill-color': C.green, 'fill-opacity': .5 } },
+      { id: 'urban', type: 'fill', source: 'om', 'source-layer': 'landuse', filter: cls('residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail'), paint: { 'fill-color': C.urban, 'fill-outline-color': C.urban2 } },
+
+      { id: 'river', type: 'line', source: 'om', 'source-layer': 'waterway', minzoom: 8, paint: { 'line-color': C.river, 'line-width': 1 } },
+      { id: 'minor', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 11, filter: cls('minor', 'service'), paint: { 'line-color': C.road2, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, .5, 16, 4] } },
+      { id: 'road2', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 9, filter: cls('secondary', 'tertiary'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road2, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, .4, 16, 4] } },
+      { id: 'road1', type: 'line', source: 'om', 'source-layer': 'transportation', minzoom: 8, filter: cls('primary'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road, 'line-opacity': .85, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .5, 12, 1.4, 16, 5] } },
+      { id: 'road', type: 'line', source: 'om', 'source-layer': 'transportation', filter: cls('motorway', 'trunk'), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': C.road, 'line-opacity': .9, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, .5, 8, 1, 12, 2, 16, 6] } },
+      /* the neighbouring countries: one flat quiet colour over their roads and towns; the sea and the lakes on top */
+      { id: 'nb', type: 'fill', source: 'nb', paint: { 'fill-color': C.nb } },
+      { id: 'water', type: 'fill', source: 'om', 'source-layer': 'water', paint: { 'fill-color': C.sea } },
+      { id: 'border', type: 'line', source: 'om', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1], ['!=', ['get', 'disputed'], 1], ['has', 'adm0_l'], ['has', 'adm0_r']], paint: { 'line-color': C.ink, 'line-opacity': .45, 'line-width': 1.2, 'line-dasharray': [3, 2] } },
+      { id: 'rad-fill', type: 'fill', source: 'rad', paint: { 'fill-color': C.stamp, 'fill-opacity': .07 } },
+      { id: 'rad-line', type: 'line', source: 'rad', paint: { 'line-color': C.stamp, 'line-width': 1.6, 'line-dasharray': [3, 2.5] } },
+      label('village', cls('village'), 11.5, 12),
+      label('town', cls('town'), 9.5, 13),
+      label('city', cls('city'), 8, 14),
+      /* the places where makers live: their names come first, a little sooner than the others */
+      { id: 'mine', type: 'symbol', source: 'mine', minzoom: 9, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'top', 'text-offset': [0, .6], 'text-padding': 4 }, paint: { 'text-color': C.town, 'text-halo-color': C.land, 'text-halo-width': 1.8 } }
+    ] };
+}
+function mapMineGeo() {
+  const P = window.MAP_PLACES || [];
+  return { type: 'FeatureCollection', features: [...mapMine()].map(i => ({ type: 'Feature', properties: { n: P[i][0].replace(/\s*\(.*\)$/, '') }, geometry: { type: 'Point', coordinates: [P[i][2], P[i][1]] } })) };
+}
+const mapImg = p => okPath(p) ? `<img ${smAttrs(p)} alt="" draggable="false" decoding="async">` : '';
+const mapPic = m => m.portrait || m.photos[0] || '';
+/* the same search bar as in "יצירות": a field and one filter icon; every choice lives in the sheet it opens */
+const mapCount = () => MP.crafts.length + (MP.ws ? 1 : 0) + (mapRadOn() ? 1 : 0);
+const mapFbtn = () => { const n = mapCount(); return `<button type="button" class="fbtn" data-act="mapfsheet" aria-haspopup="dialog" aria-label="${n ? `סינון, ${n} פעילים` : 'סינון'}">${svg(UI.sliders)}${n ? `<b class="fn" aria-hidden="true">${n}</b>` : ''}</button>`; };
+function mapSheet() {
+  const crafts = mapChips().filter(([k]) => k !== 'all' && k !== 'workshops'), ws = REAL.list.some(m => m.workshops);
+  return `<div class="sheet-body fsheet"><h2 class="sec-title">סינון</h2>
+    <div role="group" aria-label="תחום"><h3>תחום <span class="small muted">אפשר כמה</span></h3><div class="ftiles">${crafts.map(([k, l]) => `<button type="button" data-act="mapfcraft" data-v="${k}" aria-pressed="${MP.crafts.includes(k)}">${svg(UI['c_' + k] || UI.c_other)}<span>${l}</span></button>`).join('')}</div></div>
+    ${ws ? `<div role="group" aria-label="סדנאות"><h3>סדנאות</h3><div class="fopts"><button type="button" data-act="mapfcraft" data-v="workshops" aria-pressed="${MP.ws}">רק מי שמעבירים סדנאות</button></div></div>` : ''}
+    <div role="group" aria-label="מרחק" class="mrad"><h3>מרחק</h3>${mapRadHtml()}</div>
+    <div class="ffoot"><button type="button" class="link" data-act="mapfclear">לנקות</button><button type="button" class="btn" data-act="closesheet">להציג על המפה</button></div></div>`;
+}
+function mapRadHtml() {
+  const me = MP.rc && MP.rc.me;
+  return `<div class="fopts"><button type="button" data-act="mapme" aria-pressed="${!!me}">${svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/>')}<span>מהמיקום שלי</span></button><button type="button" data-act="mappick" aria-pressed="${!!(MP.rc && MP.rc.pin)}">${svg('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>')}<span>לבחור על המפה</span></button></div>
+    <label class="mrfrom"><span class="small">או מיישוב</span><span class="mrrow"><input id="mrq" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(MP.rc && !me && !MP.rc.pin ? MP.rc.n : '')}"><button type="button" class="btn ghost" data-act="mrplace">למדוד מכאן</button></span></label>
+    ${MP.rmsg ? `<p class="small mrmsg" role="status">${esc(MP.rmsg)}</p>` : ''}
+    <div class="fopts" role="group" aria-label="עד כמה רחוק">${MAP_KMS.map(k => `<button type="button" data-act="mapkm" data-v="${k}" aria-pressed="${MP.rkm === k}">עד ${k} ק״מ</button>`).join('')}<button type="button" data-act="mapkm" data-v="0" aria-pressed="${!MP.rkm}">כל המרחקים</button></div>`;
+}
+/* after a choice: the sheet shows it, the map keeps only who is inside the circle and moves to show the whole circle */
+function mapRadSet() {
+  const g = document.querySelector('.fsheet .mrad'); if (g) g.innerHTML = '<h3>מרחק</h3>' + mapRadHtml();
+  mapFiltered();
+  if (mapRadOn() && MP.gl) { const b = mapCircle(MP.rc, MP.rkm * 1.1).bb; MP.gl.fitBounds(b, { padding: 24, duration: RM.matches ? 0 : 500 }); }
+}
+/* the point of the land under the middle of the map */
+function mapMid() { const c = MP.gl.getCenter(); return { la: c.lat, lo: c.lng }; }
+/* a circle on the ground: its outline as a polygon, and the box around it */
+function mapCircle(c, km) {
+  const pts = [], dla = km / 111.32, dlo = km / (111.32 * Math.cos(c.la * Math.PI / 180));
+  for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI; pts.push([c.lo + dlo * Math.cos(a), c.la + dla * Math.sin(a)]); }
+  return { pts, bb: [[c.lo - dlo, c.la - dla], [c.lo + dlo, c.la + dla]] };
+}
+function mapRadDraw() {
+  const src = MP.gl && MP.gl.getSource('rad'); if (!src) return;
+  const c = MP.pick ? mapMid() : MP.rc;
+  src.setData(c && MP.rkm ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [mapCircle(c, MP.rkm).pts] } } : { type: 'FeatureCollection', features: [] });
+}
+function mapPickHtml() {
+  if (!MP.pick) return '';
+  return `<div class="mpickc" aria-hidden="true">${svg('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>')}</div>
+    <div class="mpickbar" role="group" aria-label="מרכז המרחק"><p class="small">מזיזים את המפה עד שהסימן נמצא איפה שרוצים</p>
+      <div class="fopts">${MAP_KMS.map(k => `<button type="button" data-act="mpickkm" data-v="${k}" aria-pressed="${MP.rkm === k}">${k} ק״מ</button>`).join('')}</div>
+      <div class="mpickrow"><button type="button" class="link" data-act="mpickno">ביטול</button><button type="button" class="btn" data-act="mpickok">אישור</button></div></div>`;
+}
+function mapPickShow() { const el = document.getElementById('mpick'); if (el) el.innerHTML = mapPickHtml(); mapRadDraw(); }
+function mapFiltered() {
+  document.querySelectorAll('.fsheet [data-act="mapfcraft"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'workshops' ? MP.ws : MP.crafts.includes(b.dataset.v))));
+  const f = document.querySelector('.mapscr .ffilters'); if (f) f.innerHTML = mapFbtn();
+  MP.sel = ''; mapBuild();
+}
+function mapScreen() {
+  MP.built = false;
+  if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
+  const top = `${head('מפה')}
+    <div class="g mapbar"><div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="mq" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים על המפה" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>${REAL.list.length ? `<div class="ffilters">${mapFbtn()}</div>` : ''}</div></div>`;
+  if (MP.st === 'failed') return `<div class="mapscr">${top}<div class="mapfail stack tight"><p class="say">המפה לא נטענה.</p><p class="small muted">בדקו את החיבור ונסו שוב, או חזרו לרשימה.</p><button type="button" class="btn" data-act="mapretry">לנסות שוב</button></div></div>`;
+  return `<div class="mapscr">${top}<div class="mapbox" id="mapbox" tabindex="0" aria-label="מפת היוצרים. גוררים כדי לזוז, צובטים או לוחצים על הפלוס כדי להגדיל. כל תמונה היא יוצר, בעיר שלו.">
+    <div class="mgl" id="mgl"></div><div class="mlay" id="mlay"></div>
+    <div class="mzoom"><button type="button" data-act="mapzoom" data-v="1" aria-label="להגדיל">${svg('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" data-act="mapzoom" data-v="-1" aria-label="להקטין">${svg('<path d="M5 12h14"/>')}</button></div>
+    <div id="mapnote"></div><div id="mapcard"></div><div id="mpick"></div></div></div>`;
+}
+/* the map fills the screen under the filters; the first time it shows the whole land */
+function mapInit() {
+  const box = document.getElementById('mapbox'), el = document.getElementById('mgl'); if (!box || !el) return;
+  if (MP.st !== 'ready') { mapLoad(); return; }
+  const top = box.getBoundingClientRect().top;
+  box.style.height = Math.max(240, window.innerHeight - top) + 'px';
+  MP.w = box.clientWidth; MP.h = box.clientHeight;
+  if (MP.gl && MP.gl.getContainer() !== el) { MP.gl.remove(); MP.gl = null; }
+  if (MP.gl) { MP.gl.resize(); mapBuild(); return; }
+  let gl;
+  try {
+    gl = MP.gl = new maplibregl.Map({ container: el, style: mapStyle(), bounds: MP.view ? undefined : [[34.25, 29.5], [35.85, 33.3]], fitBoundsOptions: { padding: { top: 40, bottom: 24, left: 16, right: 16 } },
+      center: MP.view ? MP.view.c : undefined, zoom: MP.view ? MP.view.z : undefined, minZoom: MP.zMin || 5.3, maxZoom: 16.5, maxBounds: [[33.7, 29.1], [36.5, 33.7]],
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, attributionControl: { compact: true } });
+  } catch (e) { console.warn('map', e); MP.st = 'failed'; render(); return; }
+  gl.touchZoomRotate.disableRotation(); gl.keyboard.disableRotation();
+  gl.on('move', mapFrame);
+  gl.on('moveend', () => { const c = gl.getCenter(); MP.view = { c: [c.lng, c.lat], z: gl.getZoom() }; mapBuild(); });
+  gl.on('load', () => { if (!MP.zMin) { MP.zMin = Math.max(5.3, gl.getZoom() - .15); gl.setMinZoom(MP.zMin); } mapRadDraw(); mapBuild(); const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+  gl.on('click', () => { if (MP.sel) { MP.sel = ''; mapBuild(); } });
+  gl.on('error', e => console.warn('map', e && e.error));
+  mapBuild();
+}
+/* stacks: makers whose photos would cover each other at this zoom become one stack */
+function mapCluster(placed) {
+  const cl = [], R = 46;
+  placed.forEach(o => {
+    const [sx, sy] = mapScr(o.p);
+    const c = cl.find(c => { const [cx, cy] = mapScr(c.p); return Math.abs(cx - sx) < R && Math.abs(cy - sy) < R * 1.1; });
+    if (c) { c.ms.push(o); c.p = [c.ms.reduce((a, x) => a + x.p[0], 0) / c.ms.length, c.ms.reduce((a, x) => a + x.p[1], 0) / c.ms.length]; }
+    else cl.push({ p: o.p, ms: [o] });
+  });
+  return cl;
+}
+function mapBuild() {
+  const lay = document.getElementById('mlay'); if (!lay || MP.st !== 'ready') return;
+  const { placed, lost, none } = mapMakers(), anyFit = REAL.list.some(mapFits);
+  if (MP.sel.startsWith('c:') ? Math.abs(mapZ() - MP.zBuilt) > .01 : MP.sel && !placed.some(o => o.m.id === MP.sel)) MP.sel = '';
+  MP.cl = mapCluster(placed); MP.zBuilt = mapZ();
+  /* the names of the places where makers live are part of the map */
+  const ms = MP.gl && MP.gl.getSource('mine'); if (ms) { const g = mapMineGeo(), j = JSON.stringify(g); if (j !== MP.mineJ) { MP.mineJ = j; ms.setData(g); } }
+  const parts = [];
+  if (mapRadOn() && !MP.pick) parts.push({ p: mapXY(MP.rc.la, MP.rc.lo), k: 'rc', h: '<button type="button" class="mrc" data-act="mappick" aria-label="להזיז את מרכז המרחק"></button>' });
+  MP.cl.forEach((c, i) => {
+    const m = c.ms[0].m, n = c.ms.length, sel = MP.sel === m.id && n === 1 || MP.sel === 'c:' + i;
+    const label = n === 1 ? `${m.name}, ${craftsLine(m)}, ${m.city}` : `${n} יוצרים: ${c.ms.map(o => o.m.name).join(', ')}`;
+    parts.push({ p: c.p, k: 'pin:' + c.ms.map(o => o.m.id).join(','), upd: el => { el.dataset.v = i; el.classList.toggle('sel', !!sel); el.setAttribute('aria-label', label); }, h: `<button type="button" class="mpin${sel ? ' sel' : ''}" data-act="mappin" data-v="${i}" aria-label="${esc(label)}">${n > 1 ? `<span class="mpic under">${mapImg(mapPic(c.ms[1].m))}</span>` : ''}<span class="mpic">${mapImg(mapPic(m))}</span>${n > 1 ? `<b class="mcnt" aria-hidden="true">${n}</b>` : ''}</button>` });
+  });
+  /* what is already on the map stays (no picture loads again); only what is new is added, and fades in */
+  const old = new Map([...lay.children].map(el => [el._k, el])), keep = new Set(), t = document.createElement('template');
+  parts.forEach(x => {
+    const k = x.k || x.h + '@' + x.p.join(','); let el = old.get(k);
+    if (el && !keep.has(el)) { if (x.upd) x.upd(el); }
+    else { t.innerHTML = x.h; el = t.content.firstElementChild; el._k = k; if (MP.built) el.classList.add('mnew'); lay.appendChild(el); }
+    el._p = x.p; keep.add(el);
+  });
+  [...lay.children].forEach(el => { if (!keep.has(el)) el.remove(); });
+  MP.built = true;
+  mapRadDraw(); mapPlace();
+  const note = document.getElementById('mapnote');
+  if (note) note.innerHTML = realState() === 'loading' ? '<p class="mnote" role="status">טוענים את היוצרים</p>' : none && REAL.list.length ? `<p class="mnote" role="status">${S.sq.trim() ? 'לא מצאנו יוצרים לחיפוש הזה.' : mapRadOn() && anyFit ? `אין יוצרים עד ${MP.rkm} ק״מ ${MP.rc.me ? 'ממך' : MP.rc.pin ? 'מהנקודה שבחרתם' : 'מ' + MP.rc.n}.` : 'אין יוצרים בסינון הזה.'}</p>` : lost && !MP.noteOff ? '<p class="mnote">חלק מהיוצרים לא על המפה, כי לא הכרנו את העיר שלהם.<button type="button" class="mx" data-act="mapnoteoff" aria-label="סגירה">' + svg(UI.close) + '</button></p>' : '';
+  mapCard();
+}
+function mapPlace() {
+  if (MP.pick) mapRadDraw();
+  const lay = document.getElementById('mlay'); if (!lay || !MP.gl) return;
+  for (const el of lay.children) { const [x, y] = mapScr(el._p); el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
+}
+let MAP_RAF = 0;
+const mapFrame = () => { if (!MAP_RAF) MAP_RAF = requestAnimationFrame(() => { MAP_RAF = 0; mapPlace(); }); };
+window.addEventListener('resize', () => { if (cur().s === 'map' && MP.st === 'ready') { clearTimeout(MP.rt); MP.rt = setTimeout(mapInit, 120); } });
+/* the card at the foot of the map: one maker with three works, or the makers of one stack */
+function mapCard() {
+  const box = document.getElementById('mapcard'); if (!box) return;
+  if (!MP.sel) { box.innerHTML = ''; return; }
+  const x = `<button type="button" class="mx" data-act="mapclose" aria-label="סגירה">${svg(UI.close)}</button>`;
+  if (MP.sel.startsWith('c:')) {
+    const c = MP.cl[+MP.sel.slice(2)]; if (!c) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="mpcard" role="dialog" aria-label="יוצרים במקום הזה">${x}<p class="mc-sub">${esc([...new Set(c.ms.map(o => o.m.city))].join(', '))}</p><div class="mc-list">${c.ms.map(({ m }) => `<button type="button" class="mc-row" data-act="mapsel" data-v="${esc(m.id)}"><span>${mapImg(mapPic(m))}</span><span><b>${esc(m.name)}</b><span class="mc-sub">${esc(craftsLine(m))}</span></span></button>`).join('')}</div></div>`;
+    return;
+  }
+  const m = makerById(MP.sel); if (!m) { box.innerHTML = ''; return; }
+  const here = mapPoint(m.city), near = here ? mapMakers().placed.filter(o => o.m.id !== m.id).map(o => ({ m: o.m, km: (() => { const c = mapPoint(o.m.city); return c ? kmBetween(here, c) : 999; })() })).filter(o => o.km <= 25).sort((a, b) => a.km - b.km).slice(0, 3) : [];
+  const works = worksOf(m).slice(0, 3);
+  box.innerHTML = `<div class="mpcard" role="dialog" aria-label="${esc(m.name)}">${x}<div class="mc-head"><span class="mc-big">${mapImg(mapPic(m))}</span><div><b class="mc-nm">${esc(m.name)}</b><span class="mc-sub">${esc([craftsLine(m), m.city].filter(Boolean).join(' · '))}</span>${works.length ? `<div class="mc-ths">${works.map(p => `<span class="mc-th">${mapImg(p)}</span>`).join('')}</div>` : ''}</div></div>
+    ${near.length ? `<p class="mc-more">עוד בסביבה: ${near.map(o => `<button type="button" data-act="mapsel" data-v="${esc(o.m.id)}">${esc(o.m.name)}</button>`).join(', ')}</p>` : '<div style="height:12px"></div>'}
+    <button type="button" class="btn" data-act="rmaker" data-v="${esc(m.id)}">לעמוד של ${esc(m.name)}</button></div>`;
+}
+Object.assign(SCREENS, { map: mapScreen });
+Object.assign(ACT, {
+  openmap: () => { mapLoad(); go('map'); },
+  mapretry: () => { MP.st = 'idle'; mapLoad(); render(); },
+  mapfsheet: () => openSheet(mapSheet(), 'סינון'),
+  mapfcraft: v => { if (v === 'workshops') MP.ws = !MP.ws; else MP.crafts = MP.crafts.includes(v) ? MP.crafts.filter(c => c !== v) : [...MP.crafts, v]; mapFiltered(); },
+  mapfclear: () => { MP.crafts = []; MP.ws = false; MP.rc = null; MP.rkm = 0; MP.rmsg = ''; MP.pick = false; mapPickShow(); const g = document.querySelector('.fsheet .mrad'); if (g) g.innerHTML = '<h3>מרחק</h3>' + mapRadHtml(); mapFiltered(); },
+  mapkm: v => { MP.rkm = +v || 0; MP.rmsg = MP.rkm && !MP.rc ? 'בחרו ממה למדוד: המיקום שלכם או יישוב.' : ''; mapRadSet(); },
+  mapme: () => {
+    if (MP.rc && MP.rc.me) { MP.rc = null; MP.rmsg = ''; mapRadSet(); return; }
+    if (!navigator.geolocation) { MP.rmsg = 'המכשיר לא נותן מיקום. אפשר לכתוב יישוב.'; mapRadSet(); return; }
+    MP.rmsg = 'מחפשים את המיקום שלכם…'; mapRadSet();
+    navigator.geolocation.getCurrentPosition(pos => { MP.rc = { la: pos.coords.latitude, lo: pos.coords.longitude, me: true, n: '' }; if (!MP.rkm) MP.rkm = 25; MP.rmsg = ''; mapRadSet(); },
+      () => { MP.rmsg = 'לא קיבלנו את המיקום. אפשר לכתוב יישוב.'; mapRadSet(); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+  },
+  mrplace: () => {
+    const q = ((document.getElementById('mrq') || {}).value || '').trim(); if (!q) { MP.rmsg = 'כתבו שם של יישוב.'; mapRadSet(); return; }
+    const c = mapPoint(q);
+    if (!c) { MP.rmsg = `לא מצאנו את "${q}". נסו לכתוב אחרת.`; mapRadSet(); return; }
+    MP.rc = { la: c.la, lo: c.lo, n: q }; if (!MP.rkm) MP.rkm = 25; MP.rmsg = ''; mapRadSet();
+  },
+  mapzoom: v => { if (MP.gl) MP.gl.easeTo({ zoom: mapZ() + (+v > 0 ? 1 : -1), duration: RM.matches ? 0 : 300 }); },
+  /* placing the centre by hand: the map opens, the marker stays in the middle, the person moves the map under it */
+  mappick: () => {
+    const start = () => {
+      MP.pick = true; MP.sel = ''; if (!MP.rkm) MP.rkm = 10; mapBuild(); mapPickShow();
+      if (MP.rc && MP.gl) MP.gl.easeTo({ center: [MP.rc.lo, MP.rc.la], zoom: Math.max(mapZ(), 9), duration: RM.matches ? 0 : 400 });
+      const b = document.querySelector('.mpickbar .btn'); if (b) b.focus({ preventScroll: true });
+    };
+    if (document.querySelector('.fsheet')) closeSheetThen(start); else start();
+  },
+  mpickkm: v => { MP.rkm = +v; document.querySelectorAll('[data-act="mpickkm"]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === MP.rkm))); mapRadDraw(); },
+  mpickno: () => { MP.pick = false; if (!MP.rc) MP.rkm = 0; mapPickShow(); mapFiltered(); },
+  mpickok: () => { const c = mapMid(); MP.rc = { la: c.la, lo: c.lo, n: '', pin: true }; MP.pick = false; MP.rmsg = ''; mapPickShow(); mapRadSet(); },
+  mapnoteoff: () => { MP.noteOff = true; mapBuild(); },
+  mapclose: () => { MP.sel = ''; mapBuild(); const b = document.getElementById('mapbox'); if (b) b.focus({ preventScroll: true }); },
+  mapsel: v => {
+    MP.sel = v; const o = mapMakers().placed.find(x => x.m.id === v);
+    if (o && MP.gl) MP.gl.easeTo({ center: o.p, zoom: Math.max(mapZ(), 9), offset: [0, -MP.h * .12], duration: RM.matches ? 0 : 400 });
+    else mapBuild();
+  },
+  mappin: v => {
+    const c = MP.cl[+v]; if (!c) return;
+    if (c.ms.length === 1) { MP.sel = c.ms[0].m.id; mapBuild(); return; }
+    const a = mapScr(c.ms[0].p), far = c.ms.some(o => { const b = mapScr(o.p); return Math.hypot(b[0] - a[0], b[1] - a[1]) * 3 > 46; });
+    if (far && mapZ() < 15) { MP.gl.easeTo({ center: c.p, zoom: mapZ() + 1.4, duration: RM.matches ? 0 : 400 }); return; }
+    MP.sel = 'c:' + v; mapBuild();
+  }
+});
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'mq') return; clearTimeout(MP.qt); const v = e.target.value; MP.qt = setTimeout(() => { S.sq = v; MP.sel = ''; mapBuild(); }, 150); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'mq') e.target.blur(); if (e.key === 'Enter' && e.target && e.target.id === 'mrq') { e.preventDefault(); ACT.mrplace(); } });
 Object.assign(SCREENS, { mpage: mpScreen });
 Object.assign(ACT, {
   mpretry: () => location.reload(),

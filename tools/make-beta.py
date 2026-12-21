@@ -1,6 +1,9 @@
-"""Builds the practice-mode copy of the site: beta/index.html + beta/manifest.webmanifest, from index.html.
+"""Builds the beta copy of the site: beta/index.html + beta/manifest.webmanifest, from index.html.
 Run again after every change:   python tools/make-beta.py
-Stops with an error, and writes nothing, if the page changed in a way that could let the beta send or save."""
+The beta works for real against its OWN database, the Supabase project "behazmana-beta" (BETA_URL below),
+which holds a copy of the live site's public data. tools/beta-guard.js refuses every request to the live database.
+  python tools/make-beta.py --reguard   puts the current guard and the beta database into the existing beta/index.html
+                                       (for a beta built by another thread from a page that is not index.html)."""
 import datetime
 import json
 import pathlib
@@ -9,22 +12,27 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BETA = ROOT / 'beta'
+BETA_URL = 'https://synktaichklzhrwugneo.supabase.co'          # the beta's own database (project behazmana-beta)
+BETA_KEY = 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6'    # public, like the live site's key
 
 
 def die(why):
     sys.exit('make-beta stopped: ' + why)
 
 
-html = (ROOT / 'index.html').read_text(encoding='utf-8')
+REGUARD = '--reguard' in sys.argv
+html = ((BETA if REGUARD else ROOT) / 'index.html').read_text(encoding='utf-8')
 guard = (ROOT / 'tools' / 'beta-guard.js').read_text(encoding='utf-8')
 
+LIVE_URL = 'https://ierrrodoriperjrmfbun.supabase.co'
 m = re.search(r"SUPABASE_URL:\s*'(https://[^']+)'", html)
 if not m:
     die('SUPABASE_URL was not found in CONFIG')
-guard = guard.replace('__SUPABASE_URL__', m.group(1).strip())
+if m.group(1).strip() not in (LIVE_URL, BETA_URL):
+    die('CONFIG points at a database that is neither the live one nor the beta one: ' + m.group(1))
+guard = guard.replace('__LIVE_URL__', LIVE_URL).replace('__BETA_URL__', BETA_URL)
 if '</script' in guard.lower():
     die('the guard would close its own script tag')
-
 
 def sub(pattern, repl, text, what, need=True):
     out, n = re.subn(pattern, repl, text)
@@ -32,6 +40,30 @@ def sub(pattern, repl, text, what, need=True):
         die('could not find ' + what)
     return out
 
+
+# --- the beta's own database, never the live one
+# (CONFIG and the page's Content-Security-Policy both: the browser itself then refuses the live database too)
+html = html.replace(LIVE_URL.split('//')[1], BETA_URL.split('//')[1])
+html = sub(r"SUPABASE_ANON_KEY:\s*'[^']*'", "SUPABASE_ANON_KEY: '" + BETA_KEY + "'", html, 'SUPABASE_ANON_KEY in CONFIG')
+
+
+def no_live(page):
+    if LIVE_URL in page.replace(guard, '') or LIVE_URL.split('//')[1].split('.')[0] in page.replace(guard, ''):
+        die('the live database address is still in the page')
+
+
+STAMP = datetime.datetime.now().strftime('%d.%m %H:%M')
+
+if REGUARD:
+    # a beta that is already built: swap only the guard and the bar's words, nothing else
+    html, n = re.subn(r'(<meta name="robots" content="noindex, nofollow">\n<script>)[\s\S]*?(</script>)', lambda m: m.group(1) + guard + m.group(2), html, count=1)
+    if not n:
+        die('the guard was not found in beta/index.html')
+    html = sub(r'בטא מ־[0-9.: ]+, שום דבר לא נשמר\. חזרה לניהול|בטא מ־[0-9.: ]+, נשמר רק בבטא\. חזרה לניהול', 'בטא מ־' + STAMP + ', נשמר רק בבטא. חזרה לניהול', html, 'the beta bar of the site')
+    no_live(html)
+    (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')
+    print('put the current guard and the beta database into beta/index.html')
+    sys.exit(0)
 
 # --- ways out of the page that the guard cannot catch by itself
 html = sub(r'SB\.auth\.signInWithOAuth\(', 'window.__bzBeta.oauth(', html, 'the Google sign-in call', need=False)
@@ -50,7 +82,7 @@ html = sub(r'\$\{location\.origin\}\$\{location\.pathname\}#', '${window.__bzBet
 html = sub(r"location\.host \+ location\.pathname\.replace\(/\\/\$/, ''\)", "'behazmana.github.io'", html, 'the printed address', need=False)
 
 # --- the site already puts a way-back bar on top under /beta/: it also says that this is practice (one place only)
-html = sub(r'אתם בבטא\. חזרה לניהול', 'בטא מ־' + datetime.datetime.now().strftime('%d.%m %H:%M') + ', שום דבר לא נשמר. חזרה לניהול', html, 'the beta bar of the site')
+html = sub(r'אתם בבטא\. חזרה לניהול', 'בטא מ־' + STAMP + ', נשמר רק בבטא. חזרה לניהול', html, 'the beta bar of the site')
 
 # --- own manifest and name (the admin manifest is never used here)
 html = html.replace('admin.webmanifest', 'manifest.webmanifest')
@@ -83,10 +115,11 @@ html = html.replace('</head>', STYLE + '\n' + FRESH + '\n</head>', 1)
 
 manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
 manifest.update({'id': '/beta/', 'name': 'בהזמנה בטא', 'short_name': 'בטא', 'start_url': './', 'scope': './',
-                 'description': 'מצב תרגול. שום דבר לא נשמר.', 'theme_color': '#1f2619'})
+                 'description': 'הבטא של בהזמנה. מה שנשמר כאן נשמר רק בבטא.', 'theme_color': '#1f2619'})
 for icon in manifest['icons']:
     icon['src'] = '../' + icon['src']
 
+no_live(html)
 BETA.mkdir(exist_ok=True)
 (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')
 (BETA / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')

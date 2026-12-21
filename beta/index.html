@@ -4254,7 +4254,18 @@ async function submitReview(f, id) {
 async function loadAdminReviews() {
   const r = await dbq(s => s.from('reviews').select('id,maker_id,name,stars,body,created_at,makers(name)').eq('status', 'approved').order('created_at', { ascending: false }).limit(30));
   AD.rv = r.error || !Array.isArray(r.data) ? [] : r.data;
+  /* how many reviews each maker has in all (not only the 30 shown) */
+  const c = await dbq(s => s.from('reviews').select('maker_id').eq('status', 'approved').limit(10000));
+  AD.rvN = {}; (c.error || !Array.isArray(c.data) ? [] : c.data).forEach(x => { AD.rvN[x.maker_id] = (AD.rvN[x.maker_id] || 0) + 1; });
 }
+/* when a review was written: date, hour, and how long ago */
+const rvWhen = s => {
+  const d = new Date(s); if (isNaN(d)) return '';
+  const m = Math.max(0, Math.floor((Date.now() - d) / 60000)), h = Math.floor(m / 60), dd = Math.floor(h / 24);
+  const ago = m < 1 ? 'הרגע' : m < 60 ? (m === 1 ? 'לפני דקה' : `לפני ${m} דקות`) : h < 24 ? (h === 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : `לפני ${h} שעות`) : dd === 1 ? 'לפני יום' : dd === 2 ? 'לפני יומיים' : `לפני ${dd} ימים`;
+  return `${d.toLocaleDateString('he-IL')} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })} (${ago})`;
+};
+const rvCount = n => n === 1 ? 'ביקורת אחת ליוצר הזה' : `${n} ביקורות ליוצר הזה`;
 /* sharing one maker: a link to the profile, and a QR code made in the browser */
 const MK_RE = /^#(maker|review)=([0-9a-fA-F-]{36})$/;
 let RV_AUTO = '';
@@ -8584,7 +8595,9 @@ function adminBody() {
         ${AD.lst === 'failed' ? '<p class="form-err" role="alert">היצירות לא נטענו. לחצו על ״רענון״.</p>' : `<div style="${gapList}">${AD.lpend.map(l => adListing(l, 'pending')).join('') || '<p class="empty">אין יצירות שמחכות.</p>'}${AD.moreLP ? `<button class="btn ghost block" data-act="radmore" data-v="lp" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div>`}</section>
       ${AD.lst === 'ok' ? `<section aria-labelledby="a-la"><div class="sec-head"><h2 class="sec-title" id="a-la">יצירות שמוצגות</h2></div><div style="${gapList}">${AD.lappr.map(l => adListing(l, 'approved')).join('') || '<p class="empty">אין יצירות מוצגות.</p>'}${AD.moreLA ? `<button class="btn ghost block" data-act="radmore" data-v="la" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div></section>` : ''}`}
       <section aria-labelledby="a-rv"><div class="sec-head"><h2 class="sec-title" id="a-rv">ביקורות אחרונות</h2></div>
-        <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b>${esc(cleanText((x.makers && x.makers.name) || '', 80))}</b> <span class="small muted">${(+x.stars) | 0} מתוך 5 · ${esc(cleanText(x.name, 60))} · ${esc(dateHe(x.created_at))}</span><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p><div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
+        <p class="small muted" style="margin-bottom:12px">ביקורת נכתבת על יוצר, לא על יצירה מסוימת. כל אחד יכול לכתוב בלי להירשם, והיא עולה מיד. השם הוא מה שהכותב הקליד, ואין דרך לדעת מי הוא באמת.</p>
+        <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b><a class="link" href="${esc(location.pathname)}#maker=${esc(x.maker_id)}" target="_blank" rel="noopener">${esc(cleanText((x.makers && x.makers.name) || '', 80)) || 'יוצר'}</a></b>${AD.rvN && AD.rvN[x.maker_id] ? ` <span class="small muted">${rvCount(AD.rvN[x.maker_id])}</span>` : ''}
+          <p class="small muted" style="margin-top:4px">${(+x.stars) | 0} כוכבים מתוך 5 · נכתב בשם: ${esc(cleanText(x.name, 60))}</p><p class="small muted">${esc(rvWhen(x.created_at))}</p><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p><div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
       <section aria-labelledby="a-rq"><div class="sec-head"><h2 class="sec-title" id="a-rq">${AD.ro ? 'בקשות פתוחות' : 'בקשות חדשות'}</h2></div>
         <div style="${gapList}">${AD.requests.map(reqRow).join('') || '<p class="empty">אין בקשות פתוחות.</p>'}
           ${AD.moreR ? `<button class="btn ghost block" data-act="radmore" data-v="r" ${AD.loading ? 'disabled' : ''}>עוד בקשות</button>` : ''}</div></section>`;
@@ -9010,7 +9023,7 @@ async function rvSet(id, status) {
   const x = AD.rv.find(y => y.id === id); if (!x) return;
   const r = await dbq(s => s.from('reviews').update({ status }).eq('id', id).select('id'));
   if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה, נסו שוב'); return; }
-  AD.rv = AD.rv.filter(y => y.id !== id); delete RV[x.maker_id]; redrawAdmin(); toast('הביקורת הוסרה');
+  AD.rv = AD.rv.filter(y => y.id !== id); if (AD.rvN && AD.rvN[x.maker_id]) AD.rvN[x.maker_id]--; delete RV[x.maker_id]; redrawAdmin(); toast('הביקורת הוסרה');
 }
 const adFind = id => AD.lpend.find(x => x.id === id) || AD.lappr.find(x => x.id === id);
 const adDrop = id => { AD.lpend = AD.lpend.filter(x => x.id !== id); AD.lappr = AD.lappr.filter(x => x.id !== id); };

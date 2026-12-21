@@ -407,8 +407,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .mast { position: relative; background: var(--paper); display: flex; justify-content: center; padding-block: calc(14px + env(safe-area-inset-top, 0px)) 6px; margin-bottom: 12px; }
 .mast-logo { display: block; width: min(212px, 58vw); aspect-ratio: 466 / 302; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
-.mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(8px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: flex-start; }
-.mast-auth .link { font-size: var(--fs-1); font-weight: 600; min-height: 34px; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); font-size: var(--fs-1); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .stack.home { padding-top: 12px; }
 .how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
 /* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
@@ -860,7 +859,7 @@ body.sheet-open .pl.strip, body:has(.dp) .pl.strip { visibility: hidden; }   /* 
 .pl-strip { width: 100%; min-height: calc(30px + env(safe-area-inset-top, 0px)); border: 0; border-radius: 0; padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 6px; background: #9a382e; color: var(--pl-ink); font: inherit; font-size: var(--fs-1); font-weight: 700; text-align: center; cursor: pointer; }
 body.pl-striped .mast { padding-top: 14px; }
 body.pl-striped .mast-search { top: 10px; }
-body.pl-striped .mast-auth { top: 8px; }
+body.pl-striped .mast-auth { top: 10px; }
 body.beta { --o-beta: 44px; }
 body.pl-striped { --o-pl: 30px; }
 body.pv { --o-pv: var(--pv-h, 60px); }
@@ -6010,8 +6009,8 @@ async function probeMe() {
 }
 const signinOK = () => CFG_ON && AU.probe !== 'gone';
 /* sign up and sign in, side by side. Nothing once signed in */
-/* home masthead, top right: two small text links, only for someone not signed in */
-const mastAuth = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<nav class="mast-auth" aria-label="חשבון">${up ? '<button type="button" class="link" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="link" data-act="signin">כניסה</button>' : ''}</nav>` : ''; };
+/* home masthead, top right: one small "כניסה" link (its sheet links on to sign-up), only for someone not signed in */
+const mastAuth = () => AD.session ? '' : signinOK() ? '<button type="button" class="link mast-auth" data-act="signin">כניסה</button>' : canJoin() ? '<button type="button" class="link mast-auth" data-act="signup">הרשמה</button>' : '';
 const authPair = () => { if (AD.session) return ''; const up = canJoin() || signinOK(); return up || signinOK() ? `<div class="authpair">${up ? '<button type="button" class="btn ghost" data-act="signup">הרשמה</button>' : ''}${signinOK() ? '<button type="button" class="btn ghost" data-act="signin">כניסה</button>' : ''}</div>` : ''; };
 
 /* ---- the maker's inbox (my_inbox) ---- */

@@ -500,6 +500,8 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .mpin.sel .mpic:not(.under) { border-color: var(--stamp); }
 .mpin.sel::after, .mpin.sel::before { background: var(--stamp); }
 @media (prefers-reduced-motion: no-preference) { .mlay > .mnew { animation: mIn .22s var(--ease, ease-out); } @keyframes mIn { from { opacity: 0; } } }
+.mpin .mpcity { position: absolute; left: 50%; top: calc(100% + 19px); translate: -50% 0; white-space: nowrap; font-size: var(--fs-1); font-weight: 700; line-height: 1; color: var(--ink); pointer-events: none; text-shadow: 0 0 2px var(--m-c), 0 0 2px var(--m-c), 0 0 3px var(--m-c); }
+.mpin.sel .mpcity { top: calc(100% + 19px); color: var(--stamp); }
 .mpin:focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
 .mzoom { position: absolute; left: 12px; bottom: 16px; z-index: 4; display: grid; background: var(--paper); border-radius: var(--r); box-shadow: 0 2px 8px rgba(28, 33, 22, .18); }
 .mzoom button { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; }
@@ -5266,7 +5268,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־20.12 14:33, שום דבר לא נשמר. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 02:47, שום דבר לא נשמר. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -9690,7 +9692,8 @@ const MAP_BIG = new Set('ירושלים|תל אביב-יפו|חיפה|ראשון
 function mapShown() {
   const P = window.MAP_PLACES; if (!Array.isArray(P)) return [];
   const keys = new Set(MAP_BIG), pts = [];
-  REAL.list.forEach(m => { keys.add(placeKey(m.city)); const c = mapPoint(m.city); if (c) pts.push(c); });
+  const names = new Set(P.map(([n]) => placeKey(n)));
+  REAL.list.forEach(m => { const k = placeKey(m.city); if (names.has(k)) keys.add(k); else { const c = mapPoint(m.city); if (c) pts.push(c); } });
   const on = new Set();
   P.forEach(([n], i) => { if (keys.has(placeKey(n))) on.add(i); });
   /* a maker's place written another way ("טבעון") is the place nearest to the point it was put on */
@@ -9807,8 +9810,8 @@ function mapBuild() {
     const cand = mapShown().map(i => { const [n, la, lo] = window.MAP_PLACES[i], p = mapXY(la, lo); return { n, p, s: mapScr(p), b: !MAP_BIG.has(placeKey(n)) }; }).filter(o => near_(o.s)).sort((a, b) => b.b - a.b);
     /* the names, never over a maker or over each other */
     cand.forEach(o => {
-      const [x, y] = o.s, n = o.n.replace(/\s*\(.*\)$/, '').replace(/-.*/, ''), w = n.length * 7.6 + 8, bx = [x - w / 2, y + 5, x + w / 2, y + 22];
-      if (pins.some(([px, py]) => px - 34 < bx[2] && bx[0] < px + 34 && py - 76 < bx[3] && bx[1] < py + 4)) return;
+      const [x, y] = o.s, n = o.n.replace(/\s*\(.*\)$/, '').replace(/^(?!.*אל-)(.*?)-.*$/, '$1'), w = n.length * 7.6 + 8, bx = [x - w / 2, y + 5, x + w / 2, y + 22];
+      if (pins.some(([px, py]) => px - 40 < bx[2] && bx[0] < px + 40 && py - 76 < bx[3] && bx[1] < py + 26)) return;
       if (used.some(u => u[0] < bx[2] && bx[0] < u[2] && u[1] < bx[3] && bx[1] < u[3])) return;
       used.push(bx); parts.push({ p: o.p, h: `<span class="mtown" aria-hidden="true">${esc(n)}</span>` });
     });
@@ -9817,7 +9820,7 @@ function mapBuild() {
   MP.cl.forEach((c, i) => {
     const m = c.ms[0].m, n = c.ms.length, sel = MP.sel === m.id && n === 1 || MP.sel === 'c:' + i;
     const label = n === 1 ? `${m.name}, ${craftsLine(m)}, ${m.city}` : `${n} יוצרים: ${c.ms.map(o => o.m.name).join(', ')}`;
-    parts.push({ p: c.p, k: 'pin:' + c.ms.map(o => o.m.id).join(','), upd: el => { el.dataset.v = i; el.classList.toggle('sel', !!sel); el.setAttribute('aria-label', label); }, h: `<button type="button" class="mpin${sel ? ' sel' : ''}" data-act="mappin" data-v="${i}" aria-label="${esc(label)}">${n > 1 ? `<span class="mpic under">${mapImg(mapPic(c.ms[1].m))}</span>` : ''}<span class="mpic">${mapImg(mapPic(m))}</span>${n > 1 ? `<b class="mcnt" aria-hidden="true">${n}</b>` : ''}</button>` });
+    parts.push({ p: c.p, k: 'pin:' + c.ms.map(o => o.m.id).join(','), upd: el => { el.dataset.v = i; el.classList.toggle('sel', !!sel); el.setAttribute('aria-label', label); }, h: `<button type="button" class="mpin${sel ? ' sel' : ''}" data-act="mappin" data-v="${i}" aria-label="${esc(label)}">${n > 1 ? `<span class="mpic under">${mapImg(mapPic(c.ms[1].m))}</span>` : ''}<span class="mpic">${mapImg(mapPic(m))}</span>${n > 1 ? `<b class="mcnt" aria-hidden="true">${n}</b>` : ''}${c.ms.every(o => o.p[0] === c.ms[0].p[0] && o.p[1] === c.ms[0].p[1]) ? `<span class="mpcity" aria-hidden="true">${esc(m.city.replace(/^(קיבוץ|מושב)\s+/, ''))}</span>` : ''}</button>` });
   });
   /* what is already on the map stays (no picture loads again); only what is new is added, and fades in */
   const old = new Map([...lay.children].map(el => [el._k, el])), keep = new Set(), t = document.createElement('template');

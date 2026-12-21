@@ -9787,7 +9787,7 @@ function mapScreen() {
   return `<div class="mapscr">${top}<div class="mapbox" id="mapbox" tabindex="0" aria-label="מפת היוצרים. גוררים כדי לזוז, צובטים או לוחצים על הפלוס כדי להגדיל. כל תמונה היא יוצר, בעיר שלו.">
     ${MP.st === 'ready' ? mapSvg() : ''}<div class="mlay" id="mlay"></div>
     <div class="mzoom"><button type="button" data-act="mapzoom" data-v="1" aria-label="להגדיל">${svg('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" data-act="mapzoom" data-v="-1" aria-label="להקטין">${svg('<path d="M5 12h14"/>')}</button></div>
-    <p class="mattr" dir="ltr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <p class="mattr" dir="ltr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.geoboundaries.org" target="_blank" rel="noopener">geoBoundaries</a></p>
     <div id="mapnote"></div><div id="mapcard"></div><div id="mpick"></div></div></div>`;
 }
 /* the map fills the screen under the filters; the first time it shows the whole land */

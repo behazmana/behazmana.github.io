@@ -67,6 +67,19 @@
   window.WebSocket.prototype = RealWS.prototype;
   ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (k) { window.WebSocket[k] = RealWS[k]; });
 
+  /* pictures: a maker added on the live site after the copy has photos only there. When a picture is missing from the
+     beta's storage, it is shown from the live site's public storage (a picture only: <img> can read, never write) */
+  var BETA_PIC = 'https://synktaichklzhrwugneo.supabase.co/storage/v1/', LIVE_PIC = 'https://ierrrodoriperjrmfbun.supabase.co/storage/v1/';
+  window.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || img.__bzLive) return;
+    var src = img.currentSrc || img.src || '';
+    if (src.indexOf(BETA_PIC) !== 0) return;
+    img.__bzLive = true;
+    if (img.srcset) img.srcset = img.srcset.split(BETA_PIC).join(LIVE_PIC);
+    img.src = LIVE_PIC + src.slice(BETA_PIC.length);
+  }, true);
+
   /* no service worker (it would control the live site's pages too), no notifications from the beta */
   if (navigator.serviceWorker) navigator.serviceWorker.register = function () { return Promise.reject(new Error('not in beta')); };
   if (window.PushManager) PushManager.prototype.subscribe = function () { return Promise.reject(new Error('not in beta')); };
@@ -80,7 +93,7 @@
   };
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://synktaichklzhrwugneo.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://fonts.googleapis.com https://synktaichklzhrwugneo.supabase.co wss://synktaichklzhrwugneo.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://synktaichklzhrwugneo.supabase.co https://tiles.openfreemap.org https://ierrrodoriperjrmfbun.supabase.co/storage/v1/object/public/ https://ierrrodoriperjrmfbun.supabase.co/storage/v1/render/image/public/; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://fonts.googleapis.com https://synktaichklzhrwugneo.supabase.co wss://synktaichklzhrwugneo.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -5119,7 +5132,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 14:04, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־21.12 14:09, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');

@@ -44,11 +44,16 @@ def sub(pattern, repl, text, what, need=True):
 # --- the beta's own database, never the live one
 # (CONFIG and the page's Content-Security-Policy both: the browser itself then refuses the live database too)
 html = html.replace(LIVE_URL.split('//')[1], BETA_URL.split('//')[1])
+# pictures only (never data) may still come from the live site: makers added there after the copy show their photos at once
+LIVE_IMG = ' ' + LIVE_URL + '/storage/v1/object/public/ ' + LIVE_URL + '/storage/v1/render/image/public/'
+html = html.replace(LIVE_IMG.replace(LIVE_URL, BETA_URL), '')   # a beta that already had it (--reguard)
+html = sub(r'(img-src [^;"]*)', lambda m: m.group(1) + LIVE_IMG, html, 'img-src in the Content-Security-Policy')
 html = sub(r"SUPABASE_ANON_KEY:\s*'[^']*'", "SUPABASE_ANON_KEY: '" + BETA_KEY + "'", html, 'SUPABASE_ANON_KEY in CONFIG')
 
 
 def no_live(page):
-    if LIVE_URL in page.replace(guard, '') or LIVE_URL.split('//')[1].split('.')[0] in page.replace(guard, ''):
+    rest = page.replace(guard, '').replace(LIVE_IMG, '')
+    if LIVE_URL in rest or LIVE_URL.split('//')[1].split('.')[0] in rest:
         die('the live database address is still in the page')
 
 

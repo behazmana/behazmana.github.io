@@ -62,6 +62,19 @@
   window.WebSocket.prototype = RealWS.prototype;
   ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (k) { window.WebSocket[k] = RealWS[k]; });
 
+  /* pictures: a maker added on the live site after the copy has photos only there. When a picture is missing from the
+     beta's storage, it is shown from the live site's public storage (a picture only: <img> can read, never write) */
+  var BETA_PIC = '__BETA_URL__/storage/v1/', LIVE_PIC = '__LIVE_URL__/storage/v1/';
+  window.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || img.__bzLive) return;
+    var src = img.currentSrc || img.src || '';
+    if (src.indexOf(BETA_PIC) !== 0) return;
+    img.__bzLive = true;
+    if (img.srcset) img.srcset = img.srcset.split(BETA_PIC).join(LIVE_PIC);
+    img.src = LIVE_PIC + src.slice(BETA_PIC.length);
+  }, true);
+
   /* no service worker (it would control the live site's pages too), no notifications from the beta */
   if (navigator.serviceWorker) navigator.serviceWorker.register = function () { return Promise.reject(new Error('not in beta')); };
   if (window.PushManager) PushManager.prototype.subscribe = function () { return Promise.reject(new Error('not in beta')); };

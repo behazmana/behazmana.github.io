@@ -7,6 +7,7 @@
 -- Makers copied from live: phone removed, email becomes behazmana1+m<id>@gmail.com, so any contact reaches the owner.
 -- What live decides wins for copied makers and reviews. Makers, reviews and everything else made in the beta stay as they are.
 -- Photos are not copied by this: the beta page shows a picture from the live storage when the beta has no copy.
+-- Run supabase/add-taste-summary.sql on the beta BEFORE this file (and run this file again after any re-run of it).
 -- Safe to run more than once. To stop: select cron.unschedule('beta-sync-from-live');
 -- =====================================================================
 do $$ begin
@@ -25,6 +26,13 @@ create table if not exists beta_sync.copied_makers (id uuid primary key);
 create table if not exists beta_sync.copied_reviews (id uuid primary key);
 create table if not exists beta_sync.pending (what text primary key, req bigint not null, asked_at timestamptz not null default now());
 create table if not exists beta_sync.log (at timestamptz primary key default clock_timestamp(), note text not null);
+-- the key the beta uses to read the counts of "מה אנשים אוהבים" from live (live keeps only its fingerprint, see add-taste-summary.sql)
+create table if not exists beta_sync.settings (id int primary key check (id = 1), taste_key text not null);
+insert into beta_sync.settings (id, taste_key) values (1, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')) on conflict (id) do nothing;
+create table if not exists beta_sync.live_taste (id int primary key check (id = 1), data jsonb not null, at timestamptz not null default now());
+alter table beta_sync.copied_makers enable row level security; alter table beta_sync.copied_reviews enable row level security;
+alter table beta_sync.pending enable row level security; alter table beta_sync.log enable row level security;
+alter table beta_sync.settings enable row level security; alter table beta_sync.live_taste enable row level security;
 
 -- the makers and reviews that came from live so far
 insert into beta_sync.copied_makers select id from public.makers where email like 'behazmana1+m%@gmail.com' on conflict do nothing;
@@ -42,6 +50,14 @@ begin
       timeout_milliseconds := 30000), now())
     on conflict (what) do update set req = excluded.req, asked_at = excluded.asked_at;
   end loop;
+  -- the counts of hearts and collections (a read-only function on live, answered only with the key)
+  insert into beta_sync.pending (what, req, asked_at)
+  values ('taste', net.http_post(
+    url := 'https://ierrrodoriperjrmfbun.supabase.co/rest/v1/rpc/taste_summary',
+    body := jsonb_build_object('p_key', (select taste_key from beta_sync.settings where id = 1)),
+    headers := jsonb_build_object('apikey', 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG', 'content-type', 'application/json'),
+    timeout_milliseconds := 30000), now())
+  on conflict (what) do update set req = excluded.req, asked_at = excluded.asked_at;
 end $$;
 
 -- 2. apply the answers to the last ask. Each part on its own: a problem in one never stops the others
@@ -150,6 +166,13 @@ begin
     exception when others then insert into beta_sync.log (note) values ('popularity: ' || sqlerrm); end;
   end if;
 
+  -- the counts of "מה אנשים אוהבים" from live (only once live has add-taste-summary.sql and the key)
+  select (r.content)::jsonb into a from beta_sync.pending p join net._http_response r on r.id = p.req where p.what = 'taste' and r.status_code = 200;
+  if jsonb_typeof(a) = 'object' then
+    insert into beta_sync.live_taste (id, data, at) values (1, a, now()) on conflict (id) do update set data = excluded.data, at = excluded.at;
+    done := done || 'taste; ';
+  end if;
+
   delete from beta_sync.log where at < now() - interval '14 days';
   insert into beta_sync.log (note) values ('applied: ' || coalesce(nullif(done, ''), 'nothing (no answers yet)'));
   return done;
@@ -158,9 +181,30 @@ end $$;
 revoke all on function beta_sync.ask() from public, anon, authenticated;
 revoke all on function beta_sync.apply() from public, anon, authenticated;
 
+-- in the beta, the admin's "מה אנשים אוהבים" shows live's counts once they arrive (the beta's own until then)
+do $$ begin
+  if to_regprocedure('public.taste_summary(text)') is not null
+     and (select prosrc from pg_proc where oid = to_regprocedure('public.taste_summary(text)')) not like '%live_taste%' then
+    if to_regprocedure('public.taste_summary_beta_own(text)') is not null then drop function public.taste_summary_beta_own(text); end if;
+    alter function public.taste_summary(text) rename to taste_summary_beta_own;
+    revoke all on function public.taste_summary_beta_own(text) from public, anon, authenticated;
+    execute $f$
+      create function public.taste_summary(p_key text default null) returns jsonb language plpgsql stable security definer set search_path = '' as $b$
+      begin
+        if not public.is_owner() then raise exception 'not allowed' using errcode = '42501'; end if;
+        return coalesce((select t.data || jsonb_build_object('from_live', true, 'at', t.at) from beta_sync.live_taste t where t.id = 1),
+                        public.taste_summary_beta_own(null));
+      end $b$ $f$;
+    revoke all on function public.taste_summary(text) from public, anon, authenticated;
+    grant execute on function public.taste_summary(text) to authenticated;
+  end if;
+end $$;
+
 -- every 15 minutes: apply what the last ask brought, then ask again
 select cron.unschedule(jobid) from cron.job where jobname = 'beta-sync-from-live';
 select cron.schedule('beta-sync-from-live', '*/15 * * * *', 'select beta_sync.apply(); select beta_sync.ask();');
 
 -- run once now (the answers are applied on the next run, or by: select beta_sync.apply();)
 select beta_sync.ask();
+-- the line to run ONCE on the LIVE database (after add-taste-summary.sql there), so live answers the beta's key:
+select 'select public.set_taste_key(''' || encode(sha256(convert_to(taste_key, 'UTF8')), 'hex') || ''');' as run_this_on_live from beta_sync.settings;

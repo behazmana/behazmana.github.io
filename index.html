@@ -5413,7 +5413,7 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. מהם האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע ״מי ששמר את זה, שמר גם״. תמונה מוצעת כך רק אם לפחות שני אנשים שמרו אותה יחד. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. מהם האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע עבודות דומות טובות יותר ב״עוד כמו זה״. רק חיבור ששני אנשים או יותר עשו נלקח בחשבון. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה), תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
@@ -7602,11 +7602,17 @@ function dpMore() {
   const x = DPO.list[DPO.at], mine = worksOf(x.m).filter(p => p !== x.p).slice(0, 9).map(p => ({ p, m: x.m }));
   const kinds = mcrafts(x.m), others = shuffled(REAL.list.filter(m => m.id !== x.m.id && mcrafts(m).some(c => kinds.includes(c))).flatMap(m => shuffled(worksOf(m)).slice(0, 3).map(p => ({ p, m })))).slice(0, 9);
   const grid = (title, items) => items.length ? `<h3>${title}</h3><div class="dgrid">${items.map(k => `<button type="button" data-act="dpjump" data-v="${esc(k.m.id + '|' + k.p)}" aria-label="${esc('עבודה של ' + k.m.name)}"><img ${smAttrs(k.p)} alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
-  box.innerHTML = `<button type="button" class="btn small ghost dback" data-act="dpmoreclose">חזרה לתמונה</button><div id="dp-also"></div>${grid(esc('עוד מ' + x.m.name), mine)}${grid('עבודות דומות', others)}${mine.length || others.length ? '' : '<p>עוד אין עבודות דומות.</p>'}`;
+  box.innerHTML = `<button type="button" class="btn small ghost dback" data-act="dpmoreclose">חזרה לתמונה</button>${grid(esc('עוד מ' + x.m.name), mine)}<div id="dp-sim"></div>`;
   box.hidden = false; box.scrollTop = 0; box.querySelector('.dback').focus({ preventScroll: true });
-  savedWith(x).then(items => { const el = DPO && DPO.list[DPO.at] === x && document.getElementById('dp-also'); if (el && items.length) el.innerHTML = grid('מי ששמר את זה, שמר גם', items); });
+  /* the similar works: first what people keep together with this photo (their collections and hearts), then works of the same kind. Waits a moment for the first, never long */
+  const shown = new Set([x.p, ...mine.map(k => k.p)]), draw = saved => {
+    const el = DPO && DPO.list[DPO.at] === x && document.getElementById('dp-sim'); if (!el || el.dataset.done) return; el.dataset.done = '1';
+    const sim = [...saved, ...others].filter(k => !shown.has(k.p) && shown.add(k.p)).slice(0, 9);
+    el.innerHTML = grid('עבודות דומות', sim) + (mine.length || sim.length ? '' : '<p>עוד אין עבודות דומות.</p>');
+  };
+  savedWith(x).then(draw, () => draw([])); setTimeout(() => draw([]), 700);
 }
-/* "saved together": photos that at least two other people keep with this one, in a collection or among their hearts (supabase/add-collections.sql). Counts only, never who */
+/* "saved together": photos that at least two people keep with this one, in a collection or among their hearts (supabase/add-collections.sql). Counts only, never who */
 const SW = new Map();
 async function savedWith(x) {
   const key = plKey(x.m.id, x.p); if (SW.has(key)) return SW.get(key);

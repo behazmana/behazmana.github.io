@@ -39,6 +39,10 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the database and its photos: the connection is opened now, while the rest of the page is still arriving (one for the data, one for the photos) -->
+<link rel="preconnect" href="https://ierrrodoriperjrmfbun.supabase.co" crossorigin>
+<link rel="preconnect" href="https://ierrrodoriperjrmfbun.supabase.co">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Miriam+Libre:wght@400;700&display=swap">
 <script>
 /* ============================ PERSONAL REQUEST PAGES FOR MAKERS ============================
@@ -4589,26 +4593,31 @@ const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_U
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
 const THUMB = new Map();   /* older photos whose small copy was made later: photo -> its copy */
-const smallPath = p => THUMB.has(String(p)) ? (THUMB.get(String(p)) === String(p) ? '' : THUMB.get(String(p))) : /-2v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : '';
+const smallPath = p => THUMB.has(String(p)) ? (THUMB.get(String(p)) === String(p) ? '' : THUMB.get(String(p))) : /-[23]v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : '';
+/* the tiny copy (about 480px, a few dozen KB) for tiles, rows and round pictures. It exists when the full name ends in -3v.jpg (a newer upload),
+   or when the small copy listed for the photo ends in -sm.jpg (the owner's tool made the tiny one beside it). Otherwise there is none and the small copy is shown */
+const tinyPath = p => { const t = THUMB.has(String(p)) ? THUMB.get(String(p)) : /-3v\.jpg$/.test(String(p)) ? String(p).slice(0, -7) + '-sm.jpg' : ''; return /-sm\.jpg$/.test(t) ? t.slice(0, -7) + '-xs.jpg' : ''; };
 const sizeTag = x => x && x.w && x.h ? `-w${x.w}h${x.h}` : '';
 /* [width, height, colour] of a photo: from the list in photo-sizes.js, or from the file name of a newer upload */
 function sizeOf(p) {
   const known = window.PHOTO_SIZES && Object.prototype.hasOwnProperty.call(window.PHOTO_SIZES, p) ? window.PHOTO_SIZES[p] : null; if (known) return known;
-  const m = /-w(\d{2,5})h(\d{2,5})(?:-2v)?\.\w+$/.exec(String(p)); return m ? [+m[1], +m[2], ''] : null;
+  const m = /-w(\d{2,5})h(\d{2,5})(?:-[23]v)?\.\w+$/.exec(String(p)); return m ? [+m[1], +m[2], ''] : null;
 }
-const bothFiles = paths => paths.flatMap(p => smallPath(p) ? [p, smallPath(p)] : [p]);   /* for deleting: both go together */
+const bothFiles = paths => paths.flatMap(p => [...new Set([p, smallPath(p), tinyPath(p)].filter(Boolean))]);   /* for deleting: all copies go together */
 /* lists and grids show the small copy. data-full is the way back to the full file if the small one does not load */
-const smAttrs = (p, bucket = BUCKET) => smallPath(p) ? `src="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"` : `src="${esc(photoURL(p, bucket))}"`;
+const smAttrs = (p, bucket = BUCKET) => tinyPath(p) ? `src="${esc(photoURL(tinyPath(p), bucket))}" data-sm="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"`
+  : smallPath(p) ? `src="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"` : `src="${esc(photoURL(p, bucket))}"`;
 /* a view that opens large: the small copy (often already on the phone) shows at once, and sharpen() puts the full one in its place when it has arrived */
 const zoomAttrs = (p, bucket = BUCKET) => smAttrs(p, bucket) + (smallPath(p) ? ' data-hi=""' : '');
 function sharpen(img) {
-  if (!img || img.dataset.hi === undefined) return; const full = img.dataset.full; delete img.dataset.hi; if (!full) return;
+  if (!img || img.dataset.hi === undefined) return; const full = img.dataset.full, mid = img.dataset.sm; delete img.dataset.hi; delete img.dataset.sm; if (!full) return;
+  if (mid) { const m = new Image(); m.onload = () => { if (img.dataset.full) img.src = mid; }; m.src = mid; }   /* the tiny copy on screen: the small one comes in between, and never over the full one */
   const hi = new Image();
   hi.onload = () => { delete img.dataset.full; img.src = full; };
   hi.onerror = () => { if (img.dataset.full) img.dataset.hi = ''; };   /* the small copy stays, and the next visit to this photo tries again */
   hi.src = full;
 }
-document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset.full) { const full = t.dataset.full; delete t.dataset.full; delete t.dataset.hi; t.src = full; } }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.__bzLive && !t.__bzTried) { t.__bzTried = true; return; } if (t && t.tagName === 'IMG' && t.dataset.sm) { const sm = t.dataset.sm; delete t.dataset.sm; t.src = sm; return; } if (t && t.tagName === 'IMG' && t.dataset.full) { const full = t.dataset.full; delete t.dataset.full; delete t.dataset.hi; t.src = full; } }, true);
 /* big = true for a photo that is shown large on the page (the top of a profile, a piece's own page): it takes the full file */
 const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div class="art"></div>' : `<div class="art"><img ${big ? `src="${esc(photoURL(p, bucket))}"` : smAttrs(p, bucket)} alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false"></div>`;
 const isOwner = () => !!(AD.session && AD.session.user && (CONFIG.ADMIN_EMAIL || '').trim() && String(AD.session.user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.trim().toLowerCase());
@@ -4780,17 +4789,36 @@ async function loadThumbs() {
     if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (okPath(x.photo) && okPath(x.thumb)) THUMB.set(x.photo, x.thumb); });
   } catch (e) { /* without the list the full photos are shown, as before */ }
 }
-async function loadReal() {
+/* what the last visit loaded (public data only), per database, so home and the works feed show at once while the fresh copy is on its way */
+const REAL_KEY = 'behazmana.real.' + CONFIG.SUPABASE_URL.trim().replace(/^https:\/\//, '').split('.')[0], COLS_KEY = REAL_KEY + '.cols';
+function realSave(data, ws) {
+  if (!Array.isArray(data) || !data.length) return;
+  const v = { at: Date.now(), data, ws: Array.isArray(ws) ? ws : [], th: [...THUMB] };
+  try { const j = JSON.stringify(v); if (j.length < 1500000) localStorage.setItem(REAL_KEY, j); } catch (e) { /* full or private mode: the next visit just waits for the network */ }
+}
+function realFromCache() {
+  if (!CFG_ON || REAL.loaded) return;
+  const v = lsGet(REAL_KEY, x => !!x && Array.isArray(x.data) && x.data.length > 0 && Date.now() - x.at < 14 * 86400000, null); if (!v) return;
+  loadReal(v);
+}
+async function loadReal(cached) {
   try {
-    const thumbs = loadThumbs();
+    if (cached && Array.isArray(cached.th)) cached.th.forEach(x => { if (Array.isArray(x) && okPath(x[0]) && okPath(x[1])) THUMB.set(x[0], x[1]); });
+    const thumbs = cached ? null : loadThumbs();
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
-    const wsp = Promise.resolve(q('id,workshop_photos')).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
+    const wsp = cached ? Promise.resolve({ data: cached.ws }) : Promise.resolve(q('id,workshop_photos')).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
     const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
-    let data = null, error = null;
-    for (const extra of ladder) {
-      ({ data, error } = await q(BASE + extra));
+    let data = null, error = null, used = '';
+    const kept = lsGet(COLS_KEY, x => typeof x === 'string' && ladder.includes(x), null);   /* the columns that worked last time are asked first: a missing column then costs no extra round on every visit */
+    if (cached) data = cached.data;
+    else for (const extra of kept !== null ? [kept, ...ladder.filter(x => x !== kept)] : ladder) {
+      ({ data, error } = await q(BASE + extra)); used = extra;
       if (!error || /failed to fetch|networkerror|network request failed|load failed/i.test(String(error.message || ''))) break;   /* a missing column is worth another try; no network is not */
+    }
+    if (!cached && !error && Array.isArray(data)) {
+      lsSet(COLS_KEY, used);
+      if (used !== ladder[0]) Promise.resolve(q(BASE + ladder[0]).limit(1)).then(r => { if (r && !r.error) { try { localStorage.removeItem(COLS_KEY); } catch (e) { /* ignore */ } loadReal(); } }, () => {});   /* a database update added the columns since: ask for all of them from now on */
     }
     if (error || !Array.isArray(data)) throw error || new Error('no data');
     REAL.address = !!data.length && 'address' in data[0];
@@ -4799,7 +4827,7 @@ async function loadReal() {
     REAL.socials = !!data.length && 'socials' in data[0];
     if (!data.length) REAL.socials = !(await q('socials').limit(1)).error;
     if (REAL.socials) document.querySelectorAll('.socfields[hidden]').forEach(x => { x.hidden = false; });   /* a form that is already open gets the fields without losing what was typed */
-    await thumbs;
+    if (thumbs) await thumbs;
     REAL.workshops = !!data.length && 'gives_workshops' in data[0];
     if (!data.length) REAL.workshops = !(await q('gives_workshops').limit(1)).error;
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]:not(.wsjoin), .joinoffer[hidden]').forEach(x => { x.hidden = false; });
@@ -4807,13 +4835,12 @@ async function loadReal() {
       .sort(byMix);
     const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), wsList(r.workshop_photos)]));
     REAL.list.forEach(m => { m.wsPhotos = WSP.get(m.id) || []; });
-    await setTestAside();
-    loadTags();
+    if (!cached) { await setTestAside(); loadTags(); }
     REAL.loaded = true;
-    loadPopularity();
-  } catch (e) { REAL.failed = true; }
+    if (!cached) { realSave(data.filter(m => !(REAL.test || []).some(t => m && t.id === String(m.id))), wr.data); loadPopularity(); }
+  } catch (e) { if (!cached) REAL.failed = true; }
   realChanged(); if (cur().s === 'shop') render();   /* a feed restored by a reload was drawn before the makers came */
-  if (REAL.loaded) { loadLatestReviews(); loadCaptions(); openPhotoLink(); }
+  if (REAL.loaded && !cached) { loadLatestReviews(); loadCaptions(); openPhotoLink(); }
 }
 /* a test profile (is_test) takes no part in anything: not in lists, the feed, matching or examples. The database already hides it from
    everyone else; for the owner and for that profile itself it is moved aside here. Only the owner can open it, by the link in the admin screen */
@@ -5070,6 +5097,8 @@ function decodeImg(file) {
 const FULL_TRIES = [[2400, .92], [2400, .86], [2400, .8], [2000, .78]];
 /* the small copy: 810px on the short side (a two-column tile on a sharp phone screen needs up to about 620 x 770), and no more than 1440px on the long side */
 const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .9;
+/* the tiny copy: 480px on the short side is enough for a tile in the works feed even on a sharp phone, and weighs a few dozen KB */
+const XS_SHORT = 480, XS_LONG = 900, XS_Q = .75;
 /* a sharp way down in size: while the picture is more than twice too big it is halved first, because one big jump looks rough on some phones.
    A step larger than 16 million pixels is skipped, since some phones cannot hold such a canvas */
 function scaledCanvas(src, W, H, w, h) {
@@ -5091,14 +5120,19 @@ async function cleanPhoto(file) {
     let c = null, blob = null;
     try { c = scaledCanvas(img, W, H, w, h); blob = await jpegOf(c, q); } catch (e) { blob = null; }
     if (!blob || blob.size > MAX_FILE) { if (c) c.width = c.height = 0; continue; }   /* a canvas too big for this phone gives no blob: the next, smaller try */
-    let small = null;
+    let small = null, tiny = null;
     const ks = Math.min(1, SM_SHORT / Math.min(w, h), SM_LONG / Math.max(w, h));
     if (ks <= .85) {   /* a photo that is already about this small needs no second copy */
-      try { const sc = scaledCanvas(c, w, h, Math.max(1, Math.round(w * ks)), Math.max(1, Math.round(h * ks))); small = await jpegOf(sc, SM_Q); sc.width = sc.height = 0; } catch (e) { small = null; }
-      if (small && small.size >= blob.size * .8) small = null;   /* hardly lighter: not worth the room */
+      try {
+        const sw = Math.max(1, Math.round(w * ks)), sh = Math.max(1, Math.round(h * ks)), sc = scaledCanvas(c, w, h, sw, sh); small = await jpegOf(sc, SM_Q);
+        const kt = Math.min(1, XS_SHORT / Math.min(sw, sh), XS_LONG / Math.max(sw, sh));
+        if (kt <= .85) { try { const tc = scaledCanvas(sc, sw, sh, Math.max(1, Math.round(sw * kt)), Math.max(1, Math.round(sh * kt))); tiny = await jpegOf(tc, XS_Q); tc.width = tc.height = 0; } catch (e) { tiny = null; } }
+        sc.width = sc.height = 0;
+      } catch (e) { small = null; }
+      if (small && small.size >= blob.size * .8) small = tiny = null;   /* hardly lighter: not worth the room */
     }
     c.width = c.height = 0;
-    return { blob, small, shrunk: n > 0, w, h };
+    return { blob, small, tiny, shrunk: n > 0, w, h };
   }
   throw new Error('still too big');
 }
@@ -5107,7 +5141,7 @@ async function preparePhoto(f) {
   const nm = fileLabel(f), type = typeOf(f);
   if (!type) return { note: `לא ניתן להוסיף את ${nm}. שמרו את התמונה כ-JPEG או PNG ונסו שוב.` };
   if (f.size > HARD_MAX) return { note: `${nm} גדולה מדי. בחרו תמונה קטנה יותר.` };
-  try { const r = await cleanPhoto(f); return { photo: { blob: r.blob, ...(r.small ? { small: r.small } : {}), type: 'image/jpeg', name: nm, w: r.w, h: r.h }, ...(r.shrunk ? { note: `${nm} כבדה מדי, אז הקטנו אותה קצת כדי שתעלה.` } : {}) }; }
+  try { const r = await cleanPhoto(f); return { photo: { blob: r.blob, ...(r.small ? { small: r.small } : {}), ...(r.tiny ? { tiny: r.tiny } : {}), type: 'image/jpeg', name: nm, w: r.w, h: r.h }, ...(r.shrunk ? { note: `${nm} כבדה מדי, אז הקטנו אותה קצת כדי שתעלה.` } : {}) }; }
   catch (e) { return { note: `לא הצלחנו לקרוא את ${nm}, ולכן לא הוספנו אותה. שמרו אותה כ-JPEG או PNG ונסו שוב.` }; }
 }
 function clearPhotos() { JP.forEach(p => URL.revokeObjectURL(p.url)); if (JP.portrait) URL.revokeObjectURL(JP.portrait.url); JP.length = 0; delete JP.portrait; delete JP.folder; }
@@ -5145,7 +5179,12 @@ async function uploadPhoto(bucket, base, x) {
     const r = await SB.storage.from(bucket).upload(`${base}-sm.jpg`, x.small, { ...opts, contentType: 'image/jpeg' });
     if (!r.error) x.smBase = base; else if (isTaken(r.error)) return { error: r.error };
   }
-  const path = x.smBase === base ? `${base}-2v.jpg` : `${base}.${EXT[x.type] || 'jpg'}`;   /* extension from the real type */
+  /* then the tiny copy (work photos only). The name ends in -3v only when both copies are really there */
+  if (bucket === BUCKET && x.tiny && x.smBase === base && x.xsBase !== base) {
+    const r = await SB.storage.from(bucket).upload(`${base}-xs.jpg`, x.tiny, { ...opts, contentType: 'image/jpeg' });
+    if (!r.error || isTaken(r.error)) x.xsBase = base;
+  }
+  const path = x.smBase === base ? `${base}-${x.xsBase === base ? 3 : 2}v.jpg` : `${base}.${EXT[x.type] || 'jpg'}`;   /* extension from the real type */
   const { error } = await SB.storage.from(bucket).upload(path, x.blob, opts);
   return { error, path };
 }
@@ -7294,7 +7333,7 @@ const loveHref = (m, p) => m.contact ? `${m.contact.wa}?text=${encodeURIComponen
 const writeBtn = (m, p, cls = 'link') => loveHref(m, p) ? `<a class="${cls}" data-write href="${esc(loveHref(m, p))}" ${OUT}>לכתוב ליוצר</a>` : '';
 function photoTile(x, i) {
   const z = sizeOf(x.p), fresh = NEWPH.has(x.p), cap = capOf(x.m.id, x.p);
-  return `<div class="dtile" id="dt-${i}" style="--i:${i % 12}${z && z[2] ? `;background:#${z[2]}` : ''}"><button type="button" class="dimg" data-act="dphoto" data-v="${i}" aria-expanded="false" aria-label="${esc('הגדלת התמונה של ' + x.m.name)}"><img ${smAttrs(x.p)} ${z ? `width="${z[0]}" height="${z[1]}"` : 'class="nosize"'} alt="${esc(cap || 'עבודה של ' + x.m.name)}" loading="lazy" decoding="async" draggable="false"></button>${plBtn(x, i)}${fresh ? '<span class="dnew">חדש</span>' : ''}<span class="dcap">${cap ? `<b>${esc(cap)}</b><span>${esc(x.m.name)}</span>` : `<b>${esc(x.m.name)}</b>`}</span></div>`;
+  return `<div class="dtile" id="dt-${i}" style="--i:${i % 12}${z && z[2] ? `;background:#${z[2]}` : ''}"><button type="button" class="dimg" data-act="dphoto" data-v="${i}" aria-expanded="false" aria-label="${esc('הגדלת התמונה של ' + x.m.name)}"><img ${smAttrs(x.p)} ${z ? `width="${z[0]}" height="${z[1]}"` : 'class="nosize"'} alt="${esc(cap || 'עבודה של ' + x.m.name)}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false"></button>${plBtn(x, i)}${fresh ? '<span class="dnew">חדש</span>' : ''}<span class="dcap">${cap ? `<b>${esc(cap)}</b><span>${esc(x.m.name)}</span>` : `<b>${esc(x.m.name)}</b>`}</span></div>`;
 }
 /* a photo fades in over its own colour once it has arrived */
 document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dtile')) t.classList.add('in'); }, true);
@@ -7990,8 +8029,11 @@ async function thumbsCheck() {
   if (have.error) { TH.st = have.gone ? 'gone' : 'failed'; thumbsDraw(); return; }   /* gone: the database update was not run yet */
   const mk = await dbq(x => x.from('makers').select('photos,portrait').eq('status', 'approved').limit(1000));
   if (mk.error || !Array.isArray(mk.data)) { TH.st = 'failed'; thumbsDraw(); return; }
-  const done = new Set(have.data.map(x => x.photo));
-  TH.todo = [...new Set(mk.data.flatMap(m => [...(m.photos || []), m.portrait]).filter(okPath))].filter(p => !done.has(p) && !/-2v\.jpg$/.test(p));
+  const done = new Map(have.data.map(x => [String(x.photo), String(x.thumb)]));
+  /* finished: a newer upload (-3v), a photo whose small copy has the tiny one beside it (-sm), or a photo that is itself already about tiny */
+  const light = p => { const z = sizeOf(p); return !!z && Math.min(z[0], z[1]) <= XS_SHORT * 1.25; };
+  TH.rows = done;
+  TH.todo = [...new Set(mk.data.flatMap(m => [...(m.photos || []), m.portrait]).filter(okPath))].filter(p => !/-3v\.jpg$/.test(p) && !/-sm\.jpg$/.test(done.get(p) || '') && !(done.get(p) === p && light(p)) && !thLight().has(p));
   TH.st = 'ready'; thumbsDraw();
 }
 function thumbsBody() {
@@ -7999,28 +8041,41 @@ function thumbsBody() {
   if (TH.st === 'failed') return '<p class="small">לא הצלחנו לבדוק את התמונות.</p><button type="button" class="btn small ghost" data-act="thcheck">לנסות שוב</button>';
   if (TH.st !== 'ready') return '<p class="small muted" role="status">בודקים את התמונות</p>';
   if (TH.running) return `<p role="status"><b>${TH.done + TH.failed} מתוך ${TH.total}</b></p><progress max="${TH.total}" value="${TH.done + TH.failed}" style="width:100%"></progress><p class="small muted">משאירים את המסך פתוח עד שזה מסתיים.</p>`;
-  const sum = TH.total ? `<p class="small" role="status">נוצרו ${TH.done} עותקים.${TH.saved > 0 ? ` הם קלים ב־${(TH.saved / 1048576).toFixed(1)} מגה מהמקור.` : ''}${TH.failed ? ` ${TH.failed} לא הצליחו, אפשר ללחוץ שוב.` : ''}</p>` : '';
-  return TH.todo.length ? `${sum}<p class="small">${plural(TH.todo.length, 'תמונה אחת בלי עותק קטן', 'תמונות בלי עותק קטן')}. העותקים עושים את הפיד מהיר יותר, והתמונות המקוריות לא משתנות.</p><button type="button" class="btn" data-act="thrun">ליצור עותקים קטנים</button>`
-    : `${sum}<p class="small muted">לכל התמונות יש עותק קטן.</p>`;
+  const sum = TH.total ? `<p class="small" role="status">נוצרו עותקים ל־${TH.done} תמונות.${TH.saved > 0 ? ` הדף הראשי והפיד קלים עכשיו ב־${(TH.saved / 1048576).toFixed(1)} מגה.` : ''}${TH.failed ? ` ${TH.failed} לא הצליחו, אפשר ללחוץ שוב.` : ''}</p>` : '';
+  return TH.todo.length ? `${sum}<p class="small">${plural(TH.todo.length, 'תמונה אחת בלי עותק זעיר', 'תמונות בלי עותק זעיר')}. העותקים עושים את הדף הראשי ואת הפיד מהירים יותר, והתמונות המקוריות לא משתנות.</p><button type="button" class="btn" data-act="thrun">ליצור עותקים קטנים</button>`
+    : `${sum}<p class="small muted">לכל התמונות יש עותק זעיר.</p>`;
 }
 const thumbsPanel = () => { if (TH.st === 'idle') setTimeout(thumbsCheck, 0); return `<section class="panel" aria-labelledby="a-th"><h2 class="sec-title" id="a-th">מהירות הפיד</h2><div id="th-body" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${thumbsBody()}</div></section>`; };
 function thumbsDraw() { const el = document.getElementById('th-body'); if (el) el.innerHTML = thumbsBody(); }
+/* one photo: the tiny copy is made from the small copy when there is one (a light download), otherwise from the photo itself, together with a small copy.
+   Files go up first and the list row is written last, so a visitor never gets a name that is not there yet. Returns the KB saved for one view of a tile */
+const thLight = () => TH.light || (TH.light = new Set(lsGet('behazmana.thlight', Array.isArray, [])));
+const copyOf = async (img, W, H, short, long, q) => { const k = Math.min(1, short / Math.min(W, H), long / Math.max(W, H)), c = scaledCanvas(img, W, H, Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))), b = await jpegOf(c, q); c.width = c.height = 0; if (!b) throw new Error('canvas'); return b; };
 async function thumbOne(photo) {
-  const res = await fetch(photoURL(photo) + '?thumb=1'); if (!res.ok) throw new Error('fetch ' + res.status);
+  const row = TH.rows && TH.rows.get(photo), dir = photo.split('/')[0], up = (p, b) => SB.storage.from(BUCKET).upload(p, b, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+  const src = row && row !== photo ? row : /-2v\.jpg$/.test(photo) ? photo.slice(0, -7) + '-sm.jpg' : photo;
+  const res = await fetch(photoURL(src) + '?thumb=1'); if (!res.ok) throw new Error('fetch ' + res.status);
   const blob = await res.blob(), img = await decodeImg(blob), W = img.naturalWidth, H = img.naturalHeight;
-  const k = Math.min(1, THUMB_SHORT / Math.min(W, H), THUMB_LONG / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
-  const c = scaledCanvas(img, W, H, w, h), small = await jpegOf(c, THUMB_Q); c.width = c.height = 0;
-  if (!small) throw new Error('canvas');
-  let thumb = photo;   /* a photo that is already light stays as its own small copy */
-  if (small.size < blob.size * .8) {
-    thumb = `${photo.split('/')[0]}/th-${newToken().slice(0, 13)}.jpg`;
-    const up = await SB.storage.from(BUCKET).upload(thumb, small, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
-    if (up.error) throw up.error;
+  let tiny = await copyOf(img, W, H, XS_SHORT, XS_LONG, XS_Q); if (tiny.size >= blob.size * .8) tiny = null;
+  let thumb;
+  if (src === photo && !tiny) thumb = photo;   /* a photo that is already about tiny stays as its own copy */
+  else if (/-sm\.jpg$/.test(src)) {   /* a newer upload: the tiny copy goes beside its small one */
+    const r = await up(src.slice(0, -7) + '-xs.jpg', tiny || blob); if (r.error && !isTaken(r.error)) throw r.error;
+    thumb = src;
+  } else {   /* a small copy made earlier by this tool, or none yet: a new pair */
+    const base = `${dir}/th-${newToken().slice(0, 13)}`;
+    let small = blob;
+    if (src === photo) { small = await copyOf(img, W, H, THUMB_SHORT, THUMB_LONG, THUMB_Q); if (small.size >= blob.size * .8) small = blob; }
+    const a = await up(base + '-xs.jpg', tiny || small); if (a.error) throw a.error;
+    const b = await up(base + '-sm.jpg', small); if (b.error) throw b.error;
+    thumb = base + '-sm.jpg';
   }
-  const r = await dbq(x => x.from('photo_thumbs').insert({ photo, thumb }));
-  if (r.error && String(r.error.code) !== '23505') throw r.error;
-  THUMB.set(photo, thumb);
-  return thumb === photo ? 0 : blob.size - small.size;
+  const r = await dbq(x => x.from('photo_thumbs').upsert({ photo, thumb }, { onConflict: 'photo' }));
+  if (r.error) throw r.error;
+  if (thumb === photo) { const l = thLight(); l.add(photo); lsSet('behazmana.thlight', [...l].slice(-2000)); }   /* remembered on this device, so it is not downloaded again on the next visit */
+  if (row && row !== photo && row !== thumb && /\/th-[^/]+\.jpg$/.test(row)) SB.storage.from(BUCKET).remove([row]).catch(() => {});   /* the tool's older copy, replaced by the new pair */
+  THUMB.set(photo, thumb); if (TH.rows) TH.rows.set(photo, thumb);
+  return tiny ? Math.max(0, blob.size - tiny.size) : 0;
 }
 async function thumbsRun() {
   if (TH.running || !SB || !isOwner() || PV !== 'admin' || !TH.todo.length) return;
@@ -9479,6 +9534,7 @@ window.addEventListener('hashchange', () => {
   if (CFG_ON && adminUrl() && cur().s !== 'radmin') { S.stack = [{ s: 'radmin' }]; BH = 0; replaceH(); render(true); if (isOwner() && !AD.loaded) adminLoad(); }
 });
 loadLocalHearts();
+realFromCache();
 render();
 BOOTED = true;
 /* arriving in the beta from the live admin: open the page or the view that was asked for there */

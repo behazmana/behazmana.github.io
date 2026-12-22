@@ -4394,7 +4394,7 @@ async function loadAdminReviews() {
   if (r.error) r = await ask('id,maker_id,name,stars,body,created_at,makers(name)');
   AD.rv = r.error || !Array.isArray(r.data) ? [] : r.data.map(x => Object.assign(x, { photos: rvPaths(x.photos) }));
   /* how many reviews each maker has in all (not only the 30 shown) */
-  const c = await dbq(s => s.from('reviews').select('maker_id').eq('status', 'approved').limit(10000));
+  const c = await dbAll(s => s.from('reviews').select('maker_id').eq('status', 'approved').order('id'));
   AD.rvN = {}; (c.error || !Array.isArray(c.data) ? [] : c.data).forEach(x => { AD.rvN[x.maker_id] = (AD.rvN[x.maker_id] || 0) + 1; });
 }
 /* when a review was written: date, hour, and how long ago */
@@ -5068,7 +5068,7 @@ function latestReviewsHTML() {
 }
 async function loadThumbs() {
   try {
-    const r = await SB.from('public_photo_thumbs').select('photo,thumb').limit(10000);
+    const r = await dbAll(x => x.from('public_photo_thumbs').select('photo,thumb').order('photo'));
     if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (okPath(x.photo) && okPath(x.thumb)) THUMB.set(x.photo, x.thumb); });
   } catch (e) { /* without the list the full photos are shown, as before */ }
 }
@@ -5361,7 +5361,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:07, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:09, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5921,6 +5921,18 @@ const intOrNull = v => v === null || v === undefined || v === '' ? null : Number
 const isGone = e => { if (!e) return false; const c = String(e.code || ''), st = String(e.status || e.statusCode || ''), m = String(e.message || '');
   return /^(42P01|PGRST205|PGRST202|42883)$/.test(c) || st === '404' || (/could not find the (table|function)|schema cache|relation .* does not exist|function .* does not exist/i.test(m) && !/column/i.test(m)); };
 const isOff = e => !!e && (!navigator.onLine || /failed to fetch|networkerror|network request failed|load failed/i.test(String(e.message || '')));
+/* a list that grows: the database gives at most 1,000 rows an answer and says nothing about the rest, so it is read page by page.
+   The order must be unique, or rows could repeat or be missed between pages. A page that fails is asked once more; if it fails again the answer is an error */
+async function dbAll(run, max = 20000) {
+  const out = [], PG = 1000;
+  for (let from = 0; from < max; from += PG) {
+    const page = () => dbq(s => run(s).range(from, from + PG - 1));
+    let r = await page(); if (r.error && !r.gone && from) r = await page();
+    if (r.error) return r;
+    const d = Array.isArray(r.data) ? r.data : []; out.push(...d); if (d.length < PG) break;
+  }
+  return { data: out, error: null };
+}
 async function dbq(run) {
   if (!SB) return { data: null, error: { message: 'no client' }, off: true };
   try { const r = await run(SB); if (r && r.error) return { data: null, error: r.error, gone: isGone(r.error), off: isOff(r.error) }; return { data: r ? r.data : null, error: null }; }
@@ -7794,7 +7806,7 @@ async function loadPhotoLikes() {
   const uid = AD.session && AD.session.user ? String(AD.session.user.id || '') : '';
   if (!SB || !uid) return;
   if (LKS.uid !== uid) { LKS.set = new Set(); LKS.uid = uid; }
-  const r = await dbq(s => s.from('photo_likes').select('maker_id,photo').eq('user_id', uid).limit(2000));
+  const r = await dbAll(s => s.from('photo_likes').select('maker_id,photo').eq('user_id', uid).order('maker_id').order('photo'));
   if (!AD.session || String(AD.session.user.id) !== uid || r.error || !Array.isArray(r.data)) return;
   LKS.set = new Set(r.data.map(x => plKey(x.maker_id, x.photo))); LKS.st = 'ready';
   await moveHearts(uid, LOCAL_LIKES, LKS.set, 'photo_likes', k => { const [maker_id, photo] = k.split(plKey('', '')); return { maker_id, photo }; });
@@ -8335,7 +8347,7 @@ const MT = { crafts: [], city: '', sort: 'fit', dist: 0, stars: 0, only: true, o
 const RATE = { loaded: false, map: {} };
 async function loadRatings() {
   if (!SB || RATE.loaded) return;
-  const r = await dbq(s => s.from('public_reviews').select('maker_id,stars').limit(3000));
+  const r = await dbAll(s => s.from('public_reviews').select('maker_id,stars').order('id'));
   if (r.error || !Array.isArray(r.data)) return;
   const m = {}; r.data.forEach(x => { const k = String(x.maker_id), v = Math.min(5, Math.max(1, (+x.stars) | 0)); (m[k] || (m[k] = { sum: 0, n: 0 })); m[k].sum += v; m[k].n++; });
   Object.values(m).forEach(x => { x.avg = x.sum / x.n; }); RATE.map = m; RATE.loaded = true; drawMatch(); drawPick();
@@ -8347,7 +8359,7 @@ const POP = { st: '', on: false, map: {} };
 async function loadPopularity() {
   if (!SB || POP.st) return;
   POP.st = 'busy';
-  const r = await dbq(s => s.from('public_maker_popularity').select('maker_id,n,is_new').limit(2000));
+  const r = await dbAll(s => s.from('public_maker_popularity').select('maker_id,n,is_new').order('maker_id'));
   if (r.error || !Array.isArray(r.data)) { POP.st = r.gone ? 'off' : ''; return; }
   POP.map = {}; r.data.forEach(x => { POP.map[String(x.maker_id)] = { n: Math.max(0, +x.n || 0), fresh: !!x.is_new }; });
   POP.st = 'ready'; POP.on = true;
@@ -8517,7 +8529,7 @@ const LKC = { st: 'idle', n: {}, mid: '' };
 async function loadLikeCounts() {
   const mk = AU.maker; if (!SB || !mk) return;
   LKC.st = 'loading'; LKC.mid = mk.id;
-  const r = await dbq(s => s.from('photo_likes').select('photo').eq('maker_id', mk.id).limit(5000));
+  const r = await dbAll(s => s.from('photo_likes').select('photo').eq('maker_id', mk.id).order('photo').order('user_id'));
   if (!AU.maker || AU.maker.id !== mk.id) return;
   if (r.error || !Array.isArray(r.data)) { LKC.st = 'failed'; return; }
   LKC.n = {}; r.data.forEach(x => { const k = String(x.photo); LKC.n[k] = (LKC.n[k] || 0) + 1; }); LKC.st = 'ready';
@@ -8532,7 +8544,7 @@ const postsOn = () => !!REAL.posts || PV !== 'admin';
 async function loadCaptions() {
   REAL.posts = false;
   if (!CONFIG.CAPTIONS && !CONFIG.POSTS) return;
-  const read = cols => dbq(x => x.from('public_photo_posts').select(cols).limit(5000));
+  const read = cols => dbAll(x => x.from('public_photo_posts').select(cols).order('maker_id').order('photo'));
   let r = await read('maker_id,photo,caption,note'); const notes = !r.error;
   if (r.error) r = await read('maker_id,photo,caption');   /* the description column is not in the database yet: names only */
   const ok = !r.error && Array.isArray(r.data);
@@ -8545,7 +8557,7 @@ async function loadCaptions() {
 const TAGS = new Map(Object.entries(window.PHOTO_WORDS || {}));   /* photo-words.js; words added by the robot join them */
 async function loadTags() {
   if (!CONFIG.AUTO_TAGS || !SB) return;
-  const r = await dbq(x => x.from('public_photo_tags').select('photo,tags').limit(5000));
+  const r = await dbAll(x => x.from('public_photo_tags').select('photo,tags').order('photo'));
   if (r.error || !Array.isArray(r.data)) return;
   r.data.forEach(x => { const k = String(x.photo), base = (window.PHOTO_WORDS || {})[k] || ''; TAGS.set(k, `${base} ${cleanText(x.tags, 200)}`.trim()); }); realChanged();
 }
@@ -8704,7 +8716,7 @@ const THUMB_SHORT = 760, THUMB_LONG = 1440, THUMB_Q = .82;
 async function thumbsCheck() {
   if (!SB || !isOwner() || TH.running) return;
   TH.st = 'loading';
-  const have = await dbq(x => x.from('photo_thumbs').select('photo,thumb').limit(10000));
+  const have = await dbAll(x => x.from('photo_thumbs').select('photo,thumb').order('photo'));
   if (have.error) { TH.st = have.gone ? 'gone' : 'failed'; thumbsDraw(); return; }   /* gone: the database update was not run yet */
   const mk = await dbq(x => x.from('makers').select('photos,portrait').eq('status', 'approved').limit(1000));
   if (mk.error || !Array.isArray(mk.data)) { TH.st = 'failed'; thumbsDraw(); return; }
@@ -8823,6 +8835,7 @@ const SC_FILES = [
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
   ['add-review-photos.sql', 'תמונות בביקורות', ['col:reviews.photos', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
+  ['add-upload-guard.sql', 'הגנה על העלאת תמונות, ואזהרת מקום שסופרת הכול', ['fn:upload_ok', 'fn:storage_elsewhere_bytes']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
 ];
 const SC_KIND = { col: 'עמודה', rel: 'טבלה', fn: 'פעולה', trg: 'טריגר', pol: 'כלל גישה', ext: 'הרחבה', nopol: 'כלל ישן שעדיין קיים', noanon: 'מי שלא נכנס עם קוד עדיין יכול להירשם' };

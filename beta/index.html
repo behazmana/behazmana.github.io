@@ -5187,7 +5187,7 @@ function loadBackend() {
       const was = AD.session; AD.session = session; ownerIn(); if (!session) { AD.loaded = false; resetMe(); try { localStorage.removeItem('behazmana.owner'); } catch (e) { /* ignore */ } } else if (!was || !was.user || was.user.id !== session.user.id) loadMe();
       if (ev === 'SIGNED_IN' && session && wantsMe() && cur().s !== 'radmin') { if (SI.rv) clearWantsMe(); else if (rvWant()) rvResume(rvWant()); else { clearWantsMe(); showMe(); } }
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw();
-      paintGoogle();
+      paintGoogle(); chCheck();
     }, 0));
     SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe();
       if (AD.session && G_BACK && G_BACK.to === 'me' && rvWant()) setTimeout(() => rvResume(rvWant()), 0);   /* back from Google: on to the review that waited */
@@ -5605,12 +5605,12 @@ async function adminLoad(which) {
       AD.moreM = AD.makers.length === PAGE; AD.moreR = AD.requests.length === PAGE; AD.moreLP = AD.lpend.length === PAGE; AD.moreLA = AD.lappr.length === PAGE; AD.loaded = true;
       if (AD.ro) await loadRoutes();
       await loadAdminReviews();
-      loadStorage();
+      loadStorage(); acList();
 
     }
   } catch (e) { console.warn(e); AD.err = 'הנתונים לא נטענו. לחצו על ״רענון״, ואם זה חוזר, פנו למי שבנה את האתר.'; }
   AD.loading = false; redrawAdmin();
-  try { const n = AD.makers.length + AD.requests.length; if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) { /* no badge on this device */ }
+  try { const n = AD.makers.length + AD.requests.length + acWait(); if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) { /* no badge on this device */ }
 }
 /* how full the photo storage is. Only the owner gets an answer (the database checks), and without that function the line is simply not shown.
    The phone warnings at 70% and 90% are sent by the database itself */
@@ -6139,6 +6139,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה) והמקום שלה על מפת היוצרים, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
   <div class="field"><span class="lbl">יצירות</span><p>כותרת, תיאור, מחיר ותמונות של יצירה מוצגים לכולם, יחד עם שם היוצר והעיר שלו, רק אחרי שאישרנו אותה. היוצר נשאר הבעלים של הזכויות ביצירה ובתמונות. פרטי מיקום ומצלמה שבקובצי התמונה מוסרים בהעלאה.</p></div>
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
+  <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
@@ -6916,7 +6917,7 @@ const SCREENS = {
       <div class="bleed"><section class="clayfield g" aria-labelledby="h-reply"><p class="say">יש לכם רעיון?</p>
           <div class="reply"><h2 id="h-reply">ספרו לנו מה תרצו</h2><p>כמה מילים: מה, חומר ומתי. היוצר יציע מחיר.</p><button class="btn" data-act="tab" data-v="post">לכתוב בקשה</button></div></section>
         <footer class="backside g"><span class="blogo blogo-word logo-line" aria-hidden="true"></span><p class="sign">כתבו לנו</p>
-          <div class="links-col">${mailLink('שלום מבהזמנה')}</div>
+          <div class="links-col">${CFG_ON && CH.st !== 'gone' ? '<button type="button" class="link" data-act="chat">לשליחת הודעה</button>' : ''}${mailLink('שלום מבהזמנה')}</div>
           <p>האתר חדש. נשמח לשמוע מכם.</p>
           ${legalLinks('<button type="button" class="link" data-act="vision">מי אנחנו</button>')}<p class="imprint">בהזמנה · עבודת יד, לפי הזמנה</p></footer></div>
     </div>`,
@@ -8066,6 +8067,146 @@ async function saveProfile(f) {
 .swatch input:focus-visible ~ .sw{outline:3px solid var(--ink);outline-offset:2px}
 .sthint{margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--fs-1);line-height:1.4}
 .sthint li::before{content:"– "}`; document.head.appendChild(st); })();
+/* ---------- messages to the owner, inside the site (supabase/add-messages.sql) ----------
+   Anyone can write. Signed in: the conversation belongs to the account. Not signed in: a secret code kept on this device opens it.
+   The owner answers in the admin screen. Where the database has no such functions yet, only the email address is offered. */
+(() => { const st = document.createElement('style'); st.textContent = `
+.ch-list{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+.ch-b{max-width:82%;padding:11px 14px;border-radius:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ch-b .ch-t{display:block;font-size:var(--fs-1);margin-top:4px;color:var(--muted)}
+.ch-b.mine{align-self:flex-start;background:var(--stamp);color:var(--on-dark)}.ch-b.mine .ch-t{color:#dfe3ef}
+.ch-b.theirs{align-self:flex-end;background:var(--paper)}
+.ch-form{display:flex;gap:8px;align-items:flex-end}.ch-form .input{flex:1;min-width:0;min-height:52px;height:52px;resize:none;max-height:180px}.ch-form .btn{flex:none}
+.ch-row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--paper);color:var(--ink);padding:14px 16px;text-align:start;font:inherit}
+.ch-row .tx{flex:1;min-width:0}.ch-row b,.ch-row .small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-n{flex:none;background:var(--stamp);color:var(--on-dark);min-width:24px;line-height:24px;padding:0 7px;text-align:center;font-size:var(--fs-1);font-weight:700;border-radius:12px}
+.ch-rows{display:flex;flex-direction:column;gap:6px}
+.nav button .ch-dot{position:absolute;top:8px;inset-inline-start:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--stamp)}
+.nav button:has(.ch-dot){position:relative}`; document.head.appendChild(st); })();
+const CH_KEY = 'behazmana.chat', CH_MAX = 2000;
+const CH = { st: 'idle', d: null, draft: '', mail: '', busy: false, err: '', ask: 0 }, AC = { id: '', st: 'idle', d: null, draft: '', busy: false, err: '' };
+const chTok = () => lsGet(CH_KEY, x => typeof x === 'string' && UUID_RE.test(x), '');
+const chTokSet = t => { CH.tok = t; try { if (t) localStorage.setItem(CH_KEY, JSON.stringify(t)); else localStorage.removeItem(CH_KEY); } catch (e) { /* private mode: kept for this visit only */ } };
+const chToken = () => CH.tok || chTok();
+const chReset = () => { Object.assign(CH, { st: 'idle', d: null, err: '', busy: false }); CH.ask++; };
+const chMsgs = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x === 'object').map(x => ({ us: !!x.us, body: cleanBlock(x.body, CH_MAX), at: String(x.at || '') }));
+const chWhen = s => { const d = new Date(s); if (isNaN(d)) return ''; const t = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); return `${d.toDateString() === new Date().toDateString() ? 'היום' : d.toLocaleDateString('he-IL')}, ${t}`; };
+/* the owner's preview of the buyer and the maker shows an example conversation, in memory only */
+let CH_PVSEEN = false;
+const chData = () => PV === 'admin' ? CH.d : PV === 'guest' ? null : { unread: CH_PVSEEN ? 0 : 1, email: 'example@example.com', messages: [{ us: false, body: 'הודעה לדוגמה: איך מחליפים תמונה בפרופיל?', at: new Date(Date.now() - 7200000).toISOString() }, { us: true, body: 'תשובה לדוגמה: נכנסים להגדרות, ואז לעריכת הפרופיל.', at: new Date(Date.now() - 3600000).toISOString() }] };
+const chUnread = () => { const d = chData(); return d ? d.unread : 0; };
+function chTake(d) {
+  if (!d || typeof d !== 'object') { CH.d = null; return; }
+  CH.d = { unread: +d.unread || 0, email: cleanText(d.email, 120), messages: chMsgs(d.messages) };
+  if (d.mine) chTokSet('');   /* the account holds it now, so nothing is left on a shared device after signing out */
+}
+const chOpen = () => cur().s === 'chat' && !document.hidden;
+async function chCheck() {
+  if (PV !== 'admin' || !SB || isOwner() || CH.busy || CH.st === 'gone') return;
+  const t = chToken(); if (!t && !AD.session) { if (CH.d) { CH.d = null; chPaint(); } return; }
+  const n = ++CH.ask, was = JSON.stringify(CH.d), st = CH.st, seen = chOpen();
+  const r = await dbq(s => s.rpc('contact_read', { p_token: t || null, p_seen: seen }));
+  if (n !== CH.ask || PV !== 'admin') return;   /* a newer question or a sent message already answered */
+  if (r.gone) CH.st = 'gone'; else if (r.error) { if (CH.st !== 'ok') CH.st = 'failed'; } else { CH.st = 'ok'; chTake(r.data); if (CH.d && seen) CH.d.unread = 0; }
+  if (was !== JSON.stringify(CH.d) || st !== CH.st) chPaint();
+}
+/* repaint without taking the words or the keyboard away from someone who is writing */
+function chPaint() {
+  drawNav(document.body.classList.contains('no-nav'), navOn());
+  if (cur().s === 'chat') { const l = document.getElementById('ch-list'), d = chData(); if (l && d) { l.innerHTML = chBubbles(d.messages, false); chEnd(); } else render(); }
+  else meRedraw();
+}
+const chBubbles = (list, admin, seen) => { let last = -1; if (admin) list.forEach((x, i) => { if (x.us) last = i; });
+  return list.map((x, i) => { const mine = admin ? x.us : !x.us;
+    return `<li class="ch-b ${mine ? 'mine' : 'theirs'}"><span class="sr">${mine ? 'אתם' : admin ? 'מי שכתב' : 'בהזמנה'}: </span><span dir="auto">${esc(x.body)}</span><span class="ch-t">${esc(chWhen(x.at))}${i === last && seen && new Date(seen) > new Date(x.at) ? ' · נקרא' : ''}</span></li>`; }).join(''); };
+const chEnd = () => { const f = document.querySelector('.ch-form'); if (f) f.scrollIntoView({ block: 'end' }); };
+const chComposer = (kind, o) => `${o.err ? `<p class="form-err" role="alert">${esc(o.err)}</p>` : ''}<form class="ch-form" data-form="${kind}" novalidate><textarea class="input" name="body" data-ch="${kind}" maxlength="${CH_MAX}" aria-label="ההודעה">${esc(o.draft)}</textarea><button type="submit" class="btn" ${o.busy ? 'disabled' : ''}>${o.busy ? 'שולחים' : 'שליחה'}</button></form>`;
+const chMailNote = em => IS_BETA ? 'בבטא לא נשלח מייל. התשובה תופיע כאן.' : em ? `כשנענה, נשלח מייל ל־<bdi dir="ltr">${esc(em)}</bdi>.` : 'התשובה תופיע כאן.';
+SCREENS.chat = () => {
+  const d = chData(), wrap = x => `${head(d ? 'השיחה איתנו' : 'כתבו לנו')}<div class="stack tight g">${x}</div>`;
+  if (PV === 'admin' && isOwner()) return wrap('<section class="panel"><p>כאן אנשים כותבים לך. ההודעות שלהם מחכות במסך הניהול.</p><button type="button" class="btn" data-act="toadmin">למסך הניהול</button></section>');
+  if (!CFG_ON || CH.st === 'gone' || AD.failed) return wrap(`<section class="panel"><p>אפשר לכתוב לנו במייל:</p><div class="links-col">${mailLink('שלום מבהזמנה')}</div></section>`);
+  if (d) return wrap(`<ol class="ch-list" id="ch-list" role="log" aria-live="polite">${chBubbles(d.messages, false)}</ol>${chComposer('chat', CH)}<p class="small muted">${chMailNote(d.email)}</p>`);
+  if (PV === 'admin' && (chToken() || AD.session) && CH.st === 'idle') return wrap('<p class="muted" role="status">טוענים</p>');
+  if (CH.st === 'failed' && (chToken() || AD.session)) return wrap('<section class="panel"><p>לא הצלחנו לטעון את השיחה.</p><button type="button" class="btn" data-act="chretry">לנסות שוב</button></section>');
+  return wrap(`<form class="panel" data-form="chat" novalidate><p>שאלה, רעיון או משהו שלא עובד? כתבו לנו, ונענה לכם כאן.</p>
+      <div class="field"><label for="ch-body">ההודעה</label><textarea class="input" id="ch-body" name="body" data-ch="chat" rows="5" maxlength="${CH_MAX}" aria-required="true">${esc(CH.draft)}</textarea></div>
+      ${AD.session ? '' : `<div class="field"><label for="ch-mail">המייל שלכם</label><input class="input" id="ch-mail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="120" data-ch="mail" aria-required="true" value="${esc(CH.mail)}"><span class="hint">${IS_BETA ? 'באתר עצמו נשלח מייל כשיש תשובה. בבטא לא.' : 'נשלח לכם מייל כשתהיה תשובה.'}</span></div>`}
+      ${CH.err ? `<p class="form-err" role="alert">${esc(CH.err)}</p>` : ''}
+      <button type="submit" class="btn" ${CH.busy ? 'disabled' : ''}>${CH.busy ? 'שולחים' : 'שליחה'}</button></form>
+    ${AD.session || !signinOK() ? '' : '<p class="small muted">כתבתם לנו מתוך חשבון? <button type="button" class="link sm" data-act="signin">היכנסו</button> כדי לראות את השיחה.</p>'}`);
+};
+async function chSend(f) {
+  if (CH.busy) return;
+  const fd = new FormData(f), body = cleanBlock(fd.get('body'), CH_MAX), fresh = !chData() && !AD.session;
+  CH.draft = String(fd.get('body') || ''); if (fresh) CH.mail = String(fd.get('email') || '').trim();
+  const bad = (why, sel) => { CH.err = why; render(); const el = document.querySelector(sel); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } };
+  if (!body) return bad('כתבו את ההודעה.', '[data-ch="chat"]');
+  if (fresh && !okMail(CH.mail)) return bad(CH.mail ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו מייל, כדי שנוכל לענות לכם.', '#ch-mail');
+  if (PV !== 'admin') { toast(PV_NOTE); return; }
+  CH.busy = true; CH.err = ''; CH.ask++; const b = f.querySelector('[type=submit]'); if (b) { b.disabled = true; b.textContent = 'שולחים'; }
+  let t = chToken(); if (!t) { t = newToken(); chTokSet(t); }   /* saved first, so a lost answer from the network does not lose the conversation */
+  const ask = () => dbq(s => s.rpc('contact_send', { p_token: t, p_body: body, p_email: fresh ? CH.mail : null }));
+  let r = await ask();
+  if (r.error && errCode(r.error) === '23505') { t = newToken(); chTokSet(t); r = await ask(); }
+  CH.busy = false;
+  if (r.gone) CH.st = 'gone';
+  else if (r.error) CH.err = /bad email/i.test(String(r.error.message || '')) ? (AD.session ? 'ההודעה לא נשלחה. נסו שוב.' : 'המייל לא נראה נכון. בדקו שוב.') : friendly(r.error) || 'ההודעה לא נשלחה. נסו שוב.';
+  else { CH.st = 'ok'; chTake(r.data); if (CH.d) CH.d.unread = 0; CH.draft = ''; toast('ההודעה נשלחה'); }
+  if (cur().s === 'chat') { render(); chEnd(); }
+}
+/* the way in: settings, the "me" screen and the foot of the home page */
+const chBtn = () => `<button type="button" class="btn ghost" data-act="chat">${chData() ? 'לשיחה איתנו' : 'לכתוב לנו'}</button>`;
+const chWays = () => CFG_ON && CH.st !== 'gone' ? `${chBtn()}<p class="small muted">אפשר גם במייל:</p><div class="links-col">${mailLink('שלום מבהזמנה')}</div>` : `<div class="links-col">${mailLink('שלום מבהזמנה')}</div>`;
+const chNews = () => { const d = chData(); if (!d || !d.unread) return ''; const l = d.messages.filter(x => x.us).pop(); return `<button type="button" class="ch-row" data-act="chat"><span class="tx"><b>ענינו לכם</b><span class="small muted">${esc(l ? oneLine(l.body, 80) : '')}</span></span><span class="ch-n" aria-label="${d.unread} חדשות">${d.unread}</span></button>`; };
+/* #chat, and #chat=<code> from the mail of someone without an account */
+const chatUrl = () => /^#chat(=[0-9a-f-]{36})?$/.test(location.hash);
+function openChat() { const t = location.hash.slice(6); if (UUID_RE.test(t)) { chTokSet(t); chReset(); } S.stack = [{ s: 'home' }, { s: 'mine' }, { s: 'chat' }]; BH = 1; }
+
+/* ---- the owner's side ---- */
+async function acList() {
+  const r = await dbq(s => s.rpc('contact_admin_list'));
+  AD.msgsErr = !!r.error && !r.gone;
+  if (!r.error) AD.msgs = (Array.isArray(r.data) ? r.data : []).map(x => ({ id: String(x.id), email: cleanText(x.email, 120), member: !!x.member, closed: !!x.closed, at: String(x.last_at || ''), unread: +x.unread || 0, last: oneLine(x.last_body, 90), us: !!x.last_us, maker: x.maker_id ? { id: String(x.maker_id), name: cleanText(x.maker_name, 60), ok: x.maker_status === 'approved' } : null }));
+  redrawAdmin();
+}
+const acWho = x => x.maker ? x.maker.name : x.email || 'בלי מייל';
+const acRow = x => `<button type="button" class="ch-row" data-act="achat" data-v="${esc(x.id)}"><span class="tx"><b><bdi>${esc(acWho(x))}</bdi>${x.maker ? ' · יוצר/ת' : ''}</b><span class="small muted">${x.us ? 'עניתם: ' : ''}${esc(x.last)}</span><span class="small muted">${esc(chWhen(x.at))}</span></span>${x.unread ? `<span class="ch-n" aria-label="${x.unread} חדשות">${x.unread}</span>` : ''}</button>`;
+const acWait = () => (AD.msgs || []).filter(x => !x.closed && !x.us).length;
+function acPanel() {
+  if (!AD.msgs) return AD.msgsErr ? '<p class="form-err" role="alert">ההודעות לא נטענו. לחצו על ״רענון״.</p>' : '';
+  const open = AD.msgs.filter(x => !x.closed), done = AD.msgs.filter(x => x.closed);
+  return `<section aria-labelledby="a-ms"><div class="sec-head"><h2 class="sec-title" id="a-ms">הודעות</h2></div><div class="ch-rows">${open.map(acRow).join('') || '<p class="empty">אין הודעות פתוחות.</p>'}</div>${done.length ? `<details class="br-fold" data-br="ms" ${BR_OPEN.has('ms') ? 'open' : ''}><summary><span>טופלו</span><b>${done.length}</b></summary><div class="ch-rows">${done.map(acRow).join('')}</div></details>` : ''}</section>`;
+}
+async function acLoad() {
+  const id = AC.id; if (!id || AC.busy || !isOwner()) return;
+  const r = await dbq(s => s.rpc('contact_admin_read', { p_thread: id }));
+  if (AC.id !== id || AC.busy) return;
+  if (r.error) { if (AC.st !== 'ok') { AC.st = 'failed'; acPaint(); } return; }
+  acTake(r.data); acPaint();
+}
+function acTake(d) { AC.st = d ? 'ok' : 'none'; AC.d = d ? { seen: String(d.seen || ''), closed: !!d.closed, messages: chMsgs(d.messages) } : null; const x = (AD.msgs || []).find(y => y.id === AC.id); if (x && AC.d) { const l = AC.d.messages[AC.d.messages.length - 1]; x.unread = 0; x.closed = AC.d.closed; if (l) { x.last = oneLine(l.body, 90); x.us = l.us; x.at = l.at; } } }
+function acPaint() { if (cur().s !== 'achat') return; const l = document.getElementById('ac-list'); if (l && AC.d) { const h = chBubbles(AC.d.messages, true, AC.d.seen); if (l.dataset.n !== String(AC.d.messages.length)) { l.innerHTML = h; l.dataset.n = AC.d.messages.length; chEnd(); } else l.innerHTML = h; } else { render(); chEnd(); } }
+SCREENS.achat = c => {
+  if (!isOwner()) return `${head('הודעות')}<div class="stack g"><p class="empty">המסך הזה לבעלים.</p></div>`;
+  const x = (AD.msgs || []).find(y => y.id === c.id), t = x ? `<bdi>${esc(acWho(x))}</bdi>` : 'הודעה';
+  const who = x ? `<p class="small muted">${x.maker && x.email ? `<bdi dir="ltr">${esc(x.email)}</bdi> · ` : ''}${x.maker ? (x.maker.ok ? `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(x.maker.id)}">לפרופיל</button>` : 'יוצר/ת, עוד לא באתר') : x.member ? 'מחוברים לחשבון' : 'כתבו בלי חשבון, אז לא בטוח שהמייל באמת שלהם'}</p>` : '';
+  const body = AC.st === 'ok' && AC.id === c.id ? `<ol class="ch-list" id="ac-list" data-n="${AC.d.messages.length}">${chBubbles(AC.d.messages, true, AC.d.seen)}</ol>${chComposer('achat', AC)}<div class="row wrap"><button type="button" class="btn small ghost" data-act="acclose">${AC.d.closed ? 'לפתוח מחדש' : 'טופל, לסגור'}</button><button type="button" class="btn small ghost" data-act="acdel">מחיקת השיחה</button></div>`
+    : AC.st === 'none' ? '<p class="empty">השיחה נמחקה.</p>' : AC.st === 'failed' ? '<p class="form-err" role="alert">השיחה לא נטענה.</p><button type="button" class="btn" data-act="acretry">לנסות שוב</button>' : '<p class="muted" role="status">טוענים</p>';
+  return `${head(t)}<div class="stack tight g">${who}${body}</div>`;
+};
+async function acSend(f) {
+  if (AC.busy) return; const body = cleanBlock(new FormData(f).get('body'), CH_MAX); if (!body) { f.querySelector('textarea').focus(); return; }
+  AC.draft = body; AC.err = ''; AC.busy = true; const id = AC.id, b = f.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'שולחים';
+  const r = await dbq(s => s.rpc('contact_admin_send', { p_thread: id, p_body: body })); AC.busy = false;
+  if (AC.id !== id) return;
+  if (r.error) AC.err = isOff(r.error) ? 'אין חיבור כרגע. נסו שוב.' : 'התשובה לא נשלחה. נסו שוב.'; else { AC.draft = ''; acTake(r.data); toast('התשובה נשלחה'); }
+  if (cur().s === 'achat') { render(); chEnd(); }
+}
+document.addEventListener('input', e => { const k = e.target && e.target.dataset && e.target.dataset.ch; if (!k) return; if (k === 'mail') CH.mail = e.target.value; else { (k === 'chat' ? CH : AC).draft = e.target.value; if (e.target.closest('.ch-form')) { e.target.style.height = '52px'; e.target.style.height = Math.min(180, Math.max(52, e.target.scrollHeight)) + 'px'; } } });
+setInterval(() => { if (document.hidden) return; if (cur().s === 'chat' && CH.d) chCheck(); else if (cur().s === 'achat' && AC.st === 'ok') acLoad(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { chCheck(); if (cur().s === 'achat') acLoad(); } });
+
 /* ---------- settings ---------- */
 SCREENS.settings = () => {
   const em = AD.session && AD.session.user && AD.session.user.email, mk = meMode() === 'maker';
@@ -8075,7 +8216,7 @@ SCREENS.settings = () => {
     ${mk ? `<section class="panel"><h2 class="sec-title">הפרופיל שלי</h2><div class="bgrid" style="margin-top:8px"><button type="button" class="btn${AU.maker.status === 'approved' ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${AU.maker.status === 'approved' ? `<button type="button" class="btn ghost" data-act="rvkit" data-v="${esc(AU.maker.id)}">קוד ודף להדפסה</button>` : ''}</div></section>` : ''}
     ${MYREQ.length || MINE.length ? `<section class="panel"><h2 class="sec-title">בקשות ששלחתם מכאן</h2><p class="small muted" style="margin:6px 0 10px">רשימת הבקשות נשמרת בדפדפן הזה. בטלפון או במחשב משותף אפשר למחוק אותה. הבקשות עצמן נשארות אצלנו.</p><button type="button" class="btn small ghost" data-act="clearreqs">מחיקת הרשימה מכאן</button></section>` : ''}
     <section class="panel"><h2 class="sec-title">פרטיות</h2>${legalLinks()}<p class="small muted" style="margin:8px 0">למחיקת פרטים כתבו לנו.</p><div class="links-col">${mailLink('בקשה למחיקת פרטים מבהזמנה')}</div></section>
-    <section class="panel"><h2 class="sec-title">יצירת קשר</h2><p class="muted" style="margin:6px 0">שאלה, רעיון או משהו שלא עובד? כתבו לנו.</p><div class="links-col">${mailLink('שלום מבהזמנה')}</div></section>
+    <section class="panel"><h2 class="sec-title">יצירת קשר</h2><p class="muted" style="margin:6px 0">שאלה, רעיון או משהו שלא עובד? כתבו לנו.</p>${chWays()}</section>
   </div>`;
 };
 
@@ -8850,7 +8991,7 @@ const profileHTML = () => { const m = AU.maker, face = m.portrait || m.photos[0]
     <p class="small muted">לעזרה כתבו לנו.</p><div class="links-col">${mailLink('שינוי פרטים בפרופיל בבהזמנה')}</div></div>${capsLine(m)}${likesLine(m)}`; };
 /* the 'אני' tab: a choice page (buyer / maker) for an approved maker; everyone else has only the buyer page, so it opens directly.
    The two pages never share buttons. favoritesHTML() (favourite makers) is added by another change; it is called from the buyer page if it exists. */
-const aboutTail = () => `<section class="panel" aria-labelledby="h-about"><h2 class="sec-title" id="h-about">כתבו לנו</h2><div class="links-col">${mailLink('שלום מבהזמנה')}</div>${legalLinks()}</section>`;
+const aboutTail = () => `<section class="panel" aria-labelledby="h-about"><h2 class="sec-title" id="h-about">כתבו לנו</h2>${chWays()}${legalLinks()}</section>`;
 const favSpot = () => { try { return typeof favoritesHTML === 'function' ? favoritesHTML() : ''; } catch (e) { return ''; } };
 /* the personal page: a header with the person, then cards with an icon each (requests, favourite makers, liked photos) */
 const meIc = p => `<span class="mic">${svg(p)}</span>`;
@@ -8880,6 +9021,7 @@ function buyerPageHTML(title) {
   return `${head(title, gearBtn())}
     <div class="stack tight g">
       ${meHead(mode)}
+      ${chNews()}
       ${makerBtn}
       ${mode === 'maker' ? inviteCard() : ''}
       ${note}
@@ -9181,7 +9323,7 @@ function briefHTML() {
   const dated = AD.requests.filter(r => { if (!r.due_date) return false; const d = (new Date(r.due_date + 'T00:00') - today) / day; return d >= 0 && d <= 14; });
   const reviews = (AD.rv || []).filter(x => age(x.created_at) <= day).length;
   const pct = AD.storage ? Math.floor(AD.storage.used * 100 / AD.storage.lim) : 0;
-  const needs = brSys() + brFold('mk', 'יוצרים שמחכים לאישור', waiting)
+  const needs = brSys() + brJump('a-ms', 'הודעות שמחכות לתשובה', acWait()) + brFold('mk', 'יוצרים שמחכים לאישור', waiting)
     + (quiet.length ? `<div class="br-quiet"><p>בקשות בלי תשובה מיוצר יותר מיומיים</p><ul>${quiet.map(r => brItem('rq-' + r.id, brTitle(r.title), `${Math.floor(age(r.created_at) / day)} ימים`)).join('')}</ul></div>` : '')
     + (pct >= 60 ? `<button type="button" class="br-jump" data-act="brgo" data-v="a-storage"><span>המקום לתמונות מתמלא</span><b>${pct}%</b></button>` : '');
   const rest = brFold('new', 'בקשות חדשות ביממה האחרונה', fresh) + brFold('off', 'הצעות מיוצרים', offers)
@@ -9217,6 +9359,7 @@ const SC_FILES = [
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
   ['add-photo-tags.sql', 'מילות חיפוש לתמונות', ['rel:photo_tags', 'rel:public_photo_tags', 'pol:photo_tags.photo_tags_owner']],
   ['add-robot.sql', 'הסקריפט העוזר (מיילים ליוצרים, מילות חיפוש)', ['rel:robot_settings', 'rel:route_mail', 'rel:photo_tag_tries', 'fn:set_robot_key', 'fn:robot_check', 'fn:robot_take_mail', 'fn:robot_mail_done', 'fn:robot_take_photos', 'fn:robot_save_tags', 'fn:robot_release_photo']],
+  ['add-messages.sql', 'הודעות אליך בתוך האתר, ותשובות ממסך הניהול', ['rel:contact_threads', 'rel:contact_messages', 'fn:contact_send', 'fn:contact_read', 'fn:contact_admin_list', 'fn:contact_admin_send', 'fn:robot_take_contact_mail']],
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
@@ -9276,6 +9419,7 @@ function adminBody() {
   return `<div class="adm-bar"><p class="muted">${plural(AD.makers.length, 'יוצר אחד ממתין', 'יוצרים ממתינים', 'אין יוצרים ממתינים')}${AD.moreM ? ' ויש עוד' : ''} · ${plural(AD.requests.length, 'בקשה פתוחה אחת', 'בקשות פתוחות', 'אין בקשות פתוחות')}${AD.moreR ? ' ויש עוד' : ''}${AD.lst === 'ok' && AD.lpend.length ? ` · ${plural(AD.lpend.length, 'יצירה אחת ממתינה', 'יצירות ממתינות')}` : ''}</p><span class="row"><button class="chip" data-act="radrefresh">רענון</button><button class="chip" data-act="radlogout">יציאה</button></span></div>
       ${AD.err ? `<p class="form-err" role="alert">${esc(AD.err)}</p>` : ''}
       ${briefHTML()}
+      ${acPanel()}
       ${window.BZPush ? BZPush.card(SB, CONFIG.SUPABASE_URL) : ''}
       ${storageLine()}
       ${(REAL.test || []).map(m => `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(m.id)}">פרופיל הבדיקה שלכם (רק אתם רואים)</button>`).join('')}
@@ -9513,7 +9657,7 @@ function drawNav(noNav, on) {
   nav.dataset.on = i >= 0 ? '1' : '0';
   nav.insertAdjacentHTML('beforeend', NAV.map(([k, label, icon]) => k === 'post'
     ? `<button class="plus" data-act="tab" data-v="post" ${on === k ? 'aria-current="page"' : ''}><span class="c">${svg(icon)}</span>${label}</button>`
-    : `<button data-act="tab" data-v="${k}" ${on === k ? 'aria-current="page"' : ''}>${svg(icon)}${label}</button>`).join(''));
+    : `<button data-act="tab" data-v="${k}" ${on === k ? 'aria-current="page"' : ''}>${svg(icon)}${label}${k === 'mine' && chUnread() ? '<i class="ch-dot"></i><span class="sr">, יש תשובה חדשה</span>' : ''}</button>`).join(''));
 }
 /* what a screen needs to fetch the moment it appears (each is guarded, so a repaint never fetches twice) */
 /* it lives outside the screen, so page transitions never move it */
@@ -9537,6 +9681,7 @@ function screenHooks(c) {
   if (c.s === 'shop' && shopOf(S.scraft).st === 'idle') loadShop(S.scraft);
   if (c.s === 'myreq' && !RQ[c.token] && MYREQ.some(x => x.token === c.token)) loadReq(c.token);
   if (c.s === 'editprofile') epRestore();
+  if (c.s === 'chat') { if (PV !== 'admin') { if (!CH_PVSEEN) { CH_PVSEEN = true; drawNav(document.body.classList.contains('no-nav'), navOn()); } } else if (CH.st !== 'ok' || chUnread()) { if (CH.st !== 'failed') setTimeout(chCheck, 0); } }
   if (ME_SCREENS.includes(c.s)) { probeMe(); if (AD.session && AU.st === 'none') loadMe(); }
 }
 /* ---------- before the opening: the floating note. It opens on every new visit; closing it is remembered only until the visit ends ---------- */
@@ -9589,7 +9734,7 @@ function paint(scroll, top) {
   view.innerHTML = SCREENS[c.s](c);
   screenHooks(c);
   document.documentElement.classList.toggle('mapon', c.s === 'map');
-  const noNav = c.s === 'map' || c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || (c.s === 'radmin' && pvAllowed());
+  const noNav = c.s === 'map' || c.s === 'mpage' || c.s === 'join' || c.s === 'joined' || WAITING() || c.s === 'achat' || (c.s === 'radmin' && pvAllowed());
   document.body.classList.toggle('no-nav', noNav);
   document.body.classList.toggle('mp', c.s === 'mpage');
   mpTitle(c);
@@ -9726,7 +9871,7 @@ const ACT = {
     AD.requests = AD.requests.filter(x => x.id !== v); redrawAdmin(); toast('סימנו שהבקשה הועברה'); }
 };
 /* ---------- actions added to the site ---------- */
-const resetMe = () => { AU = freshAU(); ME.tab = 'inbox'; loadLocalHearts(); loadLocalCols(); favPaint(); };
+const resetMe = () => { chReset(); AU = freshAU(); ME.tab = 'inbox'; loadLocalHearts(); loadLocalCols(); favPaint(); };
 const confirmSheet = (title, text, yes, v, yesLabel) => `<div class="sheet-body"><h2 class="sec-title">${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block warnbtn" data-act="${yes}" data-v="${esc(v)}">${esc(yesLabel)}</button></div></div>`;
 async function rejectListing(f, id) {
   const note = f.querySelector('#lr-note').value.trim(), err = f.querySelector('#lr-err'), l = AD.lpend.find(x => x.id === id);
@@ -9751,6 +9896,12 @@ Object.assign(ACT, {
   },
   matchsent: () => { MT.open = false; MT.only = true; MT.sort = 'fit'; MT.dist = 0; MT.stars = 0; go('match'); loadRatings(); },
   settings: () => go('settings'),
+  chat: () => { CH.err = ''; go('chat'); }, chretry: () => { CH.st = 'idle'; render(); chCheck(); },
+  achat: v => { if (AC.id !== v) AC.draft = ''; Object.assign(AC, { id: v, st: 'loading', d: null, err: '', busy: false }); go('achat', { id: v }); acLoad(); },
+  acretry: () => { AC.st = 'loading'; render(); acLoad(); },
+  acclose: async (v, t) => { const to = !(AC.d && AC.d.closed); if (t) t.disabled = true; const r = await dbq(s => s.rpc('contact_admin_close', { p_thread: AC.id, p_closed: to })); if (r.error) { if (t) t.disabled = false; toast('לא הצליח. נסו שוב.'); return; } const x = (AD.msgs || []).find(y => y.id === AC.id); if (x) x.closed = to; if (AC.d) AC.d.closed = to; toast(to ? 'השיחה נסגרה' : 'השיחה פתוחה'); if (to) back(); else render(); },
+  acdel: () => openSheet(confirmSheet('למחוק את השיחה?', 'היא תימחק אצלכם וגם אצל מי שכתב. אי אפשר להחזיר.', 'acdelyes', '1', 'כן, למחוק'), 'מחיקת השיחה'),
+  acdelyes: async (v, t) => { if (t) t.disabled = true; const id = AC.id, r = await dbq(s => s.rpc('contact_admin_delete', { p_thread: id })); if (r.error) { if (t) t.disabled = false; toast('לא נמחקה. נסו שוב.'); return; } AD.msgs = (AD.msgs || []).filter(x => x.id !== id); closeSheetThen(() => { back(); toast('השיחה נמחקה'); }); },
   installadmin: () => { const d = DEFER_INSTALL; if (d && d.prompt) { d.prompt(); DEFER_INSTALL = null; } },
   clearreqs: () => openSheet(confirmSheet('למחוק את הרשימה?', 'הבקשות נשארות אצלנו, אבל כאן כבר לא תוכלו לראות מה קרה איתן.', 'clearreqsyes', '1', 'כן, למחוק'), 'מחיקת הרשימה'),
   clearreqsyes: () => { MYREQ = []; saveMyReq(); MINE = []; if (PV === 'admin') lsSet(MINE_KEY, MINE); closeSheet(true); render(); toast('הרשימה נמחקה'); },
@@ -9978,6 +10129,8 @@ document.addEventListener('submit', e => {
   const f = e.target, kind = f.dataset.form;
   if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); runSearch(); f.querySelector('input').blur(); return; }
   if (kind === 'post') { submitPost(f); return; }
+  if (kind === 'chat') { chSend(f); return; }
+  if (kind === 'achat') { acSend(f); return; }
   if (kind === 'mpage') { submitMp(f); return; }
   if (kind === 'colnew') { colNew(f); return; }
   if (kind === 'colrename') { colRename(f); return; }
@@ -10705,6 +10858,7 @@ function returning() {
   else if (mkUrl()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; HN = 0; replaceH(); }
   else if (photoUrl()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }]; BH = 1; HN = 0; replaceH(location.pathname + location.search); S.stack = [{ s: 'home' }, { s: 'shop' }]; pushH(); }
   else if (inboxUrl()) { openInbox(); HN = 0; replaceH(); }
+  else if (chatUrl()) { openChat(); HN = 0; replaceH(location.pathname + location.search); }
   else if (meUrl()) { S.stack = [{ s: 'home' }, { s: 'mine' }]; BH = 1; HN = 0; replaceH(); }
   else if (st && st.bz && Array.isArray(st.stack) && st.stack.length && st.stack.every(x => x && SCREENS[x.s] && x.s !== 'radmin' && !(x.s === 'join' && x.gate))) { S.stack = st.stack.map(x => ({ ...x })); HN = st.n || 0; BH = st.bh; }
   else if (returning()) { S.stack = [{ s: 'home' }]; HN = 0; BH = 1; replaceH(); S.stack = [{ s: 'home' }, { s: 'shop' }]; pushH(); }   /* someone who already has an account here opens straight on the works feed; back reaches home */
@@ -10717,6 +10871,7 @@ window.addEventListener('hashchange', () => {
   if (wsUrl() && !gated()) { closeSheet(true); S.stack = [{ s: 'home' }, { s: 'rmaker', id: wsUrl().id }, wsUrl()]; BH = 1; replaceH(); render(true); return; }
   if (mkUrl() && !gated()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; replaceH(); render(true); return; }
   if (inboxUrl() && !gated()) { closeSheet(true); openInbox(); replaceH(location.pathname + location.search); render(true); return; }
+  if (chatUrl() && !gated()) { closeSheet(true); openChat(); replaceH(location.pathname + location.search); render(true); return; }
   if (meUrl() && cur().s !== 'mine' && !gated()) { showMe(); return; }
   if (photoUrl() && !gated()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }, { s: 'shop' }]; replaceH(location.pathname + location.search); render(true); openPhotoLink(); return; }
   if (CFG_ON && adminUrl() && cur().s !== 'radmin') { S.stack = [{ s: 'radmin' }]; BH = 0; replaceH(); render(true); if (isOwner() && !AD.loaded) adminLoad(); }

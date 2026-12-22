@@ -1,7 +1,8 @@
 /**
  * Be'hazmana helper. Runs inside the business Google account (script.google.com), every 5 minutes.
  *   1. Mails a maker: "you have a new request" (no buyer details in the mail).
- *   2. Writes Hebrew search words for new work photos, with Google's Gemini model on its free tier.
+ *   2. Mails someone who wrote to the owner in the site: "we answered you" (without the answer itself).
+ *   3. Writes Hebrew search words for new work photos, with Google's Gemini model on its free tier.
  * No secrets are written here. GEMINI_KEY is pasted by the owner into Script properties; ROBOT_KEY is made by setup().
  * The database side is supabase/add-robot.sql. Setup guide: Desktop\בהזמנה\עסק\הפעלת-הודעות-וזיהוי-תמונות.md
  */
@@ -44,6 +45,7 @@ function run() {
   try {
     let failure = null;
     try { sendMails_(); } catch (e) { failure = e; }
+    try { sendAnswers_(); } catch (e) { failure = failure || e; }
     tagPhotos_(); // a mail problem must not stop the photos
     if (failure) throw failure;
   } finally { lock.releaseLock(); }
@@ -76,6 +78,27 @@ function sendMails_() {
   (rpc_('robot_take_mail', { p_limit: Math.min(room, 10) }) || []).forEach(function (row) {
     try { send_(row.mail_to); } catch (e) { console.warn('mail failed: ' + e); return; } // it is tried again later
     rpc_('robot_mail_done', { p_routes: row.route_ids });
+  });
+}
+
+/* needs supabase/add-messages.sql. Until it has run, the database says there is no such function and nothing is sent */
+function sendAnswers_() {
+  const room = MailApp.getRemainingDailyQuota() - MAIL_RESERVE;
+  if (room <= 0) return;
+  let rows;
+  try { rows = rpc_('robot_take_contact_mail', { p_limit: Math.min(room, 5) }) || []; }
+  catch (e) { if (/PGRST202/.test(String(e))) return; throw e; }
+  rows.forEach(function (row) {
+    const link = SITE + '#chat' + (row.link_token ? '=' + row.link_token : '');
+    const lines = ['היי, ענינו להודעה שכתבתם לנו.', 'לקריאה ולהמשך השיחה:', link, '', 'קיבלתם את המייל כי כתבתם לנו בבהזמנה. הקישור אישי, אל תעבירו אותו הלאה.'];
+    try {
+      MailApp.sendEmail({
+        to: row.mail_to, name: 'בהזמנה', subject: 'ענינו לכם בבהזמנה', body: lines.join('\n'),
+        htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">' + lines[0] + '<br>' + lines[1] +
+          '<br><a href="' + link + '">לשיחה</a><br><br><span style="color:#666;font-size:13px">' + lines[4] + '</span></div>'
+      });
+    } catch (e) { console.warn('answer mail failed: ' + e); return; } // it is tried again later
+    rpc_('robot_contact_mail_done', { p_thread: row.thread_id });
   });
 }
 

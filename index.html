@@ -5138,10 +5138,39 @@ async function adminLoad(which) {
 }
 /* how full the photo storage is. Only the owner gets an answer (the database checks), and without that function the line is simply not shown.
    The phone warnings at 70% and 90% are sent by the database itself */
+const PHOTOS_URL = '', PHOTOS_SPARE = '';   /* extra photo storage: not connected yet */
 async function loadStorage() {
+  const all = await dbq(s => s.rpc('limits_usage')); AD.limits = !all.error && all.data && typeof all.data === 'object' ? all.data : null;
+  if (AD.limits) { const o = AD.limits.old_space || {}; AD.storage = +o.limit_bytes > 0 ? { used: +o.used_bytes || 0, lim: +o.limit_bytes } : null; redrawAdmin(); return; }
   const r = await dbq(s => s.rpc('storage_usage'));
   const d = !r.error && r.data, used = d ? Number(d.used_bytes) : NaN, lim = d ? Number(d.limit_bytes) : NaN;
   AD.storage = used >= 0 && lim > 0 ? { used, lim } : null; redrawAdmin();
+}
+/* every free limit that can be measured: how much now, out of how much, and what happens at the end. warn = where a phone notification is sent */
+function limitRows() {
+  const d = AD.limits || {}, n = v => Math.max(0, Number(v) || 0), whole = v => Math.round(v).toLocaleString('he-IL');
+  const size = v => v >= 1e9 ? `${(Math.round(v / 1e8) / 10).toLocaleString('he-IL')} ג׳יגה` : `${(v < 1e7 ? Math.round(v / 1e5) / 10 : Math.round(v / 1e6)).toLocaleString('he-IL')} מגה`;
+  const row = (id, name, used, lim, fmt, end, warn = []) => ({ id, name, used: n(used), lim: n(lim), fmt, end, warn });
+  const a = d.new_space, o = d.old_space, soon = PHOTOS_URL ? '' : 'יתחיל להתמלא כשנחבר את Cloudflare. ', R = [];
+  if (a) R.push(row('new', 'מקום לתמונות חדשות', a.used_bytes, a.limit_bytes, size, soon + 'כשמתמלא: תמונות עולות לאחסון הישן.', [70, 90]),
+    row('views', 'צפיות בתמונות החדשות היום', a.views_today, a.views_limit, whole, soon + (PHOTOS_SPARE ? 'כשנגמר: התמונות מגיעות מכתובת גיבוי. מתאפס כל לילה.' : 'כשנגמר: תמונות חדשות לא יוצגו עד הלילה.'), [50, 80]));
+  if (o) R.push(row('old', 'מקום לתמונות', o.used_bytes, o.limit_bytes, size, 'כשמתמלא: Supabase עלולה להגביל את האתר.', [70, 90]));
+  if (d.database) R.push(row('db', 'מסד הנתונים', d.database.used, d.database.limit, size, 'כאן נשמרים יוצרים, בקשות וביקורות. כשמתמלא: אי אפשר לשמור חדשים.'));
+  if (d.people) R.push(row('people', 'אנשים פעילים ב־30 ימים', d.people.used, d.people.limit, whole, 'מי שהשתמש באתר מחובר לחשבון. כשנגמר: צריך תוכנית בתשלום.'));
+  if (d.mails) R.push(row('mails', 'מיילים ליוצרים ביממה האחרונה', d.mails.used, d.mails.limit, whole, 'הגבול שלנו, נגד הצפה. כשנגמר: השאר נשלחים אחר כך.'));
+  return R.filter(r => r.lim > 0).map(r => ({ ...r, pct: r.used * 100 / r.lim }));
+}
+const pctText = p => p > 0 && p < 1 ? 'פחות מ־1%' : `${Math.floor(p)}%`;
+function limitsPanel() {
+  const R = limitRows(); if (!R.length) return storageLine();
+  const top = R.reduce((a, b) => b.pct > a.pct ? b : a), state = p => p >= 90 ? 'כמעט בגבול' : p >= 70 ? 'מתקרב לגבול' : '';
+  return `<section class="panel lims" aria-labelledby="a-storage"><h2 class="sec-title" id="a-storage">כמה נשאר בחינם</h2>
+    <p>${top.pct >= 70 ? `<b>כדאי לטפל: ${esc(top.name)}.</b>` : `הכול רחוק מהגבול. הכי מלא: ${esc(top.name)}, ${pctText(top.pct)}.`}</p>
+    <ul>${R.map(r => { const st = state(r.pct); return `<li class="lim${st ? ' hot' : ''}"><div class="lim-t"><b>${esc(r.name)}</b><span class="lim-p">${st ? `${svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')}${st}, ` : ''}${pctText(r.pct)}</span></div>
+      <div class="lim-r" aria-hidden="true"><i style="width:${r.used ? `max(3px, ${Math.min(100, r.pct).toFixed(2)}%)` : 0}"></i>${r.warn.map(w => `<u style="inset-inline-start:${w}%"></u>`).join('')}</div>
+      <div class="lim-n"><span><b>${esc(r.fmt(r.used))}</b> עכשיו</span><span>מקסימום ${esc(r.fmt(r.lim))}</span></div>
+      <p class="small muted">${esc(r.end)}</p></li>`; }).join('')}</ul>
+    <p class="small muted">הקו החום על הסרגל: כאן מגיעה התראה לטלפון${IS_BETA ? ' (רק באתר החי, לא בבטא)' : ''}. התעבורה של Supabase (5 ג׳יגה בחודש) לא נמדדת מכאן: <a class="link sm" href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener">לראות ב־Supabase</a></p></section>`;
 }
 function storageLine() {
   const x = AD.storage; if (!x) return '';
@@ -7254,6 +7283,19 @@ async function saveProfile(f) {
 .g-btn{display:flex;align-items:center;justify-content:center;gap:10px}
 .g-btn .g-mark{width:20px;height:20px;flex:none;stroke:none}
 .g-or{text-align:center;margin:0}
+.lims ul{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 32px}
+.lim{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lim-t,.lim-n{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lim-p{white-space:nowrap;font-weight:700}.lim-p svg{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px;fill:none;stroke:currentColor;stroke-width:2}
+.lim-n{font-size:var(--fs-1);color:var(--muted);font-variant-numeric:tabular-nums}.lim-n b{color:var(--ink);font-size:var(--fs-2)}
+.lim p{margin:0}
+/* a workshop ruler: a mark every 5%, a long one every 25% */
+.lim-r{position:relative;height:30px;background:var(--tone);overflow:hidden;border-radius:4px}
+.lim-r i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--olive-soft)}
+.lim-r::after{content:"";position:absolute;inset:0;--m:color-mix(in srgb,var(--muted) 60%,var(--tone));background:repeating-linear-gradient(to left,transparent 0 calc(25% - 1px),var(--m) calc(25% - 1px) 25%) bottom/100% 14px no-repeat,repeating-linear-gradient(to left,transparent 0 calc(5% - 1px),var(--m) calc(5% - 1px) 5%) bottom/100% 7px no-repeat}
+.lim-r u{position:absolute;inset-block:0;width:3px;margin-inline-start:-1px;background:var(--clay-text);z-index:1}
+.lim.hot .lim-r i{background:var(--clay)}.lim.hot .lim-p{color:var(--clay-text)}
+@media (forced-colors:active){.lim-r{border:1px solid}.lim-r i{background:Highlight;forced-color-adjust:none}}
 .brief{display:flex;flex-direction:column;gap:2px}
 .br-head{margin:12px 0 2px;font:700 13px var(--body);color:var(--muted)}
 .br-fold summary,.br-jump{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;width:100%;padding:6px 0;border:0;border-bottom:1px solid var(--tone);background:none;color:var(--ink);font:inherit;text-align:start}
@@ -8358,10 +8400,10 @@ function briefHTML() {
   const offers = [].concat(...AD.requests.map(r => routesOf(r).filter(x => x.status === 'offered').map(x => brItem('rq-' + r.id, brTitle(r.title), mkName(x.maker_id)))));
   const dated = AD.requests.filter(r => { if (!r.due_date) return false; const d = (new Date(r.due_date + 'T00:00') - today) / day; return d >= 0 && d <= 14; });
   const reviews = (AD.rv || []).filter(x => age(x.created_at) <= day).length;
-  const pct = AD.storage ? Math.floor(AD.storage.used * 100 / AD.storage.lim) : 0;
+  const lt = limitRows().sort((a, b) => b.pct - a.pct)[0], pct = Math.floor(lt ? lt.pct : AD.storage ? AD.storage.used * 100 / AD.storage.lim : 0);
   const needs = brSys() + brJump('a-ms', 'הודעות שמחכות לתשובה', acWait()) + brFold('mk', 'יוצרים שמחכים לאישור', waiting)
     + (quiet.length ? `<div class="br-quiet"><p>בקשות בלי תשובה מיוצר יותר מיומיים</p><ul>${quiet.map(r => brItem('rq-' + r.id, brTitle(r.title), `${Math.floor(age(r.created_at) / day)} ימים`)).join('')}</ul></div>` : '')
-    + (pct >= 60 ? `<button type="button" class="br-jump" data-act="brgo" data-v="a-storage"><span>המקום לתמונות מתמלא</span><b>${pct}%</b></button>` : '');
+    + (pct >= 60 ? `<button type="button" class="br-jump" data-act="brgo" data-v="a-storage"><span>${lt ? esc(lt.name) : 'המקום לתמונות מתמלא'}</span><b>${pct}%</b></button>` : '');
   const rest = brFold('new', 'בקשות חדשות ביממה האחרונה', fresh) + brFold('off', 'הצעות מיוצרים', offers)
     + brJump(dated.length ? 'rq-' + dated[0].id : '', 'בקשות עם תאריך ב־14 הימים הקרובים', dated.length) + brJump('a-rv', 'ביקורות חדשות ביממה האחרונה', reviews);
   return `<section class="panel brief" aria-labelledby="a-br"><h2 class="sec-title" id="a-br">הבריף של היום</h2>
@@ -8398,6 +8440,7 @@ const SC_FILES = [
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
+  ['add-limits.sql', 'לוח ״כמה נשאר בחינם״', ['fn:limits_usage']],
   ['add-upload-guard.sql', 'הגנה על העלאת תמונות, ואזהרת מקום שסופרת הכול', ['fn:upload_ok', 'fn:storage_elsewhere_bytes']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
 ];
@@ -8454,7 +8497,7 @@ function adminBody() {
       ${briefHTML()}
       ${acPanel()}
       ${window.BZPush ? BZPush.card(SB, CONFIG.SUPABASE_URL) : ''}
-      ${storageLine()}
+      ${limitsPanel()}
       ${(REAL.test || []).map(m => `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(m.id)}">פרופיל הבדיקה שלכם (רק אתם רואים)</button>`).join('')}
       ${IS_BETA ? '' : '<a class="btn ghost block" href="beta/#home">לפתוח את הבטא</a>'}
       ${installCard()}

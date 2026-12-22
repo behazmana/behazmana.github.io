@@ -5000,8 +5000,9 @@ const AD = { rv: [], session: null, ro: undefined, lst: 'ok', lpend: [], lappr: 
 const okPath = p => typeof p === 'string' && p.length < 200 && /^[A-Za-z0-9_-]+(\/[A-Za-z0-9._-]+){1,2}$/.test(p) && !p.includes('..');
 const safeMk = m => m && typeof m === 'object' ? { ...m, portrait: okPath(m.portrait) ? m.portrait : '', photos: Array.isArray(m.photos) ? m.photos.filter(okPath) : [] } : m;   /* a path from the database is checked before it becomes a web address */
 const PV_URL = new Map();   /* the owner's preview: pictures that exist only on this screen */
-/* the extra photo storage (Cloudflare R2, photo-store/worker.js). A photo that lives there has a name that starts with r2-; every other photo is in Supabase.
-   CONFIG.PHOTOS_URL empty = not in use. When it does not take a photo (down, full), the photo goes to Supabase as before */
+/* the extra photo storage (Cloudflare R2, photo-store/worker.js). A new photo goes straight there under a name that starts with r2-. An older one (any other name)
+   is asked for there too: the first time, the Worker copies it from Supabase. movePhotos() then empties Supabase.
+   CONFIG.PHOTOS_URL empty = not in use. When it does not take a new photo (down, full), the photo goes to Supabase, and moves later like an older one */
 const PHOTOS_URL = String(CONFIG.PHOTOS_URL || '').trim().replace(/\/+$/, '');
 /* the spare address: the bucket's own public one (r2.dev). It is slower, and Cloudflare slows it down under load, but it is free and does not count
    in the 100,000 views a day of the Worker. A photo the Worker does not give is asked for there by itself; once that worked, this visit goes straight to it.
@@ -5009,13 +5010,19 @@ const PHOTOS_URL = String(CONFIG.PHOTOS_URL || '').trim().replace(/\/+$/, '');
 const PHOTOS_SPARE = PHOTOS_URL ? String(CONFIG.PHOTOS_SPARE || '').trim().replace(/\/+$/, '') : '';
 let spareOn = false;
 const toSpare = u => PHOTOS_SPARE && String(u).startsWith(PHOTOS_URL + '/') ? PHOTOS_SPARE + String(u).slice(PHOTOS_URL.length) : u;
+const SB_PHOTOS = CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '') + '/storage/v1/object/public';
+/* where to look next for a photo that did not load: the spare address, and for an older photo also Supabase (it may not have moved yet) */
+const nextURL = u => {
+  const at = PHOTOS_SPARE && u.startsWith(PHOTOS_SPARE + '/') ? PHOTOS_SPARE : PHOTOS_URL && u.startsWith(PHOTOS_URL + '/') ? PHOTOS_URL : ''; if (!at) return '';
+  return at === PHOTOS_URL && PHOTOS_SPARE ? toSpare(u) : inR2(u.split('?')[0]) ? '' : SB_PHOTOS + u.slice(at.length);
+};
 const showURL = u => spareOn ? toSpare(u) : u;
 window.addEventListener('error', e => {
-  const t = e.target; if (!t || t.tagName !== 'IMG' || t.__spare) return;
-  const to = toSpare(t.currentSrc || t.src); if (to === (t.currentSrc || t.src)) return;
-  e.stopImmediatePropagation(); t.__spare = true;
-  if (t.dataset.sm) t.dataset.sm = toSpare(t.dataset.sm); if (t.dataset.full) t.dataset.full = toSpare(t.dataset.full);
-  t.addEventListener('load', () => { spareOn = true; }, { once: true }); t.src = to;
+  const t = e.target; if (!t || t.tagName !== 'IMG') return;
+  const u = t.currentSrc || t.src, to = nextURL(u); if (!to) return;
+  e.stopImmediatePropagation();
+  if (to.startsWith(PHOTOS_SPARE + '/') && PHOTOS_SPARE) t.addEventListener('load', () => { if ((t.currentSrc || t.src).startsWith(PHOTOS_SPARE + '/')) spareOn = true; }, { once: true });
+  t.src = to;
 }, true);
 const inR2 = p => /\/r2-[^/]+$/.test(String(p));
 const r2Send = async (method, bucket, p, body) => {
@@ -5031,9 +5038,9 @@ const r2Put = (bucket, p, blob) => r2Send('PUT', bucket, p, blob);
 /* the same two calls as SB.storage.from(bucket), each photo to the place its name says */
 const photoStore = bucket => ({
   upload: (p, blob, opts) => inR2(p) ? r2Put(bucket, p, blob) : SB.storage.from(bucket).upload(p, blob, opts),
-  remove: async paths => {
-    const here = paths.filter(p => !inR2(p)), there = await Promise.all(paths.filter(inR2).map(p => r2Send('DELETE', bucket, p)));
-    const r = here.length ? await SB.storage.from(bucket).remove(here) : { data: [], error: null }, bad = there.find(x => x.error);
+  remove: async paths => {   /* an older photo may be in both places: first from Supabase, so that it is not copied again */
+    const here = paths.filter(p => !inR2(p)), r = here.length ? await SB.storage.from(bucket).remove(here) : { data: [], error: null };
+    const there = await Promise.all(paths.filter(p => PHOTOS_URL || inR2(p)).map(p => r2Send('DELETE', bucket, p))), bad = there.find(x => x.error);
     return r.error || !bad ? r : bad;
   }
 });
@@ -5043,7 +5050,7 @@ async function uploadOne(bucket, p, blob) {
   const { error } = await SB.storage.from(bucket).upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
   return { error, path: p };
 }
-const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${PHOTOS_URL && inR2(p) ? PHOTOS_URL : CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '') + '/storage/v1/object/public'}/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
+const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${PHOTOS_URL && bucket !== 'listing-photos' ? PHOTOS_URL : SB_PHOTOS}/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
 const THUMB = new Map();   /* older photos whose small copy was made later: photo -> its copy */
@@ -5636,7 +5643,7 @@ async function adminLoad(which) {
       AD.moreM = AD.makers.length === PAGE; AD.moreR = AD.requests.length === PAGE; AD.moreLP = AD.lpend.length === PAGE; AD.moreLA = AD.lappr.length === PAGE; AD.loaded = true;
       if (AD.ro) await loadRoutes();
       await loadAdminReviews();
-      loadStorage(); acList();
+      loadStorage().then(movePhotos); acList();
 
     }
   } catch (e) { console.warn(e); AD.err = 'הנתונים לא נטענו. לחצו על ״רענון״, ואם זה חוזר, פנו למי שבנה את האתר.'; }
@@ -5655,16 +5662,38 @@ async function loadStorage() {
   const e = await dbq(s => s.rpc('photo_store_usage')), x = !e.error && e.data;
   AD.storage2 = x && Number(x.limit_bytes) > 0 ? { used: Number(x.used_bytes), lim: Number(x.limit_bytes), views: Number(x.views_today) || 0, vlim: Number(x.views_limit) || 100000 } : null; redrawAdmin();
 }
+/* the older photos leave Supabase by themselves whenever the owner opens this screen: the ones not copied yet are copied by the Worker, and a photo that was
+   copied more than a week ago is deleted from Supabase, only after the copy answers with exactly the same size. Anything unclear stays where it is */
+const MV = { on: false, left: 0, bytes: 0, copied: 0, gone: 0, bad: 0 };
+async function movePhotos() {
+  if (!PHOTOS_URL || !SB || !isOwner() || PV !== 'admin' || MV.on) return;
+  const r = await dbq(s => s.rpc('photo_old_list')); if (r.error || !Array.isArray(r.data)) return;
+  const L = r.data.filter(x => okPath(x.p)); Object.assign(MV, { on: true, left: L.length, bytes: L.reduce((n, x) => n + (+x.size || 0), 0), copied: L.filter(x => x.copied).length, gone: 0, bad: 0 });
+  const there = async x => { const a = await fetch(photoURL(x.p, x.b), { method: 'HEAD', cache: 'no-store' }); return a.ok && !a.redirected && +a.headers.get('x-size') === +x.size; };
+  const todo = L.filter(x => !x.copied || x.due); let inRow = 0;
+  const one = async () => {
+    for (let x; inRow < 8 && isOwner() && (x = todo.shift());) {
+      try {
+        if (!(await there(x))) throw new Error('not copied');
+        if (!x.copied) MV.copied++;
+        if (x.due) { const d = await SB.storage.from(x.b).remove([x.p]); if (d.error || !(d.data || []).length) throw d.error || new Error('not deleted'); MV.gone++; MV.left--; MV.copied--; MV.bytes -= +x.size || 0; }
+        inRow = 0;
+      } catch (e) { MV.bad++; inRow++; console.warn('photo not moved', x.b, x.p, errCode(e)); }   /* eight in a row: something is wrong, stop until the next time */
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]);
+  MV.on = false; if (todo.length + MV.bad + MV.gone + MV.copied) loadStorage();
+}
 /* every free limit that can be measured: how much now, out of how much, and what happens at the end. warn = where a phone notification is sent */
 function limitRows() {
   const d = AD.limits || {}, n = v => Math.max(0, Number(v) || 0), whole = v => Math.round(v).toLocaleString('he-IL');
   const size = v => v >= 1e9 ? `${(Math.round(v / 1e8) / 10).toLocaleString('he-IL')} ג׳יגה` : `${(v < 1e7 ? Math.round(v / 1e5) / 10 : Math.round(v / 1e6)).toLocaleString('he-IL')} מגה`;
   const row = (id, name, used, lim, fmt, end, warn = []) => ({ id, name, used: n(used), lim: n(lim), fmt, end, warn });
   const a = d.new_space, o = d.old_space, soon = PHOTOS_URL ? '' : 'יתחיל להתמלא כשנחבר את Cloudflare. ', R = [];
-  if (a) R.push(row('new', 'מקום לתמונות חדשות', a.used_bytes, a.limit_bytes, size, soon + 'כשמתמלא: תמונות עולות לאחסון הישן.', [70, 90]),
-    row('views', 'צפיות בתמונות החדשות היום', a.views_today, a.views_limit, whole, soon + (PHOTOS_SPARE ? 'כשנגמר: התמונות מגיעות מכתובת גיבוי. מתאפס כל לילה.' : 'כשנגמר: תמונות חדשות לא יוצגו עד הלילה.'), [50, 80]));
-  if (o) R.push(row('old', 'מקום לתמונות הישנות', o.used_bytes, o.limit_bytes, size, 'כשמתמלא: Supabase עלולה להגביל את האתר.', [70, 90]));
-  if (d.database) R.push(row('db', 'מסד הנתונים', d.database.used, d.database.limit, size, 'כאן נשמרים יוצרים, בקשות וביקורות. כשמתמלא: אי אפשר לשמור חדשים.'));
+  if (a) R.push(row('new', PHOTOS_URL ? 'מקום לתמונות' : 'מקום לתמונות חדשות', a.used_bytes, a.limit_bytes, size, soon + 'כשמתמלא: תמונות עולות ל־Supabase, עד העצירה שם.', [70, 90]),
+    row('views', PHOTOS_URL ? 'צפיות בתמונות היום' : 'צפיות בתמונות החדשות היום', a.views_today, a.views_limit, whole, soon + (PHOTOS_SPARE ? 'כשנגמר: התמונות מגיעות מכתובת גיבוי. מתאפס כל לילה.' : 'כשנגמר: חלק מהתמונות לא יוצגו עד הלילה.'), [50, 80]));
+  if (o) R.push(row('old', 'תמונות שעדיין ב־Supabase', o.used_bytes, o.limit_bytes, size, (PHOTOS_URL ? `עוברות לבד ל־Cloudflare, ונמחקות מכאן שבוע אחרי שהועתקו.${MV.left ? ` הועתקו ${MV.copied} מתוך ${MV.left}.` : ''} ` : '') + 'ב־800 מגה העלאות לכאן נעצרות, כדי ש־Supabase לא תגביל את האתר.', [70, 90]));
+  if (d.database) R.push(row('db', 'מסד הנתונים', d.database.used, d.database.limit, size, 'כאן נשמרים יוצרים, בקשות וביקורות. רישומים טכניים ישנים נמחקים לבד. כשמתמלא: אי אפשר לשמור חדשים.', [60, 80]));
   if (d.people) R.push(row('people', 'אנשים פעילים ב־30 ימים', d.people.used, d.people.limit, whole, 'מי שהשתמש באתר מחובר לחשבון. כשנגמר: צריך תוכנית בתשלום.'));
   if (d.mails) R.push(row('mails', 'מיילים ליוצרים ביממה האחרונה', d.mails.used, d.mails.limit, whole, 'הגבול שלנו, נגד הצפה. כשנגמר: השאר נשלחים אחר כך.'));
   return R.filter(r => r.lim > 0).map(r => ({ ...r, pct: r.used * 100 / r.lim }));
@@ -7162,7 +7191,7 @@ const todayStr = () => new Date().toLocaleDateString('en-CA');
 const REF_LINE = /(?:^|\n)תמונה להשראה: (\S+)/;
 const REF_ALL = /(?:^|\n)תמונה להשראה: (\S+)/g, RB = 'request-refs', REF_MAX = 10, TEXT_MAX = 4000;
 /* a picture link in a request, back to { b: bucket, p: path }. Only our own two places: the makers' photos, and the pictures buyers add to a request */
-const refOf = url => { for (const [b, x] of [[BUCKET, 'a/b'], [RB, 'a/b'], [BUCKET, 'a/r2-b'], [RB, 'a/r2-b']]) { const base = photoURL(x, b).slice(0, -x.length); if (String(url).startsWith(base)) { try { const p = decodeURIComponent(String(url).slice(base.length)); if (okPath(p)) return { b, p }; } catch (e) { /* not ours */ } } } return null; };
+const refOf = url => { for (const base of [BUCKET, RB].flatMap(b => [SB_PHOTOS, PHOTOS_URL].filter(Boolean).map(at => `${at}/${b}/`))) { const b = base.split('/').at(-2); if (String(url).startsWith(base)) { try { const p = decodeURIComponent(String(url).slice(base.length)); if (okPath(p)) return { b, p }; } catch (e) { /* not ours */ } } } return null; };
 const refList = text => [...String(text || '').matchAll(REF_ALL)].map(m => refOf(m[1])).filter(Boolean).slice(0, REF_MAX);
 
 const refText = text => String(text || '').replace(REF_ALL, (all, u) => refOf(u) ? '' : all).trim();
@@ -9364,7 +9393,7 @@ async function thumbOne(photo) {
     const r = await up(src.slice(0, -7) + '-xs.jpg', tiny || blob); if (r.error && !isTaken(r.error)) throw r.error;
     thumb = src;
   } else {   /* a small copy made earlier by this tool, or none yet: a new pair */
-    const base = `${dir}/th-${newToken().slice(0, 13)}`;
+    const base = `${dir}/${PHOTOS_URL ? 'r2-' : ''}th-${newToken().slice(0, 13)}`;
     let small = blob;
     if (src === photo) { small = await copyOf(img, W, H, THUMB_SHORT, THUMB_LONG, THUMB_Q); if (small.size >= blob.size * .8) small = blob; }
     const a = await up(base + '-xs.jpg', tiny || small); if (a.error) throw a.error;
@@ -9374,7 +9403,7 @@ async function thumbOne(photo) {
   const r = await dbq(x => x.from('photo_thumbs').upsert({ photo, thumb }, { onConflict: 'photo' }));
   if (r.error) throw r.error;
   if (thumb === photo) { const l = thLight(); l.add(photo); lsSet('behazmana.thlight', [...l].slice(-2000)); }   /* remembered on this device, so it is not downloaded again on the next visit */
-  if (row && row !== photo && row !== thumb && /\/th-[^/]+\.jpg$/.test(row)) photoStore(BUCKET).remove([row]).catch(() => {});   /* the tool's older copy, replaced by the new pair */
+  if (row && row !== photo && row !== thumb && /\/(?:r2-)?th-[^/]+\.jpg$/.test(row)) photoStore(BUCKET).remove([row]).catch(() => {});   /* the tool's older copy, replaced by the new pair */
   THUMB.set(photo, thumb); if (TH.rows) TH.rows.set(photo, thumb);
   return tiny ? Math.max(0, blob.size - tiny.size) : 0;
 }

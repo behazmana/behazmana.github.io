@@ -3652,7 +3652,7 @@ var qrcode = function() {
 
 </script>
 <script src="../photo-sizes.js"></script>
-<script src="../photo-words.js"></script>
+<script src="photo-words.js"></script>
 <script>
 /* ---------- the real backend (Supabase, free plan) ----------
    Leave SUPABASE_URL empty and the site runs with nothing behind it: the forms work but say plainly that nothing is sent.
@@ -4559,14 +4559,14 @@ const LEX_SRC = {
     'פינת_אוכל שולחן_אוכל dining | שולחן',
     'שולחן_קפה שולחן_סלון coffee_table | שולחן סלון',
     'שולחן_כתיבה שולחן_עבודה desk | שולחן משרד',
-    'קונסולה שולחן_כניסה console | שולחן כניסה',
+    'קונסולה שולחן_כניסה console | שולחן כניסה | מזנון',
     'כיסא כסא שרפרף כסאות chair stool | רהיט',
     'כורסה ספה כורסא armchair sofa | רהיט סלון | כיסא',
     'ספסל ספסלים bench | רהיט | כיסא',
     'מדף כוננית ספרייה מדפים מדף_צף shelf bookcase | רהיט',
     'ארון ארונות cabinet closet | רהיט | אחסון',
     'ויטרינה ארון_זכוכית ארון_כלים display | ארון',
-    'מזנון שידה קומודה ארונית dresser sideboard | ארון',
+    'מזנון שידה קומודה ארונית dresser sideboard | ארון | קונסולה',
     'מיטה מיטות עריסה ראש_מיטה bed crib | רהיט שינה',
     'מטבחים ארונות_מטבח kitchen_cabinets | מטבח ארון',
     'סטנדר מעמד_ספר שטענדר lectern | רהיט | יודאיקה ספר',
@@ -4640,7 +4640,8 @@ const LEX_SRC = {
     'שמן צבעי_שמן אקריליק קנבס oil acrylic canvas | ציור',
     'אקוורל צבעי_מים watercolor | ציור',
     'רישום איור סקיצה drawing sketch illustration | ציור',
-    'הדפס פוסטר כרזה print poster | אמנות',
+    'תמונת_קיר תמונות_קיר עבודת_קיר wall_art | ציור',
+    'הדפס פוסטר כרזה print poster | אמנות | ציור',
     'פסל פסלון פיסול פסלים sculpture statue | אמנות נוי',
     'צילום צלם תצלום photo photography | אמנות',
     'מנדלה mandala | נוי',
@@ -8050,15 +8051,41 @@ function dpShow(k) {
     <div class="dbtns"><button type="button" class="btn small ghost" data-act="rmaker" data-v="${esc(m.id)}" data-post="${esc(x.p)}">לפרופיל</button>${writeBtn(m, x.p, "btn small ghost")}<button type="button" class="btn small ghost" data-act="dpmore">עוד כמו זה</button></div>`;
   trackPost(m.id, x.p, 'open');
 }
+/* ---- what a photo shows, for "similar works": read from its words (photo-words.js and the robot's words, the thing itself first), then its caption.
+   A table brings tables, then other furniture; never a painting only because both are made of wood ---- */
+const LOOSE = new Set(['נוי', 'בית', 'אחסון', 'אוכל', 'מחזיק', 'טבע'].map(norm));   /* too wide to make two works alike */
+const wider = c => { const out = new Set(), walk = k => k.up.forEach(u => { if (!out.has(u)) { out.add(u); walk(u); } }); walk(c); return out; };
+function photoIdeas(m, p) {
+  const words = withPhrases(toks(`${TAGS.get(p) || ''} ${capOf(m.id, p)} ${noteOf(m.id, p)}`), false), all = new Set(), room = c => c.up.length === 1 && c.up[0].words[0] === norm('בית');
+  let main = null;
+  words.forEach(w => { const cs = conceptsOf(w); cs.forEach(c => all.add(c)); if (!main) main = cs.find(c => c.type === 'thing' && !LOOSE.has(c.words[0]) && !room(c)) || null; });
+  const kin = main ? new Set([main, ...wider(main)].filter(c => !LOOSE.has(c.words[0]) && !room(c))) : new Set();
+  return { main, kin, all };
+}
+function similarWorks(x) {
+  const me = photoIdeas(x.m, x.p), craft = mcrafts(x.m), pool = shuffled(REAL.list.filter(m => m.id !== x.m.id).flatMap(m => worksOf(m).map(p => ({ p, m, i: photoIdeas(m, p) }))));
+  if (!me.main) return pool.filter(k => mcrafts(k.m).some(c => craft.includes(c))).slice(0, 9);   /* no words for this photo yet: the same craft */
+  const seen = new Map(); pool.forEach(k => k.i.all.forEach(c => seen.set(c, (seen.get(c) || 0) + 1)));
+  const rare = c => Math.log(1 + pool.length / (1 + (seen.get(c) || 0)));   /* "wood" says little, "bookcase" says a lot */
+  const score = k => {
+    if (!k.i.main || ![...k.i.kin].some(c => me.kin.has(c))) return 0;
+    const same = k.i.main === me.main ? 12 : k.i.kin.has(me.main) || me.kin.has(k.i.main) ? 8 : me.main.near.has(k.i.main) ? 5 : 3;
+    return same + [...k.i.all].reduce((a, c) => a + (me.all.has(c) && c !== me.main ? rare(c) * .5 : 0), 0);
+  };
+  const list = pool.map(k => ({ ...k, s: score(k) })).filter(k => k.s > 0).sort((a, b) => b.s - a.s), per = new Map();
+  /* up to three from one maker first, so one workshop does not fill the row */
+  const first = list.filter(k => { const n = per.get(k.m.id) || 0; per.set(k.m.id, n + 1); return n < 3; });
+  return [...first, ...list.filter(k => !first.includes(k))].slice(0, 9);
+}
 /* more from the same maker, and works of the same kind by others */
 function dpMore() {
   const box = DPO && DPO.el.querySelector('#dp-more'); if (!box) return;
   const x = DPO.list[DPO.at], mine = worksOf(x.m).filter(p => p !== x.p).slice(0, 9).map(p => ({ p, m: x.m }));
-  const kinds = mcrafts(x.m), others = shuffled(REAL.list.filter(m => m.id !== x.m.id && mcrafts(m).some(c => kinds.includes(c))).flatMap(m => shuffled(worksOf(m)).slice(0, 3).map(p => ({ p, m })))).slice(0, 9);
+  const others = similarWorks(x);
   const grid = (title, items) => items.length ? `<h3>${title}</h3><div class="dgrid">${items.map(k => `<button type="button" data-act="dpjump" data-v="${esc(k.m.id + '|' + k.p)}" aria-label="${esc('עבודה של ' + k.m.name)}"><img ${smAttrs(k.p)} alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
   box.innerHTML = `<button type="button" class="btn small ghost dback" data-act="dpmoreclose">חזרה לתמונה</button>${grid(esc('עוד מ' + x.m.name), mine)}<div id="dp-sim"></div>`;
   box.hidden = false; box.scrollTop = 0; box.querySelector('.dback').focus({ preventScroll: true });
-  /* the similar works: first what people keep together with this photo (their collections and hearts), then works of the same kind. Waits a moment for the first, never long */
+  /* the similar works: first what people keep together with this photo (their collections and hearts), then works that show the same thing (similarWorks). Waits a moment for the first, never long */
   const shown = new Set([x.p, ...mine.map(k => k.p)]), draw = saved => {
     const el = DPO && DPO.list[DPO.at] === x && document.getElementById('dp-sim'); if (!el || el.dataset.done) return; el.dataset.done = '1';
     const sim = [...saved, ...others].filter(k => !shown.has(k.p) && shown.add(k.p)).slice(0, 9);

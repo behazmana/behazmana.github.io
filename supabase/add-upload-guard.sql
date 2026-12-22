@@ -8,8 +8,8 @@
 --        * the owner has no limit.
 --      Above that the upload is refused, and the site says the photo did not go up.
 --   b. The free 1 GB belongs to the whole Supabase organization, not to one project. storage_elsewhere_bytes() is what the OTHER project
---      (the beta) takes. It is written here by hand: this database cannot see the other one. After the beta's copies are deleted,
---      run the function again with a small number.
+--      (the beta) takes. It is written here by hand: this database cannot see the other one. If the beta grows,
+--      run the function again with the new number.
 -- Safe to run more than once. Everything is inside one transaction: if any line fails, nothing changes.
 -- To undo: drop policy "uploads within limits" on storage.objects;
 -- =====================================================================
@@ -51,9 +51,9 @@ create policy "uploads within limits" on storage.objects
   as restrictive for insert to anon, authenticated
   with check (public.upload_ok(bucket_id));
 
--- b. what the other project takes, in bytes (the beta's copy of the photos: 298 MB, measured 22.12)
+-- b. what the other project takes, in bytes (the beta's copies were deleted 22.12; 30 MB is kept aside for what people upload there)
 create or replace function public.storage_elsewhere_bytes() returns bigint
-language sql immutable set search_path = '' as $$ select 300000000::bigint $$;
+language sql immutable set search_path = '' as $$ select 30000000::bigint $$;
 revoke all on function public.storage_elsewhere_bytes() from public, anon, authenticated;
 
 create or replace function public.storage_usage()

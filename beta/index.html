@@ -8061,11 +8061,11 @@ SCREENS.settings = () => {
   const em = AD.session && AD.session.user && AD.session.user.email, mk = meMode() === 'maker';
   return `${head('הגדרות')}<div class="stack g">
     <section class="panel"><h2 class="sec-title">החשבון</h2>
-      ${em ? `<p style="margin-top:6px">מחוברים כ־<span dir="ltr">${esc(em)}</span></p><p class="small muted">${mk ? 'חשבון של יוצר מאושר.' : ''}</p><button type="button" class="btn ghost" data-act="signout">התנתקות</button>` : `<p class="muted" style="margin-top:6px">עוד לא נכנסתם.</p>${signinOK() ? '<button type="button" class="btn" data-act="signin">כניסה</button>' : ''}`}</section>
+      ${em ? `<p style="margin-top:6px">מחוברים כ־<span dir="ltr">${esc(em)}</span></p><button type="button" class="btn ghost" style="margin-top:10px" data-act="signout">התנתקות</button>` : `<p class="muted" style="margin-top:6px">עוד לא נכנסתם.</p>${signinOK() ? '<button type="button" class="btn" data-act="signin">כניסה</button>' : ''}`}</section>
     ${mk ? `<section class="panel"><h2 class="sec-title">הפרופיל שלי</h2><div class="bgrid" style="margin-top:8px"><button type="button" class="btn${AU.maker.status === 'approved' ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${AU.maker.status === 'approved' ? `<button type="button" class="btn ghost" data-act="rvkit" data-v="${esc(AU.maker.id)}">קוד ודף להדפסה</button>` : ''}</div></section>` : ''}
     ${MYREQ.length || MINE.length ? `<section class="panel"><h2 class="sec-title">בקשות ששלחתם מכאן</h2><p class="small muted" style="margin:6px 0 10px">רשימת הבקשות נשמרת בדפדפן הזה. בטלפון או במחשב משותף אפשר למחוק אותה. הבקשות עצמן נשארות אצלנו.</p><button type="button" class="btn small ghost" data-act="clearreqs">מחיקת הרשימה מכאן</button></section>` : ''}
     <section class="panel"><h2 class="sec-title">פרטיות</h2>${legalLinks()}<p class="small muted" style="margin:8px 0">למחיקת פרטים כתבו לנו.</p><div class="links-col">${mailLink('בקשה למחיקת פרטים מבהזמנה')}</div></section>
-    <section class="panel"><h2 class="sec-title">עוד</h2><div class="links-col">${mailLink('שלום מבהזמנה')}</div></section>
+    <section class="panel"><h2 class="sec-title">יצירת קשר</h2><p class="muted" style="margin:6px 0">שאלה, רעיון או משהו שלא עובד? כתבו לנו.</p><div class="links-col">${mailLink('שלום מבהזמנה')}</div></section>
   </div>`;
 };
 

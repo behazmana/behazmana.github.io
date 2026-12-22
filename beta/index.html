@@ -5568,7 +5568,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:24, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:26, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5652,7 +5652,7 @@ const radRejectSheet = m => `<form class="sheet-body" data-form="rreject" data-v
   </form>`;
 
 /* ---------- joining as a maker: photos go up sharp, without their hidden details ----------
-   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2400px on the long side, quality .92) so camera and location data are removed; it must fit in 10 MB.
+   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2000px on the long side, quality .82) so camera and location data are removed; it must fit in 10 MB.
    A small copy is made too, for lists and grids.
    Previews are object URLs on small lazy images, so twenty big photos never sit decoded in memory at once. */
 const JP = [];                                     // picked photos: { blob, type, name, url, path }
@@ -5672,9 +5672,9 @@ function decodeImg(file) {
 }
 /* every photo is drawn again on a canvas, so the hidden details in the file (camera model, GPS location) never leave the phone (orientation is applied while drawing).
    A photo is never made bigger than it was. Only if the result would not fit in 10 MB do we lower the quality, and as a last resort the size. */
-const FULL_TRIES = [[2400, .92], [2400, .86], [2400, .8], [2000, .78]];
+const FULL_TRIES = [[2000, .82], [2000, .74], [1600, .74]];   /* about half the weight of the earlier 2400 / .92, with no difference to see (measured 22.12) */
 /* the small copy: 810px on the short side (a two-column tile on a sharp phone screen needs up to about 620 x 770), and no more than 1440px on the long side */
-const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .9;
+const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .82;
 /* the tiny copy: 480px on the short side is enough for a tile in the works feed even on a sharp phone, and weighs a few dozen KB */
 const XS_SHORT = 480, XS_LONG = 900, XS_Q = .75;
 /* a sharp way down in size: while the picture is more than twice too big it is halved first, because one big jump looks rough on some phones.

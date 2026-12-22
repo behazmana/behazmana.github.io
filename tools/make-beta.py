@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BETA = ROOT / 'beta'
 BETA_URL = 'https://synktaichklzhrwugneo.supabase.co'          # the beta's own database (project behazmana-beta)
 BETA_KEY = 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6'    # public, like the live site's key
+# the beta's Cloudflare Worker for new photos (photo-store/worker.js), for example 'https://photos-beta.NAME.workers.dev'. Empty = not in use, photos go to Supabase
+BETA_PHOTOS = ''
 
 
 def die(why):
@@ -63,7 +65,24 @@ STAMP = datetime.datetime.now().strftime('%d.%m %H:%M')
 BETA_SCRIPTS = ['admin-taste.js']
 
 
+def photo_store(page):
+    # the address of the extra photo storage: in CONFIG, and in the Content-Security-Policy (pictures and uploads)
+    if BETA_PHOTOS and not re.fullmatch(r'https://[a-z0-9.-]+', BETA_PHOTOS):
+        die('BETA_PHOTOS must be https://name with no slash at the end')
+    was = re.search(r"PHOTOS_URL: '([^']*)'", page)
+    if not was:
+        return page if not BETA_PHOTOS else die('PHOTOS_URL was not found in CONFIG')
+    page = page.replace(was.group(0), "PHOTOS_URL: '" + BETA_PHOTOS + "'", 1)
+    for rule in ('img-src', 'connect-src'):
+        if was.group(1):
+            page = re.sub('(' + rule + ' [^;"]*?) ' + re.escape(was.group(1)) + '(?=[ ;"])', r'\1', page, count=1)
+        if BETA_PHOTOS:
+            page = re.sub('(' + rule + ' [^;"]*)', lambda m: m.group(1) + ' ' + BETA_PHOTOS, page, count=1)
+    return page
+
+
 def beta_only(page):
+    page = photo_store(page)
     # in the beta the owner's view bar (ניהול / יוצר / קונה / קונה לא רשום) shows in the phone's browser too, not only in the installed app
     page = re.sub(r"const pvAllowed = \(\) => PV !== 'admin' \|\| [^\n]*;", "const pvAllowed = () => PV !== 'admin' || (isOwner() && isStandalone());", page, count=1)
     page = page.replace('const pvAllowed = () => PV !== \'admin\' || (isOwner() && isStandalone());',

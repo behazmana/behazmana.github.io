@@ -5888,6 +5888,7 @@ async function addPortrait(f) {
    If the small copy cannot go up (for example the database was not updated yet), the photo goes up alone. x.smBase remembers a small copy already up, so a retry reuses it */
 const isTaken = e => !!e && (errCode(e) === '409' || /already exists|duplicate/i.test(String(e.message || '')));
 async function uploadPhoto(bucket, base, x) {
+  if (PV !== 'admin') return { error: null, path: pvPhoto(URL.createObjectURL(x.blob)) };   /* the example screens: the photo stays on this screen only */
   if (PHOTOS_URL && bucket === BUCKET && base.includes('/') && !inR2(base)) {
     const there = base.replace(/\/([^/]+)$/, '/r2-$1');
     if (!x.smBase || x.smBase === there) {
@@ -7808,12 +7809,15 @@ function openCrop(o) {
   img.onload = () => {
     if (o.blob) URL.revokeObjectURL(src); const st = document.getElementById('crop-stage'); if (!st || CR.o !== o) return;
     let b = o.box; if (!b) { try { b = findBars(img, img.naturalWidth, img.naturalHeight); } catch (e) { b = null; } }
-    CR.img = img; CR.box = [...(b || CROP_ALL)]; img.alt = ''; img.draggable = false;
+    CR.img = img; CR.box = [...(b || CROP_ALL)]; img.style.display = ''; img.alt = ''; img.draggable = false;
     st.innerHTML = `<div class="crop-pic" id="crop-pic"><div class="crop-box" id="crop-box">${[['tl', 'השמאלית העליונה'], ['tr', 'הימנית העליונה'], ['bl', 'השמאלית התחתונה'], ['br', 'הימנית התחתונה']].map(([k, l]) => `<button type="button" class="crop-c ${k}" data-c="${k}" aria-label="הפינה ${l}. מזיזים עם החצים"></button>`).join('')}<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div></div>`;
     st.firstChild.prepend(img); cropLayout(); document.getElementById('crop-save').disabled = false;
   };
-  img.onerror = () => { const e = document.getElementById('crop-err'); if (e) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
-  img.src = own ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
+  /* it waits in the page, hidden, so that a photo that has moved is looked for in its other places like every photo on the site (they change img.src) */
+  let tried = '';
+  img.onerror = () => { if (img.src !== tried) { tried = img.src; return; } const e = document.getElementById('crop-err'); if (e && CR.o === o) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
+  img.style.display = 'none'; const wait = document.getElementById('crop-stage'); if (wait) wait.append(img);
+  tried = img.src = own ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
 }
 function cropLayout() {
   const f = document.getElementById('crop-pic'), img = CR.img; if (!f || !img) return;

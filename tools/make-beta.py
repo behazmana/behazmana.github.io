@@ -63,6 +63,13 @@ STAMP = datetime.datetime.now().strftime('%d.%m %H:%M')
 BETA_SCRIPTS = ['admin-taste.js']
 
 
+def beta_only(page):
+    # in the beta the owner's view bar (ניהול / יוצר / קונה / קונה לא רשום) shows in the phone's browser too, not only in the installed app
+    page = page.replace('const pvAllowed = () => PV !== \'admin\' || (isOwner() && isStandalone());',
+                        'const pvAllowed = () => PV !== \'admin\' || (isOwner() && (isStandalone() || IS_BETA));')
+    return add_beta_scripts(page)
+
+
 def add_beta_scripts(page):
     for f in BETA_SCRIPTS:
         tag = '<script src="../' + f + '" defer></script>'
@@ -79,7 +86,7 @@ if REGUARD:
     if not n:
         die('the guard was not found in beta/index.html')
     html = sub(r'בטא מ־[0-9.: ]+, שום דבר לא נשמר\. חזרה לניהול|בטא מ־[0-9.: ]+, נשמר רק בבטא\. חזרה לניהול', 'בטא מ־' + STAMP + ', נשמר רק בבטא. חזרה לניהול', html, 'the beta bar of the site')
-    html = add_beta_scripts(html)
+    html = beta_only(html)
     no_live(html)
     (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     print('put the current guard and the beta database into beta/index.html')
@@ -139,7 +146,7 @@ manifest.update({'id': '/beta/', 'name': 'בהזמנה בטא', 'short_name': '�
 for icon in manifest['icons']:
     icon['src'] = '../' + icon['src']
 
-html = add_beta_scripts(html)
+html = beta_only(html)
 no_live(html)
 BETA.mkdir(exist_ok=True)
 (BETA / 'index.html').write_text(html, encoding='utf-8', newline='\n')

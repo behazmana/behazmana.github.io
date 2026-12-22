@@ -8024,7 +8024,7 @@ function ensureAdminManifest() {
 window.addEventListener('beforeinstallprompt', e => { if (!adminUrl() || !window.BZ_ADMIN_MF) return; e.preventDefault(); DEFER_INSTALL = e; redrawAdmin(); });
 const installCard = () => { if (!isOwner()) return ''; ensureAdminManifest(); return isStandalone() ? '' : `<section class="panel" aria-labelledby="a-app"><h2 class="sec-title" id="a-app">אפליקציה לניהול</h2><p class="small muted" style="margin:6px 0 8px">אפשר להתקין את מסך הניהול כאפליקציה בטלפון, עם סמל משלה. היא נפתחת ישר לכאן ונשארת מחוברת.</p>${DEFER_INSTALL ? '<button type="button" class="btn" data-act="installadmin">התקנה</button>' : '<p class="small">בתפריט של הדפדפן (שלוש נקודות) בחרי ״התקנת האפליקציה״ או ״הוספה למסך הבית״.</p>'}</section>`; };
 /* the owner's tool: a small copy for every older photo of an approved maker. It only adds files: the photos themselves stay as they are */
-const TH = { st: 'idle', todo: [], done: 0, failed: 0, total: 0, saved: 0, running: false };
+const TH = { st: 'idle', todo: [], done: 0, failed: 0, total: 0, saved: 0, running: false, auto: false };
 const THUMB_SHORT = 760, THUMB_LONG = 1440, THUMB_Q = .82;
 async function thumbsCheck() {
   if (!SB || !isOwner() || TH.running) return;
@@ -8039,6 +8039,7 @@ async function thumbsCheck() {
   TH.rows = done;
   TH.todo = [...new Set(mk.data.flatMap(m => [...(m.photos || []), m.portrait]).filter(okPath))].filter(p => !/-3v\.jpg$/.test(p) && !/-sm\.jpg$/.test(done.get(p) || '') && !(done.get(p) === p && light(p)) && !thLight().has(p));
   TH.st = 'ready'; thumbsDraw();
+  if (TH.todo.length && !TH.auto) { TH.auto = true; thumbsRun(); }   /* once per visit, by itself: the button stays for a retry */
 }
 function thumbsBody() {
   if (TH.st === 'gone') return '<p class="small muted">הכלי יעבוד אחרי העדכון למסד הנתונים.</p>';
@@ -8090,7 +8091,7 @@ async function thumbsRun() {
     catch (e) { console.warn('thumb failed', photo, errCode(e)); TH.failed++; if (++inRow >= 5) break; }   /* five in a row: something is wrong, stop here */
     thumbsDraw();
   }
-  TH.running = false; thumbsDraw();
+  TH.running = false; thumbsDraw(); briefDraw();
 }
 /* the daily brief: worked out from what the admin screen already loaded. Rows stay closed until tapped. No buyer phone or email in it */
 const BR_OPEN = new Set();
@@ -8107,7 +8108,7 @@ function briefHTML() {
   const dated = AD.requests.filter(r => { if (!r.due_date) return false; const d = (new Date(r.due_date + 'T00:00') - today) / day; return d >= 0 && d <= 14; });
   const reviews = (AD.rv || []).filter(x => age(x.created_at) <= day).length;
   const pct = AD.storage ? Math.floor(AD.storage.used * 100 / AD.storage.lim) : 0;
-  const needs = brFold('mk', 'יוצרים שמחכים לאישור', waiting)
+  const needs = brSys() + brFold('mk', 'יוצרים שמחכים לאישור', waiting)
     + (quiet.length ? `<div class="br-quiet"><p>בקשות בלי תשובה מיוצר יותר מיומיים</p><ul>${quiet.map(r => brItem('rq-' + r.id, brTitle(r.title), `${Math.floor(age(r.created_at) / day)} ימים`)).join('')}</ul></div>` : '')
     + (pct >= 60 ? `<button type="button" class="br-jump" data-act="brgo" data-v="a-storage"><span>המקום לתמונות מתמלא</span><b>${pct}%</b></button>` : '');
   const rest = brFold('new', 'בקשות חדשות ביממה האחרונה', fresh) + brFold('off', 'הצעות מיוצרים', offers)
@@ -8116,6 +8117,19 @@ function briefHTML() {
     ${needs ? `<h3 class="br-head">מה דורש אתכם</h3>${needs}` : ''}${rest ? `<h3 class="br-head">מה קרה</h3>${rest}` : ''}
     ${needs || rest ? (AD.moreR || AD.moreM ? '<p class="small muted">לפי מה שנטען למסך. יש עוד בהמשך.</p>' : '') : '<p class="muted">אין חדש היום, ואין מה שמחכה לכם.</p>'}</section>`;
 }
+/* what the two automatic checks found (database check, small copies). Empty when all is well, so nothing shows */
+function brSys() {
+  let out = '';
+  if (SC.st === 'ok' && SC.data) {
+    const miss = SC_FILES.filter(([, , need]) => need.some(x => !scHas(SC.data, x))).length, noKey = SC.data.robot_key !== true && !IS_BETA;
+    if (miss) out += `<button type="button" class="br-jump" data-act="brgo" data-v="a-sc"><span>עדכונים למסד הנתונים שעוד לא רצו</span><b>${miss}</b></button>`;
+    else if (noKey) out += '<button type="button" class="br-jump" data-act="brgo" data-v="a-sc"><span>לסקריפט העוזר אין מפתח</span><b>!</b></button>';
+  } else if (SC.st === 'nohelper') out += '<button type="button" class="br-jump" data-act="brgo" data-v="a-sc"><span>בדיקת מסד הנתונים צריכה קובץ אחד</span><b>!</b></button>';
+  if (!TH.running && TH.failed && TH.todo.length) out += `<button type="button" class="br-jump" data-act="brgo" data-v="a-th"><span>תמונות שלא נוצר להן עותק קטן</span><b>${TH.todo.length}</b></button>`;
+  return out;
+}
+/* the brief is drawn again when an automatic check finishes, without touching the rest of the screen */
+function briefDraw() { const el = document.querySelector('section.panel.brief'); if (el) el.outerHTML = briefHTML(); }
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.br) { if (d.open) BR_OPEN.add(d.dataset.br); else BR_OPEN.delete(d.dataset.br); } }, true);
 /* ---------- the database check (owner only): which add-*.sql files are active. Only reads: public.setup_check() (supabase/add-setup-check.sql)
    answers with the names the database has, and they are compared here with what each file makes. Keep this list in step with supabase/ ---------- */
@@ -8150,7 +8164,7 @@ async function scRun() {
   else if (r.error && (errCode(r.error) === 'PGRST202' || /could not find the function/i.test(String(r.error.message || '')))) SC.st = 'nohelper';
   else if (r.error && errCode(r.error) === '42501') SC.st = 'denied';
   else SC.st = 'failed';
-  scDraw();
+  scDraw(); briefDraw();
 }
 const scLink = f => `<a class="link sm" href="https://github.com/behazmana/behazmana.github.io/blob/main/supabase/${esc(f)}" ${OUT}><bdi dir="ltr">${esc(f)}</bdi></a>`;
 function scBody() {
@@ -8177,7 +8191,8 @@ function scBody() {
     <p class="small muted">הבדיקה לא כוללת את הבסיס (schema.sql), שהאתר לא היה עובד בלעדיו.</p>
     <button type="button" class="btn ghost" data-act="sccheck">לבדוק שוב</button>`;
 }
-const setupPanel = () => `<section class="panel" aria-labelledby="a-sc"><h2 class="sec-title" id="a-sc">בדיקת מסד הנתונים</h2><div id="sc-body" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${scBody()}</div></section>`;
+const setupPanel = () => { if (SC.st === 'idle' && isOwner()) setTimeout(scRun, 0); return setupPanelHTML(); };   /* checks by itself when the admin screen opens; it only reads */
+const setupPanelHTML = () => `<section class="panel" aria-labelledby="a-sc"><h2 class="sec-title" id="a-sc">בדיקת מסד הנתונים</h2><div id="sc-body" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${scBody()}</div></section>`;
 function scDraw() { const el = document.getElementById('sc-body'); if (el) el.innerHTML = scBody(); }
 function adminBody() {
   const gapList = 'display:flex;flex-direction:column;gap:12px';

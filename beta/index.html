@@ -898,41 +898,19 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
 .wi-tx { display: grid; gap: 8px; align-self: center; }
 .wi-tx h2 { font-family: var(--display); font-size: var(--fs-4); line-height: 1.1; }
 .wi-tx p { margin: 0; }
-.wi-card .slipman { --pt: 103deg; width: 134px; margin-inline-end: -10px; }
+.wi-card .slipman { width: 134px; margin-inline-end: -10px; }
 .wi-card .btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .wi-card .btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wi-card .btn svg .solid { fill: currentColor; stroke: none; }
 a.wi-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; text-decoration: none; }
 .wi-row > span { display: grid; gap: 2px; }
 .wi-row .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.wi-row .slipman { width: 88px; transform: scaleX(-1); --pt: 88deg; }
+.wi-row .slipman { width: 88px; }
 .stack:has(> .wi-card) { gap: 30px; }
-.slipman { display: block; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.slipman .limb { stroke: var(--limb); stroke-width: 7; } .slipman .hand { fill: var(--limb); }
-.slipman .arm { transform-origin: 121px 98px; transform: rotate(var(--pt, 118deg)); }
-.slipman .look { transform: translate(3px, -1px); } .slipman .eyes { transform-box: fill-box; transform-origin: center; transform: scale(1.12, 1.3); }
-.slipman .smile, .slipman .palm { opacity: 0; } .slipman .wow { transform-origin: 84px 92px; } .slipman .bod { transform-origin: 84px 160px; transform: rotate(3deg); }
+.slipman { display: block; position: relative; aspect-ratio: 180 / 186; }
+.slipman canvas { position: absolute; pointer-events: none; }
 @media screen and (prefers-color-scheme: dark) { .wi { --limb: #8aa3ff; } }
 @media (max-width: 350px) { .wi-card .slipman { width: 104px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .slipman:where(:not(.still)) :is(.arm, .palm, .fist, .look, .eyes, .smile, .wow, .hop, .bod) { animation: 3s linear var(--at, .7s) 1 both; }
-  .slipman .arm { animation-name: slip-arm; } .slipman .palm { animation-name: slip-palm; } .slipman .fist { transform-box: fill-box; transform-origin: 50% 100%; animation-name: slip-fist; }
-  .slipman .look { animation-name: slip-look; } .slipman .eyes { animation-name: slip-eyes; }
-  .slipman .lids { transform-box: fill-box; transform-origin: center; animation: slip-blink 5s ease-in-out 2.6s infinite; }
-  .slipman .smile { animation-name: slip-smile; } .slipman .wow { animation-name: slip-wow; }
-  .slipman .hop { transform-origin: 84px 172px; animation-name: slip-hop; } .slipman .bod { animation-name: slip-lean; }
-}
-/* once: a wave that flows into a hop, the arm swings to the link and the mouth drops open; after that it only points and blinks. The frames are sampled from springs (make-motion.py), so nothing stops between poses */
-@keyframes slip-arm { 0%{transform:rotate(calc(var(--pt,118deg)*0 + 14deg))} 1.33%{transform:rotate(calc(var(--pt,118deg)*0 + 14.16deg))} 2.67%{transform:rotate(calc(var(--pt,118deg)*0 + 15.67deg))} 4%{transform:rotate(calc(var(--pt,118deg)*0 + 18.7deg))} 5.33%{transform:rotate(calc(var(--pt,118deg)*0 + 20.22deg))} 6.67%{transform:rotate(calc(var(--pt,118deg)*0 + 16.95deg))} 8%{transform:rotate(calc(var(--pt,118deg)*0 + 9.46deg))} 9.33%{transform:rotate(calc(var(--pt,118deg)*0 + 2.24deg))} 10.67%{transform:rotate(calc(var(--pt,118deg)*0 + -0.94deg))} 12%{transform:rotate(calc(var(--pt,118deg)*0 + 0.77deg))} 13.33%{transform:rotate(calc(var(--pt,118deg)*0 + 6.77deg))} 14.67%{transform:rotate(calc(var(--pt,118deg)*0 + 15.13deg))} 16%{transform:rotate(calc(var(--pt,118deg)*0 + 23.12deg))} 17.33%{transform:rotate(calc(var(--pt,118deg)*0 + 28.14deg))} 18.67%{transform:rotate(calc(var(--pt,118deg)*0 + 28.57deg))} 20%{transform:rotate(calc(var(--pt,118deg)*0 + 24.27deg))} 21.33%{transform:rotate(calc(var(--pt,118deg)*0 + 16.63deg))} 22.67%{transform:rotate(calc(var(--pt,118deg)*0 + 8.13deg))} 24%{transform:rotate(calc(var(--pt,118deg)*0 + 1.54deg))} 25.33%{transform:rotate(calc(var(--pt,118deg)*0 + -1deg))} 26.67%{transform:rotate(calc(var(--pt,118deg)*0 + 1.34deg))} 28%{transform:rotate(calc(var(--pt,118deg)*0 + 7.78deg))} 29.33%{transform:rotate(calc(var(--pt,118deg)*0 + 16.25deg))} 30.67%{transform:rotate(calc(var(--pt,118deg)*0 + 23.99deg))} 32%{transform:rotate(calc(var(--pt,118deg)*0 + 28.48deg))} 33.33%{transform:rotate(calc(var(--pt,118deg)*0 + 28.27deg))} 34.67%{transform:rotate(calc(var(--pt,118deg)*0 + 23.42deg))} 36%{transform:rotate(calc(var(--pt,118deg)*0 + 15.51deg))} 37.33%{transform:rotate(calc(var(--pt,118deg)*0 + 7.11deg))} 38.67%{transform:rotate(calc(var(--pt,118deg)*0 + 1.04deg))} 40%{transform:rotate(calc(var(--pt,118deg)*0 + -0.21deg))} 41.33%{transform:rotate(calc(var(--pt,118deg)*0 + 2.93deg))} 42.67%{transform:rotate(calc(var(--pt,118deg)*0 + 7.45deg))} 44%{transform:rotate(calc(var(--pt,118deg)*0 + 10.33deg))} 45.33%{transform:rotate(calc(var(--pt,118deg)*0 + 10.18deg))} 46.67%{transform:rotate(calc(var(--pt,118deg)*0 + 8.14deg))} 48%{transform:rotate(calc(var(--pt,118deg)*0.02 + 6.43deg))} 49.33%{transform:rotate(calc(var(--pt,118deg)*0.147 + 5.38deg))} 50.67%{transform:rotate(calc(var(--pt,118deg)*0.332 + 5.18deg))} 52%{transform:rotate(calc(var(--pt,118deg)*0.525 + 4.95deg))} 53.33%{transform:rotate(calc(var(--pt,118deg)*0.697 + 4.04deg))} 54.67%{transform:rotate(calc(var(--pt,118deg)*0.834 + 2.32deg))} 56%{transform:rotate(calc(var(--pt,118deg)*0.934 + 0.93deg))} 57.33%{transform:rotate(calc(var(--pt,118deg)*0.999 + 0.02deg))} 58.67%{transform:rotate(calc(var(--pt,118deg)*1.035 + -0.5deg))} 60%{transform:rotate(calc(var(--pt,118deg)*1.052 + -0.72deg))} 61.33%{transform:rotate(calc(var(--pt,118deg)*1.054 + -0.75deg))} 62.67%{transform:rotate(calc(var(--pt,118deg)*1.048 + -0.67deg))} 64%{transform:rotate(calc(var(--pt,118deg)*1.038 + -0.54deg))} 65.33%{transform:rotate(calc(var(--pt,118deg)*1.028 + -0.39deg))} 66.67%{transform:rotate(calc(var(--pt,118deg)*1.018 + -0.25deg))} 68%{transform:rotate(calc(var(--pt,118deg)*1.01 + -0.14deg))} 69.33%{transform:rotate(calc(var(--pt,118deg)*1.005 + -0.04deg))} 70.67%{transform:rotate(calc(var(--pt,118deg)*1.001 + 0.22deg))} 72%{transform:rotate(calc(var(--pt,118deg)*0.998 + 0.71deg))} 73.33%{transform:rotate(calc(var(--pt,118deg)*0.997 + 1.23deg))} 74.67%{transform:rotate(calc(var(--pt,118deg)*0.997 + 1.34deg))} 76%{transform:rotate(calc(var(--pt,118deg)*0.997 + 0.68deg))} 77.33%{transform:rotate(calc(var(--pt,118deg)*0.998 + -0.78deg))} 78.67%{transform:rotate(calc(var(--pt,118deg)*0.998 + -2.65deg))} 80%{transform:rotate(calc(var(--pt,118deg)*0.999 + -4.18deg))} 81.33%{transform:rotate(calc(var(--pt,118deg)*0.999 + -4.69deg))} 82.67%{transform:rotate(calc(var(--pt,118deg)*1 + -3.83deg))} 84%{transform:rotate(calc(var(--pt,118deg)*1 + -1.83deg))} 85.33%{transform:rotate(calc(var(--pt,118deg)*1 + 0.6deg))} 86.67%{transform:rotate(calc(var(--pt,118deg)*1 + 2.59deg))} 88%{transform:rotate(calc(var(--pt,118deg)*1 + 3.52deg))} 89.33%{transform:rotate(calc(var(--pt,118deg)*1 + 3.26deg))} 90.67%{transform:rotate(calc(var(--pt,118deg)*1 + 2.18deg))} 92%{transform:rotate(calc(var(--pt,118deg)*1 + 0.91deg))} 93.33%{transform:rotate(calc(var(--pt,118deg)*1 + 0deg))} 94.67%{transform:rotate(calc(var(--pt,118deg)*1 + -0.34deg))} 96%{transform:rotate(calc(var(--pt,118deg)*1 + -0.25deg))} 97.33%{transform:rotate(calc(var(--pt,118deg)*1 + -0.05deg))} 98.67%{transform:rotate(calc(var(--pt,118deg)*1 + 0deg))} 100%{transform:rotate(calc(var(--pt,118deg)*1 + 0deg))} }
-@keyframes slip-hop { 0%{transform:translateY(0px) scale(1,1)} 37.33%{transform:translateY(0px) scale(1,1)} 38.67%{transform:translateY(0px) scale(1.001,0.999)} 40%{transform:translateY(0px) scale(1.008,0.992)} 41.33%{transform:translateY(0px) scale(1.021,0.979)} 42.67%{transform:translateY(0px) scale(1.034,0.966)} 44%{transform:translateY(0px) scale(1.043,0.957)} 45.33%{transform:translateY(0px) scale(1.045,0.955)} 46.67%{transform:translateY(0px) scale(1.039,0.961)} 48%{transform:translateY(0px) scale(1.028,0.972)} 49.33%{transform:translateY(-0.56px) scale(1.013,0.987)} 50.67%{transform:translateY(-2.09px) scale(0.996,1.004)} 52%{transform:translateY(-4.22px) scale(0.981,1.019)} 53.33%{transform:translateY(-6.42px) scale(0.972,1.028)} 54.67%{transform:translateY(-8.14px) scale(0.97,1.03)} 56%{transform:translateY(-8.96px) scale(0.976,1.024)} 57.33%{transform:translateY(-8.68px) scale(0.986,1.014)} 58.67%{transform:translateY(-7.37px) scale(0.996,1.004)} 60%{transform:translateY(-5.34px) scale(1,1)} 61.33%{transform:translateY(-3.11px) scale(1.004,0.996)} 62.67%{transform:translateY(-1.22px) scale(1.013,0.987)} 64%{transform:translateY(-0.14px) scale(1.023,0.977)} 65.33%{transform:translateY(0px) scale(1.029,0.971)} 66.67%{transform:translateY(0px) scale(1.029,0.971)} 68%{transform:translateY(0px) scale(1.021,0.979)} 69.33%{transform:translateY(0px) scale(1.01,0.99)} 70.67%{transform:translateY(0px) scale(1.002,0.998)} 72%{transform:translateY(0px) scale(1,1)} 100%{transform:translateY(0px) scale(1,1)} }
-@keyframes slip-lean { 0%{transform:rotate(0deg)} 1.33%{transform:rotate(-0.02deg)} 2.67%{transform:rotate(-0.11deg)} 4%{transform:rotate(-0.35deg)} 5.33%{transform:rotate(-0.82deg)} 6.67%{transform:rotate(-1.37deg)} 8%{transform:rotate(-1.65deg)} 9.33%{transform:rotate(-1.47deg)} 10.67%{transform:rotate(-1.02deg)} 12%{transform:rotate(-0.67deg)} 13.33%{transform:rotate(-0.62deg)} 14.67%{transform:rotate(-0.95deg)} 16%{transform:rotate(-1.55deg)} 17.33%{transform:rotate(-2.23deg)} 18.67%{transform:rotate(-2.77deg)} 20%{transform:rotate(-3deg)} 21.33%{transform:rotate(-2.84deg)} 22.67%{transform:rotate(-2.34deg)} 24%{transform:rotate(-1.66deg)} 25.33%{transform:rotate(-1.04deg)} 26.67%{transform:rotate(-0.65deg)} 28%{transform:rotate(-0.65deg)} 29.33%{transform:rotate(-1.01deg)} 30.67%{transform:rotate(-1.63deg)} 32%{transform:rotate(-2.31deg)} 33.33%{transform:rotate(-2.82deg)} 34.67%{transform:rotate(-3deg)} 36%{transform:rotate(-2.79deg)} 37.33%{transform:rotate(-2.26deg)} 38.67%{transform:rotate(-1.58deg)} 40%{transform:rotate(-0.97deg)} 41.33%{transform:rotate(-0.66deg)} 42.67%{transform:rotate(-0.78deg)} 44%{transform:rotate(-1.23deg)} 45.33%{transform:rotate(-1.75deg)} 46.67%{transform:rotate(-2.07deg)} 48%{transform:rotate(-2.05deg)} 49.33%{transform:rotate(-1.54deg)} 50.67%{transform:rotate(-0.83deg)} 52%{transform:rotate(-0.12deg)} 53.33%{transform:rotate(0.55deg)} 54.67%{transform:rotate(1.16deg)} 56%{transform:rotate(1.68deg)} 57.33%{transform:rotate(2.11deg)} 58.67%{transform:rotate(2.45deg)} 60%{transform:rotate(2.71deg)} 61.33%{transform:rotate(2.89deg)} 62.67%{transform:rotate(3.01deg)} 64%{transform:rotate(3.08deg)} 65.33%{transform:rotate(3.12deg)} 66.67%{transform:rotate(3.14deg)} 68%{transform:rotate(3.13deg)} 69.33%{transform:rotate(3.12deg)} 70.67%{transform:rotate(3.1deg)} 72%{transform:rotate(3.09deg)} 73.33%{transform:rotate(3.07deg)} 74.67%{transform:rotate(3.05deg)} 76%{transform:rotate(3.04deg)} 77.33%{transform:rotate(3.02deg)} 78.67%{transform:rotate(3.01deg)} 80%{transform:rotate(3.01deg)} 81.33%{transform:rotate(3deg)} 100%{transform:rotate(3deg)} }
-@keyframes slip-look { 0%{transform:translate(0px,0px)} 45.33%{transform:translate(0px,0px)} 46.67%{transform:translate(0.19px,-0.06px)} 48%{transform:translate(0.62px,-0.21px)} 49.33%{transform:translate(1.13px,-0.38px)} 50.67%{transform:translate(1.61px,-0.54px)} 52%{transform:translate(2.03px,-0.68px)} 53.33%{transform:translate(2.36px,-0.79px)} 54.67%{transform:translate(2.61px,-0.87px)} 56%{transform:translate(2.79px,-0.93px)} 57.33%{transform:translate(2.91px,-0.97px)} 58.67%{transform:translate(2.98px,-0.99px)} 60%{transform:translate(3.02px,-1.01px)} 61.33%{transform:translate(3.04px,-1.01px)} 62.67%{transform:translate(3.05px,-1.02px)} 64%{transform:translate(3.04px,-1.01px)} 65.33%{transform:translate(3.04px,-1.01px)} 66.67%{transform:translate(3.03px,-1.01px)} 68%{transform:translate(3.02px,-1.01px)} 69.33%{transform:translate(3.02px,-1.01px)} 70.67%{transform:translate(3.01px,-1px)} 72%{transform:translate(3.01px,-1px)} 73.33%{transform:translate(3px,-1px)} 100%{transform:translate(3px,-1px)} }
-@keyframes slip-eyes { 0%{transform:scale(1,1)} 20%{transform:scale(1,1)} 21.33%{transform:scale(1,0.929)} 22.67%{transform:scale(1,0.486)} 24%{transform:scale(1,0.118)} 25.33%{transform:scale(1,0.255)} 26.67%{transform:scale(1,0.737)} 28%{transform:scale(1,1)} 48%{transform:scale(1,1)} 49.33%{transform:scale(1.01,1.024)} 50.67%{transform:scale(1.032,1.079)} 52%{transform:scale(1.058,1.144)} 53.33%{transform:scale(1.082,1.206)} 54.67%{transform:scale(1.102,1.256)} 56%{transform:scale(1.117,1.292)} 57.33%{transform:scale(1.126,1.315)} 58.67%{transform:scale(1.13,1.326)} 60%{transform:scale(1.131,1.328)} 61.33%{transform:scale(1.13,1.326)} 62.67%{transform:scale(1.128,1.32)} 64%{transform:scale(1.126,1.314)} 65.33%{transform:scale(1.123,1.309)} 66.67%{transform:scale(1.122,1.304)} 68%{transform:scale(1.12,1.301)} 69.33%{transform:scale(1.119,1.299)} 70.67%{transform:scale(1.119,1.298)} 72%{transform:scale(1.119,1.297)} 73.33%{transform:scale(1.119,1.298)} 74.67%{transform:scale(1.119,1.298)} 76%{transform:scale(1.119,1.299)} 77.33%{transform:scale(1.12,1.299)} 78.67%{transform:scale(1.12,1.3)} 100%{transform:scale(1.12,1.3)} }
-@keyframes slip-smile { 0%{opacity:1} 48%{opacity:1} 49.33%{opacity:0.84} 50.67%{opacity:0.16} 52%{opacity:0} 100%{opacity:0} }
-@keyframes slip-wow { 0%{opacity:0;transform:scale(0.8,0.14)} 46.67%{opacity:0;transform:scale(0.8,0.14)} 48%{opacity:0.1;transform:scale(0.8,0.14)} 49.33%{opacity:0.9;transform:scale(0.816,0.209)} 50.67%{opacity:1;transform:scale(0.853,0.367)} 52%{opacity:1;transform:scale(0.896,0.554)} 53.33%{opacity:1;transform:scale(0.937,0.73)} 54.67%{opacity:1;transform:scale(0.971,0.874)} 56%{opacity:1;transform:scale(0.995,0.977)} 57.33%{opacity:1;transform:scale(1.01,1.042)} 58.67%{opacity:1;transform:scale(1.017,1.074)} 60%{opacity:1;transform:scale(1.019,1.081)} 61.33%{opacity:1;transform:scale(1.017,1.074)} 62.67%{opacity:1;transform:scale(1.014,1.059)} 64%{opacity:1;transform:scale(1.01,1.041)} 65.33%{opacity:1;transform:scale(1.006,1.024)} 66.67%{opacity:1;transform:scale(1.003,1.011)} 68%{opacity:1;transform:scale(1,1.002)} 69.33%{opacity:1;transform:scale(0.999,0.996)} 70.67%{opacity:1;transform:scale(0.998,0.993)} 72%{opacity:1;transform:scale(0.998,0.992)} 73.33%{opacity:1;transform:scale(0.998,0.993)} 74.67%{opacity:1;transform:scale(0.999,0.995)} 76%{opacity:1;transform:scale(0.999,0.996)} 77.33%{opacity:1;transform:scale(0.999,0.998)} 78.67%{opacity:1;transform:scale(1,0.999)} 80%{opacity:1;transform:scale(1,1)} 81.33%{opacity:1;transform:scale(1,1)} 82.67%{opacity:1;transform:scale(1,1.001)} 86.67%{opacity:1;transform:scale(1,1.001)} 88%{opacity:1;transform:scale(1,1)} 100%{opacity:1;transform:scale(1,1)} }
-@keyframes slip-palm { 0%{opacity:1} 49.33%{opacity:1} 50.67%{opacity:0.5} 52%{opacity:0} 100%{opacity:0} }
-@keyframes slip-fist { 0%{opacity:0;transform:scale(0.75)} 46.67%{opacity:0;transform:scale(0.75)} 48%{opacity:0.14;transform:scale(0.759)} 49.33%{opacity:0.98;transform:scale(0.809)} 50.67%{opacity:1;transform:scale(0.872)} 52%{opacity:1;transform:scale(0.928)} 53.33%{opacity:1;transform:scale(0.969)} 54.67%{opacity:1;transform:scale(0.994)} 56%{opacity:1;transform:scale(1.007)} 57.33%{opacity:1;transform:scale(1.011)} 58.67%{opacity:1;transform:scale(1.011)} 60%{opacity:1;transform:scale(1.008)} 61.33%{opacity:1;transform:scale(1.005)} 62.67%{opacity:1;transform:scale(1.003)} 64%{opacity:1;transform:scale(1.001)} 65.33%{opacity:1;transform:scale(1)} 66.67%{opacity:1;transform:scale(1)} 68%{opacity:1;transform:scale(0.999)} 69.33%{opacity:1;transform:scale(1)} 100%{opacity:1;transform:scale(1)} }
-@keyframes slip-blink { 0%, 33%, 39%, 74%, 80%, 82%, 88%, 100% { transform: none; } 36%, 77%, 85% { transform: scaleY(.08); } }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) { .pl.closing .pl-wrap { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; } .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
@@ -5086,15 +5064,86 @@ const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstNa
 const OUT = 'target="_blank" rel="noopener noreferrer"';
 const WA_MARK = '<path d="M3.2 20.8l1.3-4.7a8.9 8.9 0 1 1 3.4 3.4z"/><path class="solid" d="M8.9 7.6c.3 0 .6 0 .8.5l.9 2.1c.1.2 0 .4-.1.6l-.6.7c-.1.2-.2.3 0 .6.8 1.4 2 2.5 3.5 3.1.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5 0 .9-.6 1.700-1.500 1.900-.9.3-2.100.3-4.100-.6-2.400-1.100-4.300-3.400-5-5-.5-1.100-.5-2.200 0-3 .4-.8.9-1.300 1.800-1.300z"/>';
 const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
-/* the wave plays once a visit in each place: a screen drawn again joins it where it was, or shows the slip already pointing */
-const SLIP_AT = {};
-const slipman = k => { const t = Date.now() - (SLIP_AT[k] = SLIP_AT[k] || Date.now()); return SLIPMAN.replace('class="slipman"', t > 3800 ? 'class="slipman still"' : `class="slipman" style="--at:${700 - t}ms"`); };
-const SLIPMAN = `<svg class="slipman" viewBox="0 0 180 186" shape-rendering="geometricPrecision" aria-hidden="true"><g class="hop"><g class="limb"><path d="M67 146v23q0 3-3 3h-6M99 146v23q0 3 3 3h6"/></g>
-  <g class="bod"><path class="limb" d="M46 98C32 102 23 113 22 128"/><ellipse class="hand" cx="22" cy="132" rx="8.500" ry="10"/>
-  <g class="arm"><path class="limb" d="M119 98C137 95 151 78 154.500 52"/><g class="palm"><ellipse class="hand" cx="155.500" cy="43" rx="9.800" ry="13" transform="rotate(14 155.500 43)"/><path class="limb" d="M151 51Q143 48 141 40" style="stroke-width:7.500"/></g><g transform="translate(152 60) rotate(14)"><g class="fist"><rect class="hand" x="-8.500" y="-18" width="19" height="21" rx="8.500"/><path class="limb" d="M-4.500-8V-28" style="stroke-width:8"/><path d="M2.500-12h4.500M2.500-7h4" stroke="#1040c3" stroke-width="1.600"/></g></g></g>
-  <path d="M53 20h57q3 0 5 2l13 13q2 2 2 5v107c0 5.500-3.500 9-8.500 9C115.500 156 115 149.500 109 149.500S103 156 97 156 91 149.500 85 149.500 79 156 73 156 67 149.500 61 149.500 54.500 156 48.500 156c-5 0-8.500-3.500-8.500-9V33q0-13 13-13z" fill="#1040c3"/><path d="M112.500 20.600V31q0 6.500 6.500 6.500h10.400Q129 36 128 35L115 22q-1-1-2.500-1.400z" fill="#9db3f2"/>
-  <path d="M49 132V38q0-9 9-9h45M121 48v84" stroke="#fbfaf6" stroke-width="2.200" stroke-dasharray="6 6" opacity=".75"/>
-  <g class="look"><g class="lids"><g class="eyes" fill="#fbfaf6"><ellipse cx="69" cy="78" rx="4.600" ry="6"/><ellipse cx="99" cy="78" rx="4.600" ry="6"/></g></g><path class="smile" d="M76 91C80 96.500 88 96.500 92 91" stroke="#fbfaf6" stroke-width="3.600"/><g class="wow"><path d="M78 89h12c2.800 0 4.200 1.600 4 4.500C93.500 102 90 109 84 109s-9.500-7-10-15.500c-.2-2.900 1.200-4.500 4-4.500z" fill="#101c4d"/><path d="M77.200 104C78.800 107 81 109 84 109s5.200-2 6.800-5c-3.600-4-10-4-13.600 0z" fill="#f2a48f"/></g><g fill="#f2a48f" opacity=".85"><ellipse cx="59" cy="91" rx="6" ry="3.800"/><ellipse cx="109" cy="91" rx="6" ry="3.800"/></g></g></g></g></svg>`;
+/* The waving slip is painted on a canvas, one canvas dot for each dot of the screen and by the processor, so its edges stay smooth on
+   phones whose graphics chip draws moving outlines roughly. Once a visit in each place it waves, hops and points at the link
+   (springs, so nothing stops between poses); after that it only blinks. With reduced motion it simply points. */
+const SLIP_AT = {}, SLIP_WAIT = .7, SLIP_LEN = 3;
+const slipPose = (() => {
+  const P0 = 1.42, { sin, cos, exp, PI, sqrt } = Math;
+  const sm = x => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
+  const bump = (t, a, b) => t > a && t < b ? sin(PI * (t - a) / (b - a)) ** 2 : 0;
+  const spring = (t, t0, w, z) => { const u = t - t0, d = w * sqrt(1 - z * z); return u <= 0 ? 0 : 1 - exp(-z * w * u) * (cos(d * u) + z * w / d * sin(d * u)); };
+  const wave = t => t < 0 ? 0 : (1 - sm((t - 1.12) / .42)) * sm(t / .3) * sin(2 * PI * 2.3 * t);
+  return (t, point) => {
+    const p = spring(t, P0, 10.5, .68), q = spring(t, P0 + .02, 11, .6), l = spring(t, P0, 8, .75), k = spring(t, P0 - .06, 10, .8);
+    const sy = 1 - .045 * bump(t, 1.14, 1.56) + .03 * bump(t, 1.46, 1.8) - .03 * bump(t, 1.8, 2.15);
+    return { arm: point * p + 14 * (1 - p) + 15 * wave(t) - 9 * bump(t, 1.2, 1.62) + 5 * sin(4 * PI * (t - 2.05)) * bump(t, 2.05, 2.95),
+      hop: -9 * bump(t, 1.44, 1.94), sx: 2 - sy, sy, lean: -1.8 * sm(t / .4) * (1 - l) - 1.2 * wave(t - .06) + 3 * l, lx: 3 * k, ly: -k,
+      ex: 1 + .12 * q, ey: 1 + .3 * q, smile: 1 - sm((t - P0 - .03) / .1), wow: sm((t - P0) / .08), wx: .8 + .2 * q, wy: .14 + .86 * q,
+      palm: 1 - sm((t - P0 - .08) / .04), fist: sm((t - P0) / .07), fs: .75 + .25 * spring(t, P0, 14, .7) };
+  };
+})();
+/* one blink, a pause, then two in a row; again every five seconds */
+const SLIP_BLINKS = [.7, 1.7, 3.7, 4.1], slipLid = t => { if (t < 0) return 1; const u = t % 5, b = SLIP_BLINKS.find(x => u >= x && u < x + .26); return b === undefined ? 1 : 1 - .92 * Math.sin(Math.PI * (u - b) / .26) ** 2; };
+const slipDraw = (() => {
+  let P;
+  const paths = () => P || (P = Object.fromEntries(Object.entries({
+    legs: 'M67 146v23q0 3-3 3h-6M99 146v23q0 3 3 3h6', left: 'M46 98C32 102 23 113 22 128', arm: 'M119 98C137 95 151 78 154.5 52', thumb: 'M151 51Q143 48 141 40',
+    fist: 'M0-18h2a8.500 8.500 0 0 1 8.500 8.500v4a8.500 8.500 0 0 1-8.500 8.500h-2a8.500 8.500 0 0 1-8.500-8.500v-4a8.500 8.500 0 0 1 8.500-8.500z', finger: 'M-4.5-8V-28', folds: 'M2.5-12h4.500M2.5-7h4',
+    body: 'M53 20h59l3 15 14 2q1 1 1 3v107c0 5.500-3.500 9-8.500 9C115.500 156 115 149.500 109 149.500S103 156 97 156 91 149.500 85 149.500 79 156 73 156 67 149.500 61 149.500 54.500 156 48.500 156c-5 0-8.500-3.500-8.500-9V33q0-13 13-13z',
+    fold: 'M111 20q2.500 .2 4 1.700l13.300 13.300q1.700 1.700 1.700 4l-1-1.500H119q-6.500 0-6.500-6.500V21z', sew: 'M49 132V38q0-9 9-9h45M121 48v84',
+    smile: 'M76 91C80 96.500 88 96.500 92 91', mouth: 'M78 89h12c2.800 0 4.200 1.600 4 4.500C93.500 102 90 109 84 109s-9.500-7-10-15.500c-.2-2.900 1.200-4.500 4-4.500z', tongue: 'M77.200 104C78.800 107 81 109 84 109s5.200-2 6.800-5c-3.600-4-10-4-13.600 0z'
+  }).map(([k, d]) => [k, new Path2D(d)])));
+  return (c, s, lid, limb) => {
+    const p = paths(), rad = Math.PI / 180;
+    const line = (k, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.stroke(p[k]); }, fill = (k, color) => { c.fillStyle = color; c.fill(p[k]); };
+    const oval = (x, y, rx, ry, color, turn = 0) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, turn * rad, 0, 7); c.fill(); };
+    const around = (x, y, f) => { c.translate(x, y); f(); c.translate(-x, -y); }, group = (a, f) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; f(); c.restore(); };
+    c.lineCap = c.lineJoin = 'round';
+    c.save();
+    c.translate(0, s.hop); around(84, 172, () => c.scale(s.sx, s.sy));
+    line('legs', limb, 7);
+    around(84, 160, () => c.rotate(s.lean * rad));
+    line('left', limb, 7); oval(22, 132, 8.5, 10, limb);
+    group(1, () => {
+      around(121, 98, () => c.rotate(s.arm * rad)); line('arm', limb, 7);
+      group(s.palm, () => { oval(155.5, 43, 9.8, 13, limb, 14); line('thumb', limb, 7.5); });
+      group(s.fist, () => { c.translate(152, 60); c.rotate(14 * rad); c.scale(s.fs, s.fs); fill('fist', limb); line('finger', limb, 8); line('folds', '#1040c3', 1.6); });
+    });
+    fill('body', '#1040c3'); fill('fold', '#9db3f2');
+    group(.75, () => { c.lineCap = 'round'; c.setLineDash([6, 6]); line('sew', '#fbfaf6', 2.2); });
+    c.translate(s.lx, s.ly);
+    for (const x of [-15, 15]) oval(84 + x * s.ex, 78, 4.6 * s.ex, 6 * s.ey * lid, '#fbfaf6');
+    group(s.smile, () => line('smile', '#fbfaf6', 3.6));
+    group(s.wow, () => { around(84, 92, () => c.scale(s.wx, s.wy)); fill('mouth', '#101c4d'); fill('tongue', '#f2a48f'); });
+    group(.85, () => { oval(59, 91, 6, 3.8, '#f2a48f'); oval(109, 91, 6, 3.8, '#f2a48f'); });
+    c.restore();
+  };
+})();
+if (window.customElements && !customElements.get('slip-man')) customElements.define('slip-man', class extends HTMLElement {
+  connectedCallback() {
+    const k = this.dataset.at || 'card', now = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.t0 = SLIP_AT[k] = SLIP_AT[k] || now;
+    this.innerHTML = '<canvas></canvas>';
+    const cv = this.firstChild, w = this.clientWidth || 134, dpr = window.devicePixelRatio || 1, z = dpr * w / 180;
+    cv.width = Math.round(212 * z); cv.height = Math.round(200 * z);   /* the drawing is 180 by 186; the canvas leaves room around it for the swinging arm and the hop */
+    /* the canvas sits exactly on the screen's dots: a fraction off, and the browser would blur or roughen it */
+    const box = this.getBoundingClientRect(), snap = v => Math.round(v * dpr) / dpr;
+    Object.assign(cv.style, { width: cv.width / dpr + 'px', height: cv.height / dpr + 'px', left: snap(box.left - 16 * w / 180) - box.left + 'px', top: snap(box.top + scrollY - 10 * w / 180) - box.top - scrollY + 'px' });
+    const c = cv.getContext('2d', { willReadFrequently: true }); if (!c) return;   /* willReadFrequently: painted by the processor, whose edges are finer than a phone's graphics chip */
+    const limb = getComputedStyle(this).getPropertyValue('--limb').trim() || '#1b3685', point = +this.dataset.point || 103, flip = this.hasAttribute('data-flip');
+    let last = '';
+    const paint = t => { const m = Math.min(t, SLIP_LEN), lid = slipLid(t - 2.4) * (t < .62 || t > .88 ? 1 : 1 - .92 * Math.sin(Math.PI * (t - .62) / .26) ** 2), sig = m + '|' + lid; if (sig === last) return; last = sig;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+      if (flip) c.setTransform(-z, 0, 0, z, 196 * z, 10 * z); else c.setTransform(z, 0, 0, z, 16 * z, 10 * z);
+      slipDraw(c, slipPose(m, point), lid, limb); };
+    if (still) { paint(1e4 * 5); return; }
+    const tick = n => { paint(Math.max(0, (n - this.t0) / 1000 - SLIP_WAIT)); this.raf = requestAnimationFrame(tick); };
+    paint(Math.max(0, (now - this.t0) / 1000 - SLIP_WAIT)); this.raf = requestAnimationFrame(tick);
+  }
+  disconnectedCallback() { cancelAnimationFrame(this.raf); }
+});
+const slipman = k => `<slip-man class="slipman" data-at="${k}"${k === 'row' ? ' data-point="88" data-flip' : ''} aria-hidden="true"></slip-man>`;
 const waCard = () => `<section class="wi wi-card" aria-labelledby="h-wa"><div class="wi-tx"><h2 id="h-wa">אל תדאגו, יש קבוצת וואטסאפ.</h2><p>שם נעדכן מה חדש באתר, מה אפשר לעשות בו ומתי פותחים לקונים.</p></div>${slipman('card')}<a class="btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>להצטרף לקבוצת היוצרים</span></a></section>`;
 const waRow = () => `<a class="wi wi-row" href="${WA_GROUP}" ${OUT}>${slipman('row')}<span><b>בואו לקבוצת היוצרים</b><span class="small">עדכונים על האתר ומה אפשר לעשות בו</span><span class="small go">להצטרף בוואטסאפ</span></span></a>`;
 let PENDING_LOGIN = null;

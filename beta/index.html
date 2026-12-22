@@ -5585,7 +5585,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:28, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:34, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5637,13 +5637,13 @@ async function loadStorage() {
   AD.storage = used >= 0 && lim > 0 ? { used, lim } : null; redrawAdmin();
   if (!PHOTOS_URL) return;
   const e = await dbq(s => s.rpc('photo_store_usage')), x = !e.error && e.data;
-  AD.storage2 = x && Number(x.limit_bytes) > 0 ? { used: Number(x.used_bytes), lim: Number(x.limit_bytes) } : null; redrawAdmin();
+  AD.storage2 = x && Number(x.limit_bytes) > 0 ? { used: Number(x.used_bytes), lim: Number(x.limit_bytes), views: Number(x.views_today) || 0, vlim: Number(x.views_limit) || 100000 } : null; redrawAdmin();
 }
 function storageLine() {
   const x = AD.storage; if (!x) return '';
   const pct = Math.floor(x.used * 100 / x.lim), mb = n => (n < 1e7 ? Math.round(n / 1e5) / 10 : Math.round(n / 1e6)).toLocaleString('he-IL');
   const text = `מקום לתמונות: בשימוש ${mb(x.used)} מתוך ${mb(x.lim)} מגה (${pct}%).`;
-  const y = AD.storage2; if (y) { const p2 = Math.floor(y.used * 100 / y.lim); return `<p class="${p2 >= 80 ? 'note' : 'small muted'}" id="a-storage">מקום לתמונות חדשות: בשימוש ${mb(y.used)} מתוך ${mb(y.lim)} מגה (${p2}%). תמונות ישנות: ${mb(x.used)} מתוך ${mb(x.lim)} מגה.</p>`; }
+  const y = AD.storage2; if (y) { const p2 = Math.floor(y.used * 100 / y.lim); return `<p class="${p2 >= 70 || y.views >= y.vlim / 2 ? 'note' : 'small muted'}" id="a-storage">מקום לתמונות חדשות: בשימוש ${mb(y.used)} מתוך ${mb(y.lim)} מגה (${p2}%). צפיות היום: בערך ${y.views.toLocaleString('he-IL')} מתוך ${y.vlim.toLocaleString('he-IL')}. תמונות ישנות: ${mb(x.used)} מתוך ${mb(x.lim)} מגה.</p>`; }
   return pct >= 70 ? `<p class="note" role="note" id="a-storage">${text} ${pct >= 90 ? 'המקום כמעט מלא, כדאי לטפל בזה עכשיו.' : 'המקום מתמלא, כדאי להתארגן.'}</p>` : `<p class="small muted" id="a-storage">${text}</p>`;
 }
 /* a ready-to-edit email to the approved makers of the right craft. The buyer's contact details are NOT in it:
@@ -9382,6 +9382,7 @@ const SC_FILES = [
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
   ['add-review-photos.sql', 'תמונות בביקורות, וביקורות רק ממי שרשום', ['col:reviews.photos', 'col:reviews.user_id', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
+  ['add-photo-store.sql', 'אחסון נוסף לתמונות חדשות (Cloudflare)', ['rel:photo_files', 'rel:photo_views', 'fn:photo_put_ok', 'fn:photo_views_add']],
   ['add-upload-guard.sql', 'הגנה על העלאת תמונות, ואזהרת מקום שסופרת הכול', ['fn:upload_ok', 'fn:storage_elsewhere_bytes']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
 ];

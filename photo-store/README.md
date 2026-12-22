@@ -11,5 +11,7 @@ To turn it on in the beta:
 4. Workers: create `photos-beta`, paste `worker.js`. R2 binding `PHOTOS` = the bucket. Variables: `SB_URL`, `SB_KEY` (both in `tools/make-beta.py`), `SITES` = `https://behazmana.github.io`.
 5. Put the Worker's address in `BETA_PHOTOS` in `tools/make-beta.py`, run `python tools/make-beta.py --reguard`, push.
 
+Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off). On live the Edge Function `push` must be deployed again (kind `views`).
+
 For live, also: the page edits (project file `photo-store/apply-photo-store.py`), the address in `CONFIG.PHOTOS_URL` and in `img-src` and `connect-src` of the page's Content-Security-Policy,
 and `fetchPhoto_` in `tools/robot.gs` must read `r2-` photos from the Worker. Once live has photos in R2, set `FALLBACK` on the beta's Worker to the live Worker's address.

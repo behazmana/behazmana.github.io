@@ -35,11 +35,13 @@ async function ask(env, request, fn, args) {
   const r = await fetch(`${env.SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args) });
   if (r.status === 401 || r.status === 403) return 'no';   /* a sign-in that ran out */
   if (!r.ok) throw new Error(`${fn} ${r.status}`);
-  return r.json();
+  return r.status === 204 ? null : r.json();
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    /* every request counts in Cloudflare's free 100,000 a day. One of 50 tells the database, which warns the owner ahead */
+    if (Math.random() < 1 / 50) ctx.waitUntil(ask(env, new Request(request.url), 'photo_views_add', {}).catch(() => {}));
     const origin = request.headers.get('origin') || '', mine = String(env.SITES || '').split(',').map(s => s.trim()).filter(Boolean).includes(origin);
     const cors = mine ? { 'access-control-allow-origin': origin, vary: 'origin' } : {};
     const say = (status, message) => new Response(JSON.stringify({ message }), { status, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -63,7 +65,7 @@ export default {
         const body = await readBody(request, LIMIT[bucket]); if (!body) return say(413, 'too big');
         const type = imageType(body); if (!type) return say(415, 'not a photo');
         const ok = await ask(env, request, 'photo_put_ok', { p_bucket: bucket, p_path: path, p_size: body.length });
-        if (ok !== 'ok') return ok === 'full' ? say(507, 'full') : say(403, 'not allowed');
+        if (ok !== 'ok') return ok === 'full' ? say(507, 'full') : ok === 'taken' ? say(409, 'already exists') : say(403, 'not allowed');
         const put = await env.PHOTOS.put(key, body, { onlyIf: new Headers({ 'if-none-match': '*' }), httpMetadata: { contentType: type } });
         return put ? say(200, 'ok') : say(409, 'already exists');   /* a photo is never replaced */
       }

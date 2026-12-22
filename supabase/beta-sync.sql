@@ -4,7 +4,7 @@
 --   approved makers, their photo names, search words, small photo copies, reviews, and the "most contacted" numbers.
 -- One way only: live -> beta. The live database is only READ, with its public key, through plain GET requests (pg_net).
 -- What is never copied: buyers' requests, collections, likes, statistics, anything private.
--- Makers copied from live: phone removed, email becomes behazmana1+m<id>@gmail.com, so any contact reaches the owner.
+-- Makers copied from live: the phone the maker shows on live (contact_phone, so WhatsApp and calls work as on live; Yoav 22.12), email becomes behazmana1+m<id>@gmail.com, so any contact reaches the owner.
 -- What live decides wins for copied makers and reviews. Makers, reviews and everything else made in the beta stay as they are.
 -- Photos are not copied by this: the beta page shows a picture from the live storage when the beta has no copy.
 -- Run supabase/add-taste-summary.sql on the beta BEFORE this file (and run this file again after any re-run of it).
@@ -79,6 +79,7 @@ begin
                    portrait = rec.portrait, craft_other = rec.craft_other, crafts = rec.crafts, reviews_url = rec.reviews_url,
                    theme = rec.theme, socials = rec.socials, gives_workshops = rec.gives_workshops, workshop_info = rec.workshop_info,
                    workshop_photos = rec.workshop_photos, address = rec.address, addr_lat = rec.addr_lat, addr_lon = rec.addr_lon,
+                   phone = nullif(j->>'contact_phone', ''), phone_public = nullif(j->>'contact_phone', '') is not null,
                    status = 'approved'
              where id = rec.id;
           end if;
@@ -86,7 +87,7 @@ begin
           insert into public.makers
           select * from jsonb_populate_record(null::public.makers, j || jsonb_build_object(
             'created_at', now(), 'email', 'behazmana1+m' || left(j->>'id', 8) || '@gmail.com', 'email_public', true,
-            'phone', null, 'phone_public', false, 'status', 'approved', 'admin_note', null, 'is_test', false));
+            'phone', nullif(j->>'contact_phone', ''), 'phone_public', nullif(j->>'contact_phone', '') is not null, 'status', 'approved', 'admin_note', null, 'is_test', false));
           insert into beta_sync.copied_makers values ((j->>'id')::uuid) on conflict do nothing;
         end if;
       exception when others then

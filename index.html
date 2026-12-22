@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
+<meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות.">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a2e22">
 <meta name="theme-color" content="#d3dfba">
 <meta name="color-scheme" content="light dark">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://behazmana.github.io/">
 <meta property="og:title" content="בהזמנה · מה תרצו שיכינו לכם?">
-<meta property="og:description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות. האתר חדש והשימוש בו חינם.">
+<meta property="og:description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות.">
 <meta property="og:image" content="https://behazmana.github.io/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -5442,15 +5442,15 @@ const privacySheet = () => `<div class="sheet-body">
 const termsSheet = () => `<div class="sheet-body">
   <h2 class="sec-title">תנאי השימוש</h2>
   <ul class="terms">
-    <li>האתר מפגיש בין יוצרים לבין מי שמזמין מהם יצירה. התשלום והמסירה נעשים ישירות ביניהם, לא דרך האתר, ואנחנו לא צד לעסקה ביניהם.</li>
-    <li>דרך האתר לא עובר כסף ואנחנו לא לוקחים עמלה. את המחיר, הזמנים, המסירה והתשלום (למשל בביט או בהעברה בנקאית) מסכמים ישירות מי שמבקש ומי שיוצר.</li>
+    <li>האתר מפגיש בין יוצרים לבין מי שמזמין מהם יצירה. אנחנו לא צד לעסקה ביניהם.</li>
+    <li>נכון להיום, את המחיר, הזמנים, המסירה והתשלום מסכמים ישירות מי שמבקש ומי שיוצר.</li>
     <li>היוצרים אחראים לעבודה שלהם, למחירים ולמסירה, ולכך שמותר להם להשתמש בתמונות שהם מעלים.</li>
     <li>בהרשמה אתם מרשים לנו להציג באתר, אחרי שנאשר אתכם, את השם, העיר, התחום, הסיפור והתמונות שלכם.</li>
     <li>את הטלפון והמייל שלכם נציג באתר, עם כפתורי וואטסאפ, שיחה ומייל, אחרי שאישרנו אתכם. אפשר לבקש בכל זמן להסתיר או להסיר אותם. מי שרואה אותם באתר יכול להעתיק אותם.</li>
     <li>יוצר שאושר נכנס לאזור שלו באתר בקישור שנשלח למייל. הוא יכול לראות בקשות שנשלחו אליו, להשיב להן${CONFIG.SELLING ? ', ולהוסיף יצירות' : ''}.</li>
     <li>מי ששולח בקשה מסכים שהיא ופרטי הקשר שלו יגיעו ליוצרים שבחר. יוצר שקיבל בקשה רשאי לפנות למי שכתב אותה. אפשר לערוך ולסגור בקשה בכל זמן.</li>
     <li>יצירה: חייבת להיות עבודה שלכם, עם תיאור ומחיר בשקלים כמו שהם באמת, בלי תוכן לא חוקי או מסוכן. אנחנו יכולים להסתיר או להסיר יצירה בכל זמן, גם אחרי שהיא פורסמה. הזכויות ביצירה ובתמונות נשארות אצלכם.</li>
-    <li>דרך האתר לא קונים: המחיר והמסירה של יצירה מסכמים ישירות היוצר ומי שמעוניין בה.</li>
+    <li>נכון להיום, את המחיר והמסירה של יצירה מסכמים ישירות היוצר ומי שמעוניין בה.</li>
     <li>אנחנו יכולים לאשר פרופיל, לדחות אותו או להסיר אותו.</li>
     <li>אסור להעלות תוכן שאינו שלכם, או תוכן פוגעני.</li>
     <li>אפשר לבקש בכל זמן למחוק את הפרופיל, יצירה או בקשה. כתבו לנו.</li>
@@ -5629,7 +5629,7 @@ function listingScreen({ id }) {
       <div class="panel"><div class="face-row">${av}<div><b>${esc(l.mname)}</b><div class="small muted">${esc(craftText(l.mcraft, l.mother))}${l.mcity ? ` · ${esc(l.mcity)}` : ''}</div></div></div>
         ${m ? `<button type="button" class="link" data-act="rmaker" data-v="${esc(m.id)}">לפרופיל של ${esc(firstOf(l.mname))}</button>` : ''}</div>
       ${contact}
-      <p class="note">דרך האתר לא עובר כסף. את המחיר ואת המסירה מסכמים ישירות עם מי שיצר את היצירה.</p>
+      <p class="note">את המחיר ואת המסירה מסכמים ישירות עם מי שיצר את היצירה.</p>
     </div>`;
 }
 document.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'pscroll') { const c = document.getElementById('pcount'); if (c) { const n = t.children.length, w = t.clientWidth || 1; c.textContent = `${Math.min(n, Math.round(Math.abs(t.scrollLeft) / w) + 1)} / ${n}`; } } }, true);
@@ -6093,7 +6093,7 @@ const legalLinks = (first = '') => `<div class="links-row">${first}<button type=
 const HOW = [
   ['כותבים בקשה', 'מה, איזה חומר ומתי', 'בקשה'],
   ['אנחנו מוצאים יוצר', 'כל יוצר אושר אצלנו אישית', 'יוצרים'],
-  ['מדברים ישירות', 'מול היוצר, בלי מתווכים', 'ביחד']];
+  ['מדברים ישירות', 'מול היוצר עצמו', 'ביחד']];
 /* the picture above the three steps: a request is written, the site finds a maker, the two talk. Hand-drawn in the site's own colours, sharp corners.
    Drawn in its final state, so it says everything without motion; motionFor() plays a short GSAP timeline once if GSAP can be loaded. */
 /* "how it works": a small screen that scrolls from step to step. Without script (or with reduced motion) the three steps stand side by side. ?anim=a keeps the earlier drawing */
@@ -6841,7 +6841,7 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div></form>`
-  : `<form class="sheet-body" data-form="signin" novalidate>${SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה, בחינם. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
+  : `<form class="sheet-body" data-form="signin" novalidate>${SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
     ${googleHTML('me')}
     <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>

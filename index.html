@@ -751,11 +751,25 @@ body.strips-away .beta-back:focus-visible, body.strips-away .pl.strip:focus-with
 .pl p { margin: 0; font-size: var(--fs-1); line-height: 1.45; text-wrap: balance; }
 .pl-x { grid-column: 3; grid-row: 1; width: 44px; height: 44px; margin: -10px -10px -10px -6px; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
 .pl svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.wagroup a { display: flex; align-items: center; gap: 14px; background: var(--paper); color: var(--ink); padding: 14px; text-decoration: none; }
-.wagroup a > span { display: grid; gap: 2px; min-width: 0; }
-.wagroup .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.wagroup svg { width: 34px; height: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.wagroup svg .solid { fill: currentColor; stroke: none; }
+/* the invitation to the makers' WhatsApp group: the order slip from the logo waves, then points at the link */
+.wi { --limb: #1b3685; background: var(--olive); color: var(--on-olive); }
+.wi-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 6px; align-items: end; padding: 22px 20px 20px; }
+.wi-tx { display: grid; gap: 8px; align-self: center; }
+.wi-tx h2 { font-family: var(--display); font-size: var(--fs-4); line-height: 1.1; }
+.wi-tx p { margin: 0; }
+.wi-card .slipman { width: 134px; margin-inline-end: -10px; }
+.wi-card .btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.wi-card .btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wi-card .btn svg .solid { fill: currentColor; stroke: none; }
+a.wi-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; text-decoration: none; }
+.wi-row > span { display: grid; gap: 2px; }
+.wi-row .go { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wi-row .slipman { width: 88px; }
+.stack:has(> .wi-card) { gap: 30px; }
+.slipman { display: block; position: relative; aspect-ratio: 180 / 186; }
+.slipman canvas { position: absolute; pointer-events: none; }
+@media screen and (prefers-color-scheme: dark) { .wi { --limb: #8aa3ff; } }
+@media (max-width: 350px) { .wi-card .slipman { width: 104px; } }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) { .pl.closing .pl-wrap { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; } .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
@@ -4882,6 +4896,88 @@ const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstNa
 const OUT = 'target="_blank" rel="noopener noreferrer"';
 const WA_MARK = UI.wa;
 const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
+/* The waving slip is painted on a canvas, one canvas dot for each dot of the screen and by the processor, so its edges stay smooth on
+   phones whose graphics chip draws moving outlines roughly. Once a visit in each place it waves, hops and points at the link
+   (springs, so nothing stops between poses); after that it only blinks. With reduced motion it simply points. */
+const SLIP_AT = {}, SLIP_WAIT = .7, SLIP_LEN = 3;
+const slipPose = (() => {
+  const P0 = 1.42, { sin, cos, exp, PI, sqrt } = Math;
+  const sm = x => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
+  const bump = (t, a, b) => t > a && t < b ? sin(PI * (t - a) / (b - a)) ** 2 : 0;
+  const spring = (t, t0, w, z) => { const u = t - t0, d = w * sqrt(1 - z * z); return u <= 0 ? 0 : 1 - exp(-z * w * u) * (cos(d * u) + z * w / d * sin(d * u)); };
+  const wave = t => t < 0 ? 0 : (1 - sm((t - 1.12) / .42)) * sm(t / .3) * sin(2 * PI * 2.3 * t);
+  return (t, point) => {
+    const p = spring(t, P0, 10.5, .68), q = spring(t, P0 + .02, 11, .6), l = spring(t, P0, 8, .75), k = spring(t, P0 - .06, 10, .8);
+    const sy = 1 - .045 * bump(t, 1.14, 1.56) + .03 * bump(t, 1.46, 1.8) - .03 * bump(t, 1.8, 2.15);
+    return { arm: point * p + 14 * (1 - p) + 15 * wave(t) - 9 * bump(t, 1.2, 1.62) + 5 * sin(4 * PI * (t - 2.05)) * bump(t, 2.05, 2.95),
+      hop: -9 * bump(t, 1.44, 1.94), sx: 2 - sy, sy, lean: -1.8 * sm(t / .4) * (1 - l) - 1.2 * wave(t - .06) + 3 * l, lx: 3 * k, ly: -k,
+      ex: 1 + .12 * q, ey: 1 + .3 * q, smile: 1 - sm((t - P0 - .03) / .1), wow: sm((t - P0) / .08), wx: .8 + .2 * q, wy: .14 + .86 * q,
+      palm: 1 - sm((t - P0 - .08) / .04), fist: sm((t - P0) / .07), fs: .75 + .25 * spring(t, P0, 14, .7) };
+  };
+})();
+/* two single blinks, then two in a row; again every seven seconds */
+const SLIP_BLINKS = [1, 3, 5.4, 5.8], slipLid = t => { if (t < 0) return 1; const u = t % 7.1, b = SLIP_BLINKS.find(x => u >= x && u < x + .26); return b === undefined ? 1 : 1 - .92 * Math.sin(Math.PI * (u - b) / .26) ** 2; };
+const slipDraw = (() => {
+  let P;
+  const paths = () => P || (P = Object.fromEntries(Object.entries({
+    legs: 'M67 146v23q0 3-3 3h-6M99 146v23q0 3 3 3h6', left: 'M46 98C32 102 23 113 22 128', arm: 'M119 98C137 95 151 78 154.5 52', thumb: 'M151 51Q143 48 141 40',
+    fist: 'M0-18h2a8.500 8.500 0 0 1 8.500 8.500v4a8.500 8.500 0 0 1-8.500 8.500h-2a8.500 8.500 0 0 1-8.500-8.500v-4a8.500 8.500 0 0 1 8.500-8.500z', finger: 'M-4.5-8V-28', folds: 'M2.5-12h4.500M2.5-7h4',
+    body: 'M53 20h59l3 15 14 2q1 1 1 3v107c0 5.500-3.500 9-8.500 9C115.500 156 115 149.500 109 149.500S103 156 97 156 91 149.500 85 149.500 79 156 73 156 67 149.500 61 149.500 54.500 156 48.500 156c-5 0-8.500-3.500-8.500-9V33q0-13 13-13z',
+    fold: 'M111 20q2.500 .2 4 1.700l13.300 13.300q1.700 1.700 1.700 4l-1-1.500H119q-6.500 0-6.500-6.500V21z', sew: 'M49 132V38q0-9 9-9h45M121 48v84',
+    smile: 'M76 91C80 96.500 88 96.500 92 91', mouth: 'M78 89h12c2.800 0 4.200 1.600 4 4.500C93.500 102 90 109 84 109s-9.500-7-10-15.500c-.2-2.900 1.200-4.500 4-4.500z', tongue: 'M77.200 104C78.800 107 81 109 84 109s5.200-2 6.800-5c-3.600-4-10-4-13.600 0z'
+  }).map(([k, d]) => [k, new Path2D(d)])));
+  return (c, s, lid, limb) => {
+    const p = paths(), rad = Math.PI / 180;
+    const line = (k, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.stroke(p[k]); }, fill = (k, color) => { c.fillStyle = color; c.fill(p[k]); };
+    const oval = (x, y, rx, ry, color, turn = 0) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, turn * rad, 0, 7); c.fill(); };
+    const around = (x, y, f) => { c.translate(x, y); f(); c.translate(-x, -y); }, group = (a, f) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; f(); c.restore(); };
+    c.lineCap = c.lineJoin = 'round';
+    c.save();
+    c.translate(0, s.hop); around(84, 172, () => c.scale(s.sx, s.sy));
+    line('legs', limb, 7);
+    around(84, 160, () => c.rotate(s.lean * rad));
+    line('left', limb, 7); oval(22, 132, 8.5, 10, limb);
+    group(1, () => {
+      around(121, 98, () => c.rotate(s.arm * rad)); line('arm', limb, 7);
+      group(s.palm, () => { oval(155.5, 43, 9.8, 13, limb, 14); line('thumb', limb, 7.5); });
+      group(s.fist, () => { c.translate(152, 60); c.rotate(14 * rad); c.scale(s.fs, s.fs); fill('fist', limb); line('finger', limb, 8); line('folds', '#1040c3', 1.6); });
+    });
+    fill('body', '#1040c3'); fill('fold', '#9db3f2');
+    group(.75, () => { c.lineCap = 'round'; c.setLineDash([6, 6]); line('sew', '#fbfaf6', 2.2); });
+    c.translate(s.lx, s.ly);
+    for (const x of [-15, 15]) oval(84 + x * s.ex, 78, 4.6 * s.ex, 6 * s.ey * lid, '#fbfaf6');
+    group(s.smile, () => line('smile', '#fbfaf6', 3.6));
+    group(s.wow, () => { around(84, 92, () => c.scale(s.wx, s.wy)); fill('mouth', '#101c4d'); fill('tongue', '#f2a48f'); });
+    group(.85, () => { oval(59, 91, 6, 3.8, '#f2a48f'); oval(109, 91, 6, 3.8, '#f2a48f'); });
+    c.restore();
+  };
+})();
+if (window.customElements && !customElements.get('slip-man')) customElements.define('slip-man', class extends HTMLElement {
+  connectedCallback() {
+    const k = this.dataset.at || 'card', now = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.t0 = SLIP_AT[k] = SLIP_AT[k] || now;
+    this.innerHTML = '<canvas></canvas>';
+    const cv = this.firstChild, w = this.clientWidth || 134, dpr = window.devicePixelRatio || 1, z = dpr * w / 180;
+    cv.width = Math.round(212 * z); cv.height = Math.round(200 * z);   /* the drawing is 180 by 186; the canvas leaves room around it for the swinging arm and the hop */
+    /* the canvas sits exactly on the screen's dots: a fraction off, and the browser would blur or roughen it */
+    const box = this.getBoundingClientRect(), snap = v => Math.round(v * dpr) / dpr;
+    Object.assign(cv.style, { width: cv.width / dpr + 'px', height: cv.height / dpr + 'px', left: snap(box.left - 16 * w / 180) - box.left + 'px', top: snap(box.top + scrollY - 10 * w / 180) - box.top - scrollY + 'px' });
+    const c = cv.getContext('2d', { willReadFrequently: true }); if (!c) return;   /* willReadFrequently: painted by the processor, whose edges are finer than a phone's graphics chip */
+    const limb = getComputedStyle(this).getPropertyValue('--limb').trim() || '#1b3685', point = +this.dataset.point || 103, flip = this.hasAttribute('data-flip');
+    let last = '';
+    const paint = t => { const m = Math.min(t, SLIP_LEN), lid = slipLid(t - 2.4) * (t < .62 || t > .88 ? 1 : 1 - .92 * Math.sin(Math.PI * (t - .62) / .26) ** 2), sig = m + '|' + lid; if (sig === last) return; last = sig;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+      if (flip) c.setTransform(-z, 0, 0, z, 196 * z, 10 * z); else c.setTransform(z, 0, 0, z, 16 * z, 10 * z);
+      slipDraw(c, slipPose(m, point), lid, limb); };
+    if (still) { paint(1e4 * 5); return; }
+    const tick = n => { paint(Math.max(0, (n - this.t0) / 1000 - SLIP_WAIT)); this.raf = requestAnimationFrame(tick); };
+    paint(Math.max(0, (now - this.t0) / 1000 - SLIP_WAIT)); this.raf = requestAnimationFrame(tick);
+  }
+  disconnectedCallback() { cancelAnimationFrame(this.raf); }
+});
+const slipman = k => `<slip-man class="slipman" data-at="${k}"${k === 'row' ? ' data-point="88" data-flip' : ''} aria-hidden="true"></slip-man>`;
+const waCard = () => `<section class="wi wi-card" aria-labelledby="h-wa"><div class="wi-tx"><h2 id="h-wa">אל תדאגו, יש קבוצת וואטסאפ.</h2><p>שם נעדכן מה חדש באתר, מה אפשר לעשות בו ומתי פותחים לקונים.</p></div>${slipman('card')}<a class="btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>להצטרף לקבוצת היוצרים</span></a></section>`;
+const waRow = () => `<a class="wi wi-row" href="${WA_GROUP}" ${OUT}>${slipman('row')}<span><b>בואו לקבוצת היוצרים</b><span class="small">עדכונים על האתר ומה אפשר לעשות בו</span><span class="small go">להצטרף בוואטסאפ</span></span></a>`;
 let PENDING_LOGIN = null;
 (function () { const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } })();
 /* a maker's social pages. Typed as a link, or just a user name for Instagram, TikTok and Facebook. Only https links are kept. */
@@ -5261,7 +5357,7 @@ async function jvSubmit(code) {
 async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f)), live = CFG_ON && !!SB, err = f.querySelector('#j-err'), btn = f.querySelector('button[type="submit"]');
   const v = k => String(d[k] || '').trim(), name = v('name'), city = v('city'), picked = [...new Set(new FormData(f).getAll('crafts').map(String))].filter(c => hasCraft(c) || c === 'other'), craft = picked.find(c => c !== 'other') || picked[0] || '', other = picked.includes('other') ? cleanOther(d.craft_other) : '', story = String(d.story || '').replace(/\r\n?/g, '\n').trim(), email = v('email'), phone = v('phone');
-  const done = demo => { const gate = !!cur().gate; if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); } clearPhotos();
+  const done = demo => { const gate = !!cur().gate; if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); PRE.open = false; } clearPhotos();
     const th = { s: 'joined', name: name.split(' ')[0], demo, gate }; S.stack = gate ? [th] : [{ s: 'home' }, th]; replaceH(); render(true); };
   if (d.hp_site) { done(false); return; } /* a bot filled the hidden field: look like success, send nothing */
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -6290,7 +6386,7 @@ const SCREENS = {
   joined: ({ name = '', demo }) => `${head('<span class="sr">תודה</span>')}
     <div class="stack g"><div class="thanks zig"><span class="stamp">${demo ? 'הדגמה' : 'התקבל'}</span><h2 class="display">תודה${name ? `, ${esc(name)}` : ''}.${demo ? ' זו הייתה הדגמה.' : ''}</h2>
       <p>${demo ? 'שום דבר לא נשלח ולא נשמר.' : 'נקרא בעצמנו ונחזור אליכם. אחרי האישור הפרופיל יעלה לאתר.'}</p>
-      <button class="btn" data-act="seesite">${WAITING() ? 'חזרה לדף הראשי' : 'לאתר'}</button></div></div>`,
+      ${demo ? `<button class="btn" data-act="seesite">${WAITING() ? 'חזרה לדף הראשי' : 'לאתר'}</button></div>` : `</div>${waCard()}<button class="btn ghost" data-act="seesite">${WAITING() ? 'חזרה לדף הראשי' : 'לאתר'}</button>`}</div>`,
 
   /* the owner's screen, only at #admin: magic-link login, then what waits for a decision */
   radmin: () => { let body;
@@ -7821,6 +7917,7 @@ function buyerPageHTML(title) {
       ${makerBtn}
       ${mode === 'maker' ? inviteCard() : ''}
       ${note}
+      ${mode === 'pending' || (JOINED && !AU.maker && mode !== 'rejected') ? waRow() : ''}
       ${reqCard}
       ${favSpot()}
       ${likedSpot()}
@@ -7961,7 +8058,7 @@ function makerPageHTML() {
       <div class="row wrap mk-hi" style="justify-content:space-between"><p><b>היי ${esc(firstOf(AU.maker.name))}</b> <span class="small muted">מחוברים כיוצרים</span></p>${signoutBtn()}</div>
       <div class="mtabs" role="tablist" aria-label="האזור שלכם כיוצרים">${tabs.map(([k, l, n, ic]) => `<button type="button" role="tab" id="mt-${k}" aria-selected="${ME.tab === k}" aria-controls="mp" data-act="mtab" data-v="${k}">${svg(ic)}<span>${l}</span>${n ? ` <span class="cnt" aria-label="${n} חדשות">${n}</span>` : ''}</button>`).join('')}</div>
       <div id="mp" role="tabpanel" aria-labelledby="mt-${ME.tab}" class="mp">${body}</div>
-      <div class="wagroup"><a href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span><b>בואו לקבוצת היוצרים</b><span class="small muted">שם תשמעו ראשונים מתי פותחים לקונים</span><span class="small go">להצטרף לקבוצה</span></span></a></div>
+      ${waRow()}
       ${meEntry(UI.user, 'אני', 'הבקשות והמועדפים שלי', 'tab', 'mine')}
       ${isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : ''}
     </div>`;

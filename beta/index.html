@@ -5568,7 +5568,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:20, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:24, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -9014,6 +9014,14 @@ function capsLine(mk) {
     return `<button type="button" class="capt${c ? ' has' : ''}" data-act="capedit" data-v="${i}">${rImg(p, `עבודה ${i + 1}`)}<span class="capl"><span class="capx">${c ? esc(c) : 'להוסיף תיאור'}</span>${svg(c ? UI.pencil : UI.plus)}${c ? '<span class="sr">, לשנות את התיאור</span>' : ''}</span></button>`; }).join('')}</div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPEN = e.target.open; }, true);
+/* the maker's own photos and workshops, two folded lines under the tabs. A workshop opens its page, the same one the buyers see */
+function mineDrops(mk) {
+  const drop = (k, title, n, body) => `<details class="wsdrop" data-m="mine-${k}"${WS_OPEN.has('mine-' + k) ? ' open' : ''}><summary><span>${title}${n ? ` <span class="small muted">${n}</span>` : ''}</span></summary><div class="wsbody">${body}</div></details>`;
+  const pics = myPosts(mk).filter(okPath), list = wsAll(mk), on = mk.workshops, can = mk.hasWsList, rows = on ? 'workshop' : can ? 'wsedit' : 'editprofile';
+  const add = !can ? `<button type="button" class="btn ghost block" data-act="editprofile">${list.length ? 'עריכת הסדנה' : 'הוספת סדנה'}</button>` : list.length < WS_LIST ? '<button type="button" class="btn ghost block" data-act="wsedit" data-k="">הוספת סדנה</button>' : '';
+  return drop('ph', 'התמונות שלי', pics.length, pics.length ? `<div class="wsgrid">${pics.map((p, i) => zoomBtn(mk, p, rImg(p, `עבודה ${i + 1}`))).join('')}</div>` : '<p class="muted">עוד אין תמונות של העבודות.</p><button type="button" class="btn ghost block" data-act="editprofile">להוסיף תמונות</button>')
+    + (can || mk.hasWorkshops ? drop('ws', 'הסדנאות שלי', list.length, `${!list.length ? '<p class="muted">עוד אין סדנאות בדף שלכם.</p>' : on ? '' : '<p class="muted">הסדנאות לא מוצגות עכשיו בדף שלכם. אפשר להחזיר אותן בעריכת הפרופיל.</p>'}${add}${list.length ? `<div class="wslist">${list.map(w => wsRow(mk, w, rows)).join('')}</div>` : ''}`) : '');
+}
 const TAG_ICON = '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>';
 function makerPageHTML() {
   const nNew = AU.inbox.list.filter(x => x.rs === 'sent' && x.rstatus !== 'closed').length;
@@ -9025,6 +9033,7 @@ function makerPageHTML() {
       <div class="row wrap mk-hi" style="justify-content:space-between"><p><b>היי ${esc(firstOf(AU.maker.name))}</b> <span class="small muted">מחוברים כיוצרים</span></p>${signoutBtn()}</div>
       <div class="mtabs" role="tablist" aria-label="האזור שלכם כיוצרים">${tabs.map(([k, l, n, ic]) => `<button type="button" role="tab" id="mt-${k}" aria-selected="${ME.tab === k}" aria-controls="mp" data-act="mtab" data-v="${k}">${svg(ic)}<span>${l}</span>${n ? ` <span class="cnt" aria-label="${n} חדשות">${n}</span>` : ''}</button>`).join('')}</div>
       <div id="mp" role="tabpanel" aria-labelledby="mt-${ME.tab}" class="mp">${body}</div>
+      ${mineDrops(AU.maker)}
       ${waRow()}
       ${meEntry(UI.user, 'אני', 'הבקשות והמועדפים שלי', 'tab', 'mine')}
       ${isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : ''}
@@ -9515,7 +9524,7 @@ function drawAskBar(c) {
   if (!m) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'askbar'; bar.className = 'askbar'; const at = document.querySelector('.nav'); at.parentNode.insertBefore(bar, at); }
   const nav = document.querySelector('.nav'); bar.style.bottom = nav && nav.offsetHeight ? nav.offsetHeight + 'px' : '';
-  if (ws) { const href = wsAskHref(m, ws.w); bar.innerHTML = `${href ? `<a class="btn" href="${esc(href)}" ${m.contact ? OUT : ''}>${svg(m.contact ? UI.wa : UI.mail)}לשאול על הסדנה</a>` : '<span style="flex:1"></span>'}<button type="button" class="cbtn" data-act="wsshare" data-v="${esc(m.id)}" data-k="${esc(ws.w.i)}" aria-label="שיתוף הסדנה">${svg(UI.share)}</button>`; return; }
+  if (ws) { const own = AU.maker && AU.maker.id === m.id, href = own ? '' : wsAskHref(m, ws.w); bar.innerHTML = `${own ? `<button type="button" class="btn" data-act="${AU.maker.hasWsList ? 'wsedit' : 'editprofile'}" data-k="${esc(ws.w.i)}">${svg(UI.pencil)}עריכת הסדנה</button>` : href ? `<a class="btn" href="${esc(href)}" ${m.contact ? OUT : ''}>${svg(m.contact ? UI.wa : UI.mail)}לשאול על הסדנה</a>` : '<span style="flex:1"></span>'}<button type="button" class="cbtn" data-act="wsshare" data-v="${esc(m.id)}" data-k="${esc(ws.w.i)}" aria-label="שיתוף הסדנה">${svg(UI.share)}</button>`; return; }
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}${m.wsOnly ? '' : `<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`}`;
 }
 function screenHooks(c) {
@@ -9658,7 +9667,7 @@ const ACT = {
   wsdadd: () => { weAddDate(false); },
   wsdrm: v => { WE.d = WE.d.filter(x => x !== v); const b = document.getElementById('we-dates'); if (b) b.innerHTML = weDates(); const i = document.getElementById('we-day'); if (i) i.focus({ preventScroll: true }); },
   wsdel: () => openSheet(confirmSheet('למחוק את הסדנה?', 'היא תרד מהדף שלכם, עם התמונות והמועדים שלה.', 'wsdelyes', '1', 'כן, למחוק'), 'מחיקת הסדנה'),
-  wsdelyes: async (v, t) => { if (t) t.disabled = true; const list = wsAll(AU.maker).filter(x => x.i !== WE.i), e = await wsStore(list, AU.maker.workshops && list.length > 0); if (e) { if (t) t.disabled = false; toast(e); return; } WE.on = false; closeSheetThen(() => { back(); toast('הסדנה נמחקה'); }); },
+  wsdelyes: async (v, t) => { if (t) t.disabled = true; const list = wsAll(AU.maker).filter(x => x.i !== WE.i), e = await wsStore(list, AU.maker.workshops && list.length > 0); if (e) { if (t) t.disabled = false; toast(e); return; } WE.on = false; const p = S.stack[S.stack.length - 2]; closeSheetThen(() => { if (p && p.s === 'workshop' && p.w === WE.i && HN > 1) history.go(-2); else back(); toast('הסדנה נמחקה'); }); },
   pzoom: (v, t) => { const m = makerById(v), el = t || document.activeElement; if (m) openViewer(m, +(el && el.dataset.k) || 0); },
   vstep: v => viewerStep(+v),
   back, tab: v => { if (!toBeta('tab', v)) tab(v); },

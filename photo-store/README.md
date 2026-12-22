@@ -13,11 +13,11 @@ To turn it on in the beta:
 4. Workers: create `photos-beta`, paste `worker.js`. R2 binding `PHOTOS` = the bucket (nothing else to set).
 5. Put the Worker's address in `BETA_PHOTOS` in `tools/make-beta.py`, run `python tools/make-beta.py --reguard`, push.
 
-Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off). On live the Edge Function `push` must be deployed again (kind `views`).
+Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off).
 
 When the 100,000 views of a day run out, the page asks for the photo at the bucket's own public address (r2.dev, `PHOTOS_SPARE`): free, slower, not counted by the Worker.
 It is turned on in R2 > the bucket > Settings > Public Development URL, and goes into `BETA_PHOTOS_SPARE`. The lasting answer for many visitors is a domain of our own on the bucket, with Cloudflare's cache.
 The owner's limits panel: `supabase/add-limits.sql` and project file `photo-store/apply-limits.py`.
 
-For live, also: the page edits (project file `photo-store/apply-photo-store.py`), the address in `CONFIG.PHOTOS_URL` and in `img-src` and `connect-src` of the page's Content-Security-Policy,
-and `fetchPhoto_` in `tools/robot.gs` must read `r2-` photos from the Worker. The page edits also include project file `photo-store/apply-old-photos.py`. Before the first photo is deleted from live's Supabase, change `ELSEWHERE` in `worker.js` to the live Worker's address (the beta shows live's photos from there).
+Live is on since 22.12.2026: bucket `behazmana-photos` (EU jurisdiction), Worker `photos` with the same `worker.js`, `CONFIG.PHOTOS_URL` and the Content-Security-Policy (`img-src`, `connect-src`) in `index.html`.
+`fetchPhoto_` in `tools/robot.gs` reads photos from the Worker (pasted into Apps Script). The beta shows live's photos through the live Worker (`ELSEWHERE` in `worker.js`), so after any change to `worker.js` paste it into both Workers.

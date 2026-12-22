@@ -6,9 +6,9 @@ Beta and live each need their own bucket, Worker and `PHOTOS_URL`.
 
 To turn it on in the beta:
 1. Cloudflare: open an account, R2 > Overview > finish the checkout (only the site's owner does this).
-2. R2: create the bucket `behazmana-photos-beta`.
+2. R2: create the bucket `behazmana-photos-beta`, location Eastern Europe (the default was Asia).
 3. Run `supabase/add-photo-store.sql` on the beta database.
-4. Workers: create `photos-beta`, paste `worker.js`. R2 binding `PHOTOS` = the bucket. Variables: `SB_URL`, `SB_KEY` (both in `tools/make-beta.py`), `SITES` = `https://behazmana.github.io`.
+4. Workers: create `photos-beta`, paste `worker.js`. R2 binding `PHOTOS` = the bucket (nothing else to set).
 5. Put the Worker's address in `BETA_PHOTOS` in `tools/make-beta.py`, run `python tools/make-beta.py --reguard`, push.
 
 Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off). On live the Edge Function `push` must be deployed again (kind `views`).

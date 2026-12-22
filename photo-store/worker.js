@@ -2,12 +2,14 @@
    GET    /<bucket>/<folder>/<name>   a photo, open to everyone, exactly like the public Supabase storage
    PUT    the same address            a new photo. The site's own database decides who may (photo_put_ok in supabase/add-photo-store.sql)
    DELETE the same address            photo_del_ok decides
-   Settings of the Worker:
-     PHOTOS    R2 bucket binding
-     SB_URL    the address of the Supabase project (beta and live each have a Worker, a bucket and a project of their own)
-     SB_KEY    its publishable key (public, the same one the page carries)
-     SITES     pages that may upload, separated by commas: https://behazmana.github.io
-     FALLBACK  not required: another Worker to ask for a photo that is not here (the beta shows live makers) */
+   Settings of the Worker: only one, the R2 bucket binding named PHOTOS. Which database it asks goes by the Worker's own name: photos-beta or photos
+   (each has a bucket of its own). FALLBACK is not required: another Worker to ask for a photo that is not here (the beta shows live makers). */
+const SITES = 'https://behazmana.github.io';   /* pages that may upload */
+/* the same public addresses and keys the pages themselves carry */
+const DB = {
+  beta: { SB_URL: 'https://synktaichklzhrwugneo.supabase.co', SB_KEY: 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6' },
+  live: { SB_URL: 'https://ierrrodoriperjrmfbun.supabase.co', SB_KEY: 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG' }
+};
 const LIMIT = { 'maker-photos': 10485760, 'request-refs': 3145728, 'review-photos': 3145728 };
 /* only names that start with r2-: every other photo lives in Supabase */
 const PATH = /^\/(maker-photos|request-refs|review-photos)\/([A-Za-z0-9_-]{1,60}\/r2-[A-Za-z0-9._-]{1,110}\.(?:jpg|jpeg|png|webp))$/;
@@ -39,7 +41,8 @@ async function ask(env, request, fn, args) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, given, ctx) {
+    const env = { SITES, ...DB[new URL(request.url).hostname.startsWith('photos-beta.') ? 'beta' : 'live'], ...given };
     /* every request counts in Cloudflare's free 100,000 a day. One of 50 tells the database, which warns the owner ahead */
     if (Math.random() < 1 / 50) ctx.waitUntil(ask(env, new Request(request.url), 'photo_views_add', {}).catch(() => {}));
     const origin = request.headers.get('origin') || '', mine = String(env.SITES || '').split(',').map(s => s.trim()).filter(Boolean).includes(origin);

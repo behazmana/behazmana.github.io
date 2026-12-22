@@ -800,7 +800,8 @@ body.sheet-open { overflow: hidden; }
 .cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
-.who { display: flex; flex-direction: column; gap: 10px; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.who .btn { padding-inline: 8px; }
 
 .pickgroup { margin: 6px 2px 8px; font-weight: 700; }
 .pickpro { margin-inline-start: auto; min-height: 44px; }
@@ -5528,7 +5529,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:08, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:12, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -7560,12 +7561,12 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
-    <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
+    <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר רשומים?' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
 const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
     <div class="who"><button type="button" class="btn block" data-act="regmaker">באתי ליצור</button>
     <button type="button" class="btn ghost block" data-act="regbuyer">באתי להזמין</button></div>
-    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
+    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר רשומים?</button>' : ''}`;
 /* nothing to ask when only one kind of sign-up is possible */
 function openRegister() {
   if (!canJoin() && PV === 'admin') return openSignup();

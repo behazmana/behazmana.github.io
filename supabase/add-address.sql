@@ -10,13 +10,14 @@ begin;
 alter table public.makers add column if not exists address text not null default '';
 alter table public.makers drop constraint if exists makers_address_ck;
 alter table public.makers add constraint makers_address_ck check (char_length(address) <= 120);
-grant insert (address) on public.makers to anon, authenticated;
+grant insert (address) on public.makers to authenticated;   -- not anon: sign-up is only for someone signed in (add-verified-signup.sql)
 alter table public.makers add column if not exists addr_lat double precision;
 alter table public.makers add column if not exists addr_lon double precision;
 alter table public.makers drop constraint if exists makers_addr_geo_ck;
 alter table public.makers add constraint makers_addr_geo_ck check (
   (addr_lat is null and addr_lon is null) or (addr_lat between 29 and 33.6 and addr_lon between 34 and 36));
-grant insert (addr_lat, addr_lon) on public.makers to anon, authenticated;
+grant insert (addr_lat, addr_lon) on public.makers to authenticated;
+revoke insert (address, addr_lat, addr_lon) on public.makers from anon;
 
 do $$
 declare

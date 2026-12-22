@@ -110,7 +110,7 @@
     contact: contact,
     liveEmail: liveEmail,
     go: function (u) { location.href = u; },
-    oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
+    oauth: function (o) { return typeof SB !== 'undefined' && SB ? SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
   };
 })();
 </script>
@@ -4449,8 +4449,9 @@ const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${
     <div class="hp" aria-hidden="true"><label for="rv-hp">אל תמלאו את השדה הזה</label><input id="rv-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-err" id="rv-err" role="alert" hidden></p>
     <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block">פרסום הביקורת</button></div></form>`;
-/* only someone signed in may write a review (the database refuses anyone else: add-review-photos.sql). Whoever is not signed in gets the sign-in sheet,
-   and comes back to the review afterwards: by code on this page, from Google, or from the link in the mail (RVW_KEY remembers the maker for an hour) */
+/* anyone may write a review; only someone signed in may publish it (the database refuses anyone else: add-review-photos.sql). Whoever is not signed in
+   is asked to when they press publish: the review waits on this phone (RVD), and goes out by itself once they are in, whether by code on this page,
+   from Google, or from the link in the mail (RVW_KEY remembers the maker for an hour) */
 const RVW_KEY = 'behazmana.wantsReview';
 const rvWant = () => { const o = lsGet(RVW_KEY, x => !!x && typeof x.id === 'string', null); return o && Date.now() - o.at < 3600000 ? o.id : ''; };
 const rvWantClear = () => { SI.rv = ''; try { localStorage.removeItem(RVW_KEY); } catch (e) { /* ignore */ } };
@@ -4461,12 +4462,23 @@ async function rvSigned() {
 }
 function rvAskSignin(id) {
   Object.assign(SI, { rv: id, buyer: false, sent: 0, err: '', busy: false }); clearInterval(SI.t); SI.t = 0; lsSet(RVW_KEY, { id, at: Date.now() });
-  openSheet(`<div class="sheet-body" id="si-body"><h2 class="sec-title">כניסה או הרשמה</h2><div class="who"><button type="button" class="btn block" data-act="rvup">הרשמה</button><button type="button" class="btn ghost block" data-act="regback">כניסה</button></div></div>`, 'כניסה או הרשמה');
+  openSheet(`<div class="sheet-body" id="si-body"><div><h2 class="sec-title">רק נשאר להירשם</h2><p style="margin-top:6px">כדי לפרסם את הביקורת צריך להירשם לאתר. מה שכתבתם נשמר, והביקורת תתפרסם מיד אחרי ההרשמה.</p></div>${googleHTML('me')}<div class="who"><button type="button" class="btn block" data-act="rvup">הרשמה</button><button type="button" class="btn ghost block" data-act="regback">כניסה</button></div></div>`, 'כניסה או הרשמה');
 }
+/* the review that waits: kept in memory for the code on this page, and in the phone's database for the way through Google or the mail. A day at most */
+let RVD = null, RV_GO = '';
+const RVD_MS = 86400000;
+async function rvKeep(d) { RVD = d; await draftDB('readwrite', s => s.put(d, 'review')); }
+async function rvKept(id) {
+  const d = RVD || await draftDB('readonly', s => s.get('review')); if (!d) return null;
+  if (!(Date.now() - d.at < RVD_MS)) { rvDrop(); return null; }
+  return d.id === id ? d : null;
+}
+function rvDrop() { RVD = null; draftDB('readwrite', s => s.delete('review')); }
 let RV_RES = 0;
 function rvResume(id, n = 0) {
   if (!n) { rvWantClear(); clearWantsMe(); if (Date.now() - RV_RES < 3000) return; RV_RES = Date.now(); }
   if (!AD.session) { if (n < 30) setTimeout(() => rvResume(id, n + 1), 100); return; }
+  RV_GO = id;
   if (cur().s === 'rmaker' && cur().id === id && REAL.list.some(x => x.id === id)) { ACT.rvwrite(id); return; }
   RV_AUTO = id; S.stack = [{ s: 'home' }, { s: 'rmaker', id }]; BH = 1; replaceH(location.pathname + location.search); render(true);
 }
@@ -4476,6 +4488,11 @@ async function submitReview(f, id) {
   if (bad) { err.textContent = bad[1]; err.hidden = false; const el = bad[0] && f.querySelector('#' + bad[0]); if (el) el.focus(); return; }
   if (fd.get('hp_site')) { closeSheet(true); toast('תודה. הביקורת עלתה'); return; }   /* a bot filled the hidden field: look like success, send nothing */
   const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+  if (!(await rvSigned())) {
+    if (name && !SI.name) SI.name = name.slice(0, 60);
+    await rvKeep({ id, at: Date.now(), name, stars, body, photos: RVF.map(x => ({ blob: x.blob })) });
+    if (f.isConnected) closeSheetThen(() => rvAskSignin(id)); return;
+  }
   const photos = [];
   if (RVF.length && RV_PH) {
     const label = btn.textContent;
@@ -4497,7 +4514,7 @@ async function submitReview(f, id) {
   if (photos.length) row.photos = photos;
   const r = await dbq(s => s.from('reviews').insert(row));
   if (r.error) { err.textContent = friendly(r.error) || 'השליחה לא הצליחה. נסו שוב.'; err.hidden = false; btn.disabled = false; return; }
-  delete RV[id]; closeSheet(true); toast('תודה. הביקורת עלתה'); rvPhReset(); loadReviews(id);
+  delete RV[id]; closeSheet(true); toast('תודה. הביקורת עלתה'); rvPhReset(); rvDrop(); loadReviews(id);
 }
 async function loadAdminReviews() {
   const ask = cols => dbq(s => s.from('reviews').select(cols).eq('status', 'approved').order('created_at', { ascending: false }).limit(30));
@@ -5568,7 +5585,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:24, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 09:28, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -5652,7 +5669,7 @@ const radRejectSheet = m => `<form class="sheet-body" data-form="rreject" data-v
   </form>`;
 
 /* ---------- joining as a maker: photos go up sharp, without their hidden details ----------
-   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2400px on the long side, quality .92) so camera and location data are removed; it must fit in 10 MB.
+   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2000px on the long side, quality .82) so camera and location data are removed; it must fit in 10 MB.
    A small copy is made too, for lists and grids.
    Previews are object URLs on small lazy images, so twenty big photos never sit decoded in memory at once. */
 const JP = [];                                     // picked photos: { blob, type, name, url, path }
@@ -5672,9 +5689,9 @@ function decodeImg(file) {
 }
 /* every photo is drawn again on a canvas, so the hidden details in the file (camera model, GPS location) never leave the phone (orientation is applied while drawing).
    A photo is never made bigger than it was. Only if the result would not fit in 10 MB do we lower the quality, and as a last resort the size. */
-const FULL_TRIES = [[2400, .92], [2400, .86], [2400, .8], [2000, .78]];
+const FULL_TRIES = [[2000, .82], [2000, .74], [1600, .74]];   /* about half the weight of the earlier 2400 / .92, with no difference to see (measured 22.12) */
 /* the small copy: 810px on the short side (a two-column tile on a sharp phone screen needs up to about 620 x 770), and no more than 1440px on the long side */
-const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .9;
+const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .82;
 /* the tiny copy: 480px on the short side is enough for a tile in the works feed even on a sharp phone, and weighs a few dozen KB */
 const XS_SHORT = 480, XS_LONG = 900, XS_Q = .75;
 /* a sharp way down in size: while the picture is more than twice too big it is halved first, because one big jump looks rough on some phones.
@@ -6133,7 +6150,7 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. מהם האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע עבודות דומות טובות יותר ב״עוד כמו זה״. רק חיבור ששני אנשים או יותר עשו נלקח בחשבון. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. כשאתם כותבים ביקורת, נשמר אצלנו גם מאיזה חשבון היא נכתבה, ורק אנחנו רואים את זה. מהתמונות והאוספים האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע עבודות דומות טובות יותר ב״עוד כמו זה״. רק חיבור ששני אנשים או יותר עשו נלקח בחשבון. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה) והמקום שלה על מפת היוצרים, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
@@ -6142,7 +6159,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
-  <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
+  <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. ביקורת שלחצתם על פרסומה לפני שנרשמתם, עם התמונות שלה, נשמרת במכשיר הזה עד יום. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 const termsSheet = () => `<div class="sheet-body">
@@ -7562,7 +7579,7 @@ function googleLand() {
 /* after the first drawing: put the form back as it was */
 async function googleRestore() {
   if (!G_BACK) return;
-  if (G_FAILED) { replaceH(location.pathname + location.search); toast('הכניסה עם Google לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
+  if (G_FAILED) { const rv = G_BACK.to === 'me' && rvWant(); replaceH(location.pathname + location.search); if (rv) { rvWantClear(); RV_AUTO = rv; S.stack = [{ s: 'home' }, { s: 'rmaker', id: rv }]; BH = 1; render(true); } toast('הכניסה עם Google לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
   const f = G_BACK.to === 'join' && document.querySelector('form[data-form="join"]'); if (!f) return;
   const left = (G_BACK.fields || []).slice();
   [...f.elements].forEach(el => {
@@ -9959,8 +9976,15 @@ Object.assign(ACT, {
   flprint: () => { const st = document.getElementById('fl-page-size') || Object.assign(document.createElement('style'), { id: 'fl-page-size' }); st.textContent = `@page{size:${FL.size === 'a5' ? 'A5' : 'A4'};margin:0}`; document.head.appendChild(st); document.documentElement.classList.toggle('fl-a5', FL.size === 'a5'); document.documentElement.classList.add('fl-printing'); setTimeout(() => window.print(), 100); },
   rvwrite: async v => {
     const m = REAL.list.find(x => x.id === v); if (!m) return;
-    if (!(await rvSigned())) { rvAskSignin(v); return; }
-    rvPhReset(); openSheet(reviewSheet(m), 'ביקורת');
+    const go = RV_GO === v, d = await rvKept(v); RV_GO = '';
+    rvPhReset(); if (d) RVF = (d.photos || []).map(x => ({ blob: x.blob, url: URL.createObjectURL(x.blob) }));
+    openSheet(reviewSheet(m), 'ביקורת');
+    const f = document.querySelector('#sheet form[data-form="review"]'); if (!d || !f) return;
+    if (d.name) f.elements.name.value = d.name;
+    f.elements.body.value = d.body; const st = f.querySelector(`input[name="stars"][value="${d.stars}"]`); if (st) st.checked = true;
+    if (!go) return;
+    if (RVF.length && RV_PH === null) { delete RV[v]; await loadReviews(v); }   /* back on a fresh page: first learn that this database keeps photos */
+    if (f.isConnected) submitReview(f, v);   /* they already pressed publish, before signing in */
   },
   rvup: () => openRegister(),
   rvphadd: (v, b) => { const m = document.getElementById('rv-phmenu'); if (!m) return; m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },

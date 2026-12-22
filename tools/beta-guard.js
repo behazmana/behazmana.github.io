@@ -86,8 +86,23 @@
   var liveEmail = '';
   try { var t = JSON.parse(realLocal.getItem('sb-' + LIVE_DB.split('.')[0] + '-auth-token') || 'null'); liveEmail = String((t && t.user && t.user.email) || (t && t.currentSession && t.currentSession.user && t.currentSession.user.email) || '').toLowerCase(); } catch (e) { /* none */ }
 
+  /* makers copied from the live site come without their phone. So that their page looks like the live one, they get a practice contact:
+     WhatsApp opens with the message written and no number (the sender picks a chat), and the phone button only explains itself */
+  var NO_DIAL = 'tel:+972000000000';
+  function contact(email) { return /^behazmana1\+m[^@]*@gmail\.com$/i.test(String(email || '')) ? { tel: NO_DIAL, wa: 'https://wa.me/' } : null; }
+  function say(words) {
+    var old = document.getElementById('bz-beta-say'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'bz-beta-say'; d.setAttribute('role', 'status'); d.textContent = words; document.body.appendChild(d);
+    setTimeout(function () { d.className = 'on'; }, 20); setTimeout(function () { d.remove(); }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href="' + NO_DIAL + '"]');
+    if (a) { e.preventDefault(); say('בבטא אין את הטלפון האמיתי של היוצר. באתר עצמו הכפתור מחייג.'); }
+  }, true);
+
   window.__bzBeta = {
     live: LIVE,
+    contact: contact,
     liveEmail: liveEmail,
     go: function (u) { location.href = u; },
     oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }

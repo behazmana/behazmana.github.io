@@ -91,8 +91,23 @@
   var liveEmail = '';
   try { var t = JSON.parse(realLocal.getItem('sb-' + LIVE_DB.split('.')[0] + '-auth-token') || 'null'); liveEmail = String((t && t.user && t.user.email) || (t && t.currentSession && t.currentSession.user && t.currentSession.user.email) || '').toLowerCase(); } catch (e) { /* none */ }
 
+  /* makers copied from the live site come without their phone. So that their page looks like the live one, they get a practice contact:
+     WhatsApp opens with the message written and no number (the sender picks a chat), and the phone button only explains itself */
+  var NO_DIAL = 'tel:+972000000000';
+  function contact(email) { return /^behazmana1\+m[^@]*@gmail\.com$/i.test(String(email || '')) ? { tel: NO_DIAL, wa: 'https://wa.me/' } : null; }
+  function say(words) {
+    var old = document.getElementById('bz-beta-say'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'bz-beta-say'; d.setAttribute('role', 'status'); d.textContent = words; document.body.appendChild(d);
+    setTimeout(function () { d.className = 'on'; }, 20); setTimeout(function () { d.remove(); }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href="' + NO_DIAL + '"]');
+    if (a) { e.preventDefault(); say('בבטא אין את הטלפון האמיתי של היוצר. באתר עצמו הכפתור מחייג.'); }
+  }, true);
+
   window.__bzBeta = {
     live: LIVE,
+    contact: contact,
     liveEmail: liveEmail,
     go: function (u) { location.href = u; },
     oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
@@ -5116,7 +5131,7 @@ async function loadReal(cached) {
     REAL.workshops = !!data.length && 'gives_workshops' in data[0];
     if (!data.length) REAL.workshops = !(await q('gives_workshops').limit(1)).error;
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]:not(.wsjoin), .joinoffer[hidden]').forEach(x => { x.hidden = false; });
-    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone), email: contactEmail(m.contact_email), address: cleanText(m.address, 120), geo: geoOf(m.addr_lat, m.addr_lon), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
+    REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone) || __bzBeta.contact(m.contact_email), email: contactEmail(m.contact_email), address: cleanText(m.address, 120), geo: geoOf(m.addr_lat, m.addr_lon), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
       .sort(byMix);
     const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), wsList(r.workshop_photos)]));
     REAL.list.forEach(m => { m.wsPhotos = WSP.get(m.id) || []; });
@@ -5361,7 +5376,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:09, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:11, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -6004,7 +6019,7 @@ function normListing(r) {
   if (!r || !r.id) return null;
   return { id: String(r.id), title: cleanText(r.title, 80) || 'ללא כותרת', desc: cleanBlock(r.description, 1500), price: intOrNull(r.price_ils), photos: (Array.isArray(r.photos) ? r.photos : []).map(String).filter(okPath).slice(0, 10), sold: r.availability === 'sold',
     created: String(r.created_at || ''), makerId: String(r.maker_id || ''), mname: cleanText(r.maker_name, 80), mcity: cleanText(r.maker_city, 60), mcraft: String(r.maker_craft || '').slice(0, 20), mother: cleanOther(r.maker_craft_other), mportrait: okPath(r.maker_portrait) ? String(r.maker_portrait) : '',
-    phone: contactPhone(r.contact_phone), email: contactEmail(r.contact_email) };
+    phone: contactPhone(r.contact_phone) || __bzBeta.contact(r.contact_email), email: contactEmail(r.contact_email) };
 }
 const shopState = c => { const sh = shopOf(c); return !CFG_ON ? 'ready' : SHOP.gone ? 'gone' : sh.st === 'idle' ? (AD.failed ? 'failed' : 'loading') : sh.st; };
 function shopChanged() { const s = cur().s; if (s === 'shop' || s === 'home' || s === 'listing') render(); else if (s === 'search') runSearch(); }

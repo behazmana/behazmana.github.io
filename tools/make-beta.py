@@ -68,6 +68,15 @@ def beta_only(page):
     page = re.sub(r"const pvAllowed = \(\) => PV !== 'admin' \|\| [^\n]*;", "const pvAllowed = () => PV !== 'admin' || (isOwner() && isStandalone());", page, count=1)
     page = page.replace('const pvAllowed = () => PV !== \'admin\' || (isOwner() && isStandalone());',
                         'const pvAllowed = () => PV !== \'admin\' || (isOwner() && (isStandalone() || IS_BETA)) || (IS_BETA && !!window.__bzBeta && !!__bzBeta.liveEmail && __bzBeta.liveEmail === String(CONFIG.ADMIN_EMAIL || \'\').trim().toLowerCase());')
+    # copied makers have no phone in the beta: a practice contact keeps the WhatsApp and phone icons where the live site has them (see beta-guard.js)
+    for field, row in (('contact', 'm'), ('phone', 'r')):
+        was = f'{field}: contactPhone({row}.contact_phone), email: contactEmail({row}.contact_email)'
+        now = f'{field}: contactPhone({row}.contact_phone) || __bzBeta.contact({row}.contact_email), email: contactEmail({row}.contact_email)'
+        if now not in page and not (was in page):
+            die('could not find where the page reads a phone: ' + was)
+        # the requests screen reads "phone" the same way, but there a missing phone means the maker declined: only the first place (works for sale)
+        if now not in page:
+            page = page.replace(was, now, 1)
     return add_beta_scripts(page)
 
 

@@ -15,7 +15,7 @@ BETA = ROOT / 'beta'
 BETA_URL = 'https://synktaichklzhrwugneo.supabase.co'          # the beta's own database (project behazmana-beta)
 BETA_KEY = 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6'    # public, like the live site's key
 # the beta's Cloudflare Worker for new photos (photo-store/worker.js), for example 'https://photos-beta.NAME.workers.dev'. Empty = not in use, photos go to Supabase
-BETA_PHOTOS = ''
+BETA_PHOTOS = 'https://photos-beta.behazmana1.workers.dev'
 # the bucket's own public address (R2 > the bucket > Settings > Public Development URL), used only when the Worker does not answer. Empty = none
 BETA_PHOTOS_SPARE = ''
 

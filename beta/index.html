@@ -795,6 +795,16 @@ body.sheet-open { overflow: hidden; }
 .pickwhy { color: var(--stamp-text); }
 .authpair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-self: stretch; width: 100%; }
 .authpair .btn { width: 100%; }
+.capwhy { padding-bottom: 14px; }
+/* a work photo and its words are one piece: the whole tile is the button, the words sit on a strip joined to the photo */
+.capgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; padding-bottom: 16px; }
+.capt { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: var(--tone); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.capt.has { background: var(--ground); }
+.capt .art { width: 100%; aspect-ratio: 4 / 5; overflow: hidden; }
+.capt .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.capl { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 8px 10px; font-size: var(--fs-1); line-height: 1.35; font-weight: 700; }
+.capx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.capl svg { flex: none; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cap-photo { width: 120px; aspect-ratio: 1; overflow: hidden; }
 .cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
 .cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -8976,7 +8986,7 @@ const noteJoin = (mat, use, text) => [mat ? 'חומר: ' + mat : '', use, text].
 function capSheet(i) {
   const mk = AU.maker, photo = mk && myPosts(mk)[i]; if (!photo) return;
   const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin', np = noteParts(n);
-  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'כמה מילים על התמונה' : 'שם לתמונה'}</h2><p class="small muted">ככה מי שמחפשים ימצאו את העבודה.</p><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">מה זה?</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-mat">מאיזה חומר? <span class="m">(לא חובה)</span></label><input class="input" id="cap-mat" maxlength="40" autocomplete="off" placeholder="למשל: עץ אלון" value="${esc(np.mat)}"></div><fieldset class="field cap-use"><legend class="lbl">לשימוש או לנוי? <span class="m">(לא חובה)</span></legend>${USES.map(u => `<label><input type="radio" name="use" value="${u}" ${np.use === u ? 'checked' : ''}><span>${u === USES[2] ? 'גם וגם' : u}</span></label>`).join('')}</fieldset><div class="field"><label for="cap-note">עוד כמה מילים <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="140" placeholder="צבע, גודל, למי זה מתאים">${esc(np.text)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'כמה מילים על התמונה');
+  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'כמה מילים על התמונה' : 'שם לתמונה'}</h2><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">מה זה?</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-mat">מאיזה חומר? <span class="m">(לא חובה)</span></label><input class="input" id="cap-mat" maxlength="40" autocomplete="off" placeholder="למשל: עץ אלון" value="${esc(np.mat)}"></div><fieldset class="field cap-use"><legend class="lbl">לשימוש או לנוי? <span class="m">(לא חובה)</span></legend>${USES.map(u => `<label><input type="radio" name="use" value="${u}" ${np.use === u ? 'checked' : ''}><span>${u === USES[2] ? 'גם וגם' : u}</span></label>`).join('')}</fieldset><div class="field"><label for="cap-note">עוד כמה מילים <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="140" placeholder="צבע, גודל, למי זה מתאים">${esc(np.text)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'כמה מילים על התמונה');
 }
 async function saveCaption(f) {
   const mk = AU.maker, photo = mk && myPosts(mk)[+f.dataset.v]; if (!photo) return;
@@ -9000,8 +9010,8 @@ function capsLine(mk) {
   if (!CONFIG.CAPTIONS || CONFIG.POSTS || (PV === 'admin' && (!REAL.caps || mk.status !== 'approved'))) return '';
   const works = myPosts(mk); if (!works.length) return '';
   const bare = works.filter(p => !capOf(mk.id, p)).length;
-  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי תיאור)` : ''}</summary><p class="small muted">מה זה, מאיזה חומר, לשימוש או לנוי. ככה מוצאים אתכם בחיפוש.</p><div class="strip" style="grid-template-columns:repeat(2,1fr)">${works.map((p, i) => { const c = capOf(mk.id, p);
-    return `<div>${rImg(p, `עבודה ${i + 1}`)}${c ? `<p class="small" style="margin-top:4px">${esc(c)}</p>` : ''}<button type="button" class="link sm" data-act="capedit" data-v="${i}">${c ? 'לשנות' : 'להוסיף תיאור'}</button></div>`; }).join('')}</div></details>`;
+  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי תיאור)` : ''}</summary><p class="capwhy">ככה מוצאים אתכם בחיפוש.</p><div class="capgrid">${works.map((p, i) => { const c = capOf(mk.id, p);
+    return `<button type="button" class="capt${c ? ' has' : ''}" data-act="capedit" data-v="${i}">${rImg(p, `עבודה ${i + 1}`)}<span class="capl"><span class="capx">${c ? esc(c) : 'להוסיף תיאור'}</span>${svg(c ? UI.pencil : UI.plus)}${c ? '<span class="sr">, לשנות את התיאור</span>' : ''}</span></button>`; }).join('')}</div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPEN = e.target.open; }, true);
 const TAG_ICON = '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>';

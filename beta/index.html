@@ -6314,6 +6314,8 @@ function friendly(e, kind = '') {
   if (!e) return '';
   const c = errCode(e), m = String(e.message || '') + ' ' + String(e.details || '');
   if (isOff(e)) return 'אין חיבור כרגע. נסו שוב.';
+  if (/own review/.test(m)) return 'אי אפשר לכתוב ביקורת על עצמכם.';
+  if (/already reviewed/.test(m)) return 'כבר כתבתם על היוצר הזה בחודש האחרון.';
   if (c === 'P0001' || /busy, try again/i.test(m)) return kind === 'status' ? 'יש עומס כרגע, נסו שוב בעוד דקה.' : 'יש עומס כרגע, נסו שוב בעוד כמה דקות.';
   if (c === '22023') {
     if (/bad status change/i.test(m)) return 'אי אפשר לעבור לסטטוס הזה. רעננו ונסו שוב.';

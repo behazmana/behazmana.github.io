@@ -118,7 +118,7 @@
   };
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://synktaichklzhrwugneo.supabase.co https://tiles.openfreemap.org https://ierrrodoriperjrmfbun.supabase.co/storage/v1/object/public/ https://ierrrodoriperjrmfbun.supabase.co/storage/v1/render/image/public/ https://photos-beta.behazmana1.workers.dev https://photos.behazmana1.workers.dev; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://fonts.googleapis.com https://synktaichklzhrwugneo.supabase.co wss://synktaichklzhrwugneo.supabase.co https://photos-beta.behazmana1.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob:; child-src blob:; frame-src blob: https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://synktaichklzhrwugneo.supabase.co https://tiles.openfreemap.org https://ierrrodoriperjrmfbun.supabase.co/storage/v1/object/public/ https://ierrrodoriperjrmfbun.supabase.co/storage/v1/render/image/public/ https://photos-beta.behazmana1.workers.dev https://photos.behazmana1.workers.dev; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://fonts.googleapis.com https://synktaichklzhrwugneo.supabase.co wss://synktaichklzhrwugneo.supabase.co https://photos-beta.behazmana1.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -699,6 +699,12 @@ select.input { appearance: auto; }
 
 /* bottom sheet; sized to the visible screen so the keyboard never covers it */
 .sheet { position: fixed; z-index: 50; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100vh); display: flex; flex-direction: column; justify-content: flex-end; }
+.bot-box > :is(.bot-say, .link) { display: none; }
+.bot-box.on { padding-block: 14px 4px; display: flex; flex-direction: column; gap: 10px; }
+.bot-box.on > .bot-say { display: block; } .bot-box.on > .link { display: inline-flex; align-self: start; }
+.bot-say:focus { outline: none; }
+.bot-box.alone { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; width: min(440px, 100%); margin-inline: auto; background: var(--paper); }
+.bot-box.alone.on { padding: 14px 16px 20px; }
 .sheet-back { position: absolute; inset: 0; background: rgba(31, 34, 24, .6); }
 .sheet-panel { position: relative; width: min(440px, 100%); margin-inline: auto; max-height: calc(100% - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); padding: 0 var(--gr) max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px)) var(--gl); border-radius: 20px 20px 0 0; }
@@ -3753,7 +3759,7 @@ var qrcode = function() {
    Everything the site shows is real: makers appear only after the owner approved them by hand. There is no invented content. */
 /* SELLING: makers adding creations for sale. POSTS: the posts tab, a post's short name and the per-post counts. Both are hidden for now; change to true to bring one back */
 /* PRELAUNCH: the floating "not open yet" note; set false on opening day. SOCIAL: full https addresses of the pages; an empty one shows no button. */
-const CONFIG = { PHOTOS_URL: 'https://photos-beta.behazmana1.workers.dev', PHOTOS_SPARE: '', SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, SUPABASE_URL: 'https://synktaichklzhrwugneo.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6', ADMIN_EMAIL: 'behazmana1@gmail.com', WAITLIST: false, CODE_LOGIN: true, PRELAUNCH: true, SOCIAL: { instagram: 'https://www.instagram.com/behazmana/', facebook: '' } };   /* true: visitors see only the waiting page (sign-up for makers and buyers); the owner sees the whole site. Set false to open the site to everyone. */
+const CONFIG = { BOT_KEY: '', PHOTOS_URL: 'https://photos-beta.behazmana1.workers.dev', PHOTOS_SPARE: '', SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, SUPABASE_URL: 'https://synktaichklzhrwugneo.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6', ADMIN_EMAIL: 'behazmana1@gmail.com', WAITLIST: false, CODE_LOGIN: true, PRELAUNCH: true, SOCIAL: { instagram: 'https://www.instagram.com/behazmana/', facebook: '' } };   /* true: visitors see only the waiting page (sign-up for makers and buyers); the owner sees the whole site. Set false to open the site to everyone. */
 
 const CRAFTS = { wood: 'עץ', leather: 'עור', ceramic: 'קרמיקה', jewelry: 'תכשיטים', metal: 'מתכת', glass: 'זכוכית', textile: 'בדים', paper: 'נייר', art: 'ציור' };
 const UI = {
@@ -6024,7 +6030,7 @@ async function joinVerified(email) {
 }
 const jvBody = () => `<form class="sheet-body" data-form="jcode" novalidate><div><h2 class="sec-title">אימות המייל</h2><p style="margin-top:6px">${JV.sent ? 'שלחנו קוד בן 8 ספרות אל' : 'שולחים קוד אל'} <span dir="ltr">${esc(JV.email)}</span>. אחרי הקוד ההרשמה נשלחת. מה שמילאתם והתמונות נשארים.</p></div>
   <div class="field"><label for="jv-code">הקוד מהמייל</label><input class="input" id="jv-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" dir="ltr" aria-required="true"></div>
-  <p class="form-err" id="jv-err" role="alert" ${JV.err ? '' : 'hidden'}>${esc(JV.err)}</p>
+  <p class="form-err" id="jv-err" role="alert" ${JV.err ? '' : 'hidden'}>${esc(JV.err)}</p>${JV.err && JV.bot ? botHelp('join') : ''}
   <button type="submit" class="btn block" ${JV.busy ? 'disabled' : ''}>אימות ושליחת ההרשמה</button>
   <button type="button" class="btn ghost block" data-act="jvresend" ${JV.busy ? 'disabled' : ''}>לשלוח קוד חדש</button>
   <p class="small muted">לא הגיע? בדקו בספאם. אם המייל לא נכון, סגרו ותקנו אותו בטופס.</p></form>`;
@@ -6033,11 +6039,13 @@ async function jvSend() {
   if (!SB || JV.busy) return;
   const left = Math.ceil((RESEND_MS - (Date.now() - JV.sent)) / 1000);
   if (JV.sent && left > 0) { toast(`אפשר לבקש קוד חדש בעוד ${left} שניות`); return; }
-  JV.busy = true; JV.err = ''; jvDraw();
+  JV.busy = true; JV.err = ''; JV.bot = false; jvDraw();
+  const bot = await botToken();
+  if (bot.left) { JV.busy = false; jvDraw(); return; }
   let error = null;
-  try { ({ error } = await SB.auth.signInWithOtp({ email: JV.email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#join' } })); } catch (e) { error = e; }
+  try { ({ error } = await SB.auth.signInWithOtp({ email: JV.email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#join', ...(bot.token ? { captchaToken: bot.token } : {}) } })); } catch (e) { error = e; }
   JV.busy = false;
-  if (error) JV.err = otpErr(error); else JV.sent = Date.now();
+  if (error) { JV.bot = botErr(error); JV.err = JV.bot ? BOT_MSG : otpErr(error); } else JV.sent = Date.now();
   jvDraw();
 }
 function openJoinCode(email, f) {
@@ -6234,7 +6242,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
-  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
+  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. ${CONFIG.BOT_KEY ? 'לפני שליחת קוד כניסה, Cloudflare בודקת שלא מדובר ברובוט (Turnstile), ולשם כך מקבלת את כתובת ה־IP ופרטים טכניים על הדפדפן. ' : ''}כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. ביקורת שלחצתם על פרסומה לפני שנרשמתם, עם התמונות שלה, נשמרת במכשיר הזה עד יום. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -7690,6 +7698,48 @@ async function googleFill() {
   paintGoogle();
 }
 
+/* ---------- the check against robots (Cloudflare Turnstile), before a code is emailed ----------
+   CONFIG.BOT_KEY is the public site key; empty = off. Most people see nothing. The page itself never stops anyone: if the check does not load or fails,
+   the email is asked for anyway, and only the server can refuse it (when captcha is on in Supabase). Then the person gets words and other ways in. */
+const BOT = { api: null, stop: null };
+function botApi() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!BOT.api) BOT.api = new Promise(res => {
+    const x = document.createElement('script'), end = ok => { clearTimeout(t); if (!ok) { BOT.api = null; x.remove(); } res(ok ? window.turnstile : null); };
+    const t = setTimeout(() => end(!!window.turnstile), 8000);
+    x.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; x.async = true; x.onload = () => end(!!window.turnstile); x.onerror = () => end(false);
+    document.head.appendChild(x);
+  });
+  return BOT.api;
+}
+/* a fresh token each time (it works once, for 5 minutes): { token }, { token: '' } when there is none, or { left: true } when the person closed it */
+async function botToken() {
+  if (!CONFIG.BOT_KEY) return { token: '' };
+  if (BOT.stop) BOT.stop({ left: true });
+  const sheet = document.getElementById('sheet'), wasOpen = !sheet.hidden, home = wasOpen && sheet.querySelector('.sheet-panel');
+  const api = await botApi();
+  if (wasOpen && !(home && document.contains(home))) return { left: true };
+  if (!api) return { token: '' };
+  return new Promise(res => {
+    const box = document.createElement('div'); let id = null, t = 0, over = false;
+    box.className = 'bot-box' + (home ? '' : ' alone'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'בדיקה קצרה');
+    box.innerHTML = '<p class="bot-say" tabindex="-1">בדיקה קצרה שאתם לא רובוט. סמנו את התיבה, והקוד יישלח.</p><div class="bot-in"></div><button type="button" class="link">ביטול</button>';
+    const end = x => { if (over) return; over = true; clearTimeout(t); clearInterval(gone); if (BOT.stop === end) BOT.stop = null; try { if (id) api.remove(id); } catch (e) { /* ignore */ } box.remove(); res(x); };
+    const wait = ms => { clearTimeout(t); t = setTimeout(() => end({ token: '' }), ms); };
+    const gone = setInterval(() => { if (!document.contains(box)) end({ left: true }); }, 400);
+    BOT.stop = end; box.querySelector('button').addEventListener('click', () => end({ left: true }));
+    (home || document.body).appendChild(box); wait(15000);
+    try {
+      id = api.render(box.querySelector('.bot-in'), { sitekey: CONFIG.BOT_KEY, appearance: 'interaction-only', size: 'flexible', language: 'he', theme: 'light', retry: 'never', 'refresh-expired': 'never',
+        callback: token => end({ token }), 'error-callback': () => { end({ token: '' }); return true; }, 'unsupported-callback': () => end({ token: '' }), 'timeout-callback': () => end({ token: '' }), 'expired-callback': () => end({ token: '' }),
+        'before-interactive-callback': () => { box.classList.add('on'); wait(180000); const p = box.querySelector('.bot-say'); p.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); } });
+    } catch (e) { end({ token: '' }); }
+  });
+}
+const botErr = e => /captcha/i.test(String(e && e.message || '') + ' ' + String(e && e.code || ''));
+const BOT_MSG = 'הקוד לא נשלח, כי הבדיקה נגד רובוטים לא עברה או לא נטענה. נסו שוב. אם זה חוזר, כבו חוסם פרסומות או נסו בדפדפן אחר.';
+const botHelp = where => `<div class="links-col">${googleShow(where) ? `<p class="small muted">${where === 'join' ? 'אפשר גם לסגור ולהמשיך עם Google בראש הטופס.' : 'אפשר גם להיכנס עם Google, למעלה.'}</p>` : ''}<p class="small muted">או כתבו לנו ונעזור:</p>${mailLink('לא מצליחים לקבל קוד כניסה לבהזמנה')}</div>`;
+
 /* ---------- maker sign-in by email link ---------- */
 const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '', name: '' };   /* rv: the maker whose review waits for this sign-in */
 const RESEND_MS = 60000;
@@ -7707,14 +7757,14 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <button type="button" class="btn block" data-act="closesheet">סגירה</button>`
   : SI.sent ? `<form class="sheet-body" data-form="sicode" novalidate><div><h2 class="sec-title">שלחנו קוד למייל</h2><p style="margin-top:6px">שלחנו קוד בן 8 ספרות אל <span dir="ltr">${esc(SI.email)}</span>. אם לא הגיע, בדקו בספאם.</p></div>
     <div class="field"><label for="si-code">הקוד</label><input class="input" id="si-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" dir="ltr" aria-required="true" ${SI.err ? 'aria-invalid="true"' : ''}></div>
-    <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
+    <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>${SI.err && SI.bot ? botHelp('me') : ''}
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div></form>`
   : `<form class="sheet-body" data-form="signin" novalidate>${SI.rv ? `<div><h2 class="sec-title">${SI.buyer ? 'הרשמה' : 'כניסה'}</h2></div>` : SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
     ${googleHTML('me')}
     ${SI.buyer ? `<div class="field"><label for="si-name">השם שלכם</label><input class="input" id="si-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(SI.name)}"></div>` : ''}
     <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
-    <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
+    <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>${SI.err && SI.bot ? botHelp('me') : ''}
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
     <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר רשומים?' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
@@ -7741,11 +7791,14 @@ function siTick() {
 }
 async function sendLink(email) {
   if (!SB || SI.busy) return;
-  SI.busy = true; SI.err = ''; SI.email = email; drawSignin(); setWantsMe();
+  SI.busy = true; SI.err = ''; SI.bot = false; SI.email = email; drawSignin();
+  const bot = await botToken();
+  if (bot.left) { SI.busy = false; drawSignin(); return; }
+  setWantsMe();
   let error = null;
-  try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}) } })); } catch (e) { error = e; }
+  try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}), ...(bot.token ? { captchaToken: bot.token } : {}) } })); } catch (e) { error = e; }
   SI.busy = false;
-  if (error) { clearWantsMe(); SI.err = SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
+  if (error) { clearWantsMe(); SI.bot = botErr(error); SI.err = SI.bot ? BOT_MSG : SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
   SI.sent = Date.now(); SI.err = ''; drawSignin(true);
   clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
 }
@@ -9975,8 +10028,9 @@ const ACT = {
   jpick: () => { const i = document.getElementById('j-file'); if (i) i.click(); },
   jrm: v => { const p = JP.splice(+v, 1)[0]; if (p) URL.revokeObjectURL(p.url); drawPhotos(); const m = document.getElementById('j-pmsg'); if (m) m.textContent = JP.length ? photoCount() : ''; const b = document.querySelector('#photos .add-photo'); if (b) b.focus(); },
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();
-    const { error } = await SB.auth.signInWithOtp({ email: CONFIG.ADMIN_EMAIL.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1' } });
-    AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
+    const bot = await botToken(); if (bot.left) { AD.busy = false; redrawAdmin(); return; }
+    const { error } = await SB.auth.signInWithOtp({ email: CONFIG.ADMIN_EMAIL.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1', ...(bot.token ? { captchaToken: bot.token } : {}) } });
+    AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (botErr(error) ? BOT_MSG : String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
   radlogout: async () => { if (SB) await SB.auth.signOut(); AD.session = null; AD.loaded = false; AD.makers = []; AD.requests = []; AD.approved = []; AD.msg = ''; redrawAdmin(); },
   radrefresh: () => { AD.loaded = false; adminLoad(); },
   radmore: v => adminLoad(v === 'm' ? 'm' : 'r'),

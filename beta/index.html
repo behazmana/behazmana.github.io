@@ -1151,6 +1151,8 @@ form[data-form="join"] .tile input:not(:checked) + .face, form[data-form="editpr
 .rv-phadd { margin-top: 8px; gap: 8px; }
 .rv-phadd svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 @media (prefers-reduced-motion: no-preference) { .rv-rail { scroll-behavior: smooth; } .rv-dots i { transition: width .25s var(--ease), background-color .25s var(--ease); } }
+/* no drag handle in the corner: the box grows with the words instead */
+#rv-body { resize: none; field-sizing: content; max-height: 45vh; }
 /* the write sheet: five big stars to tap, a word under each */
 .rv-pick-row { display: flex; justify-content: space-between; gap: 4px; }
 .rv-pick-row label { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: var(--fs-1); color: var(--muted); cursor: pointer; border-radius: var(--r); }
@@ -4366,14 +4368,35 @@ const reviewKitSheet = m => { const url = makerLink(m.id);
 const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${esc(m.id)}" novalidate>
     <div><h2 class="sec-title">ביקורת על ${esc(m.name)}</h2><p style="margin-top:6px">אם נהניתם, פרגנו. כמה מילים טובות חשובות מאוד ליוצר, שמשקיע בכל יצירה, והן עוזרות גם לקונים הבאים לבחור. ספרו בכנות איך היה.</p><p class="small muted" style="margin-top:4px">הביקורת תופיע בדף של היוצר מיד.</p></div>
     <fieldset class="field"><legend class="lbl">איך היה?</legend><div class="rv-pick-row">${['גרוע', 'לא משהו', 'בסדר', 'טוב', 'מעולה'].map((w, i) => `<label><input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} מתוך 5, ${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${RV_STAR}</svg><span aria-hidden="true">${w}</span></label>`).join('')}</div></fieldset>
-    <div class="field"><label for="rv-name">השם שלכם</label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name"><span class="hint">יופיע ליד הביקורת. מספיק שם פרטי.</span></div>
-    <div class="field"><label for="rv-body">מה תרצו לספר</label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800"></textarea><span class="hint">מספיק לבחור דירוג. אם בא לכם, ספרו מה הזמנתם ואיך היה לעבוד איתם. עד 800 תווים.</span></div>
+    <div class="field"><label for="rv-name">השם שלכם</label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name"></div>
+    <div class="field"><label for="rv-body">מה תרצו לספר</label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800"></textarea></div>
     <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות, מהמצלמה או מהגלריה.</span>
       <div id="rv-phbox">${rvPhInner()}</div><p class="small" id="rv-phmsg" role="status"></p>
       <input type="file" id="rv-cam" accept="image/*" capture="environment" hidden><input type="file" id="rv-gal" accept="image/*" multiple hidden></div>
     <div class="hp" aria-hidden="true"><label for="rv-hp">אל תמלאו את השדה הזה</label><input id="rv-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-err" id="rv-err" role="alert" hidden></p>
     <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block">פרסום הביקורת</button></div></form>`;
+/* only someone signed in may write a review (the database refuses anyone else: add-review-photos.sql). Whoever is not signed in gets the sign-in sheet,
+   and comes back to the review afterwards: by code on this page, from Google, or from the link in the mail (RVW_KEY remembers the maker for an hour) */
+const RVW_KEY = 'behazmana.wantsReview';
+const rvWant = () => { const o = lsGet(RVW_KEY, x => !!x && typeof x.id === 'string', null); return o && Date.now() - o.at < 3600000 ? o.id : ''; };
+const rvWantClear = () => { SI.rv = ''; try { localStorage.removeItem(RVW_KEY); } catch (e) { /* ignore */ } };
+async function rvSigned() {
+  if (AD.session) return true;
+  if (!SB || PV !== 'admin') return false;
+  try { const { data } = await SB.auth.getSession(); return !!(data && data.session); } catch (e) { return false; }   /* a saved session may still be loading */
+}
+function rvAskSignin(id) {
+  Object.assign(SI, { rv: id, buyer: false, sent: 0, err: '', busy: false }); clearInterval(SI.t); SI.t = 0; lsSet(RVW_KEY, { id, at: Date.now() });
+  openSheet(signinSheet(), 'כניסה או הרשמה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true });
+}
+let RV_RES = 0;
+function rvResume(id, n = 0) {
+  if (!n) { rvWantClear(); clearWantsMe(); if (Date.now() - RV_RES < 3000) return; RV_RES = Date.now(); }
+  if (!AD.session) { if (n < 30) setTimeout(() => rvResume(id, n + 1), 100); return; }
+  if (cur().s === 'rmaker' && cur().id === id && REAL.list.some(x => x.id === id)) { ACT.rvwrite(id); return; }
+  RV_AUTO = id; S.stack = [{ s: 'home' }, { s: 'rmaker', id }]; BH = 1; replaceH(location.pathname + location.search); render(true);
+}
 async function submitReview(f, id) {
   const fd = new FormData(f), name = String(fd.get('name') || '').trim(), stars = +fd.get('stars') || 0, body = String(fd.get('body') || '').trim(), err = f.querySelector('#rv-err');
   const bad = !stars ? ['', 'בחרו דירוג מ־1 עד 5.'] : null;
@@ -5056,11 +5079,12 @@ function loadBackend() {
     SB.auth.onAuthStateChange((ev, session) => setTimeout(() => {
       if (PV !== 'admin') { if (session && PVS) { PVS.session = session; return; } pvRestore(); }
       const was = AD.session; AD.session = session; ownerIn(); if (!session) { AD.loaded = false; resetMe(); try { localStorage.removeItem('behazmana.owner'); } catch (e) { /* ignore */ } } else if (!was || !was.user || was.user.id !== session.user.id) loadMe();
-      if (ev === 'SIGNED_IN' && session && wantsMe() && cur().s !== 'radmin') { clearWantsMe(); showMe(); }
+      if (ev === 'SIGNED_IN' && session && wantsMe() && cur().s !== 'radmin') { if (SI.rv) clearWantsMe(); else if (rvWant()) rvResume(rvWant()); else { clearWantsMe(); showMe(); } }
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw();
       paintGoogle();
     }, 0));
     SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe();
+      if (AD.session && G_BACK && rvWant()) setTimeout(() => rvResume(rvWant()), 0);   /* back from Google: on to the review that waited */
       if (meUrl() || inboxUrl()) replaceH(location.pathname + location.search); else if (adminUrl() && location.hash !== '#admin') replaceH(location.pathname + '#admin');
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw(); googleFill(); });
     googleProbe();
@@ -5376,7 +5400,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:11, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:14, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -7334,7 +7358,7 @@ async function googleFill() {
 }
 
 /* ---------- maker sign-in by email link ---------- */
-const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false };
+const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '' };   /* rv: the maker whose review waits for this sign-in */
 const RESEND_MS = 60000;
 function otpErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
@@ -7353,12 +7377,12 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div></form>`
-  : `<form class="sheet-body" data-form="signin" novalidate>${SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
+  : `<form class="sheet-body" data-form="signin" novalidate>${SI.rv ? '<div><h2 class="sec-title">כניסה או הרשמה</h2><p style="margin-top:6px">רק מי שרשום יכול לכתוב ביקורת. כותבים מייל, מקבלים קוד, וזהו. בלי סיסמה.</p></div>' : SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
     ${googleHTML('me')}
     <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
-    <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
+    ${SI.rv ? '' : `<button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button>`}</form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
 const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
     <div class="who"><button type="button" class="btn block" data-act="regmaker">באתי ליצור</button>
@@ -7368,12 +7392,12 @@ const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">
 function openRegister() {
   if (!canJoin() && PV === 'admin') return openSignup();
   if (!signinOK()) return ACT.join();
-  clearInterval(SI.t); SI.t = 0; SI.sent = 0; SI.err = '';
+  rvWantClear(); clearInterval(SI.t); SI.t = 0; SI.sent = 0; SI.err = '';
   const html = `<div class="sheet-body" id="si-body">${askWho()}</div>`;
   if (document.getElementById('sheet').hidden) openSheet(html, 'הרשמה'); else { const b = document.getElementById('si-body'); if (b) { b.innerHTML = askWho(); const h = b.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 /* the buyer sign-up: the same emailed-code sheet, worded for a new buyer account */
-function openSignup() { SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); }
+function openSignup() { rvWantClear(); SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); }
 function drawSignin(focusH) { const b = document.getElementById('si-body'); if (!b) return; b.innerHTML = signinBody(); if (focusH) { const h = b.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } siTick(); }
 function siTick() {
   const b = document.getElementById('si-body'); if (!b) { clearInterval(SI.t); SI.t = 0; return; }
@@ -7399,10 +7423,11 @@ function codeErr(e) {
 }
 async function runLogin() {
   const pl = PENDING_LOGIN; PENDING_LOGIN = null; if (!pl || !SB) return;
+  const rv = rvWant();
   toast('נכנסים...');
   const { error } = await verifyCode(pl.email, pl.code);
   if (error) { toast(codeErr(error)); return; }
-  if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else { showMe(); }
+  if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else if (rv) rvResume(rv); else { showMe(); }
   toast('נכנסתם');
 }
 async function verifyCode(email, token) {
@@ -8848,7 +8873,7 @@ const SC_FILES = [
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
-  ['add-review-photos.sql', 'תמונות בביקורות', ['col:reviews.photos', 'col:public_reviews.photos']],
+  ['add-review-photos.sql', 'תמונות בביקורות, וביקורות רק ממי שרשום', ['col:reviews.photos', 'col:reviews.user_id', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
   ['add-upload-guard.sql', 'הגנה על העלאת תמונות, ואזהרת מקום שסופרת הכול', ['fn:upload_ok', 'fn:storage_elsewhere_bytes']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
@@ -8926,7 +8951,7 @@ function adminBody() {
         ${AD.lst === 'failed' ? '<p class="form-err" role="alert">היצירות לא נטענו. לחצו על ״רענון״.</p>' : `<div style="${gapList}">${AD.lpend.map(l => adListing(l, 'pending')).join('') || '<p class="empty">אין יצירות שמחכות.</p>'}${AD.moreLP ? `<button class="btn ghost block" data-act="radmore" data-v="lp" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div>`}</section>
       ${AD.lst === 'ok' ? `<section aria-labelledby="a-la"><div class="sec-head"><h2 class="sec-title" id="a-la">יצירות שמוצגות</h2></div><div style="${gapList}">${AD.lappr.map(l => adListing(l, 'approved')).join('') || '<p class="empty">אין יצירות מוצגות.</p>'}${AD.moreLA ? `<button class="btn ghost block" data-act="radmore" data-v="la" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div></section>` : ''}`}
       <section aria-labelledby="a-rv"><div class="sec-head"><h2 class="sec-title" id="a-rv">ביקורות אחרונות</h2></div>
-        <p class="small muted" style="margin-bottom:12px">ביקורת נכתבת על יוצר, לא על יצירה מסוימת. כל אחד יכול לכתוב בלי להירשם, והיא עולה מיד. השם הוא מה שהכותב הקליד, ואין דרך לדעת מי הוא באמת.</p>
+        <p class="small muted" style="margin-bottom:12px">ביקורת נכתבת על יוצר, לא על יצירה מסוימת. רק מי שנרשם עם מייל יכול לכתוב, והיא עולה מיד. השם הוא מה שהכותב הקליד.</p>
         <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b><a class="link" href="${esc(location.pathname)}#maker=${esc(x.maker_id)}" target="_blank" rel="noopener">${esc(cleanText((x.makers && x.makers.name) || '', 80)) || 'יוצר'}</a></b>${AD.rvN && AD.rvN[x.maker_id] ? ` <span class="small muted">${rvCount(AD.rvN[x.maker_id])}</span>` : ''}
           <p class="small muted" style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${rvStars((+x.stars) | 0)}<span>נכתב בשם: ${esc(cleanText(x.name, 60))}</span></p><p class="small muted">${esc(rvWhen(x.created_at))}</p><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p>${x.photos.length ? `${rvPics(x.photos)}
           <div class="row" style="margin:8px 0"><button class="btn small ghost" data-act="radrvphno" data-v="${esc(x.id)}">הסרת התמונות</button></div>` : ''}<div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
@@ -9411,7 +9436,11 @@ Object.assign(ACT, {
   flhide: v => { if (v === 'qr') return; flPut(v, { ...flState(v), h: true }); flSave(); FL.sel = ''; FL.tab = 'parts'; drawFlyer(); flNote('הוסתר. אפשר להחזיר כאן למטה.'); },
   flback: v => { flPut(v, { x: 0, y: 0, s: 1, h: false }); flSave(); drawFlyer(); },
   flprint: () => { const st = document.getElementById('fl-page-size') || Object.assign(document.createElement('style'), { id: 'fl-page-size' }); st.textContent = `@page{size:${FL.size === 'a5' ? 'A5' : 'A4'};margin:0}`; document.head.appendChild(st); document.documentElement.classList.toggle('fl-a5', FL.size === 'a5'); document.documentElement.classList.add('fl-printing'); setTimeout(() => window.print(), 100); },
-  rvwrite: v => { const m = REAL.list.find(x => x.id === v); if (m) { rvPhReset(); openSheet(reviewSheet(m), 'ביקורת'); } },
+  rvwrite: async v => {
+    const m = REAL.list.find(x => x.id === v); if (!m) return;
+    if (!(await rvSigned())) { rvAskSignin(v); return; }
+    rvPhReset(); openSheet(reviewSheet(m), 'ביקורת');
+  },
   rvphadd: (v, b) => { const m = document.getElementById('rv-phmenu'); if (!m) return; m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },
   rvcam: () => { const i = document.getElementById('rv-cam'); if (i) i.click(); },
   rvgal: () => { const i = document.getElementById('rv-gal'); if (i) i.click(); },
@@ -9425,7 +9454,7 @@ Object.assign(ACT, {
   shopmore: () => { loadShop(S.scraft, true); render(); },
   shopretry: () => { SHOP.gone = false; const sh = shopOf(S.scraft); sh.st = 'idle'; loadShop(S.scraft); render(); },
   scraft: v => { S.scraft = v; if (shopOf(v).st === 'idle') loadShop(v); render(); const b = document.querySelector(`.filters [data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
-  signin: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  signin: () => { rvWantClear(); SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   signup: () => openRegister(),
   signupbuyer: () => openSignup(),
   regbuyer: () => openSignup(),
@@ -9591,7 +9620,7 @@ document.addEventListener('submit', e => {
     SI.busy = true; SI.err = ''; drawSignin();
     verifyCode(SI.email, code).then(({ error }) => { SI.busy = false;
       if (error) { SI.err = codeErr(error); drawSignin(); const c = document.getElementById('si-code'); if (c) c.focus(); return; }
-      SI.err = ''; closeSheet(true); toast('נכנסתם'); });
+      SI.err = ''; toast('נכנסתם'); const rv = SI.rv; if (rv) closeSheetThen(() => rvResume(rv)); else closeSheet(true); });
     return; }
   if (kind === 'radcode') { const code = String(new FormData(f).get('code') || '').replace(/\D/g, '');
     if (code.length < 6) { AD.msg = 'כתבו את הקוד מהמייל.'; AD.msgErr = true; redrawAdmin(); return; }

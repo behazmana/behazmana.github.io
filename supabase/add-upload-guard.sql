@@ -51,9 +51,9 @@ create policy "uploads within limits" on storage.objects
   as restrictive for insert to anon, authenticated
   with check (public.upload_ok(bucket_id));
 
--- b. what the other project takes, in bytes (the beta's copy of the photos, estimated 22.12)
+-- b. what the other project takes, in bytes (the beta's copy of the photos: 298 MB, measured 22.12)
 create or replace function public.storage_elsewhere_bytes() returns bigint
-language sql immutable set search_path = '' as $$ select 320000000::bigint $$;
+language sql immutable set search_path = '' as $$ select 300000000::bigint $$;
 revoke all on function public.storage_elsewhere_bytes() from public, anon, authenticated;
 
 create or replace function public.storage_usage()

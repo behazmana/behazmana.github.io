@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org https://photos.behazmana1.workers.dev; connect-src 'self' https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co https://photos.behazmana1.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>בהזמנה · מה תרצו שיכינו לכם?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3483,7 +3483,7 @@ var qrcode = function() {
    Everything the site shows is real: makers appear only after the owner approved them by hand. There is no invented content. */
 /* SELLING: makers adding creations for sale. POSTS: the posts tab, a post's short name and the per-post counts. Both are hidden for now; change to true to bring one back */
 /* PRELAUNCH: the floating "not open yet" note; set false on opening day. SOCIAL: full https addresses of the pages; an empty one shows no button. */
-const CONFIG = { SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, SUPABASE_URL: 'https://ierrrodoriperjrmfbun.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG', ADMIN_EMAIL: 'behazmana1@gmail.com', WAITLIST: false, CODE_LOGIN: true, PRELAUNCH: true, SOCIAL: { instagram: 'https://www.instagram.com/behazmana/', facebook: '' } };   /* true: visitors see only the waiting page (sign-up for makers and buyers); the owner sees the whole site. Set false to open the site to everyone. */
+const CONFIG = { PHOTOS_URL: 'https://photos.behazmana1.workers.dev', PHOTOS_SPARE: '', SELLING: false, POSTS: false, CAPTIONS: true, AUTO_TAGS: true, SUPABASE_URL: 'https://ierrrodoriperjrmfbun.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG', ADMIN_EMAIL: 'behazmana1@gmail.com', WAITLIST: false, CODE_LOGIN: true, PRELAUNCH: true, SOCIAL: { instagram: 'https://www.instagram.com/behazmana/', facebook: '' } };   /* true: visitors see only the waiting page (sign-up for makers and buyers); the owner sees the whole site. Set false to open the site to everyone. */
 
 const CRAFTS = { wood: 'עץ', leather: 'עור', ceramic: 'קרמיקה', jewelry: 'תכשיטים', metal: 'מתכת', glass: 'זכוכית', textile: 'בדים', paper: 'נייר', art: 'ציור' };
 const UI = {
@@ -4615,7 +4615,57 @@ const AD = { rv: [], session: null, ro: undefined, lst: 'ok', lpend: [], lappr: 
 const okPath = p => typeof p === 'string' && p.length < 200 && /^[A-Za-z0-9_-]+(\/[A-Za-z0-9._-]+){1,2}$/.test(p) && !p.includes('..');
 const safeMk = m => m && typeof m === 'object' ? { ...m, portrait: okPath(m.portrait) ? m.portrait : '', photos: Array.isArray(m.photos) ? m.photos.filter(okPath) : [] } : m;   /* a path from the database is checked before it becomes a web address */
 const PV_URL = new Map();   /* the owner's preview: pictures that exist only on this screen */
-const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
+/* the extra photo storage (Cloudflare R2, photo-store/worker.js). A new photo goes straight there under a name that starts with r2-. An older one (any other name)
+   is asked for there too: the first time, the Worker copies it from Supabase. movePhotos() then empties Supabase.
+   CONFIG.PHOTOS_URL empty = not in use. When it does not take a new photo (down, full), the photo goes to Supabase, and moves later like an older one */
+const PHOTOS_URL = String(CONFIG.PHOTOS_URL || '').trim().replace(/\/+$/, '');
+/* the spare address: the bucket's own public one (r2.dev). It is slower, and Cloudflare slows it down under load, but it is free and does not count
+   in the 100,000 views a day of the Worker. A photo the Worker does not give is asked for there by itself; once that worked, this visit goes straight to it.
+   photoURL always gives the regular address, so a link that is saved or sent is never the spare one */
+const PHOTOS_SPARE = PHOTOS_URL ? String(CONFIG.PHOTOS_SPARE || '').trim().replace(/\/+$/, '') : '';
+let spareOn = false;
+const toSpare = u => PHOTOS_SPARE && String(u).startsWith(PHOTOS_URL + '/') ? PHOTOS_SPARE + String(u).slice(PHOTOS_URL.length) : u;
+const SB_PHOTOS = CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '') + '/storage/v1/object/public';
+/* where to look next for a photo that did not load: the spare address, and for an older photo also Supabase (it may not have moved yet) */
+const nextURL = u => {
+  const at = PHOTOS_SPARE && u.startsWith(PHOTOS_SPARE + '/') ? PHOTOS_SPARE : PHOTOS_URL && u.startsWith(PHOTOS_URL + '/') ? PHOTOS_URL : ''; if (!at) return '';
+  return at === PHOTOS_URL && PHOTOS_SPARE ? toSpare(u) : inR2(u.split('?')[0]) ? '' : SB_PHOTOS + u.slice(at.length);
+};
+const showURL = u => spareOn ? toSpare(u) : u;
+window.addEventListener('error', e => {
+  const t = e.target; if (!t || t.tagName !== 'IMG') return;
+  const u = t.currentSrc || t.src, to = nextURL(u); if (!to) return;
+  e.stopImmediatePropagation();
+  if (to.startsWith(PHOTOS_SPARE + '/') && PHOTOS_SPARE) t.addEventListener('load', () => { if ((t.currentSrc || t.src).startsWith(PHOTOS_SPARE + '/')) spareOn = true; }, { once: true });
+  t.src = to;
+}, true);
+const inR2 = p => /\/r2-[^/]+$/.test(String(p));
+const r2Send = async (method, bucket, p, body) => {
+  if (!PHOTOS_URL) return { error: { message: 'no photo storage' } };
+  try {
+    const { data } = await SB.auth.getSession(), t = data && data.session && data.session.access_token;
+    const r = await fetch(`${PHOTOS_URL}/${bucket}/${p}`, { method, body, headers: t ? { authorization: `Bearer ${t}` } : {}, signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined });
+    if (r.ok) return { error: null };
+    return { error: { statusCode: String(r.status), message: r.status === 409 ? 'already exists' : 'photo storage ' + r.status } };
+  } catch (e) { return { error: { message: String(e && e.message || e) } }; }
+};
+const r2Put = (bucket, p, blob) => r2Send('PUT', bucket, p, blob);
+/* the same two calls as SB.storage.from(bucket), each photo to the place its name says */
+const photoStore = bucket => ({
+  upload: (p, blob, opts) => inR2(p) ? r2Put(bucket, p, blob) : SB.storage.from(bucket).upload(p, blob, opts),
+  remove: async paths => {   /* an older photo may be in both places: first from Supabase, so that it is not copied again */
+    const here = paths.filter(p => !inR2(p)), r = here.length ? await SB.storage.from(bucket).remove(here) : { data: [], error: null };
+    const there = await Promise.all(paths.filter(p => PHOTOS_URL || inR2(p)).map(p => r2Send('DELETE', bucket, p))), bad = there.find(x => x.error);
+    return r.error || !bad ? r : bad;
+  }
+});
+/* one picture with no copies (request, review). Gives { error, path } */
+async function uploadOne(bucket, p, blob) {
+  if (PHOTOS_URL) { const q = p.replace('/', '/r2-'), r = await r2Put(bucket, q, blob); if (!r.error) return { error: null, path: q }; }
+  const { error } = await SB.storage.from(bucket).upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+  return { error, path: p };
+}
+const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${PHOTOS_URL && bucket !== 'listing-photos' ? PHOTOS_URL : SB_PHOTOS}/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
 const THUMB = new Map();   /* older photos whose small copy was made later: photo -> its copy */
@@ -4631,8 +4681,8 @@ function sizeOf(p) {
 }
 const bothFiles = paths => paths.flatMap(p => [...new Set([p, smallPath(p), tinyPath(p)].filter(Boolean))]);   /* for deleting: all copies go together */
 /* lists and grids show the small copy. data-full is the way back to the full file if the small one does not load */
-const smAttrs = (p, bucket = BUCKET) => tinyPath(p) ? `src="${esc(photoURL(tinyPath(p), bucket))}" data-sm="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"`
-  : smallPath(p) ? `src="${esc(photoURL(smallPath(p), bucket))}" data-full="${esc(photoURL(p, bucket))}"` : `src="${esc(photoURL(p, bucket))}"`;
+const smAttrs = (p, bucket = BUCKET) => tinyPath(p) ? `src="${esc(showURL(photoURL(tinyPath(p), bucket)))}" data-sm="${esc(showURL(photoURL(smallPath(p), bucket)))}" data-full="${esc(showURL(photoURL(p, bucket)))}"`
+  : smallPath(p) ? `src="${esc(showURL(photoURL(smallPath(p), bucket)))}" data-full="${esc(showURL(photoURL(p, bucket)))}"` : `src="${esc(showURL(photoURL(p, bucket)))}"`;
 /* a view that opens large: the small copy (often already on the phone) shows at once, and sharpen() puts the full one in its place when it has arrived */
 const zoomAttrs = (p, bucket = BUCKET) => smAttrs(p, bucket) + (smallPath(p) ? ' data-hi=""' : '');
 function sharpen(img) {
@@ -4645,7 +4695,7 @@ function sharpen(img) {
 }
 document.addEventListener('error', e => { const t = e.target; if (t && t.__bzLive && !t.__bzTried) { t.__bzTried = true; return; } if (t && t.tagName === 'IMG' && t.dataset.sm) { const sm = t.dataset.sm; delete t.dataset.sm; t.src = sm; return; } if (t && t.tagName === 'IMG' && t.dataset.full) { const full = t.dataset.full; delete t.dataset.full; delete t.dataset.hi; t.src = full; } }, true);
 /* big = true for a photo that is shown large on the page (the top of a profile, a piece's own page): it takes the full file */
-const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div class="art"></div>' : `<div class="art"><img ${big ? `src="${esc(photoURL(p, bucket))}"` : smAttrs(p, bucket)} alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false"></div>`;
+const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div class="art"></div>' : `<div class="art"><img ${big ? `src="${esc(showURL(photoURL(p, bucket)))}"` : smAttrs(p, bucket)} alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false"></div>`;
 const isOwner = () => !!(AD.session && AD.session.user && (CONFIG.ADMIN_EMAIL || '').trim() && String(AD.session.user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.trim().toLowerCase());
 /* the owner's screen is at #admin; the magic link comes back with ?admin=1 and the login tokens in the hash */
 const ownerIn = () => { if (cur().s === 'wait' && isOwner()) { S.stack = [{ s: 'home' }]; BH = 1; replaceH(); render(true); } };   /* the owner, once signed in, gets the whole site instead of the waiting page */
@@ -5139,7 +5189,7 @@ async function adminLoad(which) {
       AD.moreM = AD.makers.length === PAGE; AD.moreR = AD.requests.length === PAGE; AD.moreLP = AD.lpend.length === PAGE; AD.moreLA = AD.lappr.length === PAGE; AD.loaded = true;
       if (AD.ro) await loadRoutes();
       await loadAdminReviews();
-      loadStorage(); acList();
+      loadStorage().then(movePhotos); acList();
 
     }
   } catch (e) { console.warn(e); AD.err = 'הנתונים לא נטענו. לחצו על ״רענון״, ואם זה חוזר, פנו למי שבנה את האתר.'; }
@@ -5148,13 +5198,37 @@ async function adminLoad(which) {
 }
 /* how full the photo storage is. Only the owner gets an answer (the database checks), and without that function the line is simply not shown.
    The phone warnings at 70% and 90% are sent by the database itself */
-const PHOTOS_URL = '', PHOTOS_SPARE = '';   /* extra photo storage: not connected yet */
 async function loadStorage() {
   const all = await dbq(s => s.rpc('limits_usage')); AD.limits = !all.error && all.data && typeof all.data === 'object' ? all.data : null;
   if (AD.limits) { const o = AD.limits.old_space || {}; AD.storage = +o.limit_bytes > 0 ? { used: +o.used_bytes || 0, lim: +o.limit_bytes } : null; redrawAdmin(); return; }
   const r = await dbq(s => s.rpc('storage_usage'));
   const d = !r.error && r.data, used = d ? Number(d.used_bytes) : NaN, lim = d ? Number(d.limit_bytes) : NaN;
   AD.storage = used >= 0 && lim > 0 ? { used, lim } : null; redrawAdmin();
+  if (!PHOTOS_URL) return;
+  const e = await dbq(s => s.rpc('photo_store_usage')), x = !e.error && e.data;
+  AD.storage2 = x && Number(x.limit_bytes) > 0 ? { used: Number(x.used_bytes), lim: Number(x.limit_bytes), views: Number(x.views_today) || 0, vlim: Number(x.views_limit) || 100000 } : null; redrawAdmin();
+}
+/* the older photos leave Supabase by themselves whenever the owner opens this screen: the ones not copied yet are copied by the Worker, and a photo that was
+   copied more than a week ago is deleted from Supabase, only after the copy answers with exactly the same size. Anything unclear stays where it is */
+const MV = { on: false, left: 0, bytes: 0, copied: 0, gone: 0, bad: 0 };
+async function movePhotos() {
+  if (!PHOTOS_URL || !SB || !isOwner() || PV !== 'admin' || MV.on) return;
+  const r = await dbq(s => s.rpc('photo_old_list')); if (r.error || !Array.isArray(r.data)) return;
+  const L = r.data.filter(x => okPath(x.p)); Object.assign(MV, { on: true, left: L.length, bytes: L.reduce((n, x) => n + (+x.size || 0), 0), copied: L.filter(x => x.copied).length, gone: 0, bad: 0 });
+  const there = async x => { const a = await fetch(photoURL(x.p, x.b), { method: 'HEAD', cache: 'no-store' }); return a.ok && !a.redirected && +a.headers.get('x-size') === +x.size; };
+  const todo = L.filter(x => !x.copied || x.due); let inRow = 0;
+  const one = async () => {
+    for (let x; inRow < 8 && isOwner() && (x = todo.shift());) {
+      try {
+        if (!(await there(x))) throw new Error('not copied');
+        if (!x.copied) MV.copied++;
+        if (x.due) { const d = await SB.storage.from(x.b).remove([x.p]); if (d.error || !(d.data || []).length) throw d.error || new Error('not deleted'); MV.gone++; MV.left--; MV.copied--; MV.bytes -= +x.size || 0; }
+        inRow = 0;
+      } catch (e) { MV.bad++; inRow++; console.warn('photo not moved', x.b, x.p, errCode(e)); }   /* eight in a row: something is wrong, stop until the next time */
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]);
+  MV.on = false; if (todo.length + MV.bad + MV.gone + MV.copied) loadStorage();
 }
 /* every free limit that can be measured: how much now, out of how much, and what happens at the end. warn = where a phone notification is sent */
 function limitRows() {
@@ -5162,10 +5236,10 @@ function limitRows() {
   const size = v => v >= 1e9 ? `${(Math.round(v / 1e8) / 10).toLocaleString('he-IL')} ג׳יגה` : `${(v < 1e7 ? Math.round(v / 1e5) / 10 : Math.round(v / 1e6)).toLocaleString('he-IL')} מגה`;
   const row = (id, name, used, lim, fmt, end, warn = []) => ({ id, name, used: n(used), lim: n(lim), fmt, end, warn });
   const a = d.new_space, o = d.old_space, soon = PHOTOS_URL ? '' : 'יתחיל להתמלא כשנחבר את Cloudflare. ', R = [];
-  if (a) R.push(row('new', 'מקום לתמונות חדשות', a.used_bytes, a.limit_bytes, size, soon + 'כשמתמלא: תמונות עולות לאחסון הישן.', [70, 90]),
-    row('views', 'צפיות בתמונות החדשות היום', a.views_today, a.views_limit, whole, soon + (PHOTOS_SPARE ? 'כשנגמר: התמונות מגיעות מכתובת גיבוי. מתאפס כל לילה.' : 'כשנגמר: תמונות חדשות לא יוצגו עד הלילה.'), [50, 80]));
-  if (o) R.push(row('old', 'מקום לתמונות', o.used_bytes, o.limit_bytes, size, 'כשמתמלא: Supabase עלולה להגביל את האתר.', [70, 90]));
-  if (d.database) R.push(row('db', 'מסד הנתונים', d.database.used, d.database.limit, size, 'כאן נשמרים יוצרים, בקשות וביקורות. כשמתמלא: אי אפשר לשמור חדשים.'));
+  if (a) R.push(row('new', PHOTOS_URL ? 'מקום לתמונות' : 'מקום לתמונות חדשות', a.used_bytes, a.limit_bytes, size, soon + 'כשמתמלא: תמונות עולות ל־Supabase, עד העצירה שם.', [70, 90]),
+    row('views', PHOTOS_URL ? 'צפיות בתמונות היום' : 'צפיות בתמונות החדשות היום', a.views_today, a.views_limit, whole, soon + (PHOTOS_SPARE ? 'כשנגמר: התמונות מגיעות מכתובת גיבוי. מתאפס כל לילה.' : 'כשנגמר: חלק מהתמונות לא יוצגו עד הלילה.'), [50, 80]));
+  if (o) R.push(row('old', 'תמונות שעדיין ב־Supabase', o.used_bytes, o.limit_bytes, size, (PHOTOS_URL ? `עוברות לבד ל־Cloudflare, ונמחקות מכאן שבוע אחרי שהועתקו.${MV.left ? ` הועתקו ${MV.copied} מתוך ${MV.left}.` : ''} ` : '') + 'ב־800 מגה העלאות לכאן נעצרות, כדי ש־Supabase לא תגביל את האתר.', [70, 90]));
+  if (d.database) R.push(row('db', 'מסד הנתונים', d.database.used, d.database.limit, size, 'כאן נשמרים יוצרים, בקשות וביקורות. רישומים טכניים ישנים נמחקים לבד. כשמתמלא: אי אפשר לשמור חדשים.', [60, 80]));
   if (d.people) R.push(row('people', 'אנשים פעילים ב־30 ימים', d.people.used, d.people.limit, whole, 'מי שהשתמש באתר מחובר לחשבון. כשנגמר: צריך תוכנית בתשלום.'));
   if (d.mails) R.push(row('mails', 'מיילים ליוצרים ביממה האחרונה', d.mails.used, d.mails.limit, whole, 'הגבול שלנו, נגד הצפה. כשנגמר: השאר נשלחים אחר כך.'));
   return R.filter(r => r.lim > 0).map(r => ({ ...r, pct: r.used * 100 / r.lim }));
@@ -5186,6 +5260,7 @@ function storageLine() {
   const x = AD.storage; if (!x) return '';
   const pct = Math.floor(x.used * 100 / x.lim), mb = n => (n < 1e7 ? Math.round(n / 1e5) / 10 : Math.round(n / 1e6)).toLocaleString('he-IL');
   const text = `מקום לתמונות: בשימוש ${mb(x.used)} מתוך ${mb(x.lim)} מגה (${pct}%).`;
+  const y = AD.storage2; if (y) { const p2 = Math.floor(y.used * 100 / y.lim); return `<p class="${p2 >= 70 || y.views >= y.vlim / 2 ? 'note' : 'small muted'}" id="a-storage">מקום לתמונות חדשות: בשימוש ${mb(y.used)} מתוך ${mb(y.lim)} מגה (${p2}%). צפיות היום: בערך ${y.views.toLocaleString('he-IL')} מתוך ${y.vlim.toLocaleString('he-IL')}. תמונות ישנות: ${mb(x.used)} מתוך ${mb(x.lim)} מגה.</p>`; }
   return pct >= 70 ? `<p class="note" role="note" id="a-storage">${text} ${pct >= 90 ? 'המקום כמעט מלא, כדאי לטפל בזה עכשיו.' : 'המקום מתמלא, כדאי להתארגן.'}</p>` : `<p class="small muted" id="a-storage">${text}</p>`;
 }
 /* a ready-to-edit email to the approved makers of the right craft. The buyer's contact details are NOT in it:
@@ -5211,7 +5286,7 @@ const radRejectSheet = m => `<form class="sheet-body" data-form="rreject" data-v
   </form>`;
 
 /* ---------- joining as a maker: photos go up sharp, without their hidden details ----------
-   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2400px on the long side, quality .92) so camera and location data are removed; it must fit in 10 MB.
+   Every JPG, PNG or WebP is redrawn as a JPEG (up to 2000px on the long side, quality .82) so camera and location data are removed; it must fit in 10 MB.
    A small copy is made too, for lists and grids.
    Previews are object URLs on small lazy images, so twenty big photos never sit decoded in memory at once. */
 const JP = [];                                     // picked photos: { blob, type, name, url, path }
@@ -5231,9 +5306,9 @@ function decodeImg(file) {
 }
 /* every photo is drawn again on a canvas, so the hidden details in the file (camera model, GPS location) never leave the phone (orientation is applied while drawing).
    A photo is never made bigger than it was. Only if the result would not fit in 10 MB do we lower the quality, and as a last resort the size. */
-const FULL_TRIES = [[2400, .92], [2400, .86], [2400, .8], [2000, .78]];
+const FULL_TRIES = [[2000, .82], [2000, .74], [1600, .74]];   /* about half the weight of the earlier 2400 / .92, with no difference to see (measured 22.12) */
 /* the small copy: 810px on the short side (a two-column tile on a sharp phone screen needs up to about 620 x 770), and no more than 1440px on the long side */
-const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .9;
+const SM_SHORT = 810, SM_LONG = 1440, SM_Q = .82;
 /* the tiny copy: 480px on the short side is enough for a tile in the works feed even on a sharp phone, and weighs a few dozen KB */
 const XS_SHORT = 480, XS_LONG = 900, XS_Q = .75;
 /* a sharp way down in size: while the picture is more than twice too big it is halved first, because one big jump looks rough on some phones.
@@ -5311,18 +5386,28 @@ async function addPortrait(f) {
    If the small copy cannot go up (for example the database was not updated yet), the photo goes up alone. x.smBase remembers a small copy already up, so a retry reuses it */
 const isTaken = e => !!e && (errCode(e) === '409' || /already exists|duplicate/i.test(String(e.message || '')));
 async function uploadPhoto(bucket, base, x) {
+  if (PHOTOS_URL && bucket === BUCKET && base.includes('/') && !inR2(base)) {
+    const there = base.replace(/\/([^/]+)$/, '/r2-$1');
+    if (!x.smBase || x.smBase === there) {
+      const r = await uploadPhotoTo(bucket, there, x); if (!r.error || isTaken(r.error)) return r;
+      delete x.smBase; delete x.xsBase;   /* it was not taken: from the start, in Supabase */
+    }
+  }
+  return uploadPhotoTo(bucket, base, x);
+}
+async function uploadPhotoTo(bucket, base, x) {
   const opts = { contentType: x.type, cacheControl: '31536000', upsert: false };
   if (x.small && x.smBase !== base) {
-    const r = await SB.storage.from(bucket).upload(`${base}-sm.jpg`, x.small, { ...opts, contentType: 'image/jpeg' });
+    const r = await photoStore(bucket).upload(`${base}-sm.jpg`, x.small, { ...opts, contentType: 'image/jpeg' });
     if (!r.error) x.smBase = base; else if (isTaken(r.error)) return { error: r.error };
   }
   /* then the tiny copy (work photos only). The name ends in -3v only when both copies are really there */
   if (bucket === BUCKET && x.tiny && x.smBase === base && x.xsBase !== base) {
-    const r = await SB.storage.from(bucket).upload(`${base}-xs.jpg`, x.tiny, { ...opts, contentType: 'image/jpeg' });
+    const r = await photoStore(bucket).upload(`${base}-xs.jpg`, x.tiny, { ...opts, contentType: 'image/jpeg' });
     if (!r.error || isTaken(r.error)) x.xsBase = base;
   }
   const path = x.smBase === base ? `${base}-${x.xsBase === base ? 3 : 2}v.jpg` : `${base}.${EXT[x.type] || 'jpg'}`;   /* extension from the real type */
-  const { error } = await SB.storage.from(bucket).upload(path, x.blob, opts);
+  const { error } = await photoStore(bucket).upload(path, x.blob, opts);
   return { error, path };
 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -5571,7 +5656,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
-  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים והתמונות נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
+  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -7700,8 +7785,8 @@ function dpLoad(k, sharp) {
   const x = DPO.list[k], img = x && DPO.el.querySelectorAll('.dp-photo img')[k]; if (!img) return;
   if (!img.getAttribute('src')) {
     const sm = smallPath(x.p);
-    img.dataset.full = photoURL(x.p); if (sm) img.dataset.hi = '';
-    img.src = DPO.first0 && k === DPO.at ? DPO.first0 : photoURL(sm || x.p);
+    img.dataset.full = showURL(photoURL(x.p)); if (sm) img.dataset.hi = '';
+    img.src = DPO.first0 && k === DPO.at ? DPO.first0 : showURL(photoURL(sm || x.p));
     if (!sm) delete img.dataset.full;
   }
   if (sharp) sharpen(img);
@@ -8360,7 +8445,7 @@ function thumbsDraw() { const el = document.getElementById('th-body'); if (el) e
 const thLight = () => TH.light || (TH.light = new Set(lsGet('behazmana.thlight', Array.isArray, [])));
 const copyOf = async (img, W, H, short, long, q) => { const k = Math.min(1, short / Math.min(W, H), long / Math.max(W, H)), c = scaledCanvas(img, W, H, Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))), b = await jpegOf(c, q); c.width = c.height = 0; if (!b) throw new Error('canvas'); return b; };
 async function thumbOne(photo) {
-  const row = TH.rows && TH.rows.get(photo), dir = photo.split('/')[0], up = (p, b) => SB.storage.from(BUCKET).upload(p, b, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+  const row = TH.rows && TH.rows.get(photo), dir = photo.split('/')[0], up = (p, b) => photoStore(BUCKET).upload(p, b, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
   const src = row && row !== photo ? row : /-2v\.jpg$/.test(photo) ? photo.slice(0, -7) + '-sm.jpg' : photo;
   const res = await fetch(photoURL(src) + '?thumb=1'); if (!res.ok) throw new Error('fetch ' + res.status);
   const blob = await res.blob(), img = await decodeImg(blob), W = img.naturalWidth, H = img.naturalHeight;
@@ -8371,7 +8456,7 @@ async function thumbOne(photo) {
     const r = await up(src.slice(0, -7) + '-xs.jpg', tiny || blob); if (r.error && !isTaken(r.error)) throw r.error;
     thumb = src;
   } else {   /* a small copy made earlier by this tool, or none yet: a new pair */
-    const base = `${dir}/th-${newToken().slice(0, 13)}`;
+    const base = `${dir}/${PHOTOS_URL ? 'r2-' : ''}th-${newToken().slice(0, 13)}`;
     let small = blob;
     if (src === photo) { small = await copyOf(img, W, H, THUMB_SHORT, THUMB_LONG, THUMB_Q); if (small.size >= blob.size * .8) small = blob; }
     const a = await up(base + '-xs.jpg', tiny || small); if (a.error) throw a.error;
@@ -8381,7 +8466,7 @@ async function thumbOne(photo) {
   const r = await dbq(x => x.from('photo_thumbs').upsert({ photo, thumb }, { onConflict: 'photo' }));
   if (r.error) throw r.error;
   if (thumb === photo) { const l = thLight(); l.add(photo); lsSet('behazmana.thlight', [...l].slice(-2000)); }   /* remembered on this device, so it is not downloaded again on the next visit */
-  if (row && row !== photo && row !== thumb && /\/th-[^/]+\.jpg$/.test(row)) SB.storage.from(BUCKET).remove([row]).catch(() => {});   /* the tool's older copy, replaced by the new pair */
+  if (row && row !== photo && row !== thumb && /\/(?:r2-)?th-[^/]+\.jpg$/.test(row)) photoStore(BUCKET).remove([row]).catch(() => {});   /* the tool's older copy, replaced by the new pair */
   THUMB.set(photo, thumb); if (TH.rows) TH.rows.set(photo, thumb);
   return tiny ? Math.max(0, blob.size - tiny.size) : 0;
 }
@@ -8451,6 +8536,7 @@ const SC_FILES = [
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
   ['add-limits.sql', 'לוח ״כמה נשאר בחינם״', ['fn:limits_usage']],
+  ['add-photo-store.sql', 'אחסון נוסף לתמונות חדשות (Cloudflare)', ['rel:photo_files', 'rel:photo_views', 'fn:photo_put_ok', 'fn:photo_views_add']],
   ['add-upload-guard.sql', 'הגנה על העלאת תמונות, ואזהרת מקום שסופרת הכול', ['fn:upload_ok', 'fn:storage_elsewhere_bytes']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
 ];

@@ -23,7 +23,7 @@ Not a general shop. The piece starts as a conversation with a named maker; the "
 ## Operating Context
 
 - Phone first, Hebrew, right-to-left. A proper desktop layout comes later.
-- Payments: no money goes through the site. Buyer and maker agree on price, time and payment between themselves (the copy on the site does not name payment methods). The site holds no deposits and takes no commission; no copy may suggest otherwise.
+- Payments: today no money goes through the site; buyer and maker agree on price, time and payment between themselves, and sign-up costs nothing. The owner plans to take a commission and to charge for some things later (Yoav, 22.12.2026). So no copy may promise that the site is free, takes no commission or handles no money, and no copy may say it already charges.
 - Real data only, starting from zero: makers appear only after the owner approved them by hand (Supabase `public_makers`). There are no invented makers, works, reviews, orders or numbers anywhere. Published free on GitHub Pages; everything must stay at ₪0.
 
 ## Capabilities and Constraints

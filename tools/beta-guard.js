@@ -105,6 +105,6 @@
     contact: contact,
     liveEmail: liveEmail,
     go: function (u) { location.href = u; },
-    oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
+    oauth: function (o) { return typeof SB !== 'undefined' && SB ? SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
   };
 })();

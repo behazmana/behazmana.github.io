@@ -716,6 +716,7 @@ body.sheet-open { overflow: hidden; }
 .askbar { display: flex; gap: 8px; }
 .askbar .btn { flex: 1.4; width: auto; min-height: 44px; padding: 6px 18px; }
 .askbar .btn.ghost { flex: 1; }
+.askbar .btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .picklist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
 .pickhead { width: 100%; padding: 0; }
 .pickfold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
@@ -1070,6 +1071,59 @@ body.beta #bdock .beta-back, body.beta.pl-striped #bdock .beta-back { position: 
 .wsgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .wsgrid button { padding: 0; border: 0; background: none; cursor: zoom-in; aspect-ratio: 1; }
 .wsgrid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* several workshops: a short row each, and a page of its own */
+.wslist { margin: 0 -16px -16px; }
+.wsitem { width: 100%; border: 0; border-top: 4px solid var(--ground); background: none; color: inherit; font: inherit; text-align: start; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 2px 10px; align-items: center; }
+.wsitem b { font-size: 1.125rem; line-height: 1.3; }
+.wsitem .mt { grid-column: 1; font-size: .875rem; color: var(--muted); }
+.wsitem > svg { grid-column: 2; grid-row: 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; transform: scaleX(-1); }
+.wsitem .ph { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+.wsitem .ph span { position: relative; height: 72px; overflow: hidden; background: var(--tone); }
+.wsitem .ph img, .wgal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wsitem .ph i { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(28, 33, 22, .62); color: var(--on-dark); font-style: normal; font-weight: 700; font-size: 1.125rem; direction: ltr; }
+@media (hover: hover) { .wsitem:hover { background: var(--tone); } }
+.wslist.alone { margin: 0; background: var(--paper); }
+.wslist.alone .wsitem:first-child { border-top: 0; }
+.wgal-box { position: relative; }
+.wgal { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.wgal::-webkit-scrollbar { display: none; }
+.wgal button { flex: 0 0 90%; aspect-ratio: 5 / 4; border: 0; padding: 0; background: var(--tone); scroll-snap-align: start; cursor: zoom-in; }
+.wgal button:only-child { flex-basis: 100%; }
+.wgal button:focus-visible { outline-offset: -4px; }
+.wgal-n { position: absolute; bottom: 12px; inset-inline-start: 12px; background: rgba(28, 33, 22, .78); color: var(--on-dark); font-size: var(--fs-1); font-weight: 700; padding: 2px 10px; pointer-events: none; }
+.stack.wspage { gap: 28px; padding-top: 20px; }
+.wspage h2, .wspage h3, .wspage p { margin: 0; }
+.wspage .wt { font-family: var(--display); font-size: var(--fs-5); line-height: 1; text-wrap: balance; }
+.wspage h3, .wcal h3 { font-size: var(--fs-3); }
+.wspage section { display: flex; flex-direction: column; gap: 10px; }
+.wsby { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.wsby .av { width: 40px; height: 40px; flex: none; }
+.wsfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; }
+.wsfacts div { background: var(--paper); padding: 10px 14px; }
+.wsfacts div.wide { grid-column: 1 / -1; }
+.wsfacts dt { font-size: var(--fs-1); color: var(--muted); }
+.wsfacts dd { margin: 0; font-weight: 700; }
+.wsdh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wsdh .round { background: var(--paper); }
+.wsdates { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wsdates li { background: var(--paper); min-height: 48px; padding: 4px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
+.wcal { display: flex; flex-direction: column; gap: 14px; }
+.wcal h3 { margin: 0; }
+.wcal-h { display: flex; align-items: center; justify-content: space-between; }
+.wcal-h .fwd svg { transform: scaleX(-1); }
+.wcal-h .round:disabled { opacity: .35; cursor: default; }
+.wcal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.wcal-g span { display: grid; place-items: center; min-height: 40px; }
+.wcal-g .wd { min-height: 28px; font-size: var(--fs-1); color: var(--muted); }
+.wcal-g .past { color: var(--muted); }
+.wcal-g .on { background: var(--stamp); color: var(--on-dark); font-weight: 700; }
+.wcal-g .now { box-shadow: inset 0 0 0 1px currentColor; }
+.wcal .wsdates li { background: var(--ground); }
+form[data-form="wsedit"] .epfeed { grid-template-columns: repeat(3, 1fr); }
+form[data-form="wsedit"] :is(.epfeed .art, .epfeed .add-photo) { aspect-ratio: 1; cursor: default; }
+.wsadd2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wsadd2 .wide { grid-column: 1 / -1; }
+.f .wslist.alone + .btn { margin-top: 0; }
 .fnote { margin: 0 0 8px; }
 body.gallery #view .fsearch input { color: var(--ink); }
 .wstag { align-self: flex-start; background: var(--olive); color: var(--on-olive); font-size: var(--fs-1); font-weight: 700; padding: 1px 8px; }
@@ -3713,6 +3767,7 @@ const UI = {
   wa: '<path transform="translate(1.2 1.2) scale(.9)" style="fill:currentColor;stroke:none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>'
 };
 Object.assign(UI, {
+  cal: '<rect x="3.5" y="5" width="17" height="15.500"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4M8 14h.01M12 14h.01M16 14h.01M8 17.300h.01M12 17.300h.01"/>',
   camera: '<path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.2" r="3.6"/>',
   copy: '<rect x="9" y="9" width="11" height="11"/><path d="M5 15H4V4h11v1"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
@@ -4889,7 +4944,7 @@ function workScore(m, p, terms, weight) {
 function searchMakers(q) {
   const terms = parseQuery(q);
   if (!terms.length) return { terms, list: [], partial: [] };
-  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m), 2], [worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' '), 2.5], [m.story, 2], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), .6]]) }));
+  const scored = REAL.list.map(m => ({ m, ts: termScores(terms, [[m.name, 3], [m.city, 2], [craftsLine(m), 2], [worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' '), 2.5], [m.story, 2], [m.workshops ? WS_WORDS + ' ' + wsWords(m) : '', 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), .6]]) }));
   /* words of colour, size, style and occasion order the answers but do not push a maker out */
   const must = terms.map(t => { const c = conceptsOf(t.w); return !c.length || c.some(x => x.type !== 'look' && x.type !== 'occasion'); });
   const depth = new Map(scored.map(x => { const v = worksOf(x.m).map(p => workScore(x.m, p, terms)).filter(n => n >= STRONG).sort((a, b) => b - a); return [x.m, v.length ? v.slice(0, 3).reduce((a, b) => a + b, 0) + Math.min(3, Math.log2(1 + v.length)) : 0]; }));
@@ -4944,7 +4999,7 @@ const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div c
 const isOwner = () => !!(AD.session && AD.session.user && (CONFIG.ADMIN_EMAIL || '').trim() && String(AD.session.user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.trim().toLowerCase());
 /* the owner's screen is at #admin; the magic link comes back with ?admin=1 and the login tokens in the hash */
 const ownerIn = () => { if (cur().s === 'wait' && isOwner()) { S.stack = [{ s: 'home' }]; BH = 1; replaceH(); render(true); } };   /* the owner, once signed in, gets the whole site instead of the waiting page */
-const WAIT_OK = ['mpage', 'wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myreqs', 'myreq', 'editreq', 'rmaker', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
+const WAIT_OK = ['mpage', 'wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myreqs', 'myreq', 'editreq', 'rmaker', 'workshop', 'wsedit', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
 const WAITING = () => !!CONFIG.WAITLIST && !isOwner();
 const G_KEY = 'behazmana.google';
 const G_FAILED = /[#?&]error(_code|_description)?=/.test(location.hash + location.search);
@@ -4957,7 +5012,7 @@ const G_BACK = (() => {
 })();
 const adminUrl = () => /(^#admin)|[?&]admin=1/.test(location.hash + location.search) || (/access_token=/.test(location.hash) && !meUrl() && !G_BACK);
 const redrawAdmin = () => { if (cur().s === 'radmin') render(); };
-const REAL_SCREENS = new Set(['home', 'makers', 'rmaker', 'wait', 'match']);
+const REAL_SCREENS = new Set(['home', 'makers', 'rmaker', 'workshop', 'wait', 'match']);
 function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const s = cur().s; if (s === 'shop' && document.activeElement && document.activeElement.id === 'fq') return feedApply(false); if (REAL_SCREENS.has(s)) render(); else if (s === 'search') runSearch(); else if (s === 'map') { if (document.getElementById('mapbox') && !document.querySelector('.mapscr .ffilters') && REAL.list.length) render(); else mapBuild(); } else if (s === 'mpage') mpRefresh(); }
 
 /* ---------- the owner's app: three buttons that are always on top (admin, maker, buyer) ----------
@@ -4976,7 +5031,11 @@ const PV_BLOCKED = ['signin', 'signupbuyer', 'regbuyer', 'signout', 'radlogin', 
 function pvSample() {
   const real = REAL.list.find(m => m.id !== PV_ID && m.portrait && m.photos.length) || {};   /* real public photos stand in for the example's pictures */
   const base = { id: PV_ID, name: 'יוצר לדוגמה', city: 'קריית שמונה', craft: 'leather', crafts: ['leather'], story: 'זה דף לדוגמה, כדי לראות איך נראה אזור היוצר.', photos: real.photos || [], portrait: real.portrait || '', socials: ['https://instagram.com/example'], workshops: true, workshopInfo: packWS({ n: 'סדנת עור למתחילים', w: 'קריית שמונה', p: '250 ₪ לאדם', l: 'שלוש שעות', g: 'עד 6', a: 'למתחילים', m: 'זו סדנה לדוגמה.' }), theme: 'stone' };
-  return { mine: { ...base, other: '', phonePublic: true, emailPublic: false, phone: '0500000000', hasSocials: true, hasWorkshops: true, status: 'approved' }, shown: { ...base, craftOther: '', contact: contactPhone('0500000000'), email: null } };
+  const soon = (n, h) => { const d = new Date(Date.now() + n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${h}`; }, pics = real.photos || [];
+  const ws = (i, v, ph, d) => ({ i, ...Object.fromEntries(WS_PARTS.map(([k]) => [k, v[k] || ''])), ph, d });
+  base.wsl = [ws('a', { n: 'סדנת עור למתחילים', w: 'קריית שמונה', p: '250 ₪ לאדם', l: 'שלוש שעות', g: 'עד 6', a: 'מתחילים, מגיל 14', m: 'זו סדנה לדוגמה. כל אחד גוזר, תופר ומסיים ארנק קטן. החומרים והכלים כלולים.' }, pics.slice(0, 6), [soon(9, '18:00'), soon(16, '18:00'), soon(37, '10:00')]),
+    ws('b', { n: 'חגורה בזוג', w: 'קריית שמונה', p: '400 ₪ לזוג', l: 'שעתיים' }, pics.slice(6, 8), [soon(12, '17:00')]), ws('c', { n: 'סדנה לקבוצות', w: 'מגיעים אליכם', g: 'עד 15' }, [], [])];
+  return { mine: { ...base, hasWsPhotos: true, hasWsList: true, other: '', phonePublic: true, emailPublic: false, phone: '0500000000', hasSocials: true, hasWorkshops: true, status: 'approved' }, shown: { ...base, craftOther: '', contact: contactPhone('0500000000'), email: null } };
 }
 const PV_TOKEN = '00000000-0000-4000-8000-000000000002';
 /* the signed-in example buyer: one request that already got an offer, two favourite makers and two liked photos. All of it lives in memory only */
@@ -5129,7 +5188,7 @@ async function loadReal(cached) {
     const thumbs = cached ? null : loadThumbs();
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
-    const wsp = cached ? Promise.resolve({ data: cached.ws }) : Promise.resolve(q('id,workshop_photos')).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
+    const wsp = cached ? Promise.resolve({ data: cached.ws }) : Promise.resolve(q('id,workshop_photos,workshops')).then(r => r.error ? q('id,workshop_photos') : r).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
     const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address,addr_lat,addr_lon', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
     let data = null, error = null, used = '';
     const kept = lsGet(COLS_KEY, x => typeof x === 'string' && ladder.includes(x), null);   /* the columns that worked last time are asked first: a missing column then costs no extra round on every visit */
@@ -5157,8 +5216,8 @@ async function loadReal(cached) {
     if (REAL.workshops) document.querySelectorAll('.wsfields[hidden]:not(.wsjoin), .joinoffer[hidden]').forEach(x => { x.hidden = false; });
     REAL.list = data.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name), city: String(m.city || ''), craft: String(m.craft || ''), story: String(m.story || ''), portrait: okPath(m.portrait) ? String(m.portrait) : '', photos: Array.isArray(m.photos) ? m.photos.map(String).filter(okPath) : [], contact: contactPhone(m.contact_phone) || __bzBeta.contact(m.contact_email), email: contactEmail(m.contact_email), address: cleanText(m.address, 120), geo: geoOf(m.addr_lat, m.addr_lon), socials: cleanSocials(m.socials), workshops: !!m.gives_workshops, wsOnly: !!m.gives_workshops && isWsOnly(cleanBlock(m.workshop_info, 600)), workshopInfo: cleanBlock(m.workshop_info, 600), theme: THEMES[m.theme] ? m.theme : 'stone', craftOther: cleanOther(m.craft_other), crafts: (Array.isArray(m.crafts) ? m.crafts.map(String).filter(c => hasCraft(c) || c === 'other') : []).slice(0, 6) }))
       .sort(byMix);
-    const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), wsList(r.workshop_photos)]));
-    REAL.list.forEach(m => { m.wsPhotos = WSP.get(m.id) || []; });
+    const wr = await wsp, WSP = new Map((Array.isArray(wr.data) ? wr.data : []).map(r => [String(r.id), r]));
+    REAL.list.forEach(m => { const r = WSP.get(m.id); m.wsPhotos = wsList(r ? r.workshop_photos : m.wsPhotos); if (r) m.wsl = wsClean(r.workshops); });
     if (!cached) { await setTestAside(); loadTags(); }
     REAL.loaded = true;
     if (!cached) { realSave(data.filter(m => !(REAL.test || []).some(t => m && t.id === String(m.id))), wr.data); loadPopularity(); }
@@ -5317,7 +5376,7 @@ const profileButtons = m => {
 /* workshops: a maker may say they give them, with a few words about them */
 const WS_WORDS = 'סדנה סדנאות סדנת חוג שיעור לימוד קורס workshop';
 /* each detail has its own field. They are saved together in the one workshop_info column; text written before the fields existed shows as "more details" */
-const WS_PARTS = [['n', 'מה לומדים בסדנה', 'למשל: קדרות למתחילים', 60], ['w', 'איפה', 'כתובת, עיר או אזור', 80], ['p', 'מחיר', 'למשל: 220 ₪ לאדם', 40], ['l', 'כמה זמן', 'למשל: מפגש אחד של שלוש שעות', 40], ['g', 'כמה משתתפים', 'למשל: עד 6', 40], ['a', 'למי זה מתאים', 'למשל: למתחילים, מגיל 12', 60], ['m', 'עוד פרטים', 'למשל: מה כלול במחיר, באילו ימים ומה להביא', 200]];
+const WS_PARTS = [['n', 'מה לומדים בסדנה', 'למשל: קדרות למתחילים', 60], ['w', 'איפה', 'כתובת, עיר או אזור', 80], ['p', 'מחיר', 'למשל: 220 ₪ לאדם', 40], ['l', 'כמה זמן', 'למשל: מפגש אחד של שלוש שעות', 40], ['g', 'מספר משתתפים', 'למשל: עד 6', 40], ['a', 'למי זה מתאים', 'למשל: למתחילים, מגיל 12', 60], ['m', 'עוד פרטים', 'למשל: מה כלול במחיר, באילו ימים ומה להביא', 200]];
 const WS_MAX = 600;
 const WS_PHOTOS = 8;
 const wsList = a => (Array.isArray(a) ? a.map(String).filter(okPath) : []).slice(0, WS_PHOTOS);
@@ -5343,13 +5402,65 @@ function wsFields(pre, m, show, extra = '', join = false) {
 const readWorkshops = (fd, only = !!fd.get('ws_only'), force = false) => { const on = force || !!fd.get('gives_workshops'); const v = Object.fromEntries(WS_PARTS.map(([k]) => { const raw = String(fd.get('ws_' + k) || ''); return [k, k === 'm' ? cleanBlock(raw, WS_MAX) : cleanText(raw, 100)]; })); v.o = on && only ? '1' : ''; return { gives_workshops: on, workshop_info: on ? packWS(v) : '' }; };
 const wsTooLong = (fd, only, force) => readWorkshops(fd, only, force).workshop_info.length > WS_MAX;
 const WS_LONG_NOTE = 'פרטי הסדנה ארוכים מדי. קצרו קצת את "עוד פרטים".';
+/* several workshops for one maker (makers.workshops). Each: i its id, the details of WS_PARTS, ph photos, d dates ("2027-01-07T18:00", or without an hour).
+   A maker who has not saved the list yet has the one workshop from workshop_info */
+const WS_LIST = 8, WS_DATES = 12, WS_ABOUT = 600, WS_DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/;
+const wsId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+const wsDates = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(x => WS_DATE.test(x)))].sort().slice(0, WS_DATES);
+function wsClean(raw) {
+  if (!Array.isArray(raw)) return null;
+  const ids = new Set();
+  return raw.filter(x => x && typeof x === 'object').slice(0, WS_LIST).map(x => {
+    let i = /^[a-z0-9]{1,12}$/.test(String(x.i)) ? String(x.i) : wsId(); while (ids.has(i)) i = wsId(); ids.add(i);
+    return { i, ...Object.fromEntries(WS_PARTS.map(([k]) => [k, typeof x[k] !== 'string' ? '' : k === 'm' ? cleanBlock(x[k], WS_ABOUT) : cleanText(x[k], 100)])), ph: wsList(x.ph), d: wsDates(x.d) }; });
+}
+function wsAll(m) {
+  if (Array.isArray(m.wsl)) return m.wsl;
+  const v = parseWS(m.workshopInfo), ph = wsList(m.wsPhotos);
+  return WS_PARTS.some(([k]) => v[k]) || ph.length ? [{ i: 'a', ...Object.fromEntries(WS_PARTS.map(([k]) => [k, v[k]])), ph, d: [] }] : [];
+}
+const wsWords = m => wsAll(m).map(w => WS_PARTS.map(([k]) => w[k]).filter(Boolean).join(' ')).join(' ');
+const wsName = w => w.n || 'סדנה';
+/* what the older columns get: the first workshop, short enough for their limit */
+function wsOld(list, only) {
+  const w = list[0], v = { ...Object.fromEntries(WS_PARTS.map(([k]) => [k, w ? w[k] : ''])), o: only ? '1' : '' };
+  while (packWS(v).length > WS_MAX && v.m) v.m = Array.from(v.m).slice(0, -20).join('').trim();
+  return { workshop_info: packWS(v), workshop_photos: w ? w.ph : [] };
+}
+const wsWhen = d => new Date(d.length > 10 ? d : d + 'T23:59');
+const wsNext = w => w.d.filter(d => wsWhen(d) > new Date());   /* a date that passed is not shown any more */
+const WS_DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], WS_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const wsDateHe = d => { const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
+const wsRow = (m, w, act = 'workshop', extra = '') => {
+  const meta = [w.p, w.w, w.l].filter(Boolean).join(' · ') || w.g, n = w.ph.length;
+  return `<button type="button" class="wsitem" data-act="${act}" data-v="${esc(m.id)}" data-k="${esc(w.i)}"><b>${esc(wsName(w))}</b>${svg(UI.back)}${meta ? `<span class="mt">${esc(meta)}</span>` : ''}${extra}${n ? `<span class="ph">${w.ph.slice(0, 4).map((p, i) => `<span><img ${smAttrs(p)} alt="" loading="lazy" decoding="async">${i === 3 && n > 4 ? `<i>+${n - 3}</i>` : ''}</span>`).join('')}</span>` : ''}</button>`; };
+const wsAskText = (m, w) => w ? `היי ${firstName(m)}, ראיתי בבהזמנה את הסדנה ״${wsName(w)}״. אשמח לשמוע פרטים.` : `היי ${firstName(m)}, ראיתי בבהזמנה שיש לך סדנאות. אשמח לשמוע פרטים.`;
+const wsAskHref = (m, w) => m.contact ? `${m.contact.wa}?text=${encodeURIComponent(wsAskText(m, w))}` : m.email ? `mailto:${m.email}?subject=${encodeURIComponent(w ? `הסדנה ״${wsName(w)}״` : 'הסדנאות שלך')}&body=${encodeURIComponent(wsAskText(m, w))}` : '';
 function workshopSection(m) {
   if (!m.workshops) return '';
-  const v = parseWS(m.workshopInfo), rows = WS_PARTS.filter(([k]) => k !== 'n' && k !== 'm' && v[k]), pics = wsList(m.wsPhotos);
-  const body = (v.n ? `<p class="wsname">${esc(v.n)}</p>` : '') + (rows.length ? `<dl class="specs">${rows.map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(v[k])}</dd></div>`).join('')}</dl>` : '') + (v.m ? `<p class="rstory wsabout">${esc(v.m)}</p>` : '');
-  const grid = pics.length ? `<div class="wsgrid">${pics.map((p, i) => `<button type="button" data-act="wszoom" data-v="${esc(m.id)}" data-k="${i}" aria-label="${esc(`הגדלת תמונה ${i + 1} מהסדנה`)}"><img ${smAttrs(p)} alt="${esc(`תמונה ${i + 1} מהסדנה של ${m.name}`)}" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
-  return `<details class="wsdrop" data-m="${esc(m.id)}"${WS_OPEN.has(String(m.id)) || (m.wsOnly && !WS_SEEN.has(String(m.id))) ? ' open' : ''}><summary>סדנאות</summary><div class="wsbody">${body || (pics.length ? '' : `<p class="muted">${esc(m.name)}: יש סדנאות. אפשר לשאול על הפרטים.</p>`)}${grid}${m.contact ? `<a class="btn ghost block" href="${esc(`${m.contact.wa}?text=${encodeURIComponent(`היי ${firstName(m)}, ראיתי בבהזמנה שיש לך סדנאות. אשמח לשמוע פרטים.`)}`)}" ${OUT}>לשאול על סדנה</a>` : ''}</div></details>`;
+  const list = wsAll(m), href = wsAskHref(m);
+  const body = list.length ? `<div class="wslist">${list.map(w => wsRow(m, w)).join('')}</div>`
+    : `<p class="muted">${esc(m.name)}: יש סדנאות. אפשר לשאול על הפרטים.</p>${href ? `<a class="btn ghost block" href="${esc(href)}" ${OUT}>לשאול על סדנה</a>` : ''}`;
+  return `<details class="wsdrop" data-m="${esc(m.id)}"${WS_OPEN.has(String(m.id)) || (m.wsOnly && !WS_SEEN.has(String(m.id))) ? ' open' : ''}><summary>סדנאות</summary><div class="wsbody">${body}</div></details>`;
 }
+/* a workshop's own address: #workshop=<maker>.<workshop> */
+const WSL_RE = /^#workshop=([0-9a-fA-F-]{36})\.([a-z0-9]{1,12})$/;
+const wsUrl = () => { const x = WSL_RE.exec(location.hash); return x ? { s: 'workshop', id: x[1], w: x[2] } : null; };
+const wsLink = (id, w) => location.origin + location.pathname + '#workshop=' + id + '.' + w;
+const wsOf = c => { const m = c.s === 'workshop' ? makerById(c.id) : null, w = m && m.workshops ? wsAll(m).find(x => x.i === c.w) : null; return w ? { m, w } : null; };
+/* the dates on a month page, in a sheet */
+const WC = { d: [], y: 0, m: 0 };
+const wcAt = d => { const x = wsWhen(d); return x.getFullYear() * 12 + x.getMonth(); };
+function wcHTML() {
+  const at = WC.y * 12 + WC.m, first = new Date(WC.y, WC.m, 1).getDay(), days = new Date(WC.y, WC.m + 1, 0).getDate(), t = new Date(), day0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const mine = WC.d.filter(d => wcAt(d) === at), on = new Set(mine.map(d => +d.slice(8, 10)));
+  const step = (v, off, label, cls = '') => `<button type="button" class="round ${cls}" data-act="wcstep" data-v="${v}" aria-label="${label}" ${off ? 'disabled' : ''}>${svg(UI.back)}</button>`;
+  let g = WS_DAYS.map(x => `<span class="wd">${x}</span>`).join('') + '<span></span>'.repeat(first);
+  for (let i = 1; i <= days; i++) { const x = new Date(WC.y, WC.m, i); g += `<span class="${on.has(i) ? 'on' : x < day0 ? 'past' : ''}${+x === +day0 ? ' now' : ''}">${i}</span>`; }
+  return `<div class="wcal-h">${step(-1, at <= wcAt(WC.d[0]), 'החודש הקודם')}<h3 aria-live="polite">${WS_MONTHS[WC.m]} ${WC.y}</h3>${step(1, at >= wcAt(WC.d[WC.d.length - 1]), 'החודש הבא', 'fwd')}</div>
+    <div class="wcal-g" aria-hidden="true">${g}</div>${mine.length ? `<ul class="wsdates">${mine.map(d => `<li>${wsDateHe(d)}</li>`).join('')}</ul>` : '<p class="muted" style="margin:0">אין מועדים בחודש הזה.</p>'}`;
+}
+document.addEventListener('scroll', e => { const g = e.target; if (!g || !g.classList || !g.classList.contains('wgal')) return; const n = g.parentNode.querySelector('.wgal-n b'); if (n) { const one = g.firstElementChild.offsetWidth + 4, end = Math.abs(g.scrollLeft) + g.clientWidth >= g.scrollWidth - 4; n.textContent = end ? g.children.length : Math.round(Math.abs(g.scrollLeft) / one) + 1; } }, true);
 const okUrl = u => { u = String(u || '').trim(); if (!/^https:\/\/[^\s]{4,280}$/.test(u)) return ''; try { return new URL(u).protocol === 'https:' ? u : ''; } catch (e) { return ''; } };
 const contactActs = m => m.contact || m.email ? `<span class="macts">${m.contact ? `<a class="cbtn wa" href="${esc(waHref(m))}" ${OUT} aria-label="${esc(`שליחת וואטסאפ ל${firstName(m)}`)}">${svg(UI.wa)}</a><a class="cbtn" href="${esc(m.contact.tel)}" aria-label="${esc(`התקשרות אל ${firstName(m)}`)}">${svg(UI.phone)}</a>` : ''}${m.email ? `<a class="cbtn" href="${esc(mailHref(m))}" aria-label="${esc(`שליחת מייל ל${firstName(m)}`)}">${svg(UI.mail)}</a>` : ''}</span>` : '';
 /* favourite makers: a signed-in buyer marks makers with a heart; a signed-out tap opens the buyer sign-up sheet */
@@ -5400,7 +5511,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:20, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:50, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -6287,7 +6398,8 @@ async function loadMe(force) {
   if (!force && AU.uid === uid && (AU.st === 'loading' || AU.st === 'ready')) return;
   if (AU.uid !== uid) AU = freshAU();
   AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes(); loadCols();
-  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address,addr_lat,addr_lon').order('created_at', { ascending: false }));
+  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address,addr_lat,addr_lon,workshops').order('created_at', { ascending: false }));
+  if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address,addr_lat,addr_lon').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info').order('created_at', { ascending: false }));
@@ -6298,7 +6410,7 @@ async function loadMe(force) {
   if (r.gone) { AU.st = 'gone'; AU.probe = 'gone'; }
   else if (r.error || !Array.isArray(r.data)) AU.st = 'failed';
   else {
-    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasAddress: 'address' in x, address: cleanText(x.address, 120), hasGeo: 'addr_lat' in x, geo: geoOf(x.addr_lat, x.addr_lon), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
+    AU.rows = r.data.filter(x => x && x.id).map(x => ({ id: String(x.id), name: cleanText(x.name, 80), city: cleanText(x.city, 60), craft: String(x.craft || ''), crafts: Array.isArray(x.crafts) ? x.crafts.map(String).slice(0, 6) : [], other: cleanOther(x.craft_other), story: cleanBlock(x.story, 1000), photos: Array.isArray(x.photos) ? x.photos.map(String).filter(okPath) : [], portrait: okPath(x.portrait) ? String(x.portrait) : '', phonePublic: !!x.phone_public, emailPublic: !!x.email_public, phone: String(x.phone || ''), hasAddress: 'address' in x, address: cleanText(x.address, 120), hasGeo: 'addr_lat' in x, geo: geoOf(x.addr_lat, x.addr_lon), hasSocials: 'socials' in x, socials: cleanSocials(x.socials), hasWorkshops: 'gives_workshops' in x, workshops: !!x.gives_workshops, wsOnly: !!x.gives_workshops && isWsOnly(cleanBlock(x.workshop_info, 600)), workshopInfo: cleanBlock(x.workshop_info, 600), hasWsPhotos: 'workshop_photos' in x, wsPhotos: wsList(x.workshop_photos), hasWsList: 'workshops' in x, wsl: wsClean(x.workshops), theme: THEMES[x.theme] ? x.theme : 'stone', status: String(x.status || '') }));
     AU.maker = AU.rows.find(x => x.status === 'approved') || null; AU.st = 'ready';
     if (AU.maker) { if (ME_SCREENS.includes(cur().s)) { S.stack = S.stack.map(x => ({ ...x })); } loadInbox(); }
   }
@@ -7008,7 +7120,7 @@ function pickTerms(text) {
 /* what a maker shows and says: names, descriptions and picture words of their works count most, then their own story, then workshops */
 function pickEvidence(m) {
   const set = x => [...new Set(withPhrases(toks(x), true))];
-  return [[set(worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' ')), 1], [set(`${m.story || ''} ${craftsLine(m)}`), .7], [set(m.workshops ? wsPlain(m.workshopInfo) : ''), .3]];
+  return [[set(worksOf(m).map(p => `${capOf(m.id, p)} ${noteOf(m.id, p)} ${TAGS.get(p) || ''}`).join(' ')), 1], [set(`${m.story || ''} ${craftsLine(m)}`), .7], [set(m.workshops ? wsWords(m) : ''), .3]];
 }
 const pickFound = (ev, t) => { let best = 0; for (const [words, tier] of ev) for (const w of words) { const v = pickHit(t, w) * tier; if (v > best) best = v; } return best; };
 /* up to three different ideas that made this maker fit, as plain words ("בתנור" is shown as "תנור") */
@@ -7571,16 +7683,16 @@ const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמו�
 const epWsField = () => `<div class="wsrow"><span>תמונות מהסדנה</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint">עד ${WS_PHOTOS} תמונות. הן מופיעות רק בחלק הסדנאות בדף שלכם.</span><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>`;
 function drawEPWs() { const a = document.getElementById('ep-wsphotos'); if (a) a.innerHTML = epWsHTML(); }
 async function epWsUpload(files) {
-  const msg = () => document.getElementById('ep-wsmsg'), notes = [], list = EP.ws;
+  const msg = () => document.getElementById('ep-wsmsg'), notes = [], list = EP.ws; EP.busy = true;
   for (const f of files) {
     if (list.length >= WS_PHOTOS) { notes.push(`אפשר עד ${WS_PHOTOS} תמונות.`); break; }
     const r = await preparePhoto(f); if (r.note) notes.push(r.note); if (!r.photo) continue;
     if (msg()) msg().textContent = 'מעלים תמונה...';
-    const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/w-${Math.random().toString(36).slice(2, 9)}${sizeTag(r.photo)}`, r.photo);
+    const { error, path } = PV !== 'admin' ? { path: pvPhoto(URL.createObjectURL(r.photo.blob)) } : await uploadPhoto(BUCKET, `${AU.maker.id}/w-${Math.random().toString(36).slice(2, 9)}${sizeTag(r.photo)}`, r.photo);
     if (error) { notes.push(`${r.photo.name} לא עלתה. נסו שוב.`); continue; }
     list.push({ path, url: URL.createObjectURL(r.photo.blob) }); drawEPWs();
   }
-  drawEPWs(); if (msg()) msg().textContent = [...new Set(notes)].join(' ');
+  EP.busy = false; drawEPWs(); if (msg()) msg().textContent = [...new Set(notes)].join(' ');
 }
 document.addEventListener('change', e => {
   const t = e.target; if (!t || t.id !== 'ep-wsfile') return;
@@ -7666,6 +7778,74 @@ document.addEventListener('change', e => {
   const t = e.target; if (!t || (t.id !== 'ep-file' && t.id !== 'ep-pfile')) return;
   const files = [...t.files]; t.value = ''; if (files.length && AU.maker && SB) epUpload(t.id === 'ep-pfile' ? files.slice(0, 1) : files, t.id === 'ep-pfile');
 });
+SCREENS.workshop = c => {
+  const x = wsOf(c), m = makerById(c.id);
+  if (!x) return `${head('סדנה')}<div class="stack g">${!m && realState() === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : `<p class="empty">הסדנה הזאת כבר לא באתר.</p>${m ? `<button type="button" class="btn ghost" data-act="rmaker" data-v="${esc(m.id)}">לדף של ${esc(m.name)}</button>` : ''}`}</div>`;
+  const { w } = x, n = w.ph.length, dates = wsNext(w), more = wsAll(m).filter(o => o.i !== w.i), facts = ['p', 'l', 'g', 'a'].filter(k => w[k]), label = Object.fromEntries(WS_PARTS.map(([k, l]) => [k, l]));
+  const fact = (k, wide) => `<div${wide ? ' class="wide"' : ''}><dt>${label[k]}</dt><dd>${esc(w[k])}</dd></div>`;
+  return `${head(`<span class="sr">${esc(wsName(w))}</span>`)}
+    ${n ? `<div class="wgal-box"><div class="wgal">${w.ph.map((p, i) => `<button type="button" data-act="wszoom" data-v="${esc(m.id)}" data-w="${esc(w.i)}" data-k="${i}" aria-label="${esc(`הגדלת תמונה ${i + 1} מהסדנה`)}"><img ${smAttrs(p)} alt="${esc(`תמונה ${i + 1} מהסדנה ${wsName(w)}`)}" ${i ? 'loading="lazy"' : ''} decoding="async"></button>`).join('')}</div>${n > 1 ? `<span class="wgal-n" aria-hidden="true"><b>1</b> מתוך ${n}</span>` : ''}</div>` : ''}
+    <div class="stack g wspage">
+      <div><h2 class="wt">${esc(wsName(w))}</h2><button type="button" class="wsby" data-act="wsmaker" data-v="${esc(m.id)}">${realAv(m)}<span>אצל <b>${esc(m.name)}</b>${craftsLine(m) ? `, ${esc(craftsLine(m))}` : ''}</span></button></div>
+      ${facts.length || w.w ? `<dl class="wsfacts">${facts.map((k, i) => fact(k, facts.length % 2 && i === facts.length - 1)).join('')}${w.w ? fact('w', true) : ''}</dl>` : ''}
+      ${dates.length ? `<section><div class="wsdh"><h3>מועדים קרובים</h3><button type="button" class="round" data-act="wscal" data-v="${esc(m.id)}" data-k="${esc(w.i)}" aria-label="המועדים בלוח שנה" aria-haspopup="dialog">${svg(UI.cal)}</button></div><ul class="wsdates">${dates.map(d => `<li>${wsDateHe(d)}</li>`).join('')}</ul></section>` : ''}
+      ${w.m ? `<section><h3>על הסדנה</h3><p class="rstory">${esc(w.m)}</p></section>` : ''}
+      ${more.length ? `<section><h3>עוד סדנאות אצל ${esc(firstName(m))}</h3><div class="wslist alone">${more.map(o => wsRow(m, { ...o, ph: [] })).join('')}</div></section>` : ''}
+    </div>`;
+};
+/* a maker's own workshops: the list inside the profile form, and a screen for one workshop. That screen saves by itself */
+const WE = { i: '', d: [], on: false };
+const epWsList = m => `<fieldset class="field wsfields"><legend class="lbl">סדנאות <span class="m">(לא חובה)</span></legend><label class="opt"><input type="checkbox" name="gives_workshops" ${m.workshops ? 'checked' : ''}><span class="grow">יש לי סדנאות</span></label><div class="wsmore">${wsAll(m).length ? `<div class="wslist alone">${wsAll(m).map(w => wsRow(m, w, 'wsedit')).join('')}</div>` : ''}${wsAll(m).length < WS_LIST ? `<button type="button" class="btn ghost block" id="ep-wsnew" data-act="wsedit" data-k="">הוספת סדנה</button>` : `<span class="hint">אפשר עד ${WS_LIST} סדנאות.</span>`}<label class="opt"><input type="checkbox" name="ws_only" ${isWsOnly(m.workshopInfo) ? 'checked' : ''}><span class="grow">רק סדנאות, בלי עבודות בהזמנה</span></label></div></fieldset>`;
+const weDates = () => { const now = new Date(), l = WE.d.filter(d => wsWhen(d) > now); return l.length ? `<ul class="wsdates">${l.map(d => `<li>${wsDateHe(d)}<button type="button" class="link" data-act="wsdrm" data-v="${d}" aria-label="הסרת המועד ${wsDateHe(d)}">הסרה</button></li>`).join('')}</ul>` : ''; };
+SCREENS.wsedit = () => {
+  const m = AU.maker, w = WE.on && m ? wsAll(m).find(x => x.i === WE.i) || {} : null;
+  if (!w) return `${head('סדנה')}<div class="stack g"><p class="empty">חזרו לעריכת הפרופיל ובחרו סדנה.</p></div>`;
+  const inp = (k, label, max, star = '') => `<div class="field"><label for="we-${k}">${label} ${star}</label><input class="input" id="we-${k}" name="${k}" maxlength="${Math.max(max, (w[k] || '').length)}" autocomplete="off" value="${esc(w[k] || '')}"></div>`;
+  const L = Object.fromEntries(WS_PARTS.map(([k, l, , max]) => [k, [l, max]])), of = k => inp(k, ...L[k]), t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  return `${head(WE.i ? 'עריכת סדנה' : 'סדנה חדשה')}<div class="stack tight g"><form class="f" data-form="wsedit" novalidate>
+    ${inp('n', 'שם הסדנה', 60, STAR)}
+    <div class="field"><span class="lbl">תמונות <span class="m">(לא חובה, עד ${WS_PHOTOS})</span></span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>
+    <div class="wsadd2">${of('p')}${of('l')}${of('g')}${of('a')}</div>${of('w')}
+    <div class="field"><span class="lbl">מועדים <span class="m">(לא חובה)</span></span><div id="we-dates">${weDates()}</div><div class="wsadd2"><div class="field"><label for="we-day">תאריך</label><input class="input" type="date" id="we-day" min="${today}"></div><div class="field"><label for="we-hour">שעה</label><input class="input" type="time" id="we-hour"></div><button type="button" class="btn ghost wide" data-act="wsdadd">הוספת מועד</button></div><span class="hint" id="we-dmsg" role="status" aria-live="polite">מועד שעבר יורד מהדף לבד.</span></div>
+    <div class="field"><label for="we-m">על הסדנה</label><textarea class="input" id="we-m" name="m" rows="5" maxlength="${WS_ABOUT}" aria-describedby="we-mh">${esc(w.m || '')}</textarea><span class="hint" id="we-mh">מה עושים בסדנה, מה כלול במחיר ומה להביא.</span></div>
+    <p class="form-err" id="we-err" role="alert" hidden></p>
+    <button class="btn block" type="submit">שמירת הסדנה</button>
+    ${WE.i ? '<button type="button" class="link" data-act="wsdel">מחיקת הסדנה</button>' : ''}</form></div>`;
+};
+/* one more date from the two boxes. Answers false when something is wrong with it */
+function weAddDate(quiet) {
+  const a = document.getElementById('we-day'), b = document.getElementById('we-hour'), msg = document.getElementById('we-dmsg'); if (!a) return true;
+  const say = t => { if (msg) msg.textContent = t; return false; };
+  if (!a.value) { if (quiet && !b.value) return true; a.focus(); return say('בחרו תאריך.'); }
+  const d = a.value + (b.value ? 'T' + b.value.slice(0, 5) : '');
+  if (!WS_DATE.test(d)) { a.focus(); return say('התאריך לא נראה נכון.'); }
+  if (wsWhen(d) <= new Date()) { a.focus(); return say('המועד הזה כבר עבר.'); }
+  if (!WE.d.includes(d)) { if (wsNext(WE).length >= WS_DATES) return say(`אפשר עד ${WS_DATES} מועדים.`); WE.d = wsDates([...wsNext(WE), d]); }
+  a.value = b.value = ''; document.getElementById('we-dates').innerHTML = weDates(); if (msg) msg.textContent = 'המועד נוסף. הוא יופיע באתר אחרי השמירה.'; return true;
+}
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'we-n') return; e.target.removeAttribute('aria-invalid'); const x = document.getElementById('we-err'); if (x) x.hidden = true; });
+/* saves the whole list, and shows it at once wherever this maker appears */
+async function wsStore(list, on) {
+  const m = AU.maker, only = isWsOnly(m.workshopInfo), old = wsOld(list, only), row = { workshops: list, gives_workshops: on, ...old };
+  if (PV === 'admin') { const r = await dbq(s => s.from('makers').update(row).eq('id', m.id).select('id')); if (r.error || !Array.isArray(r.data) || !r.data.length) return friendly(r.error || {}) || 'השמירה לא הצליחה. נסו שוב.'; }
+  [AU.maker, EP.m, REAL.list.find(x => x.id === m.id)].forEach(x => { if (x) Object.assign(x, { wsl: list, workshops: on, workshopInfo: old.workshop_info, wsPhotos: old.workshop_photos }); });
+  if (EP.draft) EP.draft.forEach(d => { if (d[0] === 'gives_workshops') d[2] = on; });
+  return '';
+}
+async function saveWorkshop(f) {
+  const fd = new FormData(f), err = f.querySelector('#we-err'), btn = f.querySelector('button[type="submit"]'), n = cleanText(fd.get('n'), 100), bad = (t, el) => { err.textContent = t; err.hidden = false; if (el) el.focus(); };
+  err.hidden = true; if (btn.disabled) return;
+  if (!n) { f.querySelector('#we-n').setAttribute('aria-invalid', 'true'); return bad('כתבו את שם הסדנה.', f.querySelector('#we-n')); }
+  f.querySelector('#we-n').removeAttribute('aria-invalid');
+  if (EP.busy) return bad('תמונה עוד עולה. חכו רגע ושמרו שוב.');
+  if (!weAddDate(true)) return bad('בדקו את המועד שמילאתם.');
+  const w = { i: WE.i || wsId(), ...Object.fromEntries(WS_PARTS.map(([k]) => [k, k === 'm' ? cleanBlock(fd.get(k), WS_ABOUT) : cleanText(fd.get(k), 100)])), ph: EP.ws.map(x => x.path).slice(0, WS_PHOTOS), d: wsNext(WE) };
+  const all = wsAll(AU.maker), list = WE.i ? all.map(x => x.i === WE.i ? w : x) : [...all, w];
+  btn.disabled = true; btn.textContent = 'שומרים...';
+  const e = await wsStore(list, true);
+  if (e) { btn.disabled = false; btn.textContent = 'שמירת הסדנה'; return bad(e); }
+  WE.on = false; toast(PV === 'admin' ? 'הסדנה נשמרה' : 'תצוגה בלבד: נשמר רק על המסך שלך'); if (cur().s === 'wsedit') back();
+}
 SCREENS.editprofile = () => {
   const m = EP.m || AU.maker; if (!m) return `${head('עריכת הפרופיל')}<div class="stack g"><p class="empty">אין פרופיל לערוך.</p></div>`;
   const set = new Set(m.crafts && m.crafts.length ? m.crafts : [m.craft]), tile = (k, v) => `<label class="tile"><input type="checkbox" name="crafts" value="${k}" id="ep-c-${k}" ${set.has(k) ? 'checked' : ''}><span class="face">${svg(UI['c_' + k])}<span class="tl">${v}</span>${svg(UI.tick).replace('<svg ', '<svg class="tick" ')}</span></label>`;
@@ -7683,7 +7863,7 @@ SCREENS.editprofile = () => {
       <label class="opt"><input type="checkbox" name="phone_public" ${m.phonePublic ? 'checked' : ''}><span class="grow">להציג את הטלפון באתר (וואטסאפ והתקשרות)</span></label>
       <label class="opt"><input type="checkbox" name="email_public" ${m.emailPublic ? 'checked' : ''}><span class="grow">להציג את המייל באתר</span></label>
       ${socFields('ep', m.socials, m.hasSocials)}
-      ${wsFields('ep', m, m.hasWorkshops, m.hasWsPhotos ? epWsField() : '')}
+      ${m.hasWsList ? epWsList(m) : wsFields('ep', m, m.hasWorkshops, m.hasWsPhotos ? epWsField() : '')}
       <fieldset class="field"><legend class="lbl">צבע הדף שלכם</legend><div class="colorrow">${(t => `<span class="sw" id="ep-cursw" aria-hidden="true" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b></span><span class="grow" id="ep-curname">${t.l}</span>`)(themeOf(m))}<button type="button" class="chip" data-act="epcolors" aria-expanded="false" aria-controls="ep-swatches">עוד צבעים</button></div><div class="swatches" id="ep-swatches" hidden>${Object.entries(THEMES).map(([k, t]) => `<label class="swatch"><input type="radio" name="theme" value="${k}" ${themeKey(m.theme) === k ? 'checked' : ''}><span class="sw" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b><span class="sr">${t.l}</span></span><span class="swl">${t.l}</span></label>`).join('')}</div><span class="hint">הצבע מופיע בכותרת הדף שלכם וברשימת היוצרים.</span></fieldset>
       <div class="field"><span class="lbl">התמונה שלכם</span><div class="pt-row"><div class="photos" id="ep-portrait">${epPortraitHTML()}</div></div><input type="file" id="ep-pfile" accept="image/jpeg,image/png,image/webp" hidden aria-label="בחירת תמונה שלכם"></div>
       <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">זה הסדר שבו התמונות מופיעות בדף שלכם. כדי לשנות אותו גוררים תמונה למקום אחר. בטלפון לוחצים עליה רגע ואז גוררים.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
@@ -7701,6 +7881,7 @@ function epRestore() {
   const sw = f.querySelector('input[name="theme"]:checked'), now = f.querySelector('#ep-cursw'), t = sw && THEMES[sw.value];
   if (t && now) { now.style.background = t.b; now.style.color = t.t; f.querySelector('#ep-curname').textContent = t.l; }
 }
+const epPhotosBad = fd => !EP.portrait ? ['ep-portrait', 'הוסיפו תמונה שלכם.'] : !EP.works.length && !(AU.maker.hasWorkshops && fd.get('gives_workshops') && fd.get('ws_only')) ? ['ep-works', 'השאירו לפחות תמונה אחת של העבודות.'] : null;
 async function saveProfile(f) {
   const fd = new FormData(f), err = f.querySelector('#ep-err'), btn = f.querySelector('button[type="submit"]'), v = k => String(fd.get(k) || '').trim();
   const name = v('name'), city = v('city'), story = String(fd.get('story') || '').replace(/\r\n?/g, '\n').trim(), phone = v('phone');
@@ -7711,8 +7892,9 @@ async function saveProfile(f) {
     : Array.from(story).length > 1000 ? ['ep-story', 'הסיפור ארוך מדי (עד 1000 תווים).']
     : phone && !(phoneOK(phone) && contactPhone(phone)) ? ['ep-phone', 'הטלפון לא נראה נכון. כתבו מספר ישראלי רגיל, למשל 050-1234567.']
     : AU.maker.hasSocials && soc.bad ? [`ep-soc-${soc.bad}`, `${socName(soc.bad)}: כתבו קישור מלא, או שם משתמש.`]
+    : AU.maker.hasWsList ? (fd.get('gives_workshops') && fd.get('ws_only') && !wsAll(AU.maker).length ? ['ep-wsnew', 'הוסיפו סדנה אחת לפחות.'] : epPhotosBad(fd))
     : AU.maker.hasWorkshops && fd.get('gives_workshops') && !String(fd.get('ws_n') || '').trim() && fd.get('ws_only') ? ['ep-ws-n', 'כתבו מה לומדים בסדנה.'] : AU.maker.hasWorkshops && wsTooLong(fd) ? ['ep-ws-m', WS_LONG_NOTE]
-    : !EP.portrait ? ['ep-portrait', 'הוסיפו תמונה שלכם.'] : !EP.works.length && !(AU.maker.hasWorkshops && fd.get('gives_workshops') && fd.get('ws_only')) ? ['ep-works', 'השאירו לפחות תמונה אחת של העבודות.'] : null;
+    : epPhotosBad(fd);
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
   if (bad) { const el = f.querySelector('#' + bad[0]) || f.querySelector('#' + bad[0].replace('ep-portrait', 'ep-pfile')); if (el && el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; if (el && el.focus) el.focus(); return; }
   err.hidden = true; btn.disabled = true; btn.textContent = 'שומרים...';
@@ -7721,8 +7903,9 @@ async function saveProfile(f) {
   if (AU.maker.hasAddress) payload.address = v('address').slice(0, 120);
   if (AU.maker.hasGeo && (payload.address !== AU.maker.address || city !== AU.maker.city || !AU.maker.geo)) Object.assign(payload, payload.address ? await addrGeoCols(payload.address, city) : { addr_lat: null, addr_lon: null });   /* the address moved: find its place on the map again */
   if (AU.maker.hasSocials) payload.socials = soc.links;
-  if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
-  if (AU.maker.hasWsPhotos) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
+  if (AU.maker.hasWsList) { const on = !!fd.get('gives_workshops'), l = wsAll(AU.maker); Object.assign(payload, { gives_workshops: on, workshops: l }, on ? wsOld(l, !!fd.get('ws_only')) : { workshop_info: '', workshop_photos: [] }); }
+  else if (AU.maker.hasWorkshops) Object.assign(payload, readWorkshops(fd));
+  if (AU.maker.hasWsPhotos && !AU.maker.hasWsList) payload.workshop_photos = payload.gives_workshops ? EP.ws.map(x => x.path) : [];
   const added = EP.works.some(x => !(AU.maker.photos || []).includes(x.path));
   let r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id));
   if (r.error && /theme/i.test(String(r.error.message || ''))) { delete payload.theme; r = await dbq(s => s.from('makers').update(payload).eq('id', AU.maker.id)); }   /* the colour column is not there yet: save the rest */
@@ -8335,7 +8518,7 @@ function photoSearch(terms) {
   const best = fields => termScores(terms, fields);
   const found = [];
   REAL.list.filter(fitsFeed).forEach(m => {
-    const mk = best([[m.name, 3], [m.city, 2], [craftsLine(m), 2], [m.story, 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 1], [m.workshops ? WS_WORDS + ' ' + wsPlain(m.workshopInfo) : '', 1]]);
+    const mk = best([[m.name, 3], [m.city, 2], [craftsLine(m), 2], [m.story, 2], [mcrafts(m).map(c => CRAFT_WORDS[c] || '').join(' '), 1], [m.workshops ? WS_WORDS + ' ' + wsWords(m) : '', 1]]);
     let direct = 0, related = 0;
     worksOf(m).forEach(p => {
       const own = best([[capOf(m.id, p), 5], [noteOf(m.id, p), 4], [TAGS.get(p) || '', 4]]);
@@ -8485,7 +8668,7 @@ document.addEventListener('click', e => {
   const c = cur();
   if (a.closest('.reach')) trackContact(REACH_ID);
   else if (DPO && a.closest('.dp') && a.matches('[data-write]')) { const x = DPO.list[DPO.at]; if (x) trackContact(x.m.id); }
-  else if (c.s === 'rmaker' && a.closest('#view')) trackContact(c.id);
+  else if ((c.s === 'rmaker' && a.closest('#view')) || (c.s === 'workshop' && a.closest('#askbar'))) trackContact(c.id);
 }, true);
 function matchList() {
   const bp = MT.city ? cityPoint(MT.city) : null, want = MT.crafts;
@@ -8928,6 +9111,7 @@ const SC_FILES = [
   ['add-socials.sql', 'קישורים לרשתות, ו״יש לי סדנה״', ['col:makers.socials', 'col:makers.gives_workshops', 'col:makers.workshop_info', 'col:public_makers.socials', 'col:public_makers.workshop_info', 'col:my_maker.workshop_info']],
   ['add-workshop-photos.sql', 'תמונות מהסדנה', ['col:makers.workshop_photos', 'col:public_makers.workshop_photos', 'col:my_maker.workshop_photos']],
   ['add-address.sql', 'כתובת של יוצר', ['col:makers.address', 'col:public_makers.address', 'col:my_maker.address', 'col:makers.addr_lat', 'col:public_makers.addr_lat']],
+  ['add-workshops-list.sql', 'כמה סדנאות ליוצר, עם תמונות ומועדים', ['col:makers.workshops', 'col:public_makers.workshops', 'col:my_maker.workshops']],
   ['add-collections.sql', 'אוספים של תמונות שמורות, ותמונות להשראה בבקשה', ['rel:saved_collections', 'pol:saved_collections.saved_collections_own', 'fn:photos_saved_with']],
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
@@ -9236,11 +9420,12 @@ function drawNav(noNav, on) {
 /* it lives outside the screen, so page transitions never move it */
 function drawAskBar(c) {
   let bar = document.getElementById('askbar');
-  const m = c.s === 'rmaker' ? makerById(c.id) : null;
-  document.body.classList.toggle('has-askbar', !!m && !(m.wsOnly && !(m.contact || m.email)));
+  const ws = wsOf(c), m = c.s === 'rmaker' ? makerById(c.id) : ws ? ws.m : null;
+  document.body.classList.toggle('has-askbar', !!m && !(!ws && m.wsOnly && !(m.contact || m.email)));
   if (!m) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'askbar'; bar.className = 'askbar'; const at = document.querySelector('.nav'); at.parentNode.insertBefore(bar, at); }
   const nav = document.querySelector('.nav'); bar.style.bottom = nav && nav.offsetHeight ? nav.offsetHeight + 'px' : '';
+  if (ws) { const href = wsAskHref(m, ws.w); bar.innerHTML = `${href ? `<a class="btn" href="${esc(href)}" ${m.contact ? OUT : ''}>${svg(m.contact ? UI.wa : UI.mail)}לשאול על הסדנה</a>` : '<span style="flex:1"></span>'}<button type="button" class="cbtn" data-act="wsshare" data-v="${esc(m.id)}" data-k="${esc(ws.w.i)}" aria-label="שיתוף הסדנה">${svg(UI.share)}</button>`; return; }
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}${m.wsOnly ? '' : `<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`}`;
 }
 function screenHooks(c) {
@@ -9372,7 +9557,18 @@ const ACT = {
   reach: v => { const m = makerById(v); if (!m) return; REACH_ID = m.id;
     const row = (href, label, icon, out) => `<a class="btn ghost block" href="${esc(href)}" ${out ? OUT : ''}>${svg(icon)}<span>${label}</span></a>`;
     openSheet(`<div class="sheet-body"><h2 class="sec-title">צור קשר עם ${esc(firstName(m))}</h2><div class="reach">${m.contact ? row(waHref(m), 'וואטסאפ', UI.wa, true) + row(m.contact.tel, 'שיחת טלפון', UI.phone) : ''}${m.email ? row(mailHref(m), 'מייל', UI.mail) : ''}</div></div>`, 'צור קשר'); },
-  wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); if (m) openViewer(m, +(t && t.dataset.k) || 0, wsList(m.wsPhotos)); },
+  wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); const w = m && wsAll(m).find(x => x.i === t.dataset.w); if (w) openViewer(m, +t.dataset.k || 0, w.ph); },
+  workshop: (v, t) => go('workshop', { id: v, w: t.dataset.k }),
+  wsmaker: v => { const p = S.stack[S.stack.length - 2]; if (p && p.s === 'rmaker' && p.id === v) back(); else go('rmaker', { id: v }); },
+  wscal: (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); WC.d = x ? wsNext(x.w) : []; if (!WC.d.length) return; const f = wsWhen(WC.d[0]); WC.y = f.getFullYear(); WC.m = f.getMonth(); openSheet(`<div class="sheet-body"><h2 class="sec-title">${esc(wsName(x.w))}</h2><div class="wcal" id="wcal">${wcHTML()}</div></div>`, 'המועדים בלוח שנה'); },
+  wcstep: v => { const x = new Date(WC.y, WC.m + +v, 1), box = document.getElementById('wcal'); WC.y = x.getFullYear(); WC.m = x.getMonth(); if (!box) return; box.innerHTML = wcHTML(); const b = box.querySelector(`[data-v="${v}"]:not(:disabled)`) || box.querySelector('.round:not(:disabled)'); if (b) b.focus({ preventScroll: true }); },
+  wsshare: async (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); if (!x) return; const url = wsLink(v, x.w.i);
+    try { if (navigator.share) await navigator.share({ title: `${wsName(x.w)}, אצל ${x.m.name}`, url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* the person closed the share sheet */ } },
+  wsedit: (v, t) => { const m = AU.maker; if (!m) return; const w = wsAll(m).find(x => x.i === t.dataset.k); epKeep(); Object.assign(WE, { on: true, i: w ? w.i : '', d: w ? [...w.d] : [] }); EP.ws = w ? w.ph.map(p => ({ path: p })) : []; EP.busy = false; go('wsedit'); },
+  wsdadd: () => { weAddDate(false); },
+  wsdrm: v => { WE.d = WE.d.filter(x => x !== v); const b = document.getElementById('we-dates'); if (b) b.innerHTML = weDates(); const i = document.getElementById('we-day'); if (i) i.focus({ preventScroll: true }); },
+  wsdel: () => openSheet(confirmSheet('למחוק את הסדנה?', 'היא תרד מהדף שלכם, עם התמונות והמועדים שלה.', 'wsdelyes', '1', 'כן, למחוק'), 'מחיקת הסדנה'),
+  wsdelyes: async (v, t) => { if (t) t.disabled = true; const list = wsAll(AU.maker).filter(x => x.i !== WE.i), e = await wsStore(list, AU.maker.workshops && list.length > 0); if (e) { if (t) t.disabled = false; toast(e); return; } WE.on = false; closeSheetThen(() => { back(); toast('הסדנה נמחקה'); }); },
   pzoom: (v, t) => { const m = makerById(v), el = t || document.activeElement; if (m) openViewer(m, +(el && el.dataset.k) || 0); },
   vstep: v => viewerStep(+v),
   back, tab: v => { if (!toBeta('tab', v)) tab(v); },
@@ -9482,7 +9678,7 @@ Object.assign(ACT, {
   epwrm: v => { EP.works.splice(+v, 1); drawEP(); },
   epwsadd: () => { const i = document.getElementById('ep-wsfile'); if (i) i.click(); },
   epwsrm: v => { EP.ws.splice(+v, 1); drawEPWs(); },
-  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), `השינוי נשמר באתר בלחיצה על ״${cur().s === 'wsedit' ? 'שמירת הסדנה' : 'שמירת השינויים'}״.`, async photo => {
     if (!SB || !AU.maker) return false;
     const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/w-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
     const i = EP.ws.indexOf(x); if (error || i < 0) return false;
@@ -9703,6 +9899,7 @@ document.addEventListener('submit', e => {
     verifyCode(CONFIG.ADMIN_EMAIL.trim(), code).then(({ error }) => { AD.busy = false; if (error) { AD.msgErr = true; AD.msg = codeErr(error); } else { AD.msg = ''; AD.codeSent = false; } redrawAdmin(); });
     return; }
   if (kind === 'editprofile') { saveProfile(f); return; }
+  if (kind === 'wsedit') { saveWorkshop(f); return; }
   if (kind === 'review') { submitReview(f, f.dataset.v); return; }
   if (kind === 'offer') { submitOffer(f, f.dataset.v); return; }
   if (kind === 'listing') { submitListing(f); return; }
@@ -10403,6 +10600,7 @@ function returning() {
   else if (CFG_ON && adminUrl()) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = st && st.bz ? st.n : 0; replaceH(); }
   else if (CFG_ON && isStandalone() && ownerDevice() && !location.hash && !(st && st.bz)) { S.stack = [{ s: 'radmin' }]; BH = 0; HN = 0; replaceH(location.pathname + location.search + '#admin'); }   /* the app opened from the owner's home screen goes straight to the admin screen */
   else if (joinUrl()) gateJoin();
+  else if (wsUrl()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: wsUrl().id }, wsUrl()]; BH = 1; HN = 0; replaceH(); }
   else if (mkUrl()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; HN = 0; replaceH(); }
   else if (photoUrl()) { PHOTO_LINK = photoUrl(); S.stack = [{ s: 'home' }]; BH = 1; HN = 0; replaceH(location.pathname + location.search); S.stack = [{ s: 'home' }, { s: 'shop' }]; pushH(); }
   else if (inboxUrl()) { openInbox(); HN = 0; replaceH(); }
@@ -10415,6 +10613,7 @@ function returning() {
 window.addEventListener('hashchange', () => {
   if (mpSlug() !== null && !gated()) { const slug = mpSlug(); if (cur().s !== 'mpage' || cur().slug !== slug) { closeSheet(true); S.stack = [{ s: 'mpage', slug }]; BH = 1; replaceH(); render(true); } else mpRefresh(); return; }
   if (joinUrl() && !gated() && cur().s !== 'joined') { gateJoin(); render(true); return; }
+  if (wsUrl() && !gated()) { closeSheet(true); S.stack = [{ s: 'home' }, { s: 'rmaker', id: wsUrl().id }, wsUrl()]; BH = 1; replaceH(); render(true); return; }
   if (mkUrl() && !gated()) { S.stack = [{ s: 'home' }, { s: 'rmaker', id: mkUrl() }]; BH = 1; replaceH(); render(true); return; }
   if (inboxUrl() && !gated()) { closeSheet(true); openInbox(); replaceH(location.pathname + location.search); render(true); return; }
   if (meUrl() && cur().s !== 'mine' && !gated()) { showMe(); return; }

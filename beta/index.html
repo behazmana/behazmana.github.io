@@ -3806,7 +3806,7 @@ function reviewsHTML(m) {
 const RV_STAR = '<path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" stroke-linejoin="round"/>';
 const rvStars = k => `<span class="rv-stars" role="img" aria-label="${k} כוכבים מתוך 5">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24"${i > k ? ' class="o"' : ''}>${RV_STAR}</svg>`).join('')}</span>`;
 const rvName = s => !s || s === 'לקוח' ? 'לקוח/ה' : s;
-/* photos in reviews (supabase/add-review-photos.sql): a public bucket; a photo shows on the page only after the owner approved it */
+/* photos in reviews (supabase/add-review-photos.sql): a public bucket; they show at once, the owner can remove them in #admin */
 const RVB = 'review-photos', RV_PH_MAX = 3;
 let RV_PH = null;                 // does the database keep review photos? (null: not asked yet)
 let RVF = [];                     // the photos picked in the open review sheet: { blob, url }, waiting on the phone until sending
@@ -4353,7 +4353,7 @@ const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${
     <fieldset class="field"><legend class="lbl">איך היה?</legend><div class="rv-pick-row">${['גרוע', 'לא משהו', 'בסדר', 'טוב', 'מעולה'].map((w, i) => `<label><input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} מתוך 5, ${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${RV_STAR}</svg><span aria-hidden="true">${w}</span></label>`).join('')}</div></fieldset>
     <div class="field"><label for="rv-name">השם שלכם</label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name"><span class="hint">יופיע ליד הביקורת. מספיק שם פרטי.</span></div>
     <div class="field"><label for="rv-body">מה תרצו לספר</label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800"></textarea><span class="hint">מספיק לבחור דירוג. אם בא לכם, ספרו מה הזמנתם ואיך היה לעבוד איתם. עד 800 תווים.</span></div>
-    <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות. הן יופיעו בדף אחרי שנעבור עליהן.</span>
+    <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות, מהמצלמה או מהגלריה.</span>
       <div id="rv-phbox">${rvPhInner()}</div><p class="small" id="rv-phmsg" role="status"></p>
       <input type="file" id="rv-cam" accept="image/*" capture="environment" hidden><input type="file" id="rv-gal" accept="image/*" multiple hidden></div>
     <div class="hp" aria-hidden="true"><label for="rv-hp">אל תמלאו את השדה הזה</label><input id="rv-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
@@ -4386,11 +4386,11 @@ async function submitReview(f, id) {
   if (photos.length) row.photos = photos;
   const r = await dbq(s => s.from('reviews').insert(row));
   if (r.error) { err.textContent = friendly(r.error) || 'השליחה לא הצליחה. נסו שוב.'; err.hidden = false; btn.disabled = false; return; }
-  delete RV[id]; closeSheet(true); toast(photos.length ? 'תודה. הביקורת עלתה, והתמונות יופיעו אחרי שנעבור עליהן' : 'תודה. הביקורת עלתה'); rvPhReset(); loadReviews(id);
+  delete RV[id]; closeSheet(true); toast('תודה. הביקורת עלתה'); rvPhReset(); loadReviews(id);
 }
 async function loadAdminReviews() {
   const ask = cols => dbq(s => s.from('reviews').select(cols).eq('status', 'approved').order('created_at', { ascending: false }).limit(30));
-  let r = await ask('id,maker_id,name,stars,body,created_at,photos,photos_ok,makers(name)');
+  let r = await ask('id,maker_id,name,stars,body,created_at,photos,makers(name)');
   if (r.error) r = await ask('id,maker_id,name,stars,body,created_at,makers(name)');
   AD.rv = r.error || !Array.isArray(r.data) ? [] : r.data.map(x => Object.assign(x, { photos: rvPaths(x.photos) }));
   /* how many reviews each maker has in all (not only the 30 shown) */
@@ -5361,7 +5361,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:01, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:07, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -8783,7 +8783,7 @@ function briefHTML() {
   const dated = AD.requests.filter(r => { if (!r.due_date) return false; const d = (new Date(r.due_date + 'T00:00') - today) / day; return d >= 0 && d <= 14; });
   const reviews = (AD.rv || []).filter(x => age(x.created_at) <= day).length;
   const pct = AD.storage ? Math.floor(AD.storage.used * 100 / AD.storage.lim) : 0;
-  const needs = brSys() + brFold('mk', 'יוצרים שמחכים לאישור', waiting) + brJump('a-rv', 'תמונות בביקורות שמחכות לאישור', (AD.rv || []).filter(x => x.photos && x.photos.length && !x.photos_ok).length)
+  const needs = brSys() + brFold('mk', 'יוצרים שמחכים לאישור', waiting)
     + (quiet.length ? `<div class="br-quiet"><p>בקשות בלי תשובה מיוצר יותר מיומיים</p><ul>${quiet.map(r => brItem('rq-' + r.id, brTitle(r.title), `${Math.floor(age(r.created_at) / day)} ימים`)).join('')}</ul></div>` : '')
     + (pct >= 60 ? `<button type="button" class="br-jump" data-act="brgo" data-v="a-storage"><span>המקום לתמונות מתמלא</span><b>${pct}%</b></button>` : '');
   const rest = brFold('new', 'בקשות חדשות ביממה האחרונה', fresh) + brFold('off', 'הצעות מיוצרים', offers)
@@ -8821,7 +8821,7 @@ const SC_FILES = [
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
-  ['add-review-photos.sql', 'תמונות בביקורות', ['col:reviews.photos', 'col:reviews.photos_ok', 'col:public_reviews.photos']],
+  ['add-review-photos.sql', 'תמונות בביקורות', ['col:reviews.photos', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
   ['add-verified-signup.sql', 'הרשמה רק עם קוד מהמייל', ['pol:makers.verified email adds a pending maker', 'nopol:makers.anon adds a pending maker', 'noanon:makers']]
 ];
@@ -8900,8 +8900,8 @@ function adminBody() {
       <section aria-labelledby="a-rv"><div class="sec-head"><h2 class="sec-title" id="a-rv">ביקורות אחרונות</h2></div>
         <p class="small muted" style="margin-bottom:12px">ביקורת נכתבת על יוצר, לא על יצירה מסוימת. כל אחד יכול לכתוב בלי להירשם, והיא עולה מיד. השם הוא מה שהכותב הקליד, ואין דרך לדעת מי הוא באמת.</p>
         <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b><a class="link" href="${esc(location.pathname)}#maker=${esc(x.maker_id)}" target="_blank" rel="noopener">${esc(cleanText((x.makers && x.makers.name) || '', 80)) || 'יוצר'}</a></b>${AD.rvN && AD.rvN[x.maker_id] ? ` <span class="small muted">${rvCount(AD.rvN[x.maker_id])}</span>` : ''}
-          <p class="small muted" style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${rvStars((+x.stars) | 0)}<span>נכתב בשם: ${esc(cleanText(x.name, 60))}</span></p><p class="small muted">${esc(rvWhen(x.created_at))}</p><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p>${x.photos.length ? `${rvPics(x.photos)}<p class="small" style="margin-bottom:8px">${x.photos_ok ? 'התמונות מוצגות בדף של היוצר.' : '<span class="st">התמונות מחכות לאישור שלך</span>'}</p>
-          <div class="row" style="margin-bottom:8px">${x.photos_ok ? '' : `<button class="btn small" data-act="radrvph" data-v="${esc(x.id)}">אישור התמונות</button>`}<button class="btn small ghost" data-act="radrvphno" data-v="${esc(x.id)}">הסרת התמונות</button></div>` : ''}<div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
+          <p class="small muted" style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${rvStars((+x.stars) | 0)}<span>נכתב בשם: ${esc(cleanText(x.name, 60))}</span></p><p class="small muted">${esc(rvWhen(x.created_at))}</p><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p>${x.photos.length ? `${rvPics(x.photos)}
+          <div class="row" style="margin:8px 0"><button class="btn small ghost" data-act="radrvphno" data-v="${esc(x.id)}">הסרת התמונות</button></div>` : ''}<div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
       <section aria-labelledby="a-rq"><div class="sec-head"><h2 class="sec-title" id="a-rq">${AD.ro ? 'בקשות פתוחות' : 'בקשות חדשות'}</h2></div>
         <div style="${gapList}">${AD.requests.map(reqRow).join('') || '<p class="empty">אין בקשות פתוחות.</p>'}
           ${AD.moreR ? `<button class="btn ghost block" data-act="radmore" data-v="r" ${AD.loading ? 'disabled' : ''}>עוד בקשות</button>` : ''}</div></section>`;
@@ -9491,18 +9491,12 @@ Object.assign(ACT, {
     const ph = (l.photos || []).filter(okPath); if (ph.length && SB) { try { SB.storage.from(LB).remove(bothFiles(ph)).catch(() => {}); } catch (e) { /* orphans only */ } }
     adDrop(v); redrawAdmin(); toast('היצירה הוסרה'); }
 });
-ACT.radrvph = async v => {
-  const x = AD.rv.find(y => y.id === v); if (!x) return;
-  const r = await dbq(s => s.from('reviews').update({ photos_ok: true }).eq('id', v).select('id'));
-  if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה, נסו שוב'); return; }
-  x.photos_ok = true; delete RV[x.maker_id]; redrawAdmin(); toast('התמונות מוצגות עכשיו');
-};
 ACT.radrvphno = async v => {
   const x = AD.rv.find(y => y.id === v); if (!x) return;
-  const gone = x.photos.slice(), r = await dbq(s => s.from('reviews').update({ photos: [], photos_ok: false }).eq('id', v).select('id'));
+  const gone = x.photos.slice(), r = await dbq(s => s.from('reviews').update({ photos: [] }).eq('id', v).select('id'));
   if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה, נסו שוב'); return; }
   if (SB && gone.length) SB.storage.from(RVB).remove(gone).catch(() => {});   /* the files too; if that fails they stay hidden anyway */
-  x.photos = []; x.photos_ok = false; delete RV[x.maker_id]; redrawAdmin(); toast('התמונות הוסרו');
+  x.photos = []; delete RV[x.maker_id]; redrawAdmin(); toast('התמונות הוסרו');
 };
 ACT.rvmore = (v, b) => { const sl = b.closest('.rv-slip'); if (!sl) return; const open = sl.classList.toggle('open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'פחות' : 'להמשך'; };
 ACT.radmore = v => adminLoad(['m', 'r', 'lp', 'la'].includes(v) ? v : 'r');

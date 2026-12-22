@@ -904,21 +904,26 @@ a.wi-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px;
 .slipman { display: block; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .slipman .limb { stroke: var(--limb); stroke-width: 7; } .slipman .hand { fill: var(--limb); }
 .slipman .arm { transform-origin: 126px 98px; transform: rotate(var(--pt, 118deg)); }
-.slipman .look { transform: translate(2px, 2.5px); }
+.slipman .look { transform: translate(3px, -1px); } .slipman .eyes { transform-box: fill-box; transform-origin: center; transform: scale(1.12, 1.3); }
+.slipman .smile { opacity: 0; } .slipman .wow { transform-origin: 84px 92px; } .slipman .bod { transform-origin: 84px 160px; transform: rotate(3deg); }
 @media screen and (prefers-color-scheme: dark) { .wi { --limb: #8aa3ff; } }
 @media (max-width: 350px) { .wi-card .slipman { width: 104px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .slipman .arm { animation: slip-arm 6.5s ease-in-out .5s 2 both; }
-  .slipman .finger { transform-origin: 153px 50px; animation: slip-finger 6.5s ease-in-out .5s 2 both; }
-  .slipman .look { animation: slip-look 6.5s ease-in-out .5s 2 both; }
-  .slipman .eyes { transform-box: fill-box; transform-origin: center; animation: slip-blink 3.25s linear .5s 4; }
-  .slipman .bod { transform-origin: 84px 160px; animation: slip-lean 6.5s ease-in-out .5s 2 both; }
+  .slipman :is(.arm, .finger, .look, .eyes, .smile, .wow, .hop, .bod) { animation: 3.6s ease-in-out .3s 3; }
+  .slipman .arm { animation-name: slip-arm; } .slipman .finger { transform-origin: 153px 50px; animation-name: slip-finger; }
+  .slipman .look { animation-name: slip-look; } .slipman .eyes { animation-name: slip-eyes; }
+  .slipman .smile { animation-name: slip-smile; } .slipman .wow { animation-name: slip-wow; }
+  .slipman .hop { transform-origin: 84px 172px; animation-name: slip-hop; } .slipman .bod { animation-name: slip-lean; }
 }
-@keyframes slip-arm { 8% { transform: rotate(-10deg); } 15%, 25%, 35% { transform: rotate(16deg); } 20%, 30%, 41% { transform: rotate(-10deg); } 0%, 52%, 100% { transform: rotate(var(--pt, 118deg)); } }
-@keyframes slip-finger { 6%, 44% { transform: scale(0); } 0%, 52%, 100% { transform: none; } }
-@keyframes slip-look { 8%, 43% { transform: none; } 0%, 52%, 100% { transform: translate(2px, 2.5px); } }
-@keyframes slip-blink { 0%, 90%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
-@keyframes slip-lean { 8%, 43% { transform: none; } 22% { transform: rotate(-2.5deg); } 0%, 54%, 100% { transform: rotate(3deg); } }
+/* a quick wave (three swings), a small wind-up, then the arm snaps to the link and the mouth drops open */
+@keyframes slip-arm { 7%, 16%, 25%, 34% { transform: rotate(0); } 11.5%, 20.5%, 29.5% { transform: rotate(30deg); } 40% { transform: rotate(-8deg); } 47% { transform: rotate(calc(var(--pt, 118deg) + 9deg)); } 51%, 58%, 66%, 74% { transform: rotate(var(--pt, 118deg)); } 62%, 70% { transform: rotate(calc(var(--pt, 118deg) - 9deg)); } }
+@keyframes slip-finger { 5%, 41% { transform: scale(0); } 47% { transform: scale(1.15); } }
+@keyframes slip-look { 7%, 40% { transform: none; } 47% { transform: translate(3px, -1px); } }
+@keyframes slip-eyes { 7%, 18% { transform: none; } 20% { transform: scaleY(.1); } 22%, 40% { transform: none; } 47% { transform: scale(1.2, 1.45); } 52% { transform: scale(1.12, 1.3); } 84% { transform: scale(1.12, 1.3); } 86% { transform: scale(1.12, .1); } 88% { transform: scale(1.12, 1.3); } }
+@keyframes slip-smile { 3%, 42% { opacity: 1; } 43% { opacity: 0; } }
+@keyframes slip-wow { 3% { transform: scale(.4, .1); opacity: 1; } 3.1%, 42% { transform: scale(.4, .1); opacity: 0; } 42.1% { transform: scale(.5, .2); opacity: 1; } 48% { transform: scale(1.1, 1.2); } 53% { transform: none; } }
+@keyframes slip-hop { 7%, 35% { transform: none; } 40% { transform: scale(1.03, .95); } 46% { transform: translateY(-9px) scale(.98, 1.03); } 52% { transform: scale(1.02, .97); } 56% { transform: none; } }
+@keyframes slip-lean { 7%, 40% { transform: none; } 20% { transform: rotate(-3deg); } 47%, 100% { transform: rotate(3deg); } }
 .pl :focus-visible { outline: 3px solid #fff8f4; outline-offset: 2px; clip-path: none; }
 .pl .pl-strip:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) { .pl.closing .pl-wrap { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; } .pl-wrap { animation: pl-in .3s var(--ease) backwards; } @keyframes pl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } } }
@@ -5072,12 +5077,12 @@ const waHref = m => `${m.contact.wa}?text=${encodeURIComponent(`היי ${firstNa
 const OUT = 'target="_blank" rel="noopener noreferrer"';
 const WA_MARK = '<path d="M3.2 20.8l1.3-4.7a8.9 8.9 0 1 1 3.4 3.4z"/><path class="solid" d="M8.9 7.6c.3 0 .6 0 .8.5l.9 2.1c.1.2 0 .4-.1.6l-.6.7c-.1.2-.2.3 0 .6.8 1.4 2 2.5 3.5 3.1.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5 0 .9-.6 1.700-1.500 1.900-.9.3-2.100.3-4.100-.6-2.400-1.100-4.300-3.400-5-5-.5-1.100-.5-2.200 0-3 .4-.8.9-1.300 1.800-1.300z"/>';
 const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob';   /* the makers' group: shown in the maker's area and in the opened note */
-const SLIPMAN = `<svg class="slipman" viewBox="0 0 180 186" aria-hidden="true"><g class="limb"><path d="M66 146v26h-8M100 146v26h8"/></g>
+const SLIPMAN = `<svg class="slipman" viewBox="0 0 180 186" aria-hidden="true"><g class="hop"><g class="limb"><path d="M66 146v26h-8M100 146v26h8"/></g>
   <g class="bod"><path class="limb" d="M42 100q-19 6-20 28"/><circle class="hand" cx="22" cy="131" r="8"/>
   <path d="M50 20h62l18 18v106q0 6-5.500 6t-7.500-5q-2-4-7.500-4t-7.500 5q-2 4-7.500 4t-7.500-5q-2-4-7.500-4t-7.500 5q-2 4-7.500 4t-7.500-5q-2-4-7.500-4t-7.500 5q-2 4-7 4-6 0-6-6V30q0-10 10-10z" fill="#1040c3"/><path d="M112 20v12q0 6 6 6h12z" fill="#9db3f2"/>
   <path d="M49 130V36q0-7 7-7h47M121 48v82" stroke="#fbfaf6" stroke-width="2.200" stroke-dasharray="6 6" opacity=".75"/>
-  <g class="look"><g class="eyes" fill="#fbfaf6"><ellipse cx="69" cy="78" rx="4.600" ry="6"/><ellipse cx="99" cy="78" rx="4.600" ry="6"/></g><path d="M76 91q8 8 16 0" stroke="#fbfaf6" stroke-width="3.600"/><g fill="#f2a48f" opacity=".85"><ellipse cx="59" cy="91" rx="6" ry="3.800"/><ellipse cx="109" cy="91" rx="6" ry="3.800"/></g></g>
-  <g class="arm"><path class="limb" d="M127 98q19-10 25-40"/><path class="limb finger" d="M154 48l4-15"/><circle class="hand" cx="153" cy="51" r="9.500"/><path class="limb" d="M147 51l-7-7" style="stroke-width:6"/></g></g></svg>`;
+  <g class="look"><g class="eyes" fill="#fbfaf6"><ellipse cx="69" cy="78" rx="4.600" ry="6"/><ellipse cx="99" cy="78" rx="4.600" ry="6"/></g><path class="smile" d="M76 91q8 8 16 0" stroke="#fbfaf6" stroke-width="3.600"/><g class="wow"><path d="M74 92q0-3.500 3.500-3.500h13q3.500 0 3.500 3.500 0 17-10 17t-10-17z" fill="#101c4d"/><path d="M77.500 103q2.500 6 6.500 6t6.500-6q-6.500-4.500-13 0z" fill="#f2a48f"/></g><g fill="#f2a48f" opacity=".85"><ellipse cx="59" cy="91" rx="6" ry="3.800"/><ellipse cx="109" cy="91" rx="6" ry="3.800"/></g></g>
+  <g class="arm"><path class="limb" d="M127 98q19-10 25-40"/><path class="limb finger" d="M154 48l4-15"/><circle class="hand" cx="153" cy="51" r="9.500"/><path class="limb" d="M147 51l-7-7" style="stroke-width:6"/></g></g></g></svg>`;
 const waCard = () => `<section class="wi wi-card" aria-labelledby="h-wa"><div class="wi-tx"><h2 id="h-wa">אל תדאגו, יש קבוצת וואטסאפ.</h2><p>שם נעדכן מה חדש באתר, מה אפשר לעשות בו ומתי פותחים לקונים.</p></div>${SLIPMAN}<a class="btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>להצטרף לקבוצת היוצרים</span></a></section>`;
 const waRow = () => `<a class="wi wi-row" href="${WA_GROUP}" ${OUT}>${SLIPMAN}<span><b>בואו לקבוצת היוצרים</b><span class="small">עדכונים על האתר ומה אפשר לעשות בו</span><span class="small go">להצטרף בוואטסאפ</span></span></a>`;
 let PENDING_LOGIN = null;

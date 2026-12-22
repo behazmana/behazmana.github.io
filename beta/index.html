@@ -8271,7 +8271,7 @@ const chWays = () => CFG_ON && CH.st !== 'gone' ? `${chBtn()}<p class="small mut
 const chNews = () => { const d = chData(); if (!d || !d.unread) return ''; const l = d.messages.filter(x => x.us).pop(); return `<button type="button" class="ch-row" data-act="chat"><span class="tx"><b>ענינו לכם</b><span class="small muted">${esc(l ? oneLine(l.body, 80) : '')}</span></span><span class="ch-n" aria-label="${d.unread} חדשות">${d.unread}</span></button>`; };
 /* #chat, and #chat=<code> from the mail of someone without an account */
 const chatUrl = () => /^#chat(=[0-9a-f-]{36})?$/.test(location.hash);
-function openChat() { const t = location.hash.slice(6); if (UUID_RE.test(t)) { chTokSet(t); chReset(); } S.stack = [{ s: 'home' }, { s: 'mine' }, { s: 'chat' }]; BH = 1; }
+function openChat() { PRE.open = false;   /* they came to read an answer: the opening note stays folded */ const t = location.hash.slice(6); if (UUID_RE.test(t)) { chTokSet(t); chReset(); } S.stack = [{ s: 'home' }, { s: 'mine' }, { s: 'chat' }]; BH = 1; }
 
 /* ---- the owner's side ---- */
 async function acList() {

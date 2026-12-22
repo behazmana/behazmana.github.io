@@ -18,6 +18,8 @@ BETA_KEY = 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6'    # public, like th
 BETA_PHOTOS = 'https://photos-beta.behazmana1.workers.dev'
 # the bucket's own public address (R2 > the bucket > Settings > Public Development URL), used only when the Worker does not answer. Empty = none
 BETA_PHOTOS_SPARE = ''
+# the live site's Worker: a photo of a live maker is shown from there (the beta's Worker sends the browser to it)
+LIVE_PHOTOS = 'https://photos.behazmana1.workers.dev'
 
 
 def die(why):
@@ -83,7 +85,8 @@ def photo_store(page):
                 page = re.sub('(' + rule + ' [^;"]*?) ' + re.escape(was.group(1)) + '(?=[ ;"])', r'\1', page, count=1)
             if now:
                 page = re.sub('(' + rule + ' [^;"]*)', lambda m: m.group(1) + ' ' + now, page, count=1)
-    return page
+    page = page.replace(' ' + LIVE_PHOTOS, '')   # pictures only: out of every rule, and into img-src alone
+    return re.sub(r'(img-src [^;"]*)', lambda m: m.group(1) + ' ' + LIVE_PHOTOS, page, count=1)
 
 
 def beta_only(page):

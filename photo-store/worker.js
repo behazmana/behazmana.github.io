@@ -10,8 +10,8 @@ const SITES = 'https://behazmana.github.io';   /* pages that may upload */
 /* the same public addresses and keys the pages themselves carry */
 const DB = {
   beta: { SB_URL: 'https://synktaichklzhrwugneo.supabase.co', SB_KEY: 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6',
-    /* the beta shows the makers of the live site, whose photos are only there. After live moves to its own Worker: that Worker's address */
-    ELSEWHERE: 'https://ierrrodoriperjrmfbun.supabase.co/storage/v1/object/public' },
+    /* the beta shows the makers of the live site, whose photos are only there */
+    ELSEWHERE: 'https://photos.behazmana1.workers.dev' },
   live: { SB_URL: 'https://ierrrodoriperjrmfbun.supabase.co', SB_KEY: 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG' }
 };
 const LIMIT = { 'maker-photos': 10485760, 'request-refs': 3145728, 'review-photos': 3145728 };

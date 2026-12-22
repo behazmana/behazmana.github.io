@@ -8,6 +8,7 @@
  */
 const SB_URL = 'https://ierrrodoriperjrmfbun.supabase.co';
 const SB_KEY = 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG'; // public: the same key the site itself uses
+const PHOTOS_URL = 'https://photos.behazmana1.workers.dev';
 const SITE = 'https://behazmana.github.io/';
 const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']; // the second is used if the first is gone
 const PHOTOS_PER_RUN = 5;
@@ -125,8 +126,10 @@ function tagPhotos_() {
 }
 
 function fetchPhoto_(path) {
-  const url = SB_URL + '/storage/v1/object/public/maker-photos/' + String(path).split('/').map(encodeURIComponent).join('/');
-  const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  // the photos are in Cloudflare (photo-store/worker.js). An older one that did not move yet is still in Supabase
+  const name = '/maker-photos/' + String(path).split('/').map(encodeURIComponent).join('/');
+  let r = UrlFetchApp.fetch(PHOTOS_URL + name, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) r = UrlFetchApp.fetch(SB_URL + '/storage/v1/object/public' + name, { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return null;
   const blob = r.getBlob();
   const type = /\.png$/i.test(path) ? 'image/png' : /\.webp$/i.test(path) ? 'image/webp' : 'image/jpeg';

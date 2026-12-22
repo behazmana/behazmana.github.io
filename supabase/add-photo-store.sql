@@ -66,7 +66,7 @@ declare
 begin
   insert into public.photo_views as t (day, n) values (d, 50) on conflict (day) do update set n = t.n + 50 returning t.n into v;
   if v >= 80000 then
-    perform public.photo_store_alert('views ' || d, 80, 'צפיות בתמונות: 80% מהמכסה היומית', 'אם יעברו 100,000 היום, תמונות חדשות לא יוצגו עד 02:00 (בקיץ 03:00). אין על זה חיוב.');
+    perform public.photo_store_alert('views ' || d, 80, 'צפיות בתמונות: 80% מהמכסה היומית', 'אם יעברו 100,000 היום, התמונות החדשות יגיעו מכתובת גיבוי איטית יותר עד 02:00 (בקיץ 03:00).');
   elsif v >= 50000 then
     perform public.photo_store_alert('views ' || d, 50, 'צפיות בתמונות: חצי מהמכסה היומית', 'היום כבר היו 50,000 צפיות מתוך 100,000. אם זה חוזר, כדאי לדבר עם מי שבנה את האתר.');
   end if;

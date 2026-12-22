@@ -13,5 +13,9 @@ To turn it on in the beta:
 
 Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off). On live the Edge Function `push` must be deployed again (kind `views`).
 
+When the 100,000 views of a day run out, the page asks for the photo at the bucket's own public address (r2.dev, `PHOTOS_SPARE`): free, slower, not counted by the Worker.
+It is turned on in R2 > the bucket > Settings > Public Development URL, and goes into `BETA_PHOTOS_SPARE`. The lasting answer for many visitors is a domain of our own on the bucket, with Cloudflare's cache.
+The owner's limits panel: `supabase/add-limits.sql` and project file `photo-store/apply-limits.py`.
+
 For live, also: the page edits (project file `photo-store/apply-photo-store.py`), the address in `CONFIG.PHOTOS_URL` and in `img-src` and `connect-src` of the page's Content-Security-Policy,
 and `fetchPhoto_` in `tools/robot.gs` must read `r2-` photos from the Worker. Once live has photos in R2, set `FALLBACK` on the beta's Worker to the live Worker's address.

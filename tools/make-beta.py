@@ -16,6 +16,8 @@ BETA_URL = 'https://synktaichklzhrwugneo.supabase.co'          # the beta's own 
 BETA_KEY = 'sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6'    # public, like the live site's key
 # the beta's Cloudflare Worker for new photos (photo-store/worker.js), for example 'https://photos-beta.NAME.workers.dev'. Empty = not in use, photos go to Supabase
 BETA_PHOTOS = ''
+# the bucket's own public address (R2 > the bucket > Settings > Public Development URL), used only when the Worker does not answer. Empty = none
+BETA_PHOTOS_SPARE = ''
 
 
 def die(why):
@@ -66,18 +68,21 @@ BETA_SCRIPTS = ['admin-taste.js']
 
 
 def photo_store(page):
-    # the address of the extra photo storage: in CONFIG, and in the Content-Security-Policy (pictures and uploads)
-    if BETA_PHOTOS and not re.fullmatch(r'https://[a-z0-9.-]+', BETA_PHOTOS):
-        die('BETA_PHOTOS must be https://name with no slash at the end')
-    was = re.search(r"PHOTOS_URL: '([^']*)'", page)
-    if not was:
-        return page if not BETA_PHOTOS else die('PHOTOS_URL was not found in CONFIG')
-    page = page.replace(was.group(0), "PHOTOS_URL: '" + BETA_PHOTOS + "'", 1)
-    for rule in ('img-src', 'connect-src'):
-        if was.group(1):
-            page = re.sub('(' + rule + ' [^;"]*?) ' + re.escape(was.group(1)) + '(?=[ ;"])', r'\1', page, count=1)
-        if BETA_PHOTOS:
-            page = re.sub('(' + rule + ' [^;"]*)', lambda m: m.group(1) + ' ' + BETA_PHOTOS, page, count=1)
+    # the addresses of the extra photo storage: in CONFIG, and in the Content-Security-Policy (pictures from both, uploads only to the Worker)
+    for name, now, rules in (('PHOTOS_URL', BETA_PHOTOS, ('img-src', 'connect-src')), ('PHOTOS_SPARE', BETA_PHOTOS_SPARE, ('img-src',))):
+        if now and not re.fullmatch(r'https://[a-z0-9.-]+', now):
+            die(name + ' must be https://name with no slash at the end')
+        was = re.search(name + r": '([^']*)'", page)
+        if not was:
+            if now:
+                die(name + ' was not found in CONFIG')
+            continue
+        page = page.replace(was.group(0), name + ": '" + now + "'", 1)
+        for rule in rules:
+            if was.group(1):
+                page = re.sub('(' + rule + ' [^;"]*?) ' + re.escape(was.group(1)) + '(?=[ ;"])', r'\1', page, count=1)
+            if now:
+                page = re.sub('(' + rule + ' [^;"]*)', lambda m: m.group(1) + ' ' + now, page, count=1)
     return page
 
 

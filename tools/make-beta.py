@@ -65,8 +65,9 @@ BETA_SCRIPTS = ['admin-taste.js']
 
 def beta_only(page):
     # in the beta the owner's view bar (ניהול / יוצר / קונה / קונה לא רשום) shows in the phone's browser too, not only in the installed app
+    page = re.sub(r"const pvAllowed = \(\) => PV !== 'admin' \|\| [^\n]*;", "const pvAllowed = () => PV !== 'admin' || (isOwner() && isStandalone());", page, count=1)
     page = page.replace('const pvAllowed = () => PV !== \'admin\' || (isOwner() && isStandalone());',
-                        'const pvAllowed = () => PV !== \'admin\' || (isOwner() && (isStandalone() || IS_BETA));')
+                        'const pvAllowed = () => PV !== \'admin\' || (isOwner() && (isStandalone() || IS_BETA)) || (IS_BETA && !!window.__bzBeta && !!__bzBeta.liveEmail && __bzBeta.liveEmail === String(CONFIG.ADMIN_EMAIL || \'\').trim().toLowerCase());')
     return add_beta_scripts(page)
 
 

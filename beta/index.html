@@ -86,8 +86,14 @@
   if (window.Notification) Notification.requestPermission = function () { return Promise.resolve('denied'); };
 
   /* the page calls these where the old practice mode stood in the way; now they do what the live site does */
+  /* the email signed in to the LIVE site on this phone (read only, never sent anywhere). The beta lets the owner's phone use the view bar
+     (יוצר / קונה / קונה לא רשום, made-up examples only) without a second sign-in to the beta */
+  var liveEmail = '';
+  try { var t = JSON.parse(realLocal.getItem('sb-' + LIVE_DB.split('.')[0] + '-auth-token') || 'null'); liveEmail = String((t && t.user && t.user.email) || (t && t.currentSession && t.currentSession.user && t.currentSession.user.email) || '').toLowerCase(); } catch (e) { /* none */ }
+
   window.__bzBeta = {
     live: LIVE,
+    liveEmail: liveEmail,
     go: function (u) { location.href = u; },
     oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
   };
@@ -4841,7 +4847,7 @@ function realChanged() { if (cur().s === 'post') setTimeout(drawPick, 0); const 
    The maker is a made-up example, so no real maker's details are opened for editing. Only the owner, in the installed app, gets the buttons. */
 let PV = 'admin', PVS = null;
 const PV_ID = '00000000-0000-4000-8000-000000000001', PV_NOTE = 'זו תצוגה בלבד. שום דבר לא נשמר';
-const pvAllowed = () => PV !== 'admin' || (isOwner() && (isStandalone() || IS_BETA));
+const pvAllowed = () => PV !== 'admin' || (isOwner() && (isStandalone() || IS_BETA)) || (IS_BETA && !!window.__bzBeta && !!__bzBeta.liveEmail && __bzBeta.liveEmail === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase());
 /* every request the site sends goes through here: in a preview only reading is let through (and the login renewing itself) */
 const pvFetch = (u, o = {}) => {
   const method = String(o.method || (u && u.method) || 'GET').toUpperCase(), url = String((u && u.url) || u);
@@ -5204,7 +5210,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 04:34, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 04:55, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');

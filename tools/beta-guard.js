@@ -81,8 +81,14 @@
   if (window.Notification) Notification.requestPermission = function () { return Promise.resolve('denied'); };
 
   /* the page calls these where the old practice mode stood in the way; now they do what the live site does */
+  /* the email signed in to the LIVE site on this phone (read only, never sent anywhere). The beta lets the owner's phone use the view bar
+     (יוצר / קונה / קונה לא רשום, made-up examples only) without a second sign-in to the beta */
+  var liveEmail = '';
+  try { var t = JSON.parse(realLocal.getItem('sb-' + LIVE_DB.split('.')[0] + '-auth-token') || 'null'); liveEmail = String((t && t.user && t.user.email) || (t && t.currentSession && t.currentSession.user && t.currentSession.user.email) || '').toLowerCase(); } catch (e) { /* none */ }
+
   window.__bzBeta = {
     live: LIVE,
+    liveEmail: liveEmail,
     go: function (u) { location.href = u; },
     oauth: function (o) { return window.supabase && window.SB ? window.SB.auth.signInWithOAuth(o) : Promise.resolve({ data: {}, error: { message: 'not available' } }); }
   };

@@ -5437,8 +5437,18 @@ const wsWhen = d => new Date(d.length > 10 ? d : d + 'T23:59');
 const wsNext = w => w.d.filter(d => wsWhen(d) > new Date());   /* a date that passed is not shown any more */
 const WS_DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], WS_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const wsDateHe = d => { const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
+/* the short row says only the town. The whole address is on the workshop's page */
+function wsTown(m, w) {
+  const t = w.w.trim(); if (!t) return '';
+  const known = new Set([...CITY_N.flatMap(c => [c.n, ...c.n.split('-').slice(0, 1)]).map(cityKey), cityKey(m.city)].filter(Boolean)), parts = t.split(/[,;|\/\n]|\s[-–]\s/).map(x => x.trim()).filter(Boolean).reverse();
+  const hit = parts.find(x => known.has(cityKey(x))); if (hit) return hit.replace(/\.$/, '');
+  if (parts.length < 2 && !/\d/.test(t)) return t;   /* "קיבוץ כרמיה", "מגיעים אליכם" */
+  for (const x of parts) { const v = x.replace(/[.\s]+$/, '').split(/\s+/); for (let i = 1; i < v.length; i++) { const end = v.slice(i).join(' '); if (known.has(cityKey(end))) return end; } }
+  return m.city || parts.find(x => !/\d/.test(x)) || '';
+}
+const wsPrice = w => !w.p ? 'מחיר בפנייה' : /^\d[\d,.]*$/.test(w.p) ? w.p + ' ₪' : w.p;
 const wsRow = (m, w, act = 'workshop', extra = '') => {
-  const meta = [w.p, w.w, w.l].filter(Boolean).join(' · ') || w.g, n = w.ph.length;
+  const meta = [wsPrice(w), wsTown(m, w), w.l].filter(Boolean).join(' · '), n = w.ph.length;
   return `<button type="button" class="wsitem" data-act="${act}" data-v="${esc(m.id)}" data-k="${esc(w.i)}"><b>${esc(wsName(w))}</b>${svg(UI.back)}${meta ? `<span class="mt">${esc(meta)}</span>` : ''}${extra}${n ? `<span class="ph">${w.ph.slice(0, 4).map((p, i) => `<span><img ${smAttrs(p)} alt="" loading="lazy" decoding="async">${i === 3 && n > 4 ? `<i>+${n - 3}</i>` : ''}</span>`).join('')}</span>` : ''}</button>`; };
 const wsAskText = (m, w) => w ? `היי ${firstName(m)}, ראיתי בבהזמנה את הסדנה ״${wsName(w)}״. אשמח לשמוע פרטים.` : `היי ${firstName(m)}, ראיתי בבהזמנה שיש לך סדנאות. אשמח לשמוע פרטים.`;
 const wsAskHref = (m, w) => m.contact ? `${m.contact.wa}?text=${encodeURIComponent(wsAskText(m, w))}` : m.email ? `mailto:${m.email}?subject=${encodeURIComponent(w ? `הסדנה ״${wsName(w)}״` : 'הסדנאות שלך')}&body=${encodeURIComponent(wsAskText(m, w))}` : '';
@@ -5517,7 +5527,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 06:50, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 07:12, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -7800,8 +7810,8 @@ document.addEventListener('change', e => {
 SCREENS.workshop = c => {
   const x = wsOf(c), m = makerById(c.id);
   if (!x) return `${head('סדנה')}<div class="stack g">${!m && realState() === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : `<p class="empty">הסדנה הזאת כבר לא באתר.</p>${m ? `<button type="button" class="btn ghost" data-act="rmaker" data-v="${esc(m.id)}">לדף של ${esc(m.name)}</button>` : ''}`}</div>`;
-  const { w } = x, n = w.ph.length, dates = wsNext(w), more = wsAll(m).filter(o => o.i !== w.i), facts = ['p', 'l', 'g', 'a'].filter(k => w[k]), label = Object.fromEntries(WS_PARTS.map(([k, l]) => [k, l]));
-  const fact = (k, wide) => `<div${wide ? ' class="wide"' : ''}><dt>${label[k]}</dt><dd>${esc(w[k])}</dd></div>`;
+  const { w } = x, n = w.ph.length, dates = wsNext(w), more = wsAll(m).filter(o => o.i !== w.i), facts = ['p', 'l', 'g', 'a'].filter(k => k === 'p' || w[k]), label = Object.fromEntries(WS_PARTS.map(([k, l]) => [k, l]));
+  const fact = (k, wide) => `<div${wide ? ' class="wide"' : ''}><dt>${label[k]}</dt><dd>${esc(k !== 'p' ? w[k] : w.p ? wsPrice(w) : 'בפנייה')}</dd></div>`;
   return `${head(`<span class="sr">${esc(wsName(w))}</span>`)}
     ${n ? `<div class="wgal-box"><div class="wgal">${w.ph.map((p, i) => `<button type="button" data-act="wszoom" data-v="${esc(m.id)}" data-w="${esc(w.i)}" data-k="${i}" aria-label="${esc(`הגדלת תמונה ${i + 1} מהסדנה`)}"><img ${smAttrs(p)} alt="${esc(`תמונה ${i + 1} מהסדנה ${wsName(w)}`)}" ${i ? 'loading="lazy"' : ''} decoding="async"></button>`).join('')}</div>${n > 1 ? `<span class="wgal-n" aria-hidden="true"><b>1</b> מתוך ${n}</span>` : ''}</div>` : ''}
     <div class="stack g wspage">

@@ -5288,8 +5288,8 @@ const slipPose = (() => {
       palm: 1 - sm((t - P0 - .08) / .04), fist: sm((t - P0) / .07), fs: .75 + .25 * spring(t, P0, 14, .7) };
   };
 })();
-/* one blink, a pause, then two in a row; again every five seconds */
-const SLIP_BLINKS = [.7, 1.7, 3.7, 4.1], slipLid = t => { if (t < 0) return 1; const u = t % 5, b = SLIP_BLINKS.find(x => u >= x && u < x + .26); return b === undefined ? 1 : 1 - .92 * Math.sin(Math.PI * (u - b) / .26) ** 2; };
+/* two single blinks, then two in a row; again every seven seconds */
+const SLIP_BLINKS = [1, 3, 5.4, 5.8], slipLid = t => { if (t < 0) return 1; const u = t % 7.1, b = SLIP_BLINKS.find(x => u >= x && u < x + .26); return b === undefined ? 1 : 1 - .92 * Math.sin(Math.PI * (u - b) / .26) ** 2; };
 const slipDraw = (() => {
   let P;
   const paths = () => P || (P = Object.fromEntries(Object.entries({

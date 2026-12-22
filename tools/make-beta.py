@@ -104,6 +104,13 @@ def beta_only(page):
         # the requests screen reads "phone" the same way, but there a missing phone means the maker declined: only the first place (works for sale)
         if now not in page:
             page = page.replace(was, now, 1)
+    # one admin screen, the live one (Yoav 22.12): every way to the admin in the beta leads there, except a #admin-preview link (see beta-guard.js)
+    hook = "function render(scroll) {\n"
+    go_live = "  if (cur().s === 'radmin' && !(window.__bzBeta && __bzBeta.adminPreview)) { location.replace('../#admin'); return; }   /* beta: the admin is on the live site */\n"
+    if go_live not in page:
+        if hook not in page:
+            die('could not find render() to send the admin to the live site')
+        page = page.replace(hook, hook + go_live, 1)
     return add_beta_scripts(page)
 
 

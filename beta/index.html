@@ -105,7 +105,11 @@
     if (a) { e.preventDefault(); say('בבטא אין את הטלפון האמיתי של היוצר. באתר עצמו הכפתור מחייג.'); }
   }, true);
 
+  /* one admin screen, on the live site (Yoav 22.12). The beta's own admin opens only from a #admin-preview link, to show a new admin feature before it goes live */
+  var adminPreview = /^#admin-preview/.test(location.hash);
+
   window.__bzBeta = {
+    adminPreview: adminPreview,
     live: LIVE,
     contact: contact,
     liveEmail: liveEmail,
@@ -5606,7 +5610,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 10:06, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 10:10, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -9865,6 +9869,7 @@ function paint(scroll, top) {
 }
 /* fwd / back: fade plus a small slide in the reading direction; fade: gated join, thank-you, replaced screens; tab: switching tabs */
 function render(scroll) {
+  if (cur().s === 'radmin' && !(window.__bzBeta && __bzBeta.adminPreview)) { location.replace('../#admin'); return; }   /* beta: the admin is on the live site */
   if (PV !== 'admin' && cur().s === 'radmin') pvRestore();
   pvBar();
   const key = JSON.stringify(S.stack), c = cur(), on = navOn();

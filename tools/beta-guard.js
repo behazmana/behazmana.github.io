@@ -100,7 +100,11 @@
     if (a) { e.preventDefault(); say('בבטא אין את הטלפון האמיתי של היוצר. באתר עצמו הכפתור מחייג.'); }
   }, true);
 
+  /* one admin screen, on the live site (Yoav 22.12). The beta's own admin opens only from a #admin-preview link, to show a new admin feature before it goes live */
+  var adminPreview = /^#admin-preview/.test(location.hash);
+
   window.__bzBeta = {
+    adminPreview: adminPreview,
     live: LIVE,
     contact: contact,
     liveEmail: liveEmail,

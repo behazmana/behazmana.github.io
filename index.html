@@ -5827,7 +5827,7 @@ async function joinVerified(email) {
   } catch (x) { return false; }
 }
 const jvBody = () => `<form class="sheet-body" data-form="jcode" novalidate><div><h2 class="sec-title">אימות המייל</h2><p style="margin-top:6px">${JV.sent ? 'שלחנו קוד בן 8 ספרות אל' : 'שולחים קוד אל'} <span dir="ltr">${esc(JV.email)}</span>. אחרי הקוד ההרשמה נשלחת. מה שמילאתם והתמונות נשארים.</p></div>
-  <div class="field"><label for="jv-code">הקוד מהמייל</label><input class="input" id="jv-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" dir="ltr" aria-required="true"></div>
+  <div class="field"><label for="jv-code">הקוד מהמייל</label><input class="input" id="jv-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="80" dir="ltr" aria-required="true"></div>
   <p class="form-err" id="jv-err" role="alert" ${JV.err ? '' : 'hidden'}>${esc(JV.err)}</p>${JV.err && JV.bot ? botHelp('join') : ''}
   <button type="submit" class="btn block" ${JV.busy ? 'disabled' : ''}>אימות ושליחת ההרשמה</button>
   <button type="button" class="btn ghost block" data-act="jvresend" ${JV.busy ? 'disabled' : ''}>לשלוח קוד חדש</button>
@@ -6384,7 +6384,7 @@ async function loadMe(force) {
   if (!force && AU.uid === uid && (AU.st === 'loading' || AU.st === 'ready')) return;
   if (AU.uid !== uid) AU = freshAU();
   AU.uid = uid; AU.st = 'loading'; meRedraw(); loadAccountRequests(); loadFavs(); loadPhotoLikes();
-  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
+  let r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address,workshops').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos,address').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info,workshop_photos').order('created_at', { ascending: false }));
   if (r.error && !r.off) r = await dbq(s => s.from('my_maker').select(MCOLS + ',phone,reviews_url,theme,socials,gives_workshops,workshop_info').order('created_at', { ascending: false }));
@@ -6450,7 +6450,7 @@ function inboxCard(it) {
       <span class="rq-t">${esc(it.title)}</span>
       <span class="row wrap">${stChip(closed ? 'נסגרה' : RT_MAKER[it.rs] || it.rs, closed ? '' : it.rs === 'sent' ? 'new' : it.rs === 'offered' ? 'go' : it.rs === 'declined' ? 'dim' : '')}${it.edited ? stChip(`הבקשה עודכנה ב־${dateHe(it.edited)}`, 'edit') : ''}${craftTags(it.crafts)}</span>
       <span class="small muted">${POST_NAME.test(it.text) ? `מאת ${esc(POST_NAME.exec(it.text)[1])} · ` : ''}${it.due ? `עד מתי: ${esc(it.due)} · ` : ''}הגיעה אליכם ב־${esc(dateHe(it.routedAt))}</span></button>
-    ${open ? `<div class="rq-body">${refText(it.text.replace(POST_NAME, '')) ? `<p class="rstory">${esc(refText(it.text.replace(POST_NAME, '')))}</p>` : ''}${refPic(it.text)}${factsHTML(it)}
+    ${open ? `<div class="rq-body">${refText(it.text.replace(POST_NAME, '')) ? `<p class="rstory">${esc(refText(it.text.replace(POST_NAME, '')))}</p>` : ''}${refPic(it.text)}${factsHTML(it.due ? { ...it, due_date: '' } : it)}
       ${it.rs === 'offered' ? `<div class="note"><b>ההצעה שלכם:</b> ${esc(it.offerNote)}<br>${priceHTML(it.offerPrice)}</div>` : ''}
       ${closed ? '' : `<div><span class="lbl">פרטי הקשר של מי שביקש</span>${buyerContact(it.contact, it.title)}</div>`}
       ${acts}<p class="form-err" role="alert" ${it.err ? '' : 'hidden'}>${esc(it.err)}</p></div>` : ''}</article>`;
@@ -6931,7 +6931,7 @@ const SCREENS = {
     else if (!SB) body = '<p class="muted" role="status">מתחברים...</p>';
     else if (!AD.session) body = `<section class="panel"><h2 class="sec-title">כניסה לבעלים</h2><p>${CONFIG.CODE_LOGIN ? 'נשלח קוד כניסה חד־פעמי בן 8 ספרות' : 'נשלח קישור כניסה חד־פעמי'} אל המייל של הבעלים.${CONFIG.CODE_LOGIN ? '' : ' פותחים אותו במכשיר הזה.'}</p>
         ${AD.msg ? `<p class="${AD.msgErr ? 'form-err' : 'form-ok'}" role="status">${esc(AD.msg)}</p>` : ''}
-        ${AD.codeSent && CONFIG.CODE_LOGIN ? `<form class="f" data-form="radcode" novalidate><div class="field"><label for="ad-code">הקוד מהמייל</label><input class="input" id="ad-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" dir="ltr" aria-required="true"></div><button type="submit" class="btn block" ${AD.busy ? 'disabled' : ''}>${AD.busy ? 'בודקים...' : 'כניסה'}</button></form><button class="link" type="button" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>לשלוח קוד חדש</button>` : `<button class="btn" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>${CONFIG.CODE_LOGIN ? 'שליחת קוד כניסה' : 'שליחת קישור כניסה'}</button>`}</section>`;
+        ${AD.codeSent && CONFIG.CODE_LOGIN ? `<form class="f" data-form="radcode" novalidate><div class="field"><label for="ad-code">הקוד מהמייל</label><input class="input" id="ad-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="80" dir="ltr" aria-required="true"></div><button type="submit" class="btn block" ${AD.busy ? 'disabled' : ''}>${AD.busy ? 'בודקים...' : 'כניסה'}</button></form><button class="link" type="button" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>לשלוח קוד חדש</button>` : `<button class="btn" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>${CONFIG.CODE_LOGIN ? 'שליחת קוד כניסה' : 'שליחת קישור כניסה'}</button>`}</section>`;
     else if (!isOwner()) body = '<section class="panel"><h2 class="sec-title">המסך הזה לבעלים בלבד</h2><p>נכנסתם עם מייל שאינו של הבעלים.</p><button class="btn ghost" data-act="radlogout">יציאה</button></section>';
     else if (!AD.loaded && !AD.err) body = '<p class="muted" role="status">טוענים...</p>';
     else body = adminBody();
@@ -7353,7 +7353,7 @@ async function submitPost(f) {
   if (!SB) { err.textContent = AD.failed ? 'אין חיבור, והבקשה לא נשמרה. רעננו ונסו שוב.' : 'החיבור נטען. נסו שוב.'; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); return; }
   btn.disabled = true; btn.textContent = 'שולחים...';
   PT = PT || newToken();
-  const row = { title: v.title, crafts: v.crafts, text: v.text, due: v.due, contact: v.contact, consent: true, status: 'new' };
+  const row = { title: v.title, crafts: v.crafts, text: v.text, due: v.due || v.due_date.split('-').reverse().join('.'), contact: v.contact, consent: true, status: 'new' };
   let tracked = true, kept = true;
   try {
     const extra = { city: v.city || null, delivery: v.delivery || [], occasion: v.occasion || null, due_date: v.due_date || null };
@@ -7550,7 +7550,7 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div>
     <button type="button" class="btn block" data-act="closesheet">סגירה</button>`
   : SI.sent ? `<form class="sheet-body" data-form="sicode" novalidate><div><h2 class="sec-title">שלחנו קוד למייל</h2><p style="margin-top:6px">שלחנו קוד בן 8 ספרות אל <span dir="ltr">${esc(SI.email)}</span>. אם לא הגיע, בדקו בספאם.</p></div>
-    <div class="field"><label for="si-code">הקוד</label><input class="input" id="si-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" dir="ltr" aria-required="true" ${SI.err ? 'aria-invalid="true"' : ''}></div>
+    <div class="field"><label for="si-code">הקוד</label><input class="input" id="si-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="80" dir="ltr" aria-required="true" ${SI.err ? 'aria-invalid="true"' : ''}></div>
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>${SI.err && SI.bot ? botHelp('me') : ''}
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div></form>`
@@ -8768,7 +8768,7 @@ SCREENS.sent = ({ demo, tr, ns, em, to }) => `${head('<span class="sr">הבקש�
     <div class="stack g"><div class="thanks zig"><span class="stamp">${demo ? 'הדגמה' : 'התקבל'}</span><h2 class="display">${demo ? 'זו הייתה הדגמה.' : WAITING() ? 'נרשמתם. תודה.' : to ? (to.ok ? 'הבקשה נשלחה.' : 'הבקשה נשמרה.') : 'תודה, קיבלנו.'}</h2>
       <p>${demo ? 'שום דבר לא נשלח ולא נשמר.' : (WAITING() ? 'שמרנו את מה שכתבתם. נחזור אליכם כשנמצא יוצר.' : to && to.ok ? 'היא מחכה ליוצרים שבחרתם באזור שלהם.' : to ? '' : 'שמרנו את הבקשה.')}</p>${pickSentHTML(to)}
       ${demo || WAITING() ? '' : ns ? '<p class="small muted">הבקשה לא נשמרה במכשיר, ולכן לא תופיע ברשימה שלכם.</p>' : tr ? '<p class="small muted">שמרנו אותה במכשיר, ושם תראו מה קרה איתה.</p><button class="btn" data-act="toreqs">הבקשות שלי</button>' : '<button class="btn" data-act="tab" data-v="mine">הבקשות שלי</button>'}${REAL.list.length && !to ? '<button class="btn ghost" data-act="matchsent">לראות יוצרים שמתאימים לבקשה</button>' : ''}<button class="btn ${WAITING() ? '' : 'ghost'}" data-act="tab" data-v="home">חזרה לדף הבית</button></div>
-      ${!demo && em && CFG_ON && !AD.session ? `<section class="panel"><h2 class="sec-title">רוצים לשמור את הבקשות בחשבון?</h2><p class="small muted" style="margin:6px 0 10px">לא חובה. נשלח קישור אל <span dir="ltr">${esc(em)}</span>, ובכל מכשיר תראו את הבקשות.</p><button type="button" class="btn ghost" data-act="buyeracct" data-v="${esc(em)}">שליחת קישור כניסה</button></section>` : ''}</div>`;
+      ${!demo && em && CFG_ON && !AD.session ? `<section class="panel"><h2 class="sec-title">רוצים לשמור את הבקשות בחשבון?</h2><p class="small muted" style="margin:6px 0 10px">לא חובה. נשלח קוד אל <span dir="ltr">${esc(em)}</span>, ובכל מכשיר תראו את הבקשות.</p><button type="button" class="btn ghost" data-act="buyeracct" data-v="${esc(em)}">שליחת קוד</button></section>` : ''}</div>`;
 
 const meNote = t => `<p class="note" role="note">${t}</p>`;
 const joinCard = () => canJoin() ? '<button class="entry" data-act="join"><span class="t">יוצרים? אפשר להצטרף</span><span class="small muted">ספרו לנו על העבודות</span></button>' : '';
@@ -8806,7 +8806,7 @@ const meCard = (ic, title, n, body, id) => `<section class="mecard" aria-labelle
 const meEntry = (ic, title, sub, act, v) => `<button type="button" class="entry ic" data-act="${act}" data-v="${v}">${meIc(ic)}<span class="tx"><span class="t">${title}</span><span class="small muted">${sub}</span></span><span class="fwd" aria-hidden="true">${svg(UI.back)}</span></button>`;
 function meHead(mode) {
   const em = AD.session && AD.session.user && AD.session.user.email ? String(AD.session.user.email) : '';
-  const nm = mode === 'maker' && AU.maker ? firstOf(AU.maker.name) : firstOf(myName()) || (em ? em.split('@')[0] : '');
+  const nm = mode === 'maker' && AU.maker ? firstOf(AU.maker.name) : firstOf(myName() || (AU.rows[0] || {}).name || '') || (em ? em.split('@')[0] : '');
   if (!AD.session) return `<section class="mehead guest"><span class="meav">${svg(UI.user)}</span><div class="mewho"><p class="mehi">שלום, עוד לא נכנסתם</p>${signinOK() ? '<div class="me-acts"><button type="button" class="btn small" data-act="signin">כניסה</button><button type="button" class="btn small paper" data-act="signup">הרשמה</button></div>' : ''}</div></section>`;
   return `<section class="mehead"><span class="meav">${svg(UI.user)}</span><div class="mewho"><p class="mehi">היי${nm ? ' <span dir="auto">' + esc(nm) + '</span>' : ''}</p><p class="small">${em ? `מחוברים כ־<span dir="ltr">${esc(em)}</span>` : 'מחוברים'}</p></div>${signoutBtn()}</section>`;
 }
@@ -9023,7 +9023,7 @@ const reqRow = r => { const mt = mailtoFor(r), ro = AD.ro, rs = routesOf(r), nt 
           <h3 class="sub-title" style="margin:0">${esc(r.title)}</h3>
           ${r.text ? `<p class="small rstory">${esc(refText(r.text))}</p>${refPic(r.text)}` : ''}
           <dl class="specs"><div><dt>עד מתי</dt><dd>${esc(r.due || 'גמיש')}</dd></div><div><dt>פרטי קשר (פרטיים)</dt><dd dir="auto">${esc(r.contact)}</dd></div></dl>
-          ${factsHTML(r)}
+          ${factsHTML(r.due ? { ...r, due_date: '' } : r)}
           ${direct ? '<p class="small note" role="note">בקשה ישירה מהדף האישי של היוצר שבכותרת. מי ששלח הסכים שהפרטים יעברו אליו ולבהזמנה בלבד.</p>' : ''}
           <p class="small muted">נשלחה ב־${esc(whenHe(r.created_at))}${direct || auto ? '' : ` · ${mt.mails.length ? plural(mt.mails.length, 'יוצר מאושר אחד עם מייל בתחום', 'יוצרים מאושרים עם מייל בתחום') : 'עוד אין יוצרים מאושרים עם מייל בתחום הזה'}${mt.noMail ? ` · ${mt.noMail} בלי מייל תקין` : ''}`}</p>
           ${ro ? `<div class="row wrap">${[['routes_offered', 'הצעות', 'go'], ['routes_thinking', 'חושבים', ''], ['routes_seen', 'ראו', ''], ['routes_sent', 'עוד לא ראו', ''], ['routes_declined', 'לא מתאים', 'dim']].filter(([k]) => +r[k] > 0).map(([k, l, c]) => stChip(`${l}: ${r[k]}`, c)).join('') || `<span class="small muted">${auto ? 'לא נשלחה ליוצרים' : 'עוד לא הועברה ליוצרים'}</span>`}</div>
@@ -9043,7 +9043,7 @@ function ensureAdminManifest() {
   const ti = document.querySelector('meta[name=apple-mobile-web-app-title]'); if (ti) ti.content = 'ניהול';
 }
 window.addEventListener('beforeinstallprompt', e => { if (!adminUrl() || !window.BZ_ADMIN_MF) return; e.preventDefault(); DEFER_INSTALL = e; redrawAdmin(); });
-const installCard = () => { if (!isOwner()) return ''; ensureAdminManifest(); return isStandalone() ? '' : `<section class="panel" aria-labelledby="a-app"><h2 class="sec-title" id="a-app">אפליקציה לניהול</h2><p class="small muted" style="margin:6px 0 8px">אפשר להתקין את מסך הניהול כאפליקציה בטלפון, עם סמל משלה. היא נפתחת ישר לכאן ונשארת מחוברת.</p>${DEFER_INSTALL ? '<button type="button" class="btn" data-act="installadmin">התקנה</button>' : '<p class="small">בתפריט של הדפדפן (שלוש נקודות) בחרי ״התקנת האפליקציה״ או ״הוספה למסך הבית״.</p>'}</section>`; };
+const installCard = () => { if (!isOwner()) return ''; ensureAdminManifest(); return isStandalone() ? '' : `<section class="panel" aria-labelledby="a-app"><h2 class="sec-title" id="a-app">אפליקציה לניהול</h2><p class="small muted" style="margin:6px 0 8px">אפשר להתקין את מסך הניהול כאפליקציה בטלפון, עם סמל משלה. היא נפתחת ישר לכאן ונשארת מחוברת.</p>${DEFER_INSTALL ? '<button type="button" class="btn" data-act="installadmin">התקנה</button>' : '<p class="small">בתפריט של הדפדפן (שלוש נקודות) בחרו ״התקנת האפליקציה״ או ״הוספה למסך הבית״.</p>'}</section>`; };
 /* the owner's tool: a small copy for every older photo of an approved maker. It only adds files: the photos themselves stay as they are */
 const TH = { st: 'idle', todo: [], done: 0, failed: 0, total: 0, saved: 0, running: false, auto: false };
 const THUMB_SHORT = 760, THUMB_LONG = 1440, THUMB_Q = .82;

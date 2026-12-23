@@ -340,7 +340,7 @@ function checkPublish_() {
   const r = get_('https://api.github.com/repos/' + REPO + '/actions/workflows/check-site.yml/runs?branch=main&status=completed&per_page=1');
   if (r.getResponseCode() !== 200) return '';
   const run = (JSON.parse(r.getContentText()).workflow_runs || [])[0];
-  return run && run.conclusion === 'failure' ? 'הבדיקה האחרונה מצאה מסך שלא עובד. פרטים: ' + run.html_url : '';
+  return run && run.conclusion === 'failure' ? 'הבדיקה שרצה אחרי הפרסום האחרון נכשלה. פרטים: ' + run.html_url : '';
 }
 
 /* ---------- the backup: one zip with a JSON file for each table. The photos are not in it (they are in Cloudflare) ---------- */

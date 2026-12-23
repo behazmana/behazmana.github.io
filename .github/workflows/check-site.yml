@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Wait for the new version
         run: |
           for i in $(seq 1 60); do
@@ -31,7 +31,7 @@ jobs:
       - name: Open the site
         run: |
           mkdir /tmp/check && cp tools/check-site.js /tmp/check/ && cd /tmp/check
-          npm init -y >/dev/null && npm install --no-fund --no-audit playwright@1.56.1 >/dev/null
+          npm init -y >/dev/null && npm install --no-fund --no-audit playwright@1.63.0 >/dev/null
           npx playwright install --with-deps chromium-headless-shell >/dev/null
           node check-site.js https://behazmana.github.io/ https://behazmana.github.io/beta/ | tee /tmp/result.txt
           exit ${PIPESTATUS[0]}
@@ -41,5 +41,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'in:title "check-site"' --json number --jq length)" = 0 ] || exit 0
-          { echo "The check after the last publish failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; cat /tmp/result.txt 2>/dev/null; echo '```'; } > /tmp/body.md
+          { echo "The check after the last publish failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; cat /tmp/result.txt 2>/dev/null || true; echo '```'; } > /tmp/body.md
           gh issue create -R "$GITHUB_REPOSITORY" --title "check-site: something is broken after a publish" --body-file /tmp/body.md

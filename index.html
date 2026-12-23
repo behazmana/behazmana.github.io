@@ -217,6 +217,8 @@ body.gallery .lhint .link { color: var(--ink); }
 /* ----- the makers map (from the search): the land drawn at ₪0, a square photo for each maker on their city ----- */
 :root { --m-sea: #d3e1dc; --m-wave: #5f8a88; --m-nb: #e7e2d4; --m-n: #e5ecd2; --m-c: #faf8ef; --m-s: #f1e2c4; --m-water: #b9d0cb; --m-river: #6f9a98; --m-road: #d99a6c; --m-road2: #d8c7a6; --m-case: #fbfaf6; --m-town: #55554a; --m-tree: #a9ba86; --m-tree2: #c3d0a4; --m-trunk: #6f6a4e; --m-mtn: #cfb27e; --m-sealbl: #4f7674; --m-reg: rgba(85, 85, 74, .62); --m-urban: #ecdcc2; --m-urban2: #d4bf9c; --m-house: #c2a57c; }
 @media screen and (prefers-color-scheme: dark) { :root { --m-sea: #142220; --m-wave: #7fb0ad; --m-nb: #1a1c17; --m-n: #263021; --m-c: #23251e; --m-s: #2e291e; --m-water: #2a4643; --m-river: #5f8f8c; --m-road: #b87a4e; --m-road2: #4a4436; --m-case: #20221d; --m-town: #b9bcae; --m-tree: #6f845a; --m-tree2: #84996c; --m-trunk: #8b8566; --m-mtn: #806c49; --m-sealbl: #8fbab6; --m-reg: rgba(185, 188, 174, .6); --m-urban: #3b3427; --m-urban2: #54493a; --m-house: #7d6a4e; } }
+.sheet-panel:has([data-form="myname"]) .sheet-head .round { background: none; }
+.mn-save { align-self: flex-start; justify-self: start; min-width: 140px; }
 .mapbtn { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 11px; margin-inline-end: -6px; border: 0; border-radius: var(--r); background: var(--olive); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; flex: none; cursor: pointer; }
 .mapbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .mapbtn.on { background: var(--ink); color: var(--paper); }
@@ -4296,7 +4298,9 @@ const reviewKitSheet = m => { const url = makerLink(m.id);
     ${qrBlock(url, 'הקישור לדף שלכם')}
     <div class="qr-acts">${qrActions(m.id)}${qrTile('rvflyer', m.id, UI.print, 'יצירת הדף להדפסה', ' go')}</div>
     <p class="small muted qr-note">הדף להדפסה: לשולחן באירוע או בפסטיבל, עם השם, תמונות מהעבודות וקוד QR. מדפיסים או שומרים כ־PDF.</p></div>`; };
-const rvMyName = () => { const m = AD.session && AD.session.user && AD.session.user.user_metadata || {}; return cleanText(m.full_name || m.name || SI.name || '', 60).split(' ')[0]; };
+/* the name the person wrote (my_name) wins. Google writes its own full_name again at every sign-in, so the person's choice is kept under a key of its own */
+const myName = () => { const m = AD.session && AD.session.user && AD.session.user.user_metadata || {}; return cleanText(m.my_name || m.full_name || m.name || '', 60); };
+const rvMyName = () => (myName() || cleanText(SI.name || '', 60)).split(' ')[0];
 const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${esc(m.id)}" novalidate>
     <div><h2 class="sec-title">ביקורת על ${esc(m.name)}</h2><p style="margin-top:6px">אם נהניתם, פרגנו. כמה מילים טובות חשובות מאוד ליוצר, שמשקיע בכל יצירה, והן עוזרות גם לקונים הבאים לבחור. ספרו בכנות איך היה.</p><p class="small muted" style="margin-top:4px">הביקורת תופיע בדף של היוצר מיד.</p></div>
     <fieldset class="field"><legend class="lbl">איך היה?</legend><div class="rv-pick-row">${['גרוע', 'לא משהו', 'בסדר', 'טוב', 'מעולה'].map((w, i) => `<label><input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} מתוך 5, ${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${RV_STAR}</svg><span aria-hidden="true">${w}</span></label>`).join('')}</div></fieldset>
@@ -5088,7 +5092,7 @@ function loadBackend() {
     SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe();
       if (AD.session && G_BACK && G_BACK.to === 'me' && rvWant()) setTimeout(() => rvResume(rvWant()), 0);   /* back from Google: on to the review that waited */
       if (meUrl() || inboxUrl()) replaceH(location.pathname + location.search); else if (adminUrl() && location.hash !== '#admin') replaceH(location.pathname + '#admin');
-      if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw(); googleFill(); });
+      if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw(); googleFill(); setTimeout(nameAsk, 400); });
     googleProbe();
     loadReal(); loadShop('all');
     if (cur().s === 'radmin') render();
@@ -7468,7 +7472,7 @@ async function googleFill() {
   const r = await dbq(s => s.from('my_maker').select('id').limit(1));
   if (!r.error && Array.isArray(r.data) && r.data.length) { clearPhotos(); showMe(); toast('כבר נרשמתם. זה האזור שלכם'); return; }
   const put = (id, v) => { const i = document.getElementById(id); if (i && !i.value && v) i.value = String(v).slice(0, i.maxLength > 0 ? i.maxLength : 120); };
-  put('j-name', u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)); put('j-email', u.email);
+  put('j-name', myName()); put('j-email', u.email);
   paintGoogle();
 }
 
@@ -7603,6 +7607,30 @@ async function runLogin() {
   if (error) { toast(codeErr(error)); return; }
   if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else if (rv) rvResume(rv); else { showMe(); }
   toast('נכנסתם');
+}
+/* after a first sign-up with Google: an empty box for the name (Google's name stays if it is left). Closing the sheet changes nothing, and it is not asked again; settings has the same sheet */
+const nameSheet = first => `<form class="sheet-body" data-form="myname" novalidate><h2 class="sec-title" id="mn-h">איך לקרוא לכם?</h2>
+    <div class="field"><input class="input" id="mn-name" name="name" aria-labelledby="mn-h" maxlength="60" autocomplete="name" aria-required="true" value="${first ? '' : esc(myName())}"></div>
+    <p class="form-err" id="mn-err" role="alert" hidden></p>
+    <button type="submit" class="btn mn-save">שמירה</button></form>`;
+function nameAsk(n = 0) {
+  const u = AD.session && AD.session.user; if (!G_BACK || G_BACK.to === 'join' || G_FAILED || !u || isOwner() || PV !== 'admin') return;
+  const made = Date.parse(u.created_at), last = Date.parse(u.last_sign_in_at);   /* a new account: made at this very sign-in (both times are the server's) */
+  if (!(Math.abs(last - made) < 120000) || (u.user_metadata || {}).my_name) return;
+  const busy = AU.st === 'loading' || AU.st === 'none' || !document.getElementById('sheet').hidden;
+  if (rvWant() || SI.rv || RV_GO || AU.maker) return;   /* a review that waits goes first, and it has a name field of its own */
+  if (busy) { if (n < 20) setTimeout(() => nameAsk(n + 1), 300); return; }
+  openSheet(nameSheet(true), 'איך לקרוא לכם?');
+}
+async function saveMyName(f) {
+  const i = f.querySelector('#mn-name'), er = f.querySelector('#mn-err'), b = f.querySelector('button[type="submit"]'), name = cleanText(i.value, 60);
+  const bad = m => { er.textContent = m; er.hidden = false; b.disabled = false; };
+  if (!name) { i.setAttribute('aria-invalid', 'true'); bad('כתבו את השם שלכם.'); i.focus(); return; }
+  i.removeAttribute('aria-invalid'); er.hidden = true; b.disabled = true;
+  let r; try { r = await SB.auth.updateUser({ data: { my_name: name, full_name: name } }); } catch (e) { r = { error: e }; }
+  if (r.error) return bad(isOff(r.error) ? NO_NET : 'השם לא נשמר. נסו שוב בעוד רגע.');
+  if (AD.session && r.data && r.data.user) AD.session.user = r.data.user;
+  if (f.isConnected) closeSheetThen(() => { if (cur().s === 'settings') render(); else meRedraw(); }); toast('השם נשמר');
 }
 /* an account that existed before the sign-up has no name yet: keep the one just written */
 async function keepName(name) {
@@ -8178,7 +8206,7 @@ SCREENS.settings = () => {
   const em = AD.session && AD.session.user && AD.session.user.email, mk = meMode() === 'maker';
   return `${head('הגדרות')}<div class="stack g">
     <section class="panel"><h2 class="sec-title">החשבון</h2>
-      ${em ? `<p style="margin-top:6px">מחוברים כ־<span dir="ltr">${esc(em)}</span></p><button type="button" class="btn ghost" style="margin-top:10px" data-act="signout">התנתקות</button>` : `<p class="muted" style="margin-top:6px">עוד לא נכנסתם.</p>${signinOK() ? '<button type="button" class="btn" data-act="signin">כניסה</button>' : ''}`}</section>
+      ${em ? `<p style="margin-top:6px">מחוברים כ־<span dir="ltr">${esc(em)}</span></p>${mk ? '' : `<p style="margin-top:6px">${myName() ? `השם שלכם: <bdi>${esc(myName())}</bdi> ` : ''}<button type="button" class="link sm" data-act="myname">${myName() ? 'שינוי' : 'הוספת שם'}</button></p>`}<button type="button" class="btn ghost" style="margin-top:10px" data-act="signout">התנתקות</button>` : `<p class="muted" style="margin-top:6px">עוד לא נכנסתם.</p>${signinOK() ? '<button type="button" class="btn" data-act="signin">כניסה</button>' : ''}`}</section>
     ${mk ? `<section class="panel"><h2 class="sec-title">הפרופיל שלי</h2><div class="bgrid" style="margin-top:8px"><button type="button" class="btn${AU.maker.status === 'approved' ? '' : ' wide'}" data-act="editprofile">עריכת הפרופיל</button>${AU.maker.status === 'approved' ? `<button type="button" class="btn ghost" data-act="rvkit" data-v="${esc(AU.maker.id)}">קוד ודף להדפסה</button>` : ''}</div></section>` : ''}
     ${MYREQ.length || MINE.length ? `<section class="panel"><h2 class="sec-title">בקשות ששלחתם מכאן</h2><p class="small muted" style="margin:6px 0 10px">רשימת הבקשות נשמרת בדפדפן הזה. בטלפון או במחשב משותף אפשר למחוק אותה. הבקשות עצמן נשארות אצלנו.</p><button type="button" class="btn small ghost" data-act="clearreqs">מחיקת הרשימה מכאן</button></section>` : ''}
     <section class="panel"><h2 class="sec-title">פרטיות</h2>${legalLinks()}<p class="small muted" style="margin:8px 0">למחיקת פרטים כתבו לנו.</p><div class="links-col">${mailLink('בקשה למחיקת פרטים מבהזמנה')}</div></section>
@@ -8778,7 +8806,7 @@ const meCard = (ic, title, n, body, id) => `<section class="mecard" aria-labelle
 const meEntry = (ic, title, sub, act, v) => `<button type="button" class="entry ic" data-act="${act}" data-v="${v}">${meIc(ic)}<span class="tx"><span class="t">${title}</span><span class="small muted">${sub}</span></span><span class="fwd" aria-hidden="true">${svg(UI.back)}</span></button>`;
 function meHead(mode) {
   const em = AD.session && AD.session.user && AD.session.user.email ? String(AD.session.user.email) : '';
-  const nm = mode === 'maker' && AU.maker ? firstOf(AU.maker.name) : em ? em.split('@')[0] : '';
+  const nm = mode === 'maker' && AU.maker ? firstOf(AU.maker.name) : firstOf(myName()) || (em ? em.split('@')[0] : '');
   if (!AD.session) return `<section class="mehead guest"><span class="meav">${svg(UI.user)}</span><div class="mewho"><p class="mehi">שלום, עוד לא נכנסתם</p>${signinOK() ? '<div class="me-acts"><button type="button" class="btn small" data-act="signin">כניסה</button><button type="button" class="btn small paper" data-act="signup">הרשמה</button></div>' : ''}</div></section>`;
   return `<section class="mehead"><span class="meav">${svg(UI.user)}</span><div class="mewho"><p class="mehi">היי${nm ? ' <span dir="auto">' + esc(nm) + '</span>' : ''}</p><p class="small">${em ? `מחוברים כ־<span dir="ltr">${esc(em)}</span>` : 'מחוברים'}</p></div>${signoutBtn()}</section>`;
 }
@@ -9772,6 +9800,7 @@ Object.assign(ACT, {
   signupbuyer: () => { rvWantClear(); openSignup(); },
   regbuyer: () => openSignup(),
   regmaker: () => { rvWantClear(); closeSheet(true); setTimeout(() => ACT.join(), 60); },
+  myname: () => { openSheet(nameSheet(false), 'איך לקרוא לכם?'); const i = document.getElementById('mn-name'); if (i) i.focus({ preventScroll: true }); },
   regback: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   sitoggle: () => { if (!SI.buyer) return openRegister(); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),
@@ -9917,6 +9946,7 @@ document.addEventListener('submit', e => {
     if (nm) { SI.name = nm.value.trim().slice(0, 60); if (!SI.name) { SI.email = em; er.textContent = 'כתבו את השם שלכם.'; er.hidden = false; nm.setAttribute('aria-invalid', 'true'); nm.focus(); return; } nm.removeAttribute('aria-invalid'); }
     if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
     sendLink(em); return; }
+  if (kind === 'myname') { saveMyName(f); return; }
   if (kind === 'jcode') { jvSubmit(String(new FormData(f).get('code') || '').replace(/\D/g, '')); return; }
   if (kind === 'sicode') { const code = String(new FormData(f).get('code') || '').replace(/\D/g, ''), er = f.querySelector('#si-err'), i = f.querySelector('#si-code');
     if (code.length < 6) { er.textContent = 'כתבו את הקוד מהמייל.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }

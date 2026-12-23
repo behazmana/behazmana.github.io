@@ -1,0 +1,44 @@
+# Every three hours: a print of how each new work photo looks, for "עוד כמו זה" (tools/photo-prints.py). Nothing happens when there is no new photo.
+name: photo-prints
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: photo-prints
+jobs:
+  prints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Are there new photos
+        id: look
+        run: python tools/photo-prints.py --check
+      - uses: actions/cache@v4
+        if: steps.look.outputs.work == 'yes'
+        with:
+          path: /tmp/photo-prints
+          key: clip-vit-b-16-plus-240-699c4b84
+      - name: Make the prints
+        if: steps.look.outputs.work == 'yes'
+        run: |
+          pip install -q torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q open_clip_torch==4.3.0 numpy pillow
+          python tools/photo-prints.py
+      - name: Save them
+        if: steps.look.outputs.work == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add photo-prints.json tools/photo-prints-basis.npz
+          git diff --cached --quiet && exit 0
+          git -c user.name='photo-prints' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "photo prints for new photos (automatic, tools/photo-prints.py)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; [ $i = 3 ] && exit 1; sleep 5; done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent   # a push made by a workflow does not publish the site by itself

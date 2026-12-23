@@ -3,8 +3,13 @@
  *   1. Mails a maker: "you have a new request" (no buyer details in the mail).
  *   2. Mails someone who wrote to the owner in the site: "we answered you" (without the answer itself).
  *   3. Writes Hebrew search words for new work photos, with Google's Gemini model on its free tier.
+ *   4. Checks the site every night, and writes to the owner only when something is broken (and when it is fine again).
+ *   5. Within minutes: someone could not get a sign-in code. It tries for itself first, then writes to the owner.
+ *   6. On Sunday: a backup of the database to this account's Google Drive (the last 8 are kept), and one "all is well" mail.
  * No secrets are written here. GEMINI_KEY is pasted by the owner into Script properties; ROBOT_KEY is made by setup().
- * The database side is supabase/add-robot.sql. Setup guide: Desktop\בהזמנה\עסק\הפעלת-הודעות-וזיהוי-תמונות.md
+ * The database side is supabase/add-robot.sql, and for 4 to 6 supabase/add-health-check.sql.
+ * For the backup: Project Settings > show appsscript.json, and paste tools/appsscript.json (it may touch only files it made itself).
+ * To try 4 and 6 now: run checkNow() or backupNow(). Setup guide: Desktop\בהזמנה\עסק\הפעלת-הודעות-וזיהוי-תמונות.md
  */
 const SB_URL = 'https://ierrrodoriperjrmfbun.supabase.co';
 const SB_KEY = 'sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG'; // public: the same key the site itself uses
@@ -14,6 +19,10 @@ const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']; // the second
 const PHOTOS_PER_RUN = 5;
 const PHOTOS_PER_DAY = 200; // well under the free daily limit
 const MAIL_RESERVE = 10;    // leave some of Google's daily mail allowance unused
+const REPO = 'behazmana/behazmana.github.io';
+const NIGHT_HOUR = 4;       // the nightly check starts at the first run after 4 in the morning, Israel time
+const BACKUPS_KEPT = 8;
+const BACKUP_FOLDER = 'גיבויים של בהזמנה';
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -47,7 +56,8 @@ function run() {
     let failure = null;
     try { sendMails_(); } catch (e) { failure = e; }
     try { sendAnswers_(); } catch (e) { failure = failure || e; }
-    tagPhotos_(); // a mail problem must not stop the photos
+    try { tagPhotos_(); } catch (e) { failure = failure || e; } // a mail problem must not stop the photos
+    try { watch_(); } catch (e) { failure = failure || e; }
     if (failure) throw failure;
   } finally { lock.releaseLock(); }
 }
@@ -173,4 +183,192 @@ function cleanWords_(list) {
     seen['_' + w] = true; out.push(w); len += w.length + 1;
   });
   return out.join(' ');
+}
+
+/* ---------- the checks (supabase/add-health-check.sql) ---------- */
+function checkNow() { night_(true); }
+function backupNow() { Logger.log(backup_()); }
+
+function missing_(e) { return /PGRST202/.test(String(e)); } // the database side has not run yet
+
+function watch_() {
+  let w;
+  try { w = rpc_('robot_watch', {}); } catch (e) { if (missing_(e)) return; w = null; } // the database does not answer: the nightly check says so
+  if (w && Object.keys(w.failures).length) codeFailures_(w);
+  const now = new Date(), p = props_();
+  const day = Utilities.formatDate(now, 'Asia/Jerusalem', 'yyyy-MM-dd');
+  if (Number(Utilities.formatDate(now, 'Asia/Jerusalem', 'H')) < NIGHT_HOUR) return;
+  if (p.getProperty('CHECK_DAY') !== day) { p.setProperty('CHECK_DAY', day); night_(false); return; } // the day is written first: a check that crashes does not run every 5 minutes
+  if (Utilities.formatDate(now, 'Asia/Jerusalem', 'u') === '7' && p.getProperty('WEEK_DAY') !== day) { p.setProperty('WEEK_DAY', day); week_(); }
+}
+
+/* people were told that the code was not sent. At most one try in 6 hours, because every try is a mail and cancels the code before it */
+function codeFailures_(w) {
+  const p = props_(), last = Number(p.getProperty('CODE_TRY')) || 0;
+  if (Date.now() - last < 6 * 3600 * 1000) return; // they stay waiting in the database until the next try
+  p.setProperty('CODE_TRY', String(Date.now()));
+  const n = Object.keys(w.failures).reduce(function (a, k) { return a + Number(w.failures[k]); }, 0);
+  const bad = checkCode_();
+  if (bad) alert_('קודי הכניסה לא נשלחים', ['מישהו ביקש קוד כניסה ולא קיבל אותו (' + n + ' פעמים היום).', bad, 'אף אחד לא יכול להירשם או להיכנס עד שזה מתוקן.']);
+  else alert_('מישהו לא קיבל קוד כניסה', ['מישהו ביקש קוד כניסה, והאתר אמר לו שהקוד לא נשלח (' + n + ' פעמים היום).',
+    p.getProperty('CODE_UNKNOWN') ? 'הבדיקה נגד רובוטים פועלת, ולכן אי אפשר לנסות מכאן. כדאי לנסות להיכנס לאתר ולראות אם מגיע קוד.' : 'ניסיתי עכשיו בעצמי, והשליחה עובדת. כנראה זו הייתה תקלה קצרה.', 'לא נשמר מי זה היה.']);
+  rpc_('robot_watch', { p_done: w.now });
+}
+
+/* every check returns '' when all is well, or one sentence for the owner */
+const CHECKS = [
+  ['קוד כניסה', checkCode_], ['האתר נפתח', checkPage_], ['רשימת היוצרים', checkMakers_], ['תמונות', checkPhoto_],
+  ['שליחת בקשה', checkRequest_], ['מסד הנתונים', checkDatabase_], ['התראות לטלפון', checkPush_], ['הבדיקה שאחרי פרסום', checkPublish_]
+];
+
+function runChecks_() {
+  const again = CHECKS.filter(function (c) { return safe_(c[1]); });
+  if (!again.length) return [];
+  Utilities.sleep(20000); // a short network problem is not a fault: whatever failed is asked once more
+  return again.map(function (c) { const why = safe_(c[1]); return why && c[0] + ': ' + why; }).filter(Boolean);
+}
+function safe_(f) { try { return f(); } catch (e) { return 'הבדיקה נכשלה (' + String(e).slice(0, 200) + ')'; } }
+
+function night_(byHand) {
+  const p = props_(), bad = runChecks_();
+  Logger.log(bad.length ? bad.join('\n') : 'all is well');
+  const was = p.getProperty('CHECK_BAD') === '1';
+  p.setProperty('CHECK_BAD', bad.length ? '1' : '0');
+  if (Number(p.getProperty('MAKERS_NOW'))) p.setProperty('MAKERS', p.getProperty('MAKERS_NOW')); // tomorrow is compared with today
+  if (bad.length) alert_('יש תקלה באתר', bad);
+  else if (was) mailOwner_('התקלה באתר נפתרה', ['כל הבדיקות עוברות עכשיו.']);
+  else if (byHand) mailOwner_('הבדיקה עברה', ['כל ' + CHECKS.length + ' הבדיקות תקינות.']);
+}
+
+function week_() {
+  let backup, w = null, bad = props_().getProperty('CHECK_BAD') === '1';
+  try { backup = backup_(); } catch (e) { bad = true; backup = 'הגיבוי נכשל: ' + String(e).slice(0, 300); }
+  try { w = rpc_('robot_health', {}).week; } catch (e) { /* the nightly check reports it */ }
+  const lines = [backup];
+  if (w) lines.push('בשבוע האחרון: ' + w.requests + ' בקשות, ' + w.accounts + ' חשבונות חדשים, ' + w.makers + ' יוצרים שנרשמו, ' + w.code_failures + ' קודים שלא נשלחו.');
+  if (props_().getProperty('CODE_UNKNOWN')) lines.push('שליחת קודים לא נבדקת בלילה, כי הבדיקה נגד רובוטים פועלת.');
+  lines.push('המייל הזה מגיע בכל יום ראשון. אם הוא לא הגיע, הבדיקות עצמן הפסיקו לעבוד.');
+  if (bad) alert_('סיכום שבועי: יש מה לתקן', lines); else mailOwner_('סיכום שבועי: הכול תקין', lines);
+}
+
+function alert_(title, lines) {
+  try { mailOwner_(title, lines); }
+  finally { try { rpc_('robot_alert', {}); } catch (e) { console.warn('phone alert failed: ' + e); } }
+}
+function mailOwner_(title, lines) {
+  const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(), name: 'בהזמנה: בדיקות', subject: title, body: lines.join('\n'),
+    htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">' + lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') +
+      '<p><a href="' + SITE + '#admin">למסך הניהול</a></p></div>'
+  });
+}
+
+function get_(url, headers) { return UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: headers || {} }); }
+
+/* asks for a real code for this account's own address: Supabase answers 200 only after the mail was accepted */
+function checkCode_() {
+  const p = props_(), ask = function () {
+    return UrlFetchApp.fetch(SB_URL + '/auth/v1/otp', {
+      method: 'post', contentType: 'application/json', headers: { apikey: SB_KEY }, muteHttpExceptions: true,
+      payload: JSON.stringify({ email: Session.getEffectiveUser().getEmail(), create_user: false })
+    });
+  };
+  let r = ask();
+  if (r.getResponseCode() === 429 && /after \d+ seconds/i.test(r.getContentText())) { Utilities.sleep(65000); r = ask(); } // a code was asked for less than a minute ago
+  const code = r.getResponseCode(), text = r.getContentText();
+  if (/captcha/i.test(text)) { p.setProperty('CODE_UNKNOWN', '1'); return ''; } // the robot check is on, so a script cannot try
+  p.deleteProperty('CODE_UNKNOWN');
+  if (code === 200) return '';
+  if (code === 429) return 'נשלחו יותר מדי קודים בשעה האחרונה, והשליחה נעצרה עד השעה הבאה.';
+  return 'השרת לא הצליח לשלוח קוד (' + code + '). ברוב המקרים צריך סיסמת אפליקציה חדשה של Gmail ב־Supabase.';
+}
+
+function checkPage_() {
+  const r = get_(SITE + '?check=' + Date.now()), t = r.getContentText();
+  if (r.getResponseCode() !== 200) return 'האתר לא נפתח (' + r.getResponseCode() + ').';
+  if (t.length < 300000 || t.indexOf(SB_URL) < 0 || !/<\/html>\s*$/.test(t)) return 'הדף נפתח, אבל הוא חלקי או לא נכון.';
+  return '';
+}
+
+function checkMakers_() {
+  const r = get_(SB_URL + '/rest/v1/public_makers?select=id', { apikey: SB_KEY });
+  if (r.getResponseCode() !== 200) return 'מסד הנתונים לא מחזיר את רשימת היוצרים (' + r.getResponseCode() + ').';
+  const p = props_(), n = JSON.parse(r.getContentText()).length, was = Number(p.getProperty('MAKERS')) || 0;
+  p.setProperty('MAKERS_NOW', String(n));
+  if (!n) return 'רשימת היוצרים ריקה.';
+  if (was - n >= Math.max(2, was * 0.2)) { return 'אתמול היו באתר ' + was + ' יוצרים, ועכשיו רק ' + n + '. אם לא הסרתם אותם בעצמכם, כדאי לבדוק.'; }
+  return '';
+}
+
+/* three works of different makers, each through the photo storage */
+function checkPhoto_() {
+  const r = get_(SB_URL + '/rest/v1/public_makers?select=photos&limit=30', { apikey: SB_KEY });
+  if (r.getResponseCode() !== 200) return 'אי אפשר לקרוא את רשימת התמונות (' + r.getResponseCode() + ').';
+  const all = JSON.parse(r.getContentText()).map(function (m) { return (m.photos || [])[0]; }).filter(Boolean);
+  if (!all.length) return 'לא נמצאו תמונות.';
+  const start = Math.floor(Date.now() / 86400000) % all.length; // other photos every night
+  let failed = 0; const n = Math.min(3, all.length);
+  for (let i = 0; i < n; i++) {
+    const x = get_(PHOTOS_URL + '/maker-photos/' + all[(start + i) % all.length].split('/').map(encodeURIComponent).join('/'));
+    if (x.getResponseCode() !== 200 || x.getContent().length < 1000) failed++;
+  }
+  return failed ? failed + ' מתוך ' + n + ' תמונות שנבדקו לא נטענו.' : '';
+}
+
+function checkRequest_() {
+  const r = rpc_('robot_try_request', {});
+  return r === 'ok' ? '' : 'אי אפשר לשלוח בקשה ליוצר (' + r + ').';
+}
+
+function checkDatabase_() {
+  const h = rpc_('robot_health', {}), out = [];
+  if (h.new_account !== 'ok') out.push('אי אפשר לפתוח חשבון חדש (' + h.new_account + ').');
+  if (h.stuck_requests) out.push(h.stuck_requests + ' בקשות מחכות כבר שעות למייל שמודיע עליהן ליוצר.');
+  if (h.stuck_answers) out.push(h.stuck_answers + ' תשובות שלכם מחכות כבר שעות למייל שמודיע עליהן.');
+  if (h.jobs.length) out.push('עבודות יומיות שלא רצו: ' + h.jobs.join(', ') + '.');
+  return out.join(' ');
+}
+
+function checkPush_() {
+  const r = get_(SB_URL + '/functions/v1/push');
+  return r.getResponseCode() === 200 && /publicKey/.test(r.getContentText()) ? '' : 'השירות ששולח התראות לטלפון לא עונה (' + r.getResponseCode() + ').';
+}
+
+/* the browser check that runs in GitHub after every publish (.github/workflows/check-site.yml). GitHub refuses now and then: then it is skipped tonight */
+function checkPublish_() {
+  const r = get_('https://api.github.com/repos/' + REPO + '/actions/workflows/check-site.yml/runs?branch=main&status=completed&per_page=1');
+  if (r.getResponseCode() !== 200) return '';
+  const run = (JSON.parse(r.getContentText()).workflow_runs || [])[0];
+  return run && run.conclusion === 'failure' ? 'הבדיקה האחרונה מצאה מסך שלא עובד. פרטים: ' + run.html_url : '';
+}
+
+/* ---------- the backup: one zip with a JSON file for each table. The photos are not in it (they are in Cloudflare) ---------- */
+function backup_() {
+  const files = [], day = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd');
+  let rows = 0;
+  rpc_('robot_tables', {}).forEach(function (t) {
+    let all = [];
+    for (let from = 0; ; from += 1000) {
+      const part = rpc_('robot_backup', { p_table: t, p_from: from, p_rows: 1000 });
+      all = all.concat(part);
+      if (part.length < 1000) break;
+    }
+    rows += all.length;
+    files.push(Utilities.newBlob(JSON.stringify(all), 'application/json', t + '.json'));
+  });
+  if (!rows) throw new Error('the backup is empty');
+  const zip = Utilities.zip(files, 'behazmana-' + day + '.zip'), size = zip.getBytes().length;
+  const p = props_();
+  let folder = p.getProperty('BACKUP_FOLDER_ID');
+  if (folder) { try { if (Drive.Files.get(folder, { fields: 'trashed' }).trashed) folder = null; } catch (e) { folder = null; } }
+  if (!folder) {
+    folder = Drive.Files.create({ name: BACKUP_FOLDER, mimeType: 'application/vnd.google-apps.folder' }).id;
+    p.setProperty('BACKUP_FOLDER_ID', folder);
+  }
+  const made = Drive.Files.create({ name: zip.getName(), parents: [folder] }, zip, { fields: 'id,size' });
+  if (Number(made.size) !== size) throw new Error('the file in Drive is not complete');
+  const old = Drive.Files.list({ q: "'" + folder + "' in parents and trashed = false", orderBy: 'createdTime desc', pageSize: 100, fields: 'files(id)' }).files || [];
+  old.slice(BACKUPS_KEPT).forEach(function (f) { Drive.Files.remove(f.id); });
+  return 'גיבוי נשמר ב־Google Drive: ' + rows + ' שורות, ' + Math.max(1, Math.round(size / 1024)) + ' קילובייט. התמונות לא כלולות בו.';
 }

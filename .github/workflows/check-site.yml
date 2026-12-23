@@ -1,0 +1,45 @@
+# After every publish: waits until the new page is on the air, and opens the live site and the beta in a browser (tools/check-site.js).
+# When something is broken it opens an issue here, and the nightly check (tools/robot.gs) writes about it to the owner too.
+name: check-site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: check-site
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the new version
+        run: |
+          for i in $(seq 1 60); do
+            ok=1
+            for f in index.html beta/index.html; do
+              curl -fsS "https://behazmana.github.io/$f?v=$GITHUB_SHA-$i" -o /tmp/page && cmp -s /tmp/page "$f" || ok=0
+            done
+            [ $ok = 1 ] && exit 0
+            sleep 10
+          done
+          echo "the new version was not published within 10 minutes"; exit 1
+      - name: Open the site
+        run: |
+          mkdir /tmp/check && cp tools/check-site.js /tmp/check/ && cd /tmp/check
+          npm init -y >/dev/null && npm install --no-fund --no-audit playwright@1.56.1 >/dev/null
+          npx playwright install --with-deps chromium-headless-shell >/dev/null
+          node check-site.js https://behazmana.github.io/ https://behazmana.github.io/beta/ | tee /tmp/result.txt
+          exit ${PIPESTATUS[0]}
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'in:title "check-site"' --json number --jq length)" = 0 ] || exit 0
+          { echo "The check after the last publish failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; cat /tmp/result.txt 2>/dev/null; echo '```'; } > /tmp/body.md
+          gh issue create -R "$GITHUB_REPOSITORY" --title "check-site: something is broken after a publish" --body-file /tmp/body.md

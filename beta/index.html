@@ -6097,11 +6097,9 @@ async function jvSend() {
   const left = Math.ceil((RESEND_MS - (Date.now() - JV.sent)) / 1000);
   if (JV.sent && left > 0) { toast(`אפשר לבקש קוד חדש בעוד ${left} שניות`); return; }
   JV.busy = true; JV.err = ''; JV.bot = false; jvDraw();
-  const bot = await botToken();
-  if (bot.left) { JV.busy = false; jvDraw(); return; }
-  let error = null;
-  try { ({ error } = await SB.auth.signInWithOtp({ email: JV.email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#join', ...(bot.token ? { captchaToken: bot.token } : {}) } })); } catch (e) { error = e; }
+  const { error, left: closed } = await askCode(JV.email, { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#join' });
   JV.busy = false;
+  if (closed) { jvDraw(); return; }
   if (error) { codeFail(error); JV.bot = botErr(error); JV.err = JV.bot ? BOT_MSG : otpErr(error); } else JV.sent = Date.now();
   jvDraw();
 }
@@ -6313,7 +6311,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה ומעקב אחריה</span><p>בקשה מגיעה ליוצרים שבחרתם וגלויה גם לנו, יחד עם פרטי הקשר שהשארתם, כפי שכתוב ליד כפתור השליחה. ליוצרים שקיבלו בקשה יש גישה לפרטי הקשר רק כל עוד הבקשה פתוחה. כשסוגרים בקשה, פרטי הקשר נעלמים מהתיבה שלהם והבקשה מסומנת אצלם כסגורה. יוצר שקיבל פרטי קשר רשאי לפנות אליכם, והוא יכול היה להעתיק אותם. כשאנחנו כותבים לכמה יוצרים יחד במייל, הכתובות מוסתרות, ואף אחד מהם לא רואה את המייל של האחרים. בשליחת בקשה המכשיר שלכם יוצר קוד סודי ושומר אותו אצלכם. מי שמחזיק בקוד רואה מה קרה לבקשה, יכול לערוך אותה ולסגור אותה. אם מנקים את נתוני הדפדפן הקוד אובד, ואי אפשר לשחזר אותו מהאתר.</p></div>
   <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
-  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. ${CONFIG.BOT_KEY ? 'לפני שליחת קוד כניסה, Cloudflare בודקת שלא מדובר ברובוט (Turnstile), ולשם כך מקבלת את כתובת ה־IP ופרטים טכניים על הדפדפן. ' : ''}כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
+  <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. ${CONFIG.BOT_KEY ? (CONFIG.BOT_WAIT ? 'אם רובוטים תוקפים את האתר, לפני' : 'לפני') + ' שליחת קוד כניסה Cloudflare בודקת שלא מדובר ברובוט (Turnstile), ולשם כך מקבלת את כתובת ה־IP ופרטים טכניים על הדפדפן. ' : ''}כשיוצר שומר כתובת, הדפדפן שלו שולח את הכתובת ואת שם היישוב, פעם אחת, לשירות Nominatim של OpenStreetMap, כדי למצוא את המקום שלה על המפה. על המפה הנקודה מוזזת בכמה מאות מטרים, כך שהיא מראה את השכונה ולא את הבית. כשכותבים מייל, האתר בודק מול שירות ה־DNS של Google שהכתובת שאחרי ה־@ קיימת. נשלח רק החלק הזה, למשל gmail.com, ולא המייל המלא. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. ביקורת שלחצתם על פרסומה לפני שנרשמתם, עם התמונות שלה, נשמרת במכשיר הזה עד יום. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה. פעם בשבוע נשמר גיבוי של הפרטים, בלי התמונות, ב־Google Drive שלנו, למקרה של תקלה. כל גיבוי נמחק אחרי כשמונה שבועות, ואז מה שמחקנו נעלם גם משם.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
@@ -7789,7 +7787,7 @@ async function googleFill() {
 /* ---------- the check against robots (Cloudflare Turnstile), before a code is emailed ----------
    CONFIG.BOT_KEY is the public site key; empty = off. Most people see nothing. The page itself never stops anyone: if the check does not load or fails,
    the email is asked for anyway, and only the server can refuse it (when captcha is on in Supabase). Then the person gets words and other ways in. */
-const BOT = { api: null, stop: null };
+const BOT = { api: null, stop: null, wait: !!CONFIG.BOT_WAIT };   /* wait: nothing is loaded and nobody is checked until the server itself asks for the check (the owner turns captcha on in Supabase) */
 function botApi() {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   if (!BOT.api) BOT.api = new Promise(res => {
@@ -7826,6 +7824,15 @@ async function botToken() {
 }
 const botErr = e => /captcha/i.test(String(e && e.message || '') + ' ' + String(e && e.code || ''));
 const BOT_MSG = 'הקוד לא נשלח, כי הבדיקה נגד רובוטים לא עברה או לא נטענה. נסו שוב. אם זה חוזר, כבו חוסם פרסומות או נסו בדפדפן אחר.';
+/* asks for the emailed code, with the check when it is needed: { error }, or { left: true } when the person closed the check */
+async function askCode(email, options) {
+  const send = async t => { try { return (await SB.auth.signInWithOtp({ email, options: { ...options, ...(t ? { captchaToken: t } : {}) } })).error; } catch (e) { return e; } };
+  let bot = { token: '' };
+  if (!BOT.wait) { bot = await botToken(); if (bot.left) return { left: true }; }
+  let error = await send(bot.token);
+  if (error && BOT.wait && CONFIG.BOT_KEY && botErr(error)) { BOT.wait = false; bot = await botToken(); if (bot.left) return { left: true }; error = await send(bot.token); }
+  return { error };
+}
 const botHelp = where => `<div class="links-col">${googleShow(where) ? `<p class="small muted">${where === 'join' ? 'אפשר גם לסגור ולהמשיך עם Google בראש הטופס.' : 'אפשר גם להיכנס עם Google, למעלה.'}</p>` : ''}<p class="small muted">או כתבו לנו ונעזור:</p>${mailLink('לא מצליחים לקבל קוד כניסה לבהזמנה')}</div>`;
 
 /* ---------- maker sign-in by email link ---------- */
@@ -7886,13 +7893,10 @@ function siTick() {
 }
 async function sendLink(email) {
   if (!SB || SI.busy) return;
-  SI.busy = true; SI.err = ''; SI.bot = false; SI.email = email; drawSignin();
-  const bot = await botToken();
-  if (bot.left) { SI.busy = false; drawSignin(); return; }
-  setWantsMe();
-  let error = null;
-  try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}), ...(bot.token ? { captchaToken: bot.token } : {}) } })); } catch (e) { error = e; }
+  SI.busy = true; SI.err = ''; SI.bot = false; SI.email = email; drawSignin(); setWantsMe();
+  const { error, left } = await askCode(email, { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}) });
   SI.busy = false;
+  if (left) { clearWantsMe(); drawSignin(); return; }
   if (error) { codeFail(error); clearWantsMe(); SI.bot = botErr(error); SI.err = SI.bot ? BOT_MSG : SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
   SI.sent = Date.now(); SI.err = ''; drawSignin(true);
   clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
@@ -10200,8 +10204,8 @@ const ACT = {
   jpick: () => { const i = document.getElementById('j-file'); if (i) i.click(); },
   jrm: v => { const p = JP.splice(+v, 1)[0]; if (p) URL.revokeObjectURL(p.url); drawPhotos(); const m = document.getElementById('j-pmsg'); if (m) m.textContent = JP.length ? photoCount() : ''; const b = document.querySelector('#photos .add-photo'); if (b) b.focus(); },
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();
-    const bot = await botToken(); if (bot.left) { AD.busy = false; redrawAdmin(); return; }
-    const { error } = await SB.auth.signInWithOtp({ email: CONFIG.ADMIN_EMAIL.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1', ...(bot.token ? { captchaToken: bot.token } : {}) } });
+    const { error, left } = await askCode(CONFIG.ADMIN_EMAIL.trim(), { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1' });
+    if (left) { AD.busy = false; redrawAdmin(); return; }
     if (error) codeFail(error);
     AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (isOff(error) ? NO_NET : botErr(error) ? BOT_MSG : String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
   radlogout: async () => { if (SB) await SB.auth.signOut(); AD.session = null; AD.loaded = false; AD.makers = []; AD.requests = []; AD.approved = []; AD.msg = ''; redrawAdmin(); },

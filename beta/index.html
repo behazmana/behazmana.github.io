@@ -7638,18 +7638,20 @@ const inApp = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|FB
 const googleShow = where => GOOG.on.length > 0 && !(where === 'join' && AD.session);
 const provHTML = where => inApp() ? `<p class="small muted">כניסה עם ${esc(provNames())} לא פועלת מתוך אפליקציה כמו וואטסאפ או אינסטגרם. פתחו את הדף ב־Chrome או ב־Safari, או המשיכו עם קוד למייל.</p>`
   : GOOG.on.map(k => `<button type="button" class="btn ghost block g-btn" data-act="google" data-v="${where}:${k}">${PROV[k][1]}<span>המשך עם ${PROV[k][0]}</span></button>`).join('');
-const googleHTML = where => `<div class="g-auth" data-where="${where}" ${googleShow(where) ? '' : 'hidden'}><div class="g-list">${provHTML(where)}</div><p class="g-or small muted">${where === 'join' ? 'או ממלאים כאן ומאמתים את המייל בקוד' : 'או עם קוד למייל'}</p></div>`;
+const googleHTML = where => (GOOG.miss && googleProbe(), `<div class="g-auth" data-where="${where}" ${googleShow(where) ? '' : 'hidden'}><div class="g-list">${provHTML(where)}</div><p class="g-or small muted">${where === 'join' ? 'או ממלאים כאן ומאמתים את המייל בקוד' : 'או עם קוד למייל'}</p></div>`);
 function paintGoogle() {
   document.querySelectorAll('.g-auth').forEach(x => { x.hidden = !googleShow(x.dataset.where); const l = x.querySelector('.g-list'); if (l && l.childElementCount !== (inApp() ? 1 : GOOG.on.length)) l.innerHTML = provHTML(x.dataset.where); });
   const v = document.getElementById('j-verify'), e = AD.session && AD.session.user && AD.session.user.email;
   if (v && e) v.textContent = `מחוברים עם ${e}. אם תכתבו מייל אחר, נאמת אותו עם קוד.`;
 }
 async function googleProbe() {
+  GOOG.miss = false;
   try {
     const r = await fetch(CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '') + '/auth/v1/settings', { headers: { apikey: CONFIG.SUPABASE_ANON_KEY.trim() } }), j = await r.json();
     GOOG.on = Object.keys(PROV).filter(k => j && j.external && j.external[k] === true); paintGoogle(); pageAsk();
-  } catch (e) { /* without an answer there is no button: the email code works as always */ }
+  } catch (e) { GOOG.miss = true; /* no answer, no button; asked again the next time a sign-in is drawn, or when the network is back */ }
 }
+addEventListener('online', () => { if (GOOG.miss) googleProbe(); });
 /* what was typed and picked on the signup form waits on this phone while the page is away at Google */
 const draftDB = (mode, fn) => new Promise(res => {
   try {

@@ -5089,7 +5089,7 @@ function loadBackend() {
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw();
       paintGoogle(); chCheck();
     }, 0));
-    SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe();
+    SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe(); siBack();
       if (AD.session && G_BACK && G_BACK.to === 'me' && rvWant()) setTimeout(() => rvResume(rvWant()), 0);   /* back from Google: on to the review that waited */
       if (meUrl() || inboxUrl()) replaceH(location.pathname + location.search); else if (adminUrl() && location.hash !== '#admin') replaceH(location.pathname + '#admin');
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw(); googleFill(); setTimeout(nameAsk, 400); });
@@ -6026,6 +6026,7 @@ function openSheet(html, label) {
 }
 function hideSheet() {
   const s = document.getElementById('sheet'); if (s.hidden) return;
+  if (s.querySelector('#si-body')) siDrop();   /* the person closed it */
   s.hidden = true; s.innerHTML = ''; s.classList.remove('viewer'); document.body.classList.remove('sheet-open');
   ['view', 'nav'].forEach(id => { document.getElementById(id).inert = false; }); document.querySelector('.skip').inert = false;
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
@@ -7530,6 +7531,18 @@ const botHelp = where => `<div class="links-col">${googleShow(where) ? `<p class
 /* ---------- maker sign-in by email link ---------- */
 const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '', name: '' };   /* rv: the maker whose review waits for this sign-in */
 const RESEND_MS = 60000;
+/* phones often reload the page while the person is in the mail app: the window for the code comes back by itself (this tab only, half an hour), unless it was closed */
+const SI_KEY = 'behazmana.codeWait';
+const siKeep = () => { try { sessionStorage.setItem(SI_KEY, JSON.stringify({ email: SI.email, sent: SI.sent, buyer: SI.buyer, name: SI.name })); } catch (e) { /* private mode */ } };
+const siDrop = () => { try { sessionStorage.removeItem(SI_KEY); } catch (e) { /* private mode */ } };
+function siBack() {
+  let o = null; try { o = JSON.parse(sessionStorage.getItem(SI_KEY)); } catch (e) { /* nothing kept */ }
+  if (!o || !CONFIG.CODE_LOGIN) return;
+  if (AD.session || !EMAIL_RE.test(String(o.email)) || !(Date.now() - o.sent < 1800000)) { siDrop(); return; }
+  if (PV !== 'admin' || PENDING_LOGIN || cur().s === 'radmin' || !document.getElementById('sheet').hidden) return;
+  Object.assign(SI, { email: String(o.email), sent: +o.sent, buyer: !!o.buyer, name: cleanText(o.name, 60), rv: rvWant(), err: '', busy: false });
+  openSheet(signinSheet(), 'כניסה'); siTick(); clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
+}
 /* a code that was not sent is reported as a bare count (no email, nothing about the person), so that the owner hears about it: supabase/add-health-check.sql.
    Not reported: no connection, a mistyped email, asking again within a minute */
 function codeFail(e) {
@@ -7590,7 +7603,7 @@ async function sendLink(email) {
   SI.busy = false;
   if (left) { clearWantsMe(); drawSignin(); return; }
   if (error) { codeFail(error); clearWantsMe(); SI.bot = botErr(error); SI.err = SI.bot ? BOT_MSG : SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
-  SI.sent = Date.now(); SI.err = ''; drawSignin(true);
+  SI.sent = Date.now(); SI.err = ''; siKeep(); drawSignin(true);
   clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
 }
 function codeErr(e) {
@@ -9953,7 +9966,7 @@ document.addEventListener('submit', e => {
     SI.busy = true; SI.err = ''; drawSignin();
     verifyCode(SI.email, code).then(({ error }) => { SI.busy = false;
       if (error) { SI.err = codeErr(error); drawSignin(); const c = document.getElementById('si-code'); if (c) c.focus(); return; }
-      SI.err = ''; toast('נכנסתם'); if (SI.buyer) keepName(SI.name); const rv = SI.rv; if (rv) closeSheetThen(() => rvResume(rv)); else closeSheet(true); });
+      SI.err = ''; siDrop(); toast('נכנסתם'); if (SI.buyer) keepName(SI.name); const rv = SI.rv; if (rv) closeSheetThen(() => rvResume(rv)); else closeSheet(true); });
     return; }
   if (kind === 'radcode') { const code = String(new FormData(f).get('code') || '').replace(/\D/g, '');
     if (code.length < 6) { AD.msg = 'כתבו את הקוד מהמייל.'; AD.msgErr = true; redrawAdmin(); return; }

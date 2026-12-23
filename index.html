@@ -553,12 +553,18 @@ select.input { appearance: auto; }
 :is(.photos, .epfeed) .art .rm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
 :is(.photos, .epfeed) .art .rm.cr { inset-inline-end: auto; inset-inline-start: 4px; }
 :is(.photos, .epfeed) .art .rm.cr svg { width: 15px; height: 15px; stroke-width: 2; }
-.crop-stage { display: grid; place-items: center; min-height: 120px; background: #14150f; padding: 0; }
-.crop-frame { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
-.crop-frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
-.crop-shapes { padding-inline: 0; }
-.crop-zoom { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--fs-1); }
-.crop-zoom input { flex: 1; }
+.crop-stage { display: grid; place-items: center; min-height: 200px; background: #14150f; color: var(--on-dark); padding: 22px; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.crop-pic { position: relative; overflow: visible; }
+.crop-pic img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.crop-pic { isolation: isolate; clip-path: inset(-6px); }
+.crop-box { position: absolute; cursor: move; box-shadow: 0 0 0 4000px rgba(12, 13, 9, .68); outline: 1px solid #fff; background: linear-gradient(#fff6, #fff6) 33.33% 0 / 1px 100% no-repeat, linear-gradient(#fff6, #fff6) 66.66% 0 / 1px 100% no-repeat, linear-gradient(#fff6, #fff6) 0 33.33% / 100% 1px no-repeat, linear-gradient(#fff6, #fff6) 0 66.66% / 100% 1px no-repeat; }
+.crop-c, .crop-box i { position: absolute; padding: 0; border: 0 solid #fff; background: none; border-radius: 0; }
+.crop-c { width: 24px; height: 24px; }
+.crop-c.tl { top: -4px; left: -4px; border-width: 4px 0 0 4px; cursor: nwse-resize; } .crop-c.tr { top: -4px; right: -4px; border-width: 4px 4px 0 0; cursor: nesw-resize; }
+.crop-c.bl { bottom: -4px; left: -4px; border-width: 0 0 4px 4px; cursor: nesw-resize; } .crop-c.br { bottom: -4px; right: -4px; border-width: 0 4px 4px 0; cursor: nwse-resize; }
+.crop-box i { background: #fff; } .crop-box :is(i.t, i.b) { left: calc(50% - 12px); width: 24px; height: 4px; cursor: ns-resize; } .crop-box :is(i.l, i.r) { top: calc(50% - 12px); height: 24px; width: 4px; cursor: ew-resize; }
+.crop-box i.t { top: -4px; } .crop-box i.b { bottom: -4px; } .crop-box i.l { left: -4px; } .crop-box i.r { right: -4px; }
+.crop-back { align-self: center; min-height: 44px; }
 .epfeed { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .epfeed .art { aspect-ratio: 4 / 5; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .epfeed .art img { pointer-events: none; }
@@ -619,6 +625,16 @@ body.sheet-open { overflow: hidden; }
 .refpic { display: grid; gap: 4px; width: 132px; margin-block: 10px; text-decoration: none; }
 .refpic .art { aspect-ratio: 1; overflow: hidden; }
 .refpic img { width: 100%; height: 100%; object-fit: cover; }
+/* reference photos in a request: a row of small squares, then two ways to add */
+.refrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
+.refrow:empty { display: none; }
+.refrow .art { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--tone); }
+.refrow img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.refrow .rm { position: absolute; top: 4px; inset-inline-start: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(28,33,22,.72); color: var(--on-dark); display: grid; place-items: center; padding: 0; }
+.refrow .rm svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.refadd { display: flex; gap: 8px; margin-top: 10px; }
+.refadd .btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 8px; }
+.refadd svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .pickbox { display: grid; gap: 8px; padding: 6px; background: var(--ground); }
 .pickrest { display: grid; gap: 6px; }
 .pickrest[hidden], .pickrest [hidden] { display: none; }
@@ -647,7 +663,8 @@ body.sheet-open { overflow: hidden; }
 .cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
-.who { display: flex; flex-direction: column; gap: 10px; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.who .btn { padding-inline: 8px; }
 
 .pickgroup { margin: 6px 2px 8px; font-weight: 700; }
 .pickpro { margin-inline-start: auto; min-height: 44px; }
@@ -980,6 +997,43 @@ form[data-form="join"] .tile input:not(:checked) + .face, form[data-form="editpr
 
 /* status stamps: small, tilted, always words (colour is never the only sign) */
 .st { display: inline-flex; align-items: center; font-size: var(--fs-1); font-weight: 700; line-height: 1.3; padding: 3px 10px; background: var(--tone); color: var(--ink); transform: rotate(-2deg); white-space: nowrap; }
+/* reviews: each one a paper slip on a rail that slides sideways (scroll-snap); the words lead, the stars stay small */
+.rv-sum { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-1); color: var(--muted); margin: 6px 0 14px; }
+.rv-stars { display: inline-flex; gap: 2px; flex: none; }
+.rv-stars svg { width: 14px; height: 14px; fill: var(--stamp); }
+.rv-stars svg.o { fill: none; stroke: var(--stamp); stroke-width: 1.6; }
+.rv-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gr) var(--gl); padding: 0 var(--gr) 4px var(--gl); padding-inline: var(--gr) var(--gl); scrollbar-width: none; overscroll-behavior-x: contain; }
+.rv-rail::-webkit-scrollbar { display: none; }
+.rv-slip { flex: none; width: min(80%, 330px); scroll-snap-align: start; background: var(--paper); border-radius: var(--r); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.rv-rail.one .rv-slip { width: 100%; }
+.rv-q { font-size: var(--fs-3); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.rv-slip.open .rv-q { display: block; -webkit-line-clamp: unset; }
+.rv-more { align-self: flex-start; background: none; border: 0; padding: 12px 0; margin: -12px 0; font-weight: 700; font-size: var(--fs-1); text-decoration: underline; text-underline-offset: 3px; }
+.rv-who { margin-top: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rv-av { width: 36px; height: 36px; border-radius: 10px; background: var(--tone); display: grid; place-items: center; font-weight: 700; flex: none; }
+.rv-who b { display: block; line-height: 1.25; }
+.rv-who span { font-size: var(--fs-1); color: var(--muted); }
+.rv-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 16px; }
+.rv-dots i { width: 7px; height: 7px; border-radius: 9px; background: var(--tone); }
+.rv-dots i.on { width: 18px; background: var(--ink); }
+.rv-none { color: var(--muted); margin: 6px 0 14px; }
+.rv-pics { display: flex; gap: 6px; flex-wrap: wrap; }
+.rv-pics a { display: block; width: 64px; flex: none; border-radius: 8px; overflow: hidden; }
+.rv-phadd { margin-top: 8px; gap: 8px; }
+.rv-phadd svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@media (prefers-reduced-motion: no-preference) { .rv-rail { scroll-behavior: smooth; } .rv-dots i { transition: width .25s var(--ease), background-color .25s var(--ease); } }
+/* no drag handle in the corner: the box grows with the words instead */
+#rv-body { resize: none; field-sizing: content; max-height: 45vh; }
+/* the write sheet: five big stars to tap, a word under each */
+.rv-pick-row { display: flex; justify-content: space-between; gap: 4px; }
+.rv-pick-row label { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: var(--fs-1); color: var(--muted); cursor: pointer; border-radius: var(--r); }
+.rv-pick-row input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.rv-pick-row label:has(input:focus-visible) { outline: 3px solid var(--stamp); outline-offset: 2px; }
+.rv-pick-row svg { width: 44px; height: 44px; fill: none; stroke: var(--stamp); stroke-width: 1.4; stroke-linejoin: round; }
+.rv-pick-row[data-v="1"] label:nth-child(-n+1) svg, .rv-pick-row[data-v="2"] label:nth-child(-n+2) svg, .rv-pick-row[data-v="3"] label:nth-child(-n+3) svg, .rv-pick-row[data-v="4"] label:nth-child(-n+4) svg, .rv-pick-row[data-v="5"] label svg { fill: var(--stamp); }
+.rv-pick-row label:has(input:checked) { color: var(--ink); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .rv-pick-row svg { transition: fill .15s var(--ease), transform .2s var(--ease); } .rv-pick-row label:active svg { transform: scale(.9); } }
+@media (forced-colors: active) { .rv-slip { border: 2px solid CanvasText; } .rv-pick-row svg, .rv-stars svg { fill: CanvasText; stroke: CanvasText; } }
 .st.new { background: var(--stamp); color: var(--on-dark); }
 .st.go { background: var(--olive); color: var(--on-olive); }
 .st.seen { background: var(--ground); color: var(--ink); }
@@ -1147,7 +1201,7 @@ body.gallery #view .round[data-act="search"], body.gallery #view .round[data-act
   html, body { background: #0b0c0a; }
   ::placeholder { color: #98a08c; }
   :focus-visible { outline-color: var(--stamp-text); }
-  .tile .face, .input, .opt, .mrow, .entry, .pickm, .likeref { box-shadow: inset 0 0 0 1px var(--edge); }
+  .tile .face, .input, .opt, .mrow, .entry, .pickm, .likeref, .refrow .art { box-shadow: inset 0 0 0 1px var(--edge); }
   .tile .face { background: #33372c; }
   .pickm.on { box-shadow: inset 0 0 0 2px var(--ink); }
   .pickm.best.on { box-shadow: inset 0 0 0 3px var(--stamp-text); }
@@ -3516,6 +3570,7 @@ const UI = {
   wa: '<path transform="translate(1.2 1.2) scale(.9)" style="fill:currentColor;stroke:none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>'
 };
 Object.assign(UI, {
+  camera: '<path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.2" r="3.6"/>',
   copy: '<rect x="9" y="9" width="11" height="11"/><path d="M5 15H4V4h11v1"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   print: '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3"/><path d="M7 14h10v6H7z"/>',
@@ -3602,8 +3657,10 @@ window.addEventListener('popstate', e => {
 const RV = {};
 async function loadReviews(id) {
   if (!SB || RV[id]) return; RV[id] = { st: 'loading', list: [] };
-  const r = await dbq(s => s.from('public_reviews').select('id,name,stars,body,created_at').eq('maker_id', id).order('created_at', { ascending: false }).limit(30));
-  RV[id] = r.error || !Array.isArray(r.data) ? { st: 'failed', list: [] } : { st: 'ready', list: r.data.map(x => ({ id: String(x.id), name: cleanText(x.name, 60), stars: Math.min(5, Math.max(1, (+x.stars) | 0)), body: cleanBlock(x.body, 800), at: String(x.created_at || '') })) };
+  const ask = cols => dbq(s => s.from('public_reviews').select(cols).eq('maker_id', id).order('created_at', { ascending: false }).limit(30));
+  let r = RV_PH === false ? { error: true } : await ask('id,name,stars,body,created_at,photos');
+  if (r.error) { r = await ask('id,name,stars,body,created_at'); if (!r.error) RV_PH = false; } else RV_PH = true;
+  RV[id] = r.error || !Array.isArray(r.data) ? { st: 'failed', list: [] } : { st: 'ready', list: r.data.map(x => ({ id: String(x.id), name: cleanText(x.name, 60), stars: Math.min(5, Math.max(1, (+x.stars) | 0)), body: cleanBlock(x.body, 800), at: String(x.created_at || ''), photos: rvPaths(x.photos) })) };
   if (cur().s === 'rmaker' && cur().id === id) render(); else meRedraw();
 }
 function reviewsHTML(m) {
@@ -3611,9 +3668,57 @@ function reviewsHTML(m) {
   if (!RV[m.id]) setTimeout(() => loadReviews(m.id), 0);
   if (RV_AUTO === m.id && RV[m.id] && RV[m.id].st !== 'loading') { RV_AUTO = ''; setTimeout(() => ACT.rvwrite(m.id), 250); }
   const rv = RV[m.id] || { st: 'loading', list: [] }, n = rv.list.length, avg = n ? (rv.list.reduce((a, x) => a + x.stars, 0) / n).toFixed(1).replace('.0', '') : '';
-  return `<section aria-labelledby="h-rv"><div class="sec-head"><h2 class="sec-title" id="h-rv">ביקורות</h2></div>
-    ${rv.st === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : n ? `<p class="small muted">${esc(avg)} מתוך 5, לפי ${plural(n, 'ביקורת אחת', 'ביקורות')}</p><div style="display:flex;flex-direction:column;gap:12px;margin:10px 0">${rv.list.map(x => `<article class="panel"><b>${esc(x.name)}</b> <span class="small muted">${x.stars} מתוך 5${x.at ? ' · ' + esc(dateHe(x.at)) : ''}</span>${x.body ? `<p class="rstory" style="margin-top:6px">${esc(x.body)}</p>` : ''}</article>`).join('')}</div>` : '<p class="empty">עוד אין ביקורות. אפשר להיות הראשונים לספר איך היה.</p>'}
+  const slip = x => `<article class="rv-slip">${rvStars(x.stars)}${x.body ? `<p class="rv-q" dir="auto">${esc(x.body)}</p>${x.body.length > 140 ? '<button type="button" class="rv-more" data-act="rvmore" aria-expanded="false">להמשך</button>' : ''}` : ''}${rvPics(x.photos)}
+      <div class="rv-who"><span class="rv-av" aria-hidden="true">${esc(Array.from(x.name || 'ל')[0])}</span><div><b dir="auto">${esc(rvName(x.name))}</b><span>${esc(rvMonth(x.at))}</span></div></div></article>`;
+  return `<section aria-labelledby="h-rv"><div class="sec-head"><h2 class="sec-title" id="h-rv">${n ? 'מה לקוחות כתבו' : 'ביקורות'}</h2></div>
+    ${rv.st === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : n ? `<div class="rv-sum">${rvStars(Math.round(+avg))}<span>${plural(n, 'ביקורת אחת', 'ביקורות')}</span></div>
+    <div class="rv-rail bleed${n === 1 ? ' one' : ''}" tabindex="0" aria-label="ביקורות, אפשר להחליק לצד">${rv.list.map(slip).join('')}</div>
+    ${n > 1 && n <= 12 ? `<div class="rv-dots" aria-hidden="true">${rv.list.map((x, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '<div style="height:16px"></div>'}` : '<p class="rv-none">עוד אין ביקורות. אפשר להיות הראשונים לספר איך היה.</p>'}
     <button type="button" class="btn ghost block" data-act="rvwrite" data-v="${esc(m.id)}">לכתוב ביקורת</button></section>`;
+}
+/* reviews: small drawn stars, the writer's name, the month it was written */
+const RV_STAR = '<path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" stroke-linejoin="round"/>';
+const rvStars = k => `<span class="rv-stars" role="img" aria-label="${k} כוכבים מתוך 5">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24"${i > k ? ' class="o"' : ''}>${RV_STAR}</svg>`).join('')}</span>`;
+const rvName = s => !s || s === 'לקוח' ? 'לקוח/ה' : s;
+/* photos in reviews (supabase/add-review-photos.sql): a public bucket; they show at once, the owner can remove them in #admin */
+const RVB = 'review-photos', RV_PH_MAX = 3;
+let RV_PH = null;                 // does the database keep review photos? (null: not asked yet)
+let RVF = [];                     // the photos picked in the open review sheet: { blob, url }, waiting on the phone until sending
+const rvPaths = a => Array.isArray(a) ? a.filter(p => okPath(p) && /^v\//.test(p)).slice(0, RV_PH_MAX) : [];
+const rvPics = L => L && L.length ? `<div class="rv-pics">${L.map((p, i) => `<a href="${esc(photoURL(p, RVB))}" target="_blank" rel="noopener" aria-label="${esc('תמונה ' + (i + 1) + ' מהביקורת, בגודל מלא')}">${rImg(p, '', RVB, true)}</a>`).join('')}</div>` : '';
+const rvPhInner = () => `<div class="refrow">${RVF.map((x, i) => `<div class="art"><img src="${esc(x.url)}" alt="${esc('תמונה ' + (i + 1))}" decoding="async" draggable="false"><button type="button" class="rm" data-act="rvphrm" data-v="${i}" aria-label="${esc('הסרת תמונה ' + (i + 1))}">${svg(UI.close)}</button></div>`).join('')}</div>
+  ${RVF.length < RV_PH_MAX ? `<button type="button" class="btn ghost small rv-phadd" data-act="rvphadd" aria-expanded="false" aria-controls="rv-phmenu">${svg(UI.image)}הוספת תמונה</button>
+  <div class="refadd" id="rv-phmenu" hidden><button type="button" class="btn ghost small" data-act="rvcam">${svg(UI.camera)}צילום</button><button type="button" class="btn ghost small" data-act="rvgal">${svg(UI.image)}מהגלריה</button></div>` : `<p class="small muted">הגעתם ל־${RV_PH_MAX} תמונות.</p>`}`;
+function rvPhDraw() { const b = document.getElementById('rv-phbox'); if (b) b.innerHTML = rvPhInner(); }
+async function rvAddFiles(files) {
+  const msg = document.getElementById('rv-phmsg'), notes = [];
+  if (msg) msg.textContent = 'מכינים את התמונות...';
+  for (const file of files) {
+    if (RVF.length >= RV_PH_MAX) { notes.push(`אפשר עד ${RV_PH_MAX} תמונות. את השאר לא הוספנו.`); break; }
+    const x = await refPrep(file); if (x) RVF.push(x); else notes.push(`לא הצלחנו לקרוא את ${fileLabel(file)}. נסו תמונה אחרת.`);
+  }
+  if (msg) msg.textContent = notes.join(' ');
+  rvPhDraw();
+}
+function rvPhReset() { RVF.forEach(x => { try { URL.revokeObjectURL(x.url); } catch (e) { /* gone already */ } }); RVF = []; }
+const rvMonth = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }); };
+/* the dots under the rail follow the slip in view */
+document.addEventListener('scroll', e => {
+  const r = e.target; if (!r || !r.classList || !r.classList.contains('rv-rail')) return;
+  const dots = r.nextElementSibling && r.nextElementSibling.classList.contains('rv-dots') ? r.nextElementSibling.children : null, first = r.firstElementChild; if (!dots || !first) return;
+  const max = r.scrollWidth - r.clientWidth, i = max > 4 && Math.abs(r.scrollLeft) >= max - 4 ? dots.length - 1 : Math.round(Math.abs(r.scrollLeft) / (first.offsetWidth + 12));
+  Array.from(dots).forEach((d, k) => d.classList.toggle('on', k === i));
+}, true);
+document.addEventListener('change', e => { const t = e.target, row = t && t.name === 'stars' && t.closest('.rv-pick-row'); if (row) row.dataset.v = t.value; });
+/* a picture from the phone: drawn again on a canvas (no camera details or location leave the phone), up to 1600px, as JPEG */
+async function refPrep(file) {
+  if (!typeOf(file) || file.size > HARD_MAX) return null;
+  try {
+    const img = await decodeImg(file), W = img.naturalWidth, H = img.naturalHeight; if (!W || !H || W * H > 150e6) return null;
+    const k = Math.min(1, 1600 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+    const c = scaledCanvas(img, W, H, w, h), blob = await jpegOf(c, .85); c.width = c.height = 0;
+    return blob && blob.size < 3e6 ? { blob, url: URL.createObjectURL(blob) } : null;
+  } catch (e) { return null; }
 }
 const FLYER_CSS = `#flyer{display:none}
 /* the editor: a slim top bar, the sign always in view (scaled to fit), and a small control area that scrolls inside itself */
@@ -4127,28 +4232,102 @@ const reviewKitSheet = m => { const url = makerLink(m.id);
     ${qrBlock(url, 'הקישור לדף שלכם')}
     <div class="qr-acts">${qrActions(m.id)}${qrTile('rvflyer', m.id, UI.print, 'יצירת הדף להדפסה', ' go')}</div>
     <p class="small muted qr-note">הדף להדפסה: לשולחן באירוע או בפסטיבל, עם השם, תמונות מהעבודות וקוד QR. מדפיסים או שומרים כ־PDF.</p></div>`; };
+const rvMyName = () => { const m = AD.session && AD.session.user && AD.session.user.user_metadata || {}; return cleanText(m.full_name || m.name || SI.name || '', 60).split(' ')[0]; };
 const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${esc(m.id)}" novalidate>
     <div><h2 class="sec-title">ביקורת על ${esc(m.name)}</h2><p style="margin-top:6px">אם נהניתם, פרגנו. כמה מילים טובות חשובות מאוד ליוצר, שמשקיע בכל יצירה, והן עוזרות גם לקונים הבאים לבחור. ספרו בכנות איך היה.</p><p class="small muted" style="margin-top:4px">הביקורת תופיע בדף של היוצר מיד.</p></div>
-    <div class="field"><label for="rv-name">השם שלכם <span class="m">(לא חובה)</span></label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name" aria-required="true"></div>
-    <fieldset class="field"><legend class="lbl">דירוג (5 הוא הכי טוב)</legend><div style="display:flex;gap:6px 16px;flex-wrap:wrap">${[1, 2, 3, 4, 5].map(i => `<label class="opt" style="flex:none;width:auto;padding:6px 4px"><input type="radio" name="stars" value="${i}"><span>${i}</span></label>`).join('')}</div></fieldset>
-    <div class="field"><label for="rv-body">מה תרצו לספר <span class="m">(לא חובה)</span></label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800" aria-required="true"></textarea><span class="hint">מספיק לבחור דירוג. אם בא לכם, ספרו מה הזמנתם ואיך היה לעבוד איתם. עד 800 תווים.</span></div>
+    <fieldset class="field"><legend class="lbl">איך היה?</legend><div class="rv-pick-row">${['גרוע', 'לא משהו', 'בסדר', 'טוב', 'מעולה'].map((w, i) => `<label><input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} מתוך 5, ${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${RV_STAR}</svg><span aria-hidden="true">${w}</span></label>`).join('')}</div></fieldset>
+    <div class="field"><label for="rv-name">השם שלכם</label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name" value="${esc(rvMyName())}"></div>
+    <div class="field"><label for="rv-body">מה תרצו לספר</label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800"></textarea></div>
+    <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות, מהמצלמה או מהגלריה.</span>
+      <div id="rv-phbox">${rvPhInner()}</div><p class="small" id="rv-phmsg" role="status"></p>
+      <input type="file" id="rv-cam" accept="image/*" capture="environment" hidden><input type="file" id="rv-gal" accept="image/*" multiple hidden></div>
     <div class="hp" aria-hidden="true"><label for="rv-hp">אל תמלאו את השדה הזה</label><input id="rv-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-err" id="rv-err" role="alert" hidden></p>
-    <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block">שליחה</button></div></form>`;
+    <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block">פרסום הביקורת</button></div></form>`;
+/* anyone may write a review; only someone signed in may publish it (the database refuses anyone else: add-review-photos.sql). Whoever is not signed in
+   is asked to when they press publish: the review waits on this phone (RVD), and goes out by itself once they are in, whether by code on this page,
+   from Google, or from the link in the mail (RVW_KEY remembers the maker for an hour) */
+const RVW_KEY = 'behazmana.wantsReview';
+const rvWant = () => { const o = lsGet(RVW_KEY, x => !!x && typeof x.id === 'string', null); return o && Date.now() - o.at < 3600000 ? o.id : ''; };
+const rvWantClear = () => { SI.rv = ''; try { localStorage.removeItem(RVW_KEY); } catch (e) { /* ignore */ } };
+async function rvSigned() {
+  if (AD.session) return true;
+  if (!SB || PV !== 'admin') return false;
+  try { const { data } = await SB.auth.getSession(); return !!(data && data.session); } catch (e) { return false; }   /* a saved session may still be loading */
+}
+function rvAskSignin(id) {
+  Object.assign(SI, { rv: id, buyer: false, sent: 0, err: '', busy: false }); clearInterval(SI.t); SI.t = 0; lsSet(RVW_KEY, { id, at: Date.now() });
+  openSheet(`<div class="sheet-body" id="si-body"><div><h2 class="sec-title">רק נשאר להירשם</h2><p style="margin-top:6px">כדי לפרסם את הביקורת צריך להירשם לאתר. מה שכתבתם נשמר, והביקורת תתפרסם מיד אחרי ההרשמה.</p></div>${googleHTML('me')}<div class="who"><button type="button" class="btn block" data-act="rvup">הרשמה</button><button type="button" class="btn ghost block" data-act="regback">כניסה</button></div></div>`, 'כניסה או הרשמה');
+}
+/* the review that waits: kept in memory for the code on this page, and in the phone's database for the way through Google or the mail. A day at most */
+let RVD = null, RV_GO = '';
+const RVD_MS = 86400000;
+async function rvKeep(d) { RVD = d; await draftDB('readwrite', s => s.put(d, 'review')); }
+async function rvKept(id) {
+  const d = RVD || await draftDB('readonly', s => s.get('review')); if (!d) return null;
+  if (!(Date.now() - d.at < RVD_MS)) { rvDrop(); return null; }
+  return d.id === id ? d : null;
+}
+function rvDrop() { RVD = null; draftDB('readwrite', s => s.delete('review')); }
+let RV_RES = 0;
+function rvResume(id, n = 0) {
+  if (!n) { rvWantClear(); clearWantsMe(); if (Date.now() - RV_RES < 3000) return; RV_RES = Date.now(); }
+  if (!AD.session) { if (n < 30) setTimeout(() => rvResume(id, n + 1), 100); return; }
+  RV_GO = id;
+  if (cur().s === 'rmaker' && cur().id === id && REAL.list.some(x => x.id === id)) { ACT.rvwrite(id); return; }
+  RV_AUTO = id; S.stack = [{ s: 'home' }, { s: 'rmaker', id }]; BH = 1; replaceH(location.pathname + location.search); render(true);
+}
 async function submitReview(f, id) {
   const fd = new FormData(f), name = String(fd.get('name') || '').trim(), stars = +fd.get('stars') || 0, body = String(fd.get('body') || '').trim(), err = f.querySelector('#rv-err');
   const bad = !stars ? ['', 'בחרו דירוג מ־1 עד 5.'] : null;
   if (bad) { err.textContent = bad[1]; err.hidden = false; const el = bad[0] && f.querySelector('#' + bad[0]); if (el) el.focus(); return; }
   if (fd.get('hp_site')) { closeSheet(true); toast('תודה. הביקורת עלתה'); return; }   /* a bot filled the hidden field: look like success, send nothing */
   const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
-  const r = await dbq(s => s.from('reviews').insert({ maker_id: id, name: (name || 'לקוח').slice(0, 60), stars, body: body.slice(0, 800) }));
+  if (!(await rvSigned())) {
+    if (name && !SI.name) SI.name = name.slice(0, 60);
+    await rvKeep({ id, at: Date.now(), name, stars, body, photos: RVF.map(x => ({ blob: x.blob })) });
+    if (f.isConnected) closeSheetThen(() => rvAskSignin(id)); return;
+  }
+  const photos = [];
+  if (RVF.length && RV_PH) {
+    const label = btn.textContent;
+    try {
+      for (let i = 0; i < RVF.length; i++) {
+        btn.textContent = `מעלים תמונה ${i + 1} מתוך ${RVF.length}`;
+        if (!RVF[i].p) {
+          const p = `v/${crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 36)}.jpg`;
+          const { error, path } = await uploadOne(RVB, p, RVF[i].blob);
+          if (error) throw error;
+          RVF[i].p = path;
+        }
+        photos.push(RVF[i].p);
+      }
+    } catch (e) { btn.textContent = label; btn.disabled = false; err.textContent = 'התמונות לא עלו. בדקו את החיבור ונסו שוב, או הסירו אותן ושלחו בלי.'; err.hidden = false; return; }
+    btn.textContent = label;
+  }
+  const row = { maker_id: id, name: (name || 'לקוח').slice(0, 60), stars, body: body.slice(0, 800) };
+  if (photos.length) row.photos = photos;
+  const r = await dbq(s => s.from('reviews').insert(row));
   if (r.error) { err.textContent = friendly(r.error) || 'השליחה לא הצליחה. נסו שוב.'; err.hidden = false; btn.disabled = false; return; }
-  delete RV[id]; closeSheet(true); toast('תודה. הביקורת עלתה'); loadReviews(id);
+  delete RV[id]; closeSheet(true); toast('תודה. הביקורת עלתה'); rvPhReset(); rvDrop(); loadReviews(id);
 }
 async function loadAdminReviews() {
-  const r = await dbq(s => s.from('reviews').select('id,maker_id,name,stars,body,created_at,makers(name)').eq('status', 'approved').order('created_at', { ascending: false }).limit(30));
-  AD.rv = r.error || !Array.isArray(r.data) ? [] : r.data;
+  const ask = cols => dbq(s => s.from('reviews').select(cols).eq('status', 'approved').order('created_at', { ascending: false }).limit(30));
+  let r = await ask('id,maker_id,name,stars,body,created_at,photos,makers(name)');
+  if (r.error) r = await ask('id,maker_id,name,stars,body,created_at,makers(name)');
+  AD.rv = r.error || !Array.isArray(r.data) ? [] : r.data.map(x => Object.assign(x, { photos: rvPaths(x.photos) }));
+  /* how many reviews each maker has in all (not only the 30 shown) */
+  const c = await dbAll(s => s.from('reviews').select('maker_id').eq('status', 'approved').order('id'));
+  AD.rvN = {}; (c.error || !Array.isArray(c.data) ? [] : c.data).forEach(x => { AD.rvN[x.maker_id] = (AD.rvN[x.maker_id] || 0) + 1; });
 }
+/* when a review was written: date, hour, and how long ago */
+const rvWhen = s => {
+  const d = new Date(s); if (isNaN(d)) return '';
+  const m = Math.max(0, Math.floor((Date.now() - d) / 60000)), h = Math.floor(m / 60), dd = Math.floor(h / 24);
+  const ago = m < 1 ? 'הרגע' : m < 60 ? (m === 1 ? 'לפני דקה' : `לפני ${m} דקות`) : h < 24 ? (h === 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : `לפני ${h} שעות`) : dd === 1 ? 'לפני יום' : dd === 2 ? 'לפני יומיים' : `לפני ${dd} ימים`;
+  return `${d.toLocaleDateString('he-IL')} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })} (${ago})`;
+};
+const rvCount = n => n === 1 ? 'ביקורת אחת ליוצר הזה' : `${n} ביקורות ליוצר הזה`;
 /* sharing one maker: a link to the profile, and a QR code made in the browser */
 const MK_RE = /^#(maker|review)=([0-9a-fA-F-]{36})$/;
 let RV_AUTO = '';
@@ -4834,11 +5013,12 @@ function loadBackend() {
     SB.auth.onAuthStateChange((ev, session) => setTimeout(() => {
       if (PV !== 'admin') { if (session && PVS) { PVS.session = session; return; } pvRestore(); }
       const was = AD.session; AD.session = session; ownerIn(); if (!session) { AD.loaded = false; resetMe(); try { localStorage.removeItem('behazmana.owner'); } catch (e) { /* ignore */ } } else if (!was || !was.user || was.user.id !== session.user.id) loadMe();
-      if (ev === 'SIGNED_IN' && session && wantsMe() && cur().s !== 'radmin') { clearWantsMe(); showMe(); }
+      if (ev === 'SIGNED_IN' && session && wantsMe() && cur().s !== 'radmin') { if (SI.rv) clearWantsMe(); else if (rvWant()) rvResume(rvWant()); else { clearWantsMe(); showMe(); } }
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw();
       paintGoogle(); chCheck();
     }, 0));
     SB.auth.getSession().then(({ data }) => { AD.session = data && data.session; ownerIn(); if (AD.session) loadMe();
+      if (AD.session && G_BACK && G_BACK.to === 'me' && rvWant()) setTimeout(() => rvResume(rvWant()), 0);   /* back from Google: on to the review that waited */
       if (meUrl() || inboxUrl()) replaceH(location.pathname + location.search); else if (adminUrl() && location.hash !== '#admin') replaceH(location.pathname + '#admin');
       if (cur().s === 'radmin') { if (isOwner() && !AD.loaded) adminLoad(); else render(); } else meRedraw(); googleFill(); });
     googleProbe();
@@ -5323,6 +5503,54 @@ function scaledCanvas(src, W, H, w, h) {
   const out = make(w, h, from); if (step) step.width = step.height = 0;
   return out;
 }
+/* empty bars around a photo (a screenshot of a picture instead of the picture itself): finds the photo inside them, or null when it is not sure.
+   It runs only after a tap on "חיתוך אוטומטי" in the crop sheet, and nothing is kept before "שמירה". All of it runs on the phone, the photo is sent nowhere.
+   A bar = one flat colour (black, gray, white) from side to side. Real walls and backdrops are never that flat. It must end in one straight, sudden line across the picture.
+   The clock, a name or small buttons may sit inside the bar. The opposite bar may end softly (a dark shirt at the bottom): there only the flat part is taken */
+const BAR = { same: 7, off: 14, row: .97, line: .88, pair: .75, min: .02, gap: .06, keep: .2, narrow: 240, long: 2400 };
+function barLines(img, W, H, down) {
+  const w = down ? Math.min(W, BAR.narrow) : Math.min(W, BAR.long), h = down ? Math.min(H, BAR.long) : Math.min(H, BAR.narrow), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);   /* no smoothing: the grain of a real photo must stay visible */
+  const d = g.getImageData(0, 0, w, h).data; c.width = c.height = 0;
+  return { n: down ? h : w, m: down ? w : h, at: down ? (i, j) => (i * w + j) * 4 : (i, j) => (j * w + i) * 4, d };
+}
+function barSide(L, rev) {
+  const { n, m, d } = L, at = (i, j) => L.at(rev ? n - 1 - i : i, j), mid = v => v.sort((a, b) => a - b)[v.length >> 1], C = [0, 1, 2].map(k => { const v = []; for (let i = 1; i < 9; i++) for (let j = 0; j < m; j += 4) v.push(d[at(i, j) + k]); return mid(v); });
+  const diff = (i, j) => { const o = at(i, j); return Math.max(Math.abs(d[o] - C[0]), Math.abs(d[o + 1] - C[1]), Math.abs(d[o + 2] - C[2])); };
+  const same = i => { let s = 0; for (let j = 0; j < m; j++) if (diff(i, j) <= BAR.same) s++; return s / m; }, off = i => { let s = 0; for (let j = 0; j < m; j++) if (diff(i, j) >= BAR.off) s++; return s / m; };
+  let i = 0, end = 0, flat = 0, edge = 0;
+  /* the line must reach both sides of the picture (a framed work on a black wall does not), and what follows must be a picture and not a thin rule or the edge of a button */
+  const rim = Math.max(3, Math.round(m * .04)), ends = i => { let a = 0, b = 0; for (let j = 0; j < rim; j++) { if (diff(i, j) >= BAR.off) a++; if (diff(i, m - 1 - j) >= BAR.off) b++; } return Math.min(a, b) / rim >= .5; };
+  const deep = [2, 3, 6, 10, 16].map(q => Math.max(q > 3 ? 4 : q, Math.round(q * n / 1600))), line = e => e >= n * BAR.min && e + deep[4] < n && ends(e + deep[0]) && ends(e + deep[2]) ? Math.min(...deep.map(q => off(e + q))) : 0;
+  for (; i < n && i - end <= n * BAR.gap; i++) {
+    const s = same(i);
+    if (s >= BAR.row) { if (i === end) flat = flat === end ? i + 1 : flat; end = i + 1; edge = 0; }
+    else { if (i === end) { edge = line(end); if (edge >= BAR.line) break; } }
+  }
+  return { len: end, flat, edge: edge || line(end), C, diff };
+}
+function barRuns(img, W, H, down) {
+  const L = barLines(img, W, H, down), n = L.n, a = barSide(L, false), z = barSide(L, true), min = n * BAR.min;
+  if (a.len >= n || !(a.edge >= BAR.line || z.edge >= BAR.line || a.edge >= BAR.pair && z.edge >= BAR.pair)) return null;
+  const hard = s => s.edge >= BAR.pair, twin = Math.abs(a.len - z.len) < n * .03;
+  /* a soft bar with things inside it, that is not the twin of the bar across: we cannot tell where the photo starts, so nothing is offered */
+  if ([a, z].some(s => !hard(s) && !twin && s.len >= min && s.len !== s.flat)) return null;
+  const cut = s => s.len < min ? 0 : s.len + 2;   /* 2 more lines: the edge itself is half bar */
+  const from = cut(a), to = n - cut(z); if (!from && to === n || to - from < n * BAR.keep) return null;
+  /* a scroll bar: a thin line near the side that runs out of the bar and into the photo. That strip goes too */
+  let s0 = 0, s1 = 1;
+  [[a, from], [z, n - to]].forEach(([s, l]) => {
+    if (!l || !hard(s)) return; const m = L.m, on = j => [4, 7, 10].every(q => s.len > q && s.diff(s.len - q, j) >= BAR.off), lim = Math.round(m * .06);
+    for (let j = 0; j < lim; j++) { if (on(j)) s0 = Math.max(s0, (j + 2) / m); if (on(m - 1 - j)) s1 = Math.min(s1, 1 - (j + 2) / m); }
+  });
+  return [from / n, to / n, s0, s1];
+}
+/* the photo's place as parts of the whole: [left, top, right, bottom] */
+function findBars(img, W, H) {
+  if (Math.min(W, H) < 200) return null;
+  const y = barRuns(img, W, H, true); if (y) return [y[2], y[0], y[3], y[1]];
+  const x = barRuns(img, W, H, false); return x ? [x[0], x[2], x[1], x[3]] : null;
+}
 const jpegOf = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 async function cleanPhoto(file) {
   const img = await decodeImg(file), W = img.naturalWidth, H = img.naturalHeight;
@@ -5361,7 +5589,7 @@ function clearPhotos() { JP.forEach(p => URL.revokeObjectURL(p.url)); if (JP.por
 const photosHTML = (L = JP, max = MAX_PHOTOS, p = 'j', label = 'העבודה שהוספתם') => L.map((x, i) => `<div class="art"><img ${x.existing ? smAttrs(x.path, LB) : `src="${esc(x.url)}"`} alt="${label}, ${i + 1}" loading="lazy" decoding="async"><button type="button" class="rm" data-act="${p}rm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${p === 'j' ? `<button type="button" class="rm cr" data-act="jcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button>` : ''}</div>`).join('')
     + (L.length < max ? `<button type="button" class="add-photo" data-act="${p}pick" id="${p}-pick" aria-label="הוספת תמונה">+</button>` : '');
 const portraitHTML = () => JP.portrait
-  ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
+  ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="jcrop" data-v="p" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
   : `<button type="button" class="add-photo" data-act="jppick" id="j-portrait" aria-label="הוספת תמונה שלכם">+</button>`;
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
 function drawPhotos() { const box = document.getElementById('photos'); if (box) box.innerHTML = photosHTML(); }
@@ -5386,6 +5614,7 @@ async function addPortrait(f) {
    If the small copy cannot go up (for example the database was not updated yet), the photo goes up alone. x.smBase remembers a small copy already up, so a retry reuses it */
 const isTaken = e => !!e && (errCode(e) === '409' || /already exists|duplicate/i.test(String(e.message || '')));
 async function uploadPhoto(bucket, base, x) {
+  if (PV !== 'admin') return { error: null, path: pvPhoto(URL.createObjectURL(x.blob)) };   /* the example screens: the photo stays on this screen only */
   if (PHOTOS_URL && bucket === BUCKET && base.includes('/') && !inR2(base)) {
     const there = base.replace(/\/([^/]+)$/, '/r2-$1');
     if (!x.smBase || x.smBase === there) {
@@ -5648,7 +5877,7 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת, תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on ? ' אם ממשיכים עם Google, מתקבלים ממנה השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת, תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. כשאתם כותבים ביקורת, נשמר אצלנו גם מאיזה חשבון היא נכתבה, ורק אנחנו רואים את זה. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on.length ? ' אם ממשיכים עם ' + provNames() + ', מתקבלים משם השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה), תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
@@ -5657,7 +5886,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">הודעות אלינו</span><p>כשאתם כותבים לנו באתר, נשמרים ההודעות, התשובות שלנו והמייל שלכם, כדי שנוכל לענות. רק אתם ואנחנו רואים את השיחה. כשיש תשובה, תיבת הג׳ימייל שלנו (Google) שולחת לכם מייל עם קישור. מי שכתב בלי להיכנס לחשבון מקבל קישור אישי שפותח את השיחה, אז אל תעבירו אותו הלאה. הקוד של השיחה נשמר גם במכשיר שלכם. אפשר לבקש מאיתנו למחוק שיחה בכל זמן.</p></div>
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
-  <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
+  <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. ביקורת שלחצתם על פרסומה לפני שנרשמתם, עם התמונות שלה, נשמרת במכשיר הזה עד יום. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
   <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 const termsSheet = () => `<div class="sheet-body">
@@ -5729,6 +5958,8 @@ function friendly(e, kind = '') {
   if (!e) return '';
   const c = errCode(e), m = String(e.message || '') + ' ' + String(e.details || '');
   if (isOff(e)) return 'אין חיבור כרגע. נסו שוב.';
+  if (/own review/.test(m)) return 'אי אפשר לכתוב ביקורת על עצמכם.';
+  if (/already reviewed/.test(m)) return 'כבר כתבתם על היוצר הזה בחודש האחרון.';
   if (c === 'P0001' || /busy, try again/i.test(m)) return kind === 'status' ? 'יש עומס כרגע, נסו שוב בעוד דקה.' : 'יש עומס כרגע, נסו שוב בעוד כמה דקות.';
   if (c === '22023') {
     if (/bad status change/i.test(m)) return 'אי אפשר לעבור לסטטוס הזה. רעננו ונסו שוב.';
@@ -6977,26 +7208,36 @@ async function submitPost(f) {
   PT = null; sent(false, tracked, kept);
 }
 
-/* ---------- continue with Google ----------
+/* ---------- continue with Google, Facebook, Apple or Microsoft ----------
    Shown only when the provider is switched on in the database settings. Signing in this way makes an account, never a maker profile. */
-const GOOG = { on: false };
+const GOOG = { on: [] };   /* the ones switched on in the database, in the order they are shown */
 const G_MARK = '<svg class="g-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const PROV = {
+  google: ['Google', G_MARK],
+  facebook: ['Facebook', '<svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0866FF" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.8-4.67 4.54-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.5c-1.5 0-1.96.93-1.96 1.87V12h3.32l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/></svg>'],
+  apple: ['Apple', '<svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-2.9 2.37-4.3 2.48-4.37-1.35-1.98-3.45-2.25-4.2-2.28-1.79-.18-3.49 1.05-4.4 1.05-.9 0-2.3-1.03-3.79-1-1.95.03-3.75 1.13-4.75 2.88-2.03 3.51-.52 8.71 1.45 11.56.97 1.4 2.12 2.96 3.63 2.9 1.46-.05 2.01-.94 3.77-.94s2.26.94 3.8.91c1.57-.03 2.56-1.42 3.52-2.82 1.11-1.62 1.57-3.19 1.59-3.27-.03-.02-3.06-1.18-3.1-4.62zM14.15 4.03c.8-.98 1.35-2.33 1.2-3.68-1.16.05-2.56.77-3.39 1.74-.74.87-1.4 2.25-1.22 3.57 1.29.1 2.61-.66 3.41-1.63z"/></svg>'],
+  azure: ['Microsoft', '<svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M13 1h10v10H13z"/><path fill="#00A4EF" d="M1 13h10v10H1z"/><path fill="#FFB900" d="M13 13h10v10H13z"/></svg>']
+};
+const provNames = () => { const L = GOOG.on.map(k => PROV[k][0]); return L.length > 1 ? L.slice(0, -1).join(', ') + ' או ' + L[L.length - 1] : L[0] || ''; };
 /* Google refuses to sign in from the browser inside another app */
 const inApp = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari/.test(u) && navigator.standalone !== true); };
-const googleShow = where => GOOG.on && !(where === 'join' && AD.session);
-const googleHTML = where => `<div class="g-auth" data-where="${where}" ${googleShow(where) ? '' : 'hidden'}>${inApp() ? '<p class="small muted">כניסה עם Google לא פועלת מתוך אפליקציה כמו וואטסאפ או אינסטגרם. פתחו את הדף ב־Chrome או ב־Safari, או המשיכו עם קוד למייל.</p>'
-  : `<button type="button" class="btn ghost block g-btn" data-act="google" data-v="${where}">${G_MARK}<span>המשך עם Google</span></button>`}<p class="g-or small muted">${where === 'join' ? 'או ממלאים כאן ומאמתים את המייל בקוד' : 'או עם קוד למייל'}</p></div>`;
+const googleShow = where => GOOG.on.length > 0 && !(where === 'join' && AD.session);
+const provHTML = where => inApp() ? `<p class="small muted">כניסה עם ${esc(provNames())} לא פועלת מתוך אפליקציה כמו וואטסאפ או אינסטגרם. פתחו את הדף ב־Chrome או ב־Safari, או המשיכו עם קוד למייל.</p>`
+  : GOOG.on.map(k => `<button type="button" class="btn ghost block g-btn" data-act="google" data-v="${where}:${k}">${PROV[k][1]}<span>המשך עם ${PROV[k][0]}</span></button>`).join('');
+const googleHTML = where => (GOOG.miss && googleProbe(), `<div class="g-auth" data-where="${where}" ${googleShow(where) ? '' : 'hidden'}><div class="g-list">${provHTML(where)}</div><p class="g-or small muted">${where === 'join' ? 'או ממלאים כאן ומאמתים את המייל בקוד' : 'או עם קוד למייל'}</p></div>`);
 function paintGoogle() {
-  document.querySelectorAll('.g-auth').forEach(x => { x.hidden = !googleShow(x.dataset.where); });
+  document.querySelectorAll('.g-auth').forEach(x => { x.hidden = !googleShow(x.dataset.where); const l = x.querySelector('.g-list'); if (l && l.childElementCount !== (inApp() ? 1 : GOOG.on.length)) l.innerHTML = provHTML(x.dataset.where); });
   const v = document.getElementById('j-verify'), e = AD.session && AD.session.user && AD.session.user.email;
   if (v && e) v.textContent = `מחוברים עם ${e}. אם תכתבו מייל אחר, נאמת אותו עם קוד.`;
 }
 async function googleProbe() {
+  GOOG.miss = false;
   try {
     const r = await fetch(CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '') + '/auth/v1/settings', { headers: { apikey: CONFIG.SUPABASE_ANON_KEY.trim() } }), j = await r.json();
-    GOOG.on = !!(j && j.external && j.external.google === true); paintGoogle();
-  } catch (e) { /* without an answer there is no button: the email code works as always */ }
+    GOOG.on = Object.keys(PROV).filter(k => j && j.external && j.external[k] === true); paintGoogle(); pageAsk();
+  } catch (e) { GOOG.miss = true; /* no answer, no button; asked again the next time a sign-in is drawn, or when the network is back */ }
 }
+addEventListener('online', () => { if (GOOG.miss) googleProbe(); });
 /* what was typed and picked on the signup form waits on this phone while the page is away at Google */
 const draftDB = (mode, fn) => new Promise(res => {
   try {
@@ -7007,8 +7248,8 @@ const draftDB = (mode, fn) => new Promise(res => {
   } catch (e) { res(null); }
 });
 const bare = x => { const { url, path, smBase, ...rest } = x; return rest; };
-async function googleStart(where) {
-  if (!SB) return;
+async function googleStart(v) {
+  const [where, prov = 'google'] = String(v).split(':'); if (!SB || !PROV[prov]) return;
   const f = where === 'join' && document.querySelector('form[data-form="join"]'), st = { at: Date.now(), to: f ? 'join' : INBOX_LINK ? 'inbox' : 'me' };
   if (f) {
     st.gate = !!cur().gate; st.fields = [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string');
@@ -7017,8 +7258,8 @@ async function googleStart(where) {
   } else setWantsMe();
   lsSet(G_KEY, st);
   let error = null;
-  try { ({ error } = await SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } })); } catch (e) { error = e; }
-  if (error) { try { localStorage.removeItem(G_KEY); } catch (e) { /* ignore */ } clearWantsMe(); toast('לא הצלחנו לפתוח את Google. אפשר להמשיך עם קוד למייל.'); }
+  try { ({ error } = await SB.auth.signInWithOAuth({ provider: prov, options: { redirectTo: location.origin + location.pathname, ...(prov === 'google' || prov === 'azure' ? { queryParams: { prompt: 'select_account' } } : {}), ...(prov === 'azure' ? { scopes: 'email' } : {}) } })); } catch (e) { error = e; }
+  if (error) { try { localStorage.removeItem(G_KEY); } catch (e) { /* ignore */ } clearWantsMe(); toast('לא הצלחנו לפתוח את ' + PROV[prov][0] + '. אפשר להמשיך עם קוד למייל.'); }
 }
 function googleLand() {
   if (G_BACK.to === 'join') { S.stack = G_BACK.gate ? [{ s: 'join', gate: 1 }] : [{ s: 'home' }, { s: 'join' }]; BH = G_BACK.gate ? 0 : 1; HN = 0; replaceH(); if (G_BACK.gate) pushH(); }
@@ -7028,7 +7269,7 @@ function googleLand() {
 /* after the first drawing: put the form back as it was */
 async function googleRestore() {
   if (!G_BACK) return;
-  if (G_FAILED) { replaceH(location.pathname + location.search); toast('הכניסה עם Google לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
+  if (G_FAILED) { const rv = G_BACK.to === 'me' && rvWant(); replaceH(location.pathname + location.search); if (rv) { rvWantClear(); RV_AUTO = rv; S.stack = [{ s: 'home' }, { s: 'rmaker', id: rv }]; BH = 1; render(true); } toast('ההתחברות לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
   const f = G_BACK.to === 'join' && document.querySelector('form[data-form="join"]'); if (!f) return;
   const left = (G_BACK.fields || []).slice();
   [...f.elements].forEach(el => {
@@ -7056,7 +7297,7 @@ async function googleFill() {
 }
 
 /* ---------- maker sign-in by email link ---------- */
-const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false };
+const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '', name: '' };   /* rv: the maker whose review waits for this sign-in */
 const RESEND_MS = 60000;
 function otpErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
@@ -7075,17 +7316,18 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div></form>`
-  : `<form class="sheet-body" data-form="signin" novalidate>${SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
+  : `<form class="sheet-body" data-form="signin" novalidate>${SI.rv ? `<div><h2 class="sec-title">${SI.buyer ? 'הרשמה' : 'כניסה'}</h2></div>` : SI.buyer ? '<div><h2 class="sec-title">הרשמה</h2><p style="margin-top:6px">בלי סיסמה. אפשר לשמור יוצרים מועדפים.</p></div>' : '<div><h2 class="sec-title">כניסה</h2><p style="margin-top:6px">עם המייל שבו נרשמתם. נשלח אליו ' + (CONFIG.CODE_LOGIN ? 'קוד' : 'קישור') + '.</p></div>'}
     ${googleHTML('me')}
+    ${SI.buyer ? `<div class="field"><label for="si-name">השם שלכם</label><input class="input" id="si-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(SI.name)}"></div>` : ''}
     <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
     <p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : SI.buyer || CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור כניסה'}</button>
-    <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר נרשמתם? כניסה' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
+    <button type="button" class="link" data-act="sitoggle">${SI.buyer ? 'כבר רשומים?' : 'עוד לא נרשמתם? הרשמה'}</button></form>`;
 const signinSheet = () => `<div class="sheet-body" id="si-body">${signinBody()}</div>`;
-const askWho = () => `<div><h2 class="sec-title">הרשמה</h2><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
+const askWho = () => `<div><h2 class="sec-title">הרשמה</h2></div>${googleHTML('me')}<div><p class="whoq">אתם יוצרים?</p><p class="muted">באתם להציג את העבודות שלכם, או להזמין יצירה משלכם?</p></div>
     <div class="who"><button type="button" class="btn block" data-act="regmaker">באתי ליצור</button>
     <button type="button" class="btn ghost block" data-act="regbuyer">באתי להזמין</button></div>
-    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר נרשמתם? כניסה</button>' : ''}`;
+    ${signinOK() ? '<button type="button" class="link" data-act="regback">כבר רשומים?</button>' : ''}`;
 /* nothing to ask when only one kind of sign-up is possible */
 function openRegister() {
   if (!canJoin() && PV === 'admin') return openSignup();
@@ -7095,7 +7337,7 @@ function openRegister() {
   if (document.getElementById('sheet').hidden) openSheet(html, 'הרשמה'); else { const b = document.getElementById('si-body'); if (b) { b.innerHTML = askWho(); const h = b.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 /* the buyer sign-up: the same emailed-code sheet, worded for a new buyer account */
-function openSignup() { SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); }
+function openSignup() { SI.buyer = true; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'הרשמה'); else drawSignin(true); const i = document.getElementById('si-name'); if (i) i.focus({ preventScroll: true }); }
 function drawSignin(focusH) { const b = document.getElementById('si-body'); if (!b) return; b.innerHTML = signinBody(); if (focusH) { const h = b.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } siTick(); }
 function siTick() {
   const b = document.getElementById('si-body'); if (!b) { clearInterval(SI.t); SI.t = 0; return; }
@@ -7107,9 +7349,9 @@ async function sendLink(email) {
   if (!SB || SI.busy) return;
   SI.busy = true; SI.err = ''; SI.email = email; drawSignin(); setWantsMe();
   let error = null;
-  try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#me' } })); } catch (e) { error = e; }
+  try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}) } })); } catch (e) { error = e; }
   SI.busy = false;
-  if (error) { clearWantsMe(); SI.err = otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
+  if (error) { clearWantsMe(); SI.err = SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
   SI.sent = Date.now(); SI.err = ''; drawSignin(true);
   clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
 }
@@ -7121,11 +7363,17 @@ function codeErr(e) {
 }
 async function runLogin() {
   const pl = PENDING_LOGIN; PENDING_LOGIN = null; if (!pl || !SB) return;
+  const rv = rvWant();
   toast('נכנסים...');
   const { error } = await verifyCode(pl.email, pl.code);
   if (error) { toast(codeErr(error)); return; }
-  if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else { showMe(); }
+  if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else if (rv) rvResume(rv); else { showMe(); }
   toast('נכנסתם');
+}
+/* an account that existed before the sign-up has no name yet: keep the one just written */
+async function keepName(name) {
+  if (!name || !SB) return;
+  try { const { data } = await SB.auth.getUser(), u = data && data.user, m = u && u.user_metadata || {}; if (u && !m.full_name && !m.name) await SB.auth.updateUser({ data: { full_name: name } }); } catch (e) { /* the name can be written in the review itself */ }
 }
 async function verifyCode(email, token) {
   if (!SB) return { error: { message: 'offline' } };
@@ -7155,49 +7403,83 @@ SCREENS.post = ({ title = '', hint, like = '' } = {}) => `${head('בקשה חד�
       ${postForm({ title, hint, like })}
     </div>`;
 /* ---------- editing my own profile ---------- */
-const EP = { m: null, works: [], ws: [], portrait: '', portraitUrl: '', busy: false };
+const EP = { m: null, works: [], ws: [], portrait: '', portraitUrl: '', faceWas: null, busy: false };
 const epImg = (x, alt) => `<img ${x.url ? `src="${esc(x.url)}"` : smAttrs(x.path)} alt="${esc(alt)}" loading="lazy" decoding="async">`;
 const CROP_ICON = '<path d="M7 2v15h15"/><path d="M2 7h15v15"/>';
-const CR = { img: null, ratio: 0, zoom: 1, x: 0, y: 0, w: 0, h: 0, k: 1, done: null, drag: null };
-const CROP_SHAPES = [['0', 'כמו המקור'], ['0.8', 'לאורך'], ['1', 'ריבוע'], ['1.25', 'לרוחב']];
-function openCrop(src, note, done) {
-  Object.assign(CR, { img: null, ratio: 0, zoom: 1, x: 0, y: 0, done, drag: null });
-  openSheet(`<div class="sheet-body crop"><h2 class="sec-title">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p class="muted" role="status">טוענים את התמונה</p></div><div class="filters crop-shapes" role="group" aria-label="צורה">${CROP_SHAPES.map(([v, l]) => `<button type="button" data-act="cropshape" data-v="${v}" aria-pressed="${v === '0'}">${l}</button>`).join('')}</div><label class="crop-zoom">הגדלה<input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></label><p class="small muted">גוררים את התמונה כדי לבחור מה יישאר.${note ? ' ' + note : ''}</p><p class="form-err" id="crop-err" role="alert" hidden></p><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>שמירה</button></div></div>`, 'חיתוך תמונה');
-  const img = new Image(); if (!/^(blob|data):/.test(src)) img.crossOrigin = 'anonymous';
-  img.onload = () => { const st = document.getElementById('crop-stage'); if (!st) return; CR.img = img; img.alt = ''; img.draggable = false; st.innerHTML = '<div class="crop-frame" id="crop-frame"></div>'; st.firstChild.appendChild(img); cropLayout(true); document.getElementById('crop-save').disabled = false; };
-  img.onerror = () => { const e = document.getElementById('crop-err'); if (e) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
-  img.src = /^(blob|data):/.test(src) ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
+/* cropping as in a phone's gallery: the whole photo, with a frame on it whose sides and corners are pulled. The frame starts where the photo itself is (bars around it stay outside).
+   o = { src, box, done, back }: src = always the photo from before any crop, box = the frame of the last crop ([left, top, right, bottom] as parts of the whole),
+   done(photo, box) keeps the crop, back() returns to the photo as it was (only when it was cropped before) */
+const CR = { img: null, box: null, drag: null, o: null };
+const CROP_ALL = [0, 0, 1, 1], cropWhole = b => b.every((v, i) => Math.abs(v - CROP_ALL[i]) < .003);
+function openCrop(o) {
+  Object.assign(CR, { img: null, box: null, drag: null, o });
+  const src = o.blob ? URL.createObjectURL(o.blob) : o.src, own = /^(blob|data):/.test(src);
+  openSheet(`<div class="sheet-body crop"><h2 class="sr">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p role="status">טוענים את התמונה</p></div><p class="form-err" id="crop-err" role="alert" hidden></p><button type="button" class="link crop-back" data-act="cropback" id="crop-back" hidden>חזרה למקור</button><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>אישור</button></div></div>`, 'חיתוך תמונה');
+  const img = new Image(); if (!own) img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    if (o.blob) URL.revokeObjectURL(src); const st = document.getElementById('crop-stage'); if (!st || CR.o !== o) return;
+    let b = o.box; if (!b) { try { b = findBars(img, img.naturalWidth, img.naturalHeight); } catch (e) { b = null; } }
+    CR.img = img; CR.box = [...(b || CROP_ALL)]; img.style.display = ''; img.alt = ''; img.draggable = false;
+    st.innerHTML = `<div class="crop-pic" id="crop-pic"><div class="crop-box" id="crop-box">${[['tl', 'השמאלית העליונה'], ['tr', 'הימנית העליונה'], ['bl', 'השמאלית התחתונה'], ['br', 'הימנית התחתונה']].map(([k, l]) => `<button type="button" class="crop-c ${k}" data-c="${k}" aria-label="הפינה ${l}. מזיזים עם החצים"></button>`).join('')}<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div></div>`;
+    st.firstChild.prepend(img); cropLayout(); document.getElementById('crop-save').disabled = false;
+  };
+  /* it waits in the page, hidden, so that a photo that has moved is looked for in its other places like every photo on the site (they change img.src) */
+  let tried = '';
+  img.onerror = () => { if (img.src !== tried) { tried = img.src; return; } const e = document.getElementById('crop-err'); if (e && CR.o === o) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
+  img.style.display = 'none'; const wait = document.getElementById('crop-stage'); if (wait) wait.append(img);
+  tried = img.src = own ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
 }
-function cropLayout(center) {
-  const f = document.getElementById('crop-frame'), img = CR.img; if (!f || !img) return;
-  const nw = img.naturalWidth, nh = img.naturalHeight, ratio = CR.ratio || nw / nh, maxW = f.parentNode.clientWidth, maxH = Math.round(innerHeight * .46);
-  const w = Math.min(maxW, maxH * ratio), h = w / ratio, k = Math.max(w / nw, h / nh) * CR.zoom;
-  if (center) { CR.x = (w - nw * k) / 2; CR.y = (h - nh * k) / 2; }
-  else { const cx = (CR.w / 2 - CR.x) / CR.k, cy = (CR.h / 2 - CR.y) / CR.k; CR.x = w / 2 - cx * k; CR.y = h / 2 - cy * k; }   /* the middle stays in the middle while zooming */
-  Object.assign(CR, { w, h, k }); f.style.width = w + 'px'; f.style.height = h + 'px'; cropMove(CR.x, CR.y);
+function cropLayout() {
+  const f = document.getElementById('crop-pic'), img = CR.img; if (!f || !img) return;
+  const st = f.parentNode, cs = getComputedStyle(st), maxW = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), k = Math.min(maxW / img.naturalWidth, innerHeight * .56 / img.naturalHeight);
+  f.style.width = img.naturalWidth * k + 'px'; f.style.height = img.naturalHeight * k + 'px'; cropDraw();
 }
-function cropMove(x, y) {
-  const img = CR.img; CR.x = Math.min(0, Math.max(CR.w - img.naturalWidth * CR.k, x)); CR.y = Math.min(0, Math.max(CR.h - img.naturalHeight * CR.k, y));
-  Object.assign(img.style, { width: img.naturalWidth * CR.k + 'px', height: img.naturalHeight * CR.k + 'px', transform: `translate(${CR.x}px,${CR.y}px)` });
+function cropDraw() {
+  const el = document.getElementById('crop-box'), back = document.getElementById('crop-back'); if (!el) return; const [l, t, r, b] = CR.box;
+  Object.assign(el.style, { left: l * 100 + '%', top: t * 100 + '%', width: (r - l) * 100 + '%', height: (b - t) * 100 + '%' }); back.hidden = cropWhole(CR.box);
 }
-document.addEventListener('pointerdown', e => { if (CR.img && e.target.closest && e.target.closest('#crop-frame')) { e.preventDefault(); CR.drag = { px: e.clientX, py: e.clientY, x: CR.x, y: CR.y }; } });
-document.addEventListener('pointermove', e => { if (CR.drag && document.getElementById('crop-frame')) cropMove(CR.drag.x + e.clientX - CR.drag.px, CR.drag.y + e.clientY - CR.drag.py); });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { CR.drag = null; }));
-document.addEventListener('input', e => { if (e.target && e.target.id === 'crop-zoom') { CR.zoom = +e.target.value; cropLayout(false); } });
+/* which = the sides that move (l t r b), or all four to move the whole frame. dx, dy = parts of the photo, from the frame as it was in from */
+function cropPull(which, from, dx, dy, minX, minY) {
+  let [l, t, r, b] = from; const lim = (v, a, z) => Math.min(z, Math.max(a, v));
+  if (which === 'ltrb') { dx = lim(dx, -l, 1 - r); dy = lim(dy, -t, 1 - b); CR.box = [l + dx, t + dy, r + dx, b + dy]; }
+  else {
+    if (which.includes('l')) l = lim(l + dx, 0, Math.max(0, r - minX)); if (which.includes('r')) r = lim(r + dx, Math.min(1, l + minX), 1);
+    if (which.includes('t')) t = lim(t + dy, 0, Math.max(0, b - minY)); if (which.includes('b')) b = lim(b + dy, Math.min(1, t + minY), 1);
+    CR.box = [l, t, r, b];
+  }
+  cropDraw();
+}
+document.addEventListener('pointerdown', e => {
+  const st = CR.img && !CR.drag && e.target.closest && e.target.closest('#crop-stage'), f = st && document.getElementById('crop-pic'); if (!f) return;
+  const p = f.getBoundingClientRect(), B = CR.box, x = e.clientX - p.left, y = e.clientY - p.top, L = B[0] * p.width, T = B[1] * p.height, R = B[2] * p.width, M = B[3] * p.height, out = 26, inX = Math.min(26, (R - L) / 3), inY = Math.min(26, (M - T) / 3);
+  if (x < L - out || x > R + out || y < T - out || y > M + out) return;   /* away from the frame nothing moves */
+  const w = (x < L + inX ? 'l' : x > R - inX ? 'r' : '') + (y < T + inY ? 't' : y > M - inY ? 'b' : '') || 'ltrb';   /* a finger near a side takes the side, near a corner both, inside the whole frame */
+  e.preventDefault(); CR.drag = { id: e.pointerId, w, x: e.clientX, y: e.clientY, from: [...B], pw: p.width, ph: p.height };
+});
+document.addEventListener('pointermove', e => { const d = CR.drag; if (d && d.id === e.pointerId && document.getElementById('crop-box')) cropPull(d.w, d.from, (e.clientX - d.x) / d.pw, (e.clientY - d.y) / d.ph, 44 / d.pw, 44 / d.ph); });
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (CR.drag && CR.drag.id === e.pointerId) CR.drag = null; }));
+document.addEventListener('keydown', e => {
+  const c = e.target.dataset && e.target.dataset.c, d = c && { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || !CR.img) return;
+  e.preventDefault(); const p = document.getElementById('crop-pic').getBoundingClientRect(); cropPull(c, [...CR.box], d[0] * .01, d[1] * .01, 44 / p.width, 44 / p.height);
+});
+window.addEventListener('resize', () => { if (CR.img) cropLayout(); });
 async function cropSave() {
-  const img = CR.img, done = CR.done, btn = document.getElementById('crop-save'), err = document.getElementById('crop-err'); if (!img || !done || btn.disabled) return;
-  const sw = CR.w / CR.k, sh = CR.h / CR.k, out = Math.min(1, 2400 / Math.max(sw, sh)), c = document.createElement('canvas');
+  const { img, box, o } = CR, btn = document.getElementById('crop-save'), err = document.getElementById('crop-err'); if (!img || !o || btn.disabled) return;
+  const close = () => { CR.img = CR.o = CR.drag = null; closeSheet(true); };
+  if (cropWhole(box)) { close(); if (o.back) o.back(); return; }   /* the frame is around everything: the photo as it was */
+  if (o.box && box.every((v, i) => Math.abs(v - o.box[i]) < .0005)) { close(); return; }   /* nothing moved since the last crop */
+  const W = img.naturalWidth, H = img.naturalHeight, x = Math.ceil(box[0] * W), y = Math.ceil(box[1] * H), sw = Math.max(1, Math.floor(box[2] * W) - x), sh = Math.max(1, Math.floor(box[3] * H) - y), out = Math.min(1, 2400 / Math.max(sw, sh)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(sw * out)); c.height = Math.max(1, Math.round(sh * out)); btn.disabled = true;
-  let blob = null; try { c.getContext('2d').drawImage(img, -CR.x / CR.k, -CR.y / CR.k, sw, sh, 0, 0, c.width, c.height); blob = await jpegOf(c, .92); } catch (e) { blob = null; }
-  const r = blob ? await preparePhoto(new File([blob], 'crop.jpg', { type: 'image/jpeg' })) : null;
-  const ok = r && r.photo ? await done(r.photo) : false;
+  let ok = false;
+  try { c.getContext('2d').drawImage(img, x, y, sw, sh, 0, 0, c.width, c.height); const blob = await jpegOf(c, .95), r = blob ? await preparePhoto(new File([blob], 'crop.jpg', { type: 'image/jpeg' })) : null; ok = r && r.photo ? await o.done(r.photo, [...box]) : false; } catch (e) { ok = false; }
+  if (CR.o !== o) return;
   if (!ok) { if (err) { err.textContent = 'החיתוך לא נשמר. נסו שוב.'; err.hidden = false; } btn.disabled = false; return; }
-  CR.img = null; closeSheet(true);
+  close();
 }
 const PHOTO_TIP = 'טיפ לתמונה טובה: אור טבעי, עבודה אחת במרכז, רקע נקי, ובלי טקסט או מודעות על התמונה.';
 const storyHint = (id, v) => `<ul class="sthint" aria-label="מה כדאי לכתוב"><li><b>חומרים:</b> עם אילו חומרים אתם עובדים</li><li><b>התמחות:</b> במה אתם מתמחים</li><li><b>עבודות:</b> אילו עבודות אתם עושים בדרך כלל</li><li><b>מה אתם מציעים:</b> למשל הזמנה אישית, מתנות, תיקונים</li><li><b>ניסיון:</b> כמה שנים אתם בתחום ומה למדתם</li></ul><span class="hint"><b>כדאי לפרט:</b> ככה ימצאו אתכם בקלות בחיפוש, ויהיה קל יותר לחבר אתכם לקונים שמתאימים לכם.</span><span class="hint sthint-c" id="${id}" data-story-count>${storyCue(v)}</span>`;
 const storyCue = v => { const n = Array.from(String(v || '').trim()).length; return n >= 200 ? `${n} מתוך 1000. זה כבר סיפור מלא.` : n ? `${n} מתוך 1000. עוד קצת ויהיה לכם סיפור מלא.` : 'עוד לא כתבתם כלום. התחילו ממה שאתם מכינים.'; };
-const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i === 0 ? '<span class="mk1 on">מוצגת ראשונה</span>' : `<button type="button" class="mk1" data-act="epfirst" data-v="${i}" aria-label="להציג את תמונה ${i + 1} ראשונה">להציג ראשונה</button>`}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
+const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i ? `<button type="button" class="sr" tabindex="-1" data-act="epfirst" data-v="${i}">להציג את תמונה ${i + 1} ראשונה</button>` : ''}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
 const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+</button>' : '');
 const epWsField = () => `<div class="wsrow"><span>תמונות מהסדנה</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint">עד ${WS_PHOTOS} תמונות. הן מופיעות רק בחלק הסדנאות בדף שלכם.</span><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>`;
 function drawEPWs() { const a = document.getElementById('ep-wsphotos'); if (a) a.innerHTML = epWsHTML(); }
@@ -7217,7 +7499,7 @@ document.addEventListener('change', e => {
   const t = e.target; if (!t || t.id !== 'ep-wsfile') return;
   const files = [...t.files]; t.value = ''; if (files.length && AU.maker && SB) epWsUpload(files);
 });
-const epPortraitHTML = () => EP.portrait ? `<div class="art">${epImg({ url: EP.portraitUrl, path: EP.portrait }, 'התמונה שלכם')}<button type="button" class="rm" data-act="epprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="eppick">החלפת תמונה</button>` : '<button type="button" class="add-photo" data-act="eppick" aria-label="הוספת תמונה שלכם">+</button>';
+const epPortraitHTML = () => EP.portrait ? `<div class="art">${epImg({ url: EP.portraitUrl, path: EP.portrait }, 'התמונה שלכם')}<button type="button" class="rm" data-act="epprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="epfcrop" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="eppick">החלפת תמונה</button>` : '<button type="button" class="add-photo" data-act="eppick" aria-label="הוספת תמונה שלכם">+</button>';
 function drawEP() { if (EPD) epDragEnd(false); const a = document.getElementById('ep-works'), b = document.getElementById('ep-portrait'), c = document.getElementById('ep-count'); if (a) a.innerHTML = epWorksHTML(); if (b) b.innerHTML = epPortraitHTML(); if (c) c.textContent = `${EP.works.length} מתוך ${MAX_PHOTOS} תמונות`; }
 /* dragging a photo to a new place. With a finger: hold it for a moment first, so an ordinary swipe still scrolls the page. With a mouse: just drag */
 let EPD = null, EPP = null;
@@ -7317,7 +7599,7 @@ SCREENS.editprofile = () => {
       ${wsFields('ep', m, m.hasWorkshops, m.hasWsPhotos ? epWsField() : '')}
       <fieldset class="field"><legend class="lbl">צבע הדף שלכם</legend><div class="colorrow">${(t => `<span class="sw" id="ep-cursw" aria-hidden="true" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b></span><span class="grow" id="ep-curname">${t.l}</span>`)(themeOf(m))}<button type="button" class="chip" data-act="epcolors" aria-expanded="false" aria-controls="ep-swatches">עוד צבעים</button></div><div class="swatches" id="ep-swatches" hidden>${Object.entries(THEMES).map(([k, t]) => `<label class="swatch"><input type="radio" name="theme" value="${k}" ${themeKey(m.theme) === k ? 'checked' : ''}><span class="sw" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b><span class="sr">${t.l}</span></span><span class="swl">${t.l}</span></label>`).join('')}</div><span class="hint">הצבע מופיע בכותרת הדף שלכם וברשימת היוצרים.</span></fieldset>
       <div class="field"><span class="lbl">התמונה שלכם</span><div class="pt-row"><div class="photos" id="ep-portrait">${epPortraitHTML()}</div></div><input type="file" id="ep-pfile" accept="image/jpeg,image/png,image/webp" hidden aria-label="בחירת תמונה שלכם"></div>
-      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">זה הסדר שבו התמונות מופיעות בדף שלכם. כדי לשנות אותו גוררים תמונה למקום אחר. בטלפון לוחצים עליה רגע ואז גוררים.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
+      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">גוררים כדי לשנות את הסדר.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
       <p class="form-err" id="ep-err" role="alert" hidden></p>
       <button class="btn block" type="submit">שמירת השינויים</button>
     </form></div>`;
@@ -7376,6 +7658,7 @@ async function saveProfile(f) {
 .qr-note{margin:0}
 .g-auth{display:flex;flex-direction:column;gap:8px}
 .g-auth[hidden]{display:none}
+.g-list{display:flex;flex-direction:column;gap:8px}
 .g-btn{display:flex;align-items:center;justify-content:center;gap:10px}
 .g-btn .g-mark{width:20px;height:20px;flex:none;stroke:none}
 .g-or{text-align:center;margin:0}
@@ -7435,9 +7718,7 @@ async function saveProfile(f) {
 .swatch input:checked ~ .sw{outline:3px solid var(--stamp);outline-offset:2px}
 .swatch input:focus-visible ~ .sw{outline:3px solid var(--ink);outline-offset:2px}
 .sthint{margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--fs-1);line-height:1.4}
-.sthint li::before{content:"– "}
-.mk1{position:absolute;bottom:0;inset-inline:0;z-index:2;border:0;padding:5px 2px;font-size:12px;line-height:1.1;background:var(--paper);color:var(--ink);text-align:center}
-.mk1.on{background:var(--stamp);color:var(--on-dark)}`; document.head.appendChild(st); })();
+.sthint li::before{content:"– "}`; document.head.appendChild(st); })();
 /* ---------- messages to the owner, inside the site (supabase/add-messages.sql) ----------
    Anyone can write. Signed in: the conversation belongs to the account. Not signed in: a secret code kept on this device opens it.
    The owner answers in the admin screen. Where the database has no such functions yet, only the email address is offered. */
@@ -8535,6 +8816,7 @@ const SC_FILES = [
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_request', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:requests.requests_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
+  ['add-review-photos.sql', 'תמונות בביקורות, וביקורות רק ממי שרשום', ['col:reviews.photos', 'col:reviews.user_id', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
   ['add-limits.sql', 'לוח ״כמה נשאר בחינם״', ['fn:limits_usage']],
   ['add-photo-store.sql', 'אחסון נוסף לתמונות חדשות (Cloudflare)', ['rel:photo_files', 'rel:photo_views', 'fn:photo_put_ok', 'fn:photo_views_add']],
@@ -8615,7 +8897,10 @@ function adminBody() {
         ${AD.lst === 'failed' ? '<p class="form-err" role="alert">היצירות לא נטענו. לחצו על ״רענון״.</p>' : `<div style="${gapList}">${AD.lpend.map(l => adListing(l, 'pending')).join('') || '<p class="empty">אין יצירות שמחכות.</p>'}${AD.moreLP ? `<button class="btn ghost block" data-act="radmore" data-v="lp" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div>`}</section>
       ${AD.lst === 'ok' ? `<section aria-labelledby="a-la"><div class="sec-head"><h2 class="sec-title" id="a-la">יצירות שמוצגות</h2></div><div style="${gapList}">${AD.lappr.map(l => adListing(l, 'approved')).join('') || '<p class="empty">אין יצירות מוצגות.</p>'}${AD.moreLA ? `<button class="btn ghost block" data-act="radmore" data-v="la" ${AD.loading ? 'disabled' : ''}>עוד יצירות</button>` : ''}</div></section>` : ''}`}
       <section aria-labelledby="a-rv"><div class="sec-head"><h2 class="sec-title" id="a-rv">ביקורות אחרונות</h2></div>
-        <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b>${esc(cleanText((x.makers && x.makers.name) || '', 80))}</b> <span class="small muted">${(+x.stars) | 0} מתוך 5 · ${esc(cleanText(x.name, 60))} · ${esc(dateHe(x.created_at))}</span><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p><div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
+        <p class="small muted" style="margin-bottom:12px">ביקורת נכתבת על יוצר, לא על יצירה מסוימת. רק מי שנרשם עם מייל יכול לכתוב, והיא עולה מיד. השם הוא מה שהכותב הקליד.</p>
+        <div style="${gapList}">${AD.rv.map(x => `<article class="panel"><b><a class="link" href="${esc(location.pathname)}#maker=${esc(x.maker_id)}" target="_blank" rel="noopener">${esc(cleanText((x.makers && x.makers.name) || '', 80)) || 'יוצר'}</a></b>${AD.rvN && AD.rvN[x.maker_id] ? ` <span class="small muted">${rvCount(AD.rvN[x.maker_id])}</span>` : ''}
+          <p class="small muted" style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${rvStars((+x.stars) | 0)}<span>נכתב בשם: ${esc(cleanText(x.name, 60))}</span></p><p class="small muted">${esc(rvWhen(x.created_at))}</p><p class="rstory" style="margin-top:6px">${esc(cleanBlock(x.body, 800))}</p>${x.photos.length ? `${rvPics(x.photos)}
+          <div class="row" style="margin:8px 0"><button class="btn small ghost" data-act="radrvphno" data-v="${esc(x.id)}">הסרת התמונות</button></div>` : ''}<div class="row"><button class="btn small danger" data-act="radrvno" data-v="${esc(x.id)}">הסרה מהאתר</button></div></article>`).join('') || '<p class="empty">עוד אין ביקורות.</p>'}</div></section>
       <section aria-labelledby="a-rq"><div class="sec-head"><h2 class="sec-title" id="a-rq">${AD.ro ? 'בקשות פתוחות' : 'בקשות חדשות'}</h2></div>
         <div style="${gapList}">${AD.requests.map(reqRow).join('') || '<p class="empty">אין בקשות פתוחות.</p>'}
           ${AD.moreR ? `<button class="btn ghost block" data-act="radmore" data-v="r" ${AD.loading ? 'disabled' : ''}>עוד בקשות</button>` : ''}</div></section>`;
@@ -9041,7 +9326,7 @@ async function rvSet(id, status) {
   const x = AD.rv.find(y => y.id === id); if (!x) return;
   const r = await dbq(s => s.from('reviews').update({ status }).eq('id', id).select('id'));
   if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה, נסו שוב'); return; }
-  AD.rv = AD.rv.filter(y => y.id !== id); delete RV[x.maker_id]; redrawAdmin(); toast('הביקורת הוסרה');
+  AD.rv = AD.rv.filter(y => y.id !== id); if (AD.rvN && AD.rvN[x.maker_id]) AD.rvN[x.maker_id]--; delete RV[x.maker_id]; redrawAdmin(); toast('הביקורת הוסרה');
 }
 const adFind = id => AD.lpend.find(x => x.id === id) || AD.lappr.find(x => x.id === id);
 const adDrop = id => { AD.lpend = AD.lpend.filter(x => x.id !== id); AD.lappr = AD.lappr.filter(x => x.id !== id); };
@@ -9065,27 +9350,38 @@ Object.assign(ACT, {
   discshuffle: () => { DISC = null; FEED.shown = PAGE_OF; render(); window.scrollTo(0, 0); },
   fcraft: v => feedPick(v), farea: v => feedSet({ area: v }), fsheet: () => openSheet(feedSheet(), 'סינון'), feedclear: () => feedSet({ crafts: [], ws: false, area: '' }), feedall: () => feedSet({ crafts: [], ws: false, area: '', q: '' }), feedmore: () => feedGrow(FEED.shown + PAGE_OF),
   epsee: v => { epKeep(); go('rmaker', { id: v }); },
-  editprofile: () => { const m = AU.maker; if (!m) return; EP.draft = null; EP.m = m; EP.works = m.photos.map(p => ({ path: p })); EP.ws = (m.wsPhotos || []).map(p => ({ path: p })); EP.portrait = m.portrait || ''; EP.portraitUrl = ''; go('editprofile'); },
+  editprofile: () => { const m = AU.maker; if (!m) return; EP.draft = null; EP.m = m; EP.works = m.photos.map(p => ({ path: p })); EP.ws = (m.wsPhotos || []).map(p => ({ path: p })); EP.portrait = m.portrait || ''; EP.portraitUrl = ''; EP.faceWas = null; go('editprofile'); },
   eppick: () => { const i = document.getElementById('ep-pfile'); if (i) i.click(); },
   epwpick: () => { const i = document.getElementById('ep-file'); if (i) i.click(); },
   epprm: () => { EP.portrait = ''; EP.portraitUrl = ''; drawEP(); },
-  cropshape: (v, t) => { CR.ratio = +v; [...t.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === t))); cropLayout(true); }, cropsave: () => cropSave(),
-  jcrop: v => { const x = JP[+v]; if (!x) return; openCrop(x.url, '', photo => { const i = JP.indexOf(x); if (i < 0) return false; URL.revokeObjectURL(x.url); JP[i] = { ...photo, name: x.name, url: URL.createObjectURL(photo.blob) }; drawPhotos(); return true; }); },
-  epcrop: v => { const x = EP.works[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'התמונה החתוכה נחשבת חדשה, ולכן הלבבות שקיבלה יתאפסו. השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+  cropsave: () => cropSave(), cropback: () => { CR.box = [...CROP_ALL]; cropDraw(); document.getElementById('crop-save').focus({ preventScroll: true }); },
+  jcrop: v => {   /* v = the place in the list, or p for the person's own photo. orig = the photo before the first crop */
+    const me = v === 'p', x = me ? JP.portrait : JP[+v]; if (!x) return;
+    const put = n => { const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
+    const { url, path, smBase, xsBase, ...now } = x;
+    openCrop({ blob: (x.orig || x).blob, box: x.box, done: (photo, box) => put({ ...photo, name: x.name, orig: x.orig || now, box }), back: x.orig ? () => put({ ...x.orig }) : null }); },
+  epcrop: v => { const x = EP.works[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {
     if (!SB || !AU.maker) return false;
     const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/c-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
     const i = EP.works.indexOf(x); if (error || i < 0) return false;
-    EP.works[i] = { path, url: URL.createObjectURL(photo.blob) }; setTimeout(drawEP, 60); return true; }); },
+    EP.works[i] = { path, url: URL.createObjectURL(photo.blob), orig: o, box }; setTimeout(drawEP, 60); return true; }, back: x.orig ? () => { const i = EP.works.indexOf(x); if (i >= 0) { EP.works[i] = o; drawEP(); } } : null }); },
   epcolors: () => { const l = document.getElementById('ep-swatches'); if (l) epColors(l.hidden); },
   epfirst: v => { const i = +v; if (i > 0 && i < EP.works.length) { const [x] = EP.works.splice(i, 1); EP.works.unshift(x); drawEP(); } },
   epwrm: v => { EP.works.splice(+v, 1); drawEP(); },
   epwsadd: () => { const i = document.getElementById('ep-wsfile'); if (i) i.click(); },
   epwsrm: v => { EP.ws.splice(+v, 1); drawEPWs(); },
-  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {
     if (!SB || !AU.maker) return false;
     const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/w-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
     const i = EP.ws.indexOf(x); if (error || i < 0) return false;
-    EP.ws[i] = { path, url: URL.createObjectURL(photo.blob) }; setTimeout(drawEPWs, 60); return true; }); },
+    EP.ws[i] = { path, url: URL.createObjectURL(photo.blob), orig: o, box }; setTimeout(drawEPWs, 60); return true; }, back: x.orig ? () => { const i = EP.ws.indexOf(x); if (i >= 0) { EP.ws[i] = o; drawEPWs(); } } : null }); },
+  epfcrop: () => {   /* the person's own photo. EP.faceWas = { path: the cropped one, orig: the one before it, box: the frame } */
+    const path = EP.portrait, was = EP.faceWas && EP.faceWas.path === path ? EP.faceWas : null, o = was ? was.orig : { path, url: EP.portraitUrl }; if (!path) return;
+    const put = (p, u, w) => { if (EP.portrait !== path) return false; EP.portrait = p; EP.portraitUrl = u; EP.faceWas = w; setTimeout(drawEP, 60); return true; };
+    openCrop({ src: o.url || photoURL(o.path), box: was && was.box, done: async (photo, box) => {
+      if (!SB || !AU.maker) return false;
+      const r = await uploadPhoto(BUCKET, `${AU.maker.id}/c-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
+      return r.error ? false : put(r.path, URL.createObjectURL(photo.blob), { path: r.path, orig: o, box }); }, back: was ? () => put(o.path, o.url, null) : null }); },
   rvkit: v => { const m = (AU.maker && AU.maker.id === v) ? AU.maker : REAL.list.find(x => x.id === v); if (m) { openSheet(reviewKitSheet(m), 'קוד לשיתוף'); qrPrepare(makerLink(m.id)); } },
   rvflyer: v => { const m = (AU.maker && AU.maker.id === v) ? AU.maker : REAL.list.find(x => x.id === v); if (m) showFlyer(m); },
   flclose: () => flClose(),
@@ -9103,7 +9399,23 @@ Object.assign(ACT, {
   flhide: v => { if (v === 'qr') return; flPut(v, { ...flState(v), h: true }); flSave(); FL.sel = ''; FL.tab = 'parts'; drawFlyer(); flNote('הוסתר. אפשר להחזיר כאן למטה.'); },
   flback: v => { flPut(v, { x: 0, y: 0, s: 1, h: false }); flSave(); drawFlyer(); },
   flprint: () => { const st = document.getElementById('fl-page-size') || Object.assign(document.createElement('style'), { id: 'fl-page-size' }); st.textContent = `@page{size:${FL.size === 'a5' ? 'A5' : 'A4'};margin:0}`; document.head.appendChild(st); document.documentElement.classList.toggle('fl-a5', FL.size === 'a5'); document.documentElement.classList.add('fl-printing'); setTimeout(() => window.print(), 100); },
-  rvwrite: v => { const m = REAL.list.find(x => x.id === v); if (m) openSheet(reviewSheet(m), 'ביקורת'); },
+  rvwrite: async v => {
+    const m = REAL.list.find(x => x.id === v); if (!m) return;
+    const go = RV_GO === v, d = await rvKept(v); RV_GO = '';
+    rvPhReset(); if (d) RVF = (d.photos || []).map(x => ({ blob: x.blob, url: URL.createObjectURL(x.blob) }));
+    openSheet(reviewSheet(m), 'ביקורת');
+    const f = document.querySelector('#sheet form[data-form="review"]'); if (!d || !f) return;
+    if (d.name) f.elements.name.value = d.name;
+    f.elements.body.value = d.body; const st = f.querySelector(`input[name="stars"][value="${d.stars}"]`); if (st) st.checked = true;
+    if (!go) return;
+    if (RVF.length && RV_PH === null) { delete RV[v]; await loadReviews(v); }   /* back on a fresh page: first learn that this database keeps photos */
+    if (f.isConnected) submitReview(f, v);   /* they already pressed publish, before signing in */
+  },
+  rvup: () => openRegister(),
+  rvphadd: (v, b) => { const m = document.getElementById('rv-phmenu'); if (!m) return; m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },
+  rvcam: () => { const i = document.getElementById('rv-cam'); if (i) i.click(); },
+  rvgal: () => { const i = document.getElementById('rv-gal'); if (i) i.click(); },
+  rvphrm: v => { const x = RVF.splice(+v, 1)[0]; if (x) { try { URL.revokeObjectURL(x.url); } catch (e) { /* gone */ } } rvPhDraw(); },
   radrvok: v => rvSet(v, 'approved'),
   radrvno: v => openSheet(confirmSheet('להסיר את הביקורת מהאתר?', 'היא תיעלם מהדף של היוצר.', 'radrvnoyes', v, 'כן, להסיר'), 'הסרת ביקורת'),
   radrvnoyes: v => { closeSheet(true); rvSet(v, 'rejected'); },
@@ -9113,11 +9425,11 @@ Object.assign(ACT, {
   shopmore: () => { loadShop(S.scraft, true); render(); },
   shopretry: () => { SHOP.gone = false; const sh = shopOf(S.scraft); sh.st = 'idle'; loadShop(S.scraft); render(); },
   scraft: v => { S.scraft = v; if (shopOf(v).st === 'idle') loadShop(v); render(); const b = document.querySelector(`.filters [data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
-  signin: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
-  signup: () => openRegister(),
-  signupbuyer: () => openSignup(),
+  signin: () => { rvWantClear(); SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; clearInterval(SI.t); SI.t = 0; openSheet(signinSheet(), 'כניסה'); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
+  signup: () => { rvWantClear(); openRegister(); },
+  signupbuyer: () => { rvWantClear(); openSignup(); },
   regbuyer: () => openSignup(),
-  regmaker: () => { closeSheet(true); setTimeout(() => ACT.join(), 60); },
+  regmaker: () => { rvWantClear(); closeSheet(true); setTimeout(() => ACT.join(), 60); },
   regback: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   sitoggle: () => { if (!SI.buyer) return openRegister(); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),
@@ -9197,6 +9509,14 @@ Object.assign(ACT, {
     const ph = (l.photos || []).filter(okPath); if (ph.length && SB) { try { SB.storage.from(LB).remove(bothFiles(ph)).catch(() => {}); } catch (e) { /* orphans only */ } }
     adDrop(v); redrawAdmin(); toast('היצירה הוסרה'); }
 });
+ACT.radrvphno = async v => {
+  const x = AD.rv.find(y => y.id === v); if (!x) return;
+  const gone = x.photos.slice(), r = await dbq(s => s.from('reviews').update({ photos: [] }).eq('id', v).select('id'));
+  if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה, נסו שוב'); return; }
+  if (SB && gone.length) photoStore(RVB).remove(gone).catch(() => {});   /* the files too; if that fails they stay hidden anyway */
+  x.photos = []; delete RV[x.maker_id]; redrawAdmin(); toast('התמונות הוסרו');
+};
+ACT.rvmore = (v, b) => { const sl = b.closest('.rv-slip'); if (!sl) return; const open = sl.classList.toggle('open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'פחות' : 'להמשך'; };
 ACT.radmore = v => adminLoad(['m', 'r', 'lp', 'la'].includes(v) ? v : 'r');
 ACT.radlogout = async () => { if (SB) await SB.auth.signOut(); AD.session = null; AD.loaded = false; AD.makers = []; AD.requests = []; AD.approved = []; AD.lpend = []; AD.lappr = []; AD.routes = {}; AD.msg = ''; resetMe(); redrawAdmin(); };
 ACT.radapprove = async v => { const m = AD.makers.find(x => x.id === v); if (!m) return;
@@ -9239,6 +9559,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'mp-nodate') { const d = document.getElementById('mp-date'); if (d) { if (e.target.checked) { d.value = ''; d.removeAttribute('aria-invalid'); } d.disabled = e.target.checked; } return; }
   if (e.target.id === 'l-file') { addPhotos([...e.target.files], LP, MAX_LP, 'l-pmsg', drawLP).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'l-onreq') { const p = document.getElementById('l-price'); p.disabled = e.target.checked; if (e.target.checked) { p.value = ''; p.removeAttribute('aria-invalid'); } return; }
+  if (e.target.id === 'rv-cam' || e.target.id === 'rv-gal') { const files = [...e.target.files]; e.target.value = ''; if (files.length) rvAddFiles(files); return; }
   if (e.target.id === 'pc-other') { const o = document.getElementById('p-other'); o.hidden = !e.target.checked; if (e.target.checked) o.focus(); }
 });
 document.addEventListener('submit', e => {
@@ -9250,7 +9571,8 @@ document.addEventListener('submit', e => {
   if (kind === 'achat') { acSend(f); return; }
   if (kind === 'mpage') { submitMp(f); return; }
   if (kind === 'editreq') { submitEdit(f); return; }
-  if (kind === 'signin') { const em = String(new FormData(f).get('email') || '').trim(), er = f.querySelector('#si-err'), i = f.querySelector('#si-email');
+  if (kind === 'signin') { const em = String(new FormData(f).get('email') || '').trim(), er = f.querySelector('#si-err'), i = f.querySelector('#si-email'), nm = f.querySelector('#si-name');
+    if (nm) { SI.name = nm.value.trim().slice(0, 60); if (!SI.name) { SI.email = em; er.textContent = 'כתבו את השם שלכם.'; er.hidden = false; nm.setAttribute('aria-invalid', 'true'); nm.focus(); return; } nm.removeAttribute('aria-invalid'); }
     if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
     sendLink(em); return; }
   if (kind === 'jcode') { jvSubmit(String(new FormData(f).get('code') || '').replace(/\D/g, '')); return; }
@@ -9259,7 +9581,7 @@ document.addEventListener('submit', e => {
     SI.busy = true; SI.err = ''; drawSignin();
     verifyCode(SI.email, code).then(({ error }) => { SI.busy = false;
       if (error) { SI.err = codeErr(error); drawSignin(); const c = document.getElementById('si-code'); if (c) c.focus(); return; }
-      SI.err = ''; closeSheet(true); toast('נכנסתם'); });
+      SI.err = ''; toast('נכנסתם'); if (SI.buyer) keepName(SI.name); const rv = SI.rv; if (rv) closeSheetThen(() => rvResume(rv)); else closeSheet(true); });
     return; }
   if (kind === 'radcode') { const code = String(new FormData(f).get('code') || '').replace(/\D/g, '');
     if (code.length < 6) { AD.msg = 'כתבו את הקוד מהמייל.'; AD.msgErr = true; redrawAdmin(); return; }
@@ -9969,6 +10291,10 @@ BOOTED = true;
   let n = 0; const t = setInterval(() => { if (isOwner() && pvAllowed()) { clearInterval(t); pvSwitch(m[2]); } else if (++n > 60) clearInterval(t); }, 250);
 })();
 googleRestore().catch(() => {}).then(loadBackend);
+/* a public address for each of the two texts, for Google's sign-in screen: ?page=privacy, ?page=terms. Opened once it is known which sign-in buttons are on */
+let PAGE_ASK = (/[?&]page=(privacy|terms)\b/.exec(location.search) || [])[1] || '';
+function pageAsk() { const p = PAGE_ASK; PAGE_ASK = ''; if (p) { replaceH(location.pathname); ACT[p](); } }
+if (PAGE_ASK) setTimeout(pageAsk, 2500);
 </script>
 </body>
 </html>

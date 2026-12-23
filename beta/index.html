@@ -689,6 +689,7 @@ select.input { appearance: auto; }
 .pt-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .hp { position: absolute; inset-inline-start: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; } /* honeypot: off-screen, not display:none, so bots still fill it */
 .form-err { background: var(--paper); color: var(--clay-text); font-weight: 700; padding: 12px 14px; scroll-margin-bottom: calc(var(--nav-h) + 90px + env(safe-area-inset-bottom, 0px)); }
+.fld-err { margin-top: 8px; padding: 10px 12px; }
 .form-err .small { display: block; font-weight: 400; color: var(--ink); margin-top: 4px; }
 .form-ok { background: var(--paper); padding: 12px 14px; }
 .terms { list-style: disc; padding-inline-start: 22px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -6030,6 +6031,17 @@ function sendWhy(e) {
 }
 const errCode = e => e && (e.code || e.statusCode || e.status) ? String(e.code || e.statusCode || e.status) : '';
 const showErr = (el, lead, reason) => { el.innerHTML = esc(lead) + (reason ? `<span class="small">${esc(reason)}</span>` : ''); el.hidden = false; el.scrollIntoView({ block: 'nearest' }); };
+/* what is missing on the signup form is said right under that field, where the person is looking (the form is long: the note by the button was three screens away) */
+function fieldErr(f, el, text) {
+  const old = f.querySelector('#j-fe'); if (old) old.remove();
+  if (!el) return;
+  const box = el.closest('.field, fieldset') || el.parentElement, p = document.createElement('p');
+  p.id = 'j-fe'; p.className = 'form-err fld-err'; p.setAttribute('role', 'alert'); p.textContent = text;
+  box.appendChild(p);
+  el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+document.addEventListener('input', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
+document.addEventListener('change', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
 /* a signup is sent only by someone who showed that the email is theirs: the same emailed code as sign-in, over the form, so nothing typed or picked is lost */
 const JV = { email: '', form: null, sent: 0, err: '', busy: false };
 async function joinVerified(email) {
@@ -6063,7 +6075,17 @@ function openJoinCode(email, f) {
   Object.assign(JV, { email, form: f, err: '', busy: false }); clearWantsMe();
   openSheet(`<div id="jv-body">${jvBody()}</div>`, 'אימות המייל');
   if (!JV.sent || Date.now() - JV.sent >= RESEND_MS) jvSend();
+  joinKeep(f, email);
 }
+/* kept like the trip to Google (same place, same way back), with the email the code went to. Forgotten once the signup is sent */
+async function joinKeep(f, email) {
+  try {
+    const st = { at: Date.now(), to: 'join', gate: !!cur().gate, code: email, sent: JV.sent || Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string') };
+    await draftDB('readwrite', s => s.put({ list: JP.map(bare), portrait: JP.portrait ? bare(JP.portrait) : null }, 'join'));
+    lsSet(G_KEY, st);
+  } catch (e) { /* only a help: the page goes on without it */ }
+}
+function joinForget() { try { const o = JSON.parse(localStorage.getItem(G_KEY) || 'null'); if (o && o.code) localStorage.removeItem(G_KEY); } catch (e) { /* ignore */ } draftDB('readwrite', s => s.delete('join')); }
 async function jvSubmit(code) {
   if (JV.busy) return;
   if (code.length < 6) { JV.err = 'כתבו את הקוד מהמייל.'; jvDraw(); return; }
@@ -6077,7 +6099,7 @@ async function jvSubmit(code) {
 async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f)), live = CFG_ON && !!SB, err = f.querySelector('#j-err'), btn = f.querySelector('button[type="submit"]');
   const v = k => String(d[k] || '').trim(), name = v('name'), city = v('city'), picked = [...new Set(new FormData(f).getAll('crafts').map(String))].filter(c => hasCraft(c) || c === 'other'), craft = picked.find(c => c !== 'other') || picked[0] || '', other = picked.includes('other') ? cleanOther(d.craft_other) : '', story = String(d.story || '').replace(/\r\n?/g, '\n').trim(), email = v('email'), phone = v('phone');
-  const done = demo => { const gate = !!cur().gate; if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); PRE.open = false; } clearPhotos();
+  const done = demo => { const gate = !!cur().gate; if (!demo) joinForget(); if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); PRE.open = false; } clearPhotos();
     const th = { s: 'joined', name: name.split(' ')[0], demo, gate }; S.stack = gate ? [th] : [{ s: 'home' }, th]; replaceH(); render(true); };
   if (d.hp_site) { done(false); return; } /* a bot filled the hidden field: look like success, send nothing */
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -6093,13 +6115,17 @@ async function submitJoin(f) {
     : soc.bad ? [`j-soc-${soc.bad}`, `${socName(soc.bad)}: כתבו קישור מלא, או שם משתמש.`]
     : offWs && wsTooLong(new FormData(f), wsOnly, true) ? ['j-ws-m', WS_LONG_NOTE]
     : !d.consent ? ['j-consent', 'סמנו הסכמה לתנאים ולפרטיות.'] : null;
-  if (bad) { const el = f.querySelector('#' + bad[0]); if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; el.focus(); return; }
-  err.hidden = true;
+  if (bad) { const el = f.querySelector('#' + bad[0]); if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.hidden = true; fieldErr(f, el, bad[1]); return; }
+  err.hidden = true; fieldErr(f, null);
   if (CFG_ON && !live) { err.textContent = AD.failed ? 'אין חיבור, וההרשמה לא נשמרה. רעננו ונסו שוב.' : 'החיבור נטען. נסו שוב.'; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); return; }
   if (!live) { done(true); return; }
   if (btn.disabled) return;
   btn.disabled = true;
   if (!(await joinVerified(email))) { btn.disabled = false; openJoinCode(email, f); return; }
+  if (!isOwner()) {
+    const mine = await dbq(s => s.from('my_maker').select('id').limit(1));
+    if (!mine.error && Array.isArray(mine.data) && mine.data.length) { btn.disabled = false; joinForget(); clearPhotos(); showMe(); toast('כבר נרשמתם עם המייל הזה. זה האזור שלכם'); return; }
+  }
   btn.textContent = 'שולחים...';
   let stage = '';
   try {
@@ -7704,6 +7730,18 @@ async function googleRestore() {
   }
 }
 /* signed in on the signup form: someone who is already a maker goes to their own page, anyone else gets name and email filled in, to check */
+/* back from the mail app after the phone reloaded the page, or from the link in the mail: the code window again, or straight on when the email is already confirmed */
+async function joinCodeBack() {
+  if (!G_BACK || !G_BACK.code || G_FAILED || G_BACK.to !== 'join') return;
+  const em = String(G_BACK.code);
+  for (let i = 0; i < 50 && !SB; i++) await new Promise(r => setTimeout(r, 300));
+  const f = document.querySelector('form[data-form="join"]');
+  if (!SB || !f) return;
+  if (await joinVerified(em)) { toast('המייל אומת. שולחים את ההרשמה'); submitJoin(f); return; }
+  Object.assign(JV, { email: em, form: f, err: '', busy: false, sent: Number(G_BACK.sent) || Date.now() });
+  openSheet(`<div id="jv-body">${jvBody()}</div>`, 'אימות המייל');
+  toast('מה שמילאתם חזר. כתבו את הקוד מהמייל');
+}
 async function googleFill() {
   const u = AD.session && AD.session.user; if (!G_BACK || G_BACK.to !== 'join' || G_FAILED || !u) return;
   const r = await dbq(s => s.from('my_maker').select('id').limit(1));
@@ -7743,7 +7781,7 @@ async function botToken() {
     const wait = ms => { clearTimeout(t); t = setTimeout(() => end({ token: '' }), ms); };
     const gone = setInterval(() => { if (!document.contains(box)) end({ left: true }); }, 400);
     BOT.stop = end; box.querySelector('button').addEventListener('click', () => end({ left: true }));
-    (home || document.body).appendChild(box); wait(15000);
+    { const top = home && home.querySelector('#jv-body'); if (top) top.before(box); else (home || document.body).appendChild(box); } wait(15000);
     try {
       id = api.render(box.querySelector('.bot-in'), { sitekey: CONFIG.BOT_KEY, appearance: 'interaction-only', size: 'flexible', language: 'he', theme: 'light', retry: 'never', 'refresh-expired': 'never',
         callback: token => end({ token }), 'error-callback': () => { end({ token: '' }); return true; }, 'unsupported-callback': () => end({ token: '' }), 'timeout-callback': () => end({ token: '' }), 'expired-callback': () => end({ token: '' }),
@@ -7828,7 +7866,7 @@ function codeErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
   if (isOff(e)) return NO_NET;
   if (st === '429' || /rate.?limit|too many/i.test(m)) return 'נסו שוב בעוד כמה דקות.';
-  return 'הקוד לא נכון. אפשר לבקש חדש.';
+  return 'הקוד לא נכון, או שעבר יותר מדי זמן. בדקו שכתבתם את הקוד מהמייל האחרון, או בקשו קוד חדש.';
 }
 async function runLogin() {
   const pl = PENDING_LOGIN; PENDING_LOGIN = null; if (!pl || !SB) return;
@@ -9918,7 +9956,7 @@ function plHTML() {
 }
 function plDraw() {
   const el = document.getElementById('prelaunch'); if (!el) return;
-  if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); }
+  if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); if (cur().s === 'join') PRE.open = false; }
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
   el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show); document.body.classList.toggle('pl-carded', show && plOpen());
   if (!show) return;
@@ -11105,7 +11143,7 @@ BOOTED = true;
   if (m[1] === 'tab') { if (m[2] !== 'home') tab(m[2]); return; }
   let n = 0; const t = setInterval(() => { if (isOwner() && pvAllowed()) { clearInterval(t); pvSwitch(m[2]); } else if (++n > 60) clearInterval(t); }, 250);
 })();
-googleRestore().catch(() => {}).then(loadBackend);
+googleRestore().catch(() => {}).then(() => { loadBackend(); joinCodeBack().catch(() => {}); });
 /* a public address for each of the two texts, for Google's sign-in screen: ?page=privacy, ?page=terms. Opened once it is known which sign-in buttons are on */
 let PAGE_ASK = (/[?&]page=(privacy|terms)\b/.exec(location.search) || [])[1] || '';
 function pageAsk() { const p = PAGE_ASK; PAGE_ASK = ''; if (p) { replaceH(location.pathname); ACT[p](); } }

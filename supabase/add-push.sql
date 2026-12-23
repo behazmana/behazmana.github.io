@@ -85,7 +85,7 @@ $$;
 revoke all on function public.push_test() from public, anon;
 grant execute on function public.push_test() to authenticated;
 
--- 6. What needs the owner: a maker waiting for approval, a new review, storage filling up.
+-- 6. What needs the owner: a maker waiting for approval, storage filling up (a new review: switched off, see below).
 create or replace function public.push_new_maker() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -100,8 +100,7 @@ create or replace trigger makers_push after insert on public.makers
 create or replace function public.push_new_review() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform public.push_send('review');
-  return new;
+  return new;   -- Yoav, 23.12.2026: no notification about a new review. To bring it back: perform public.push_send('review');
 end
 $$;
 revoke all on function public.push_new_review() from public, anon, authenticated;

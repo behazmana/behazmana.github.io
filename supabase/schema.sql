@@ -2138,8 +2138,7 @@ create or replace trigger makers_notify after insert on public.makers for each r
 create or replace function public.notify_new_review() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform public.notify_owner('ביקורת חדשה באתר', 'נכתבה ביקורת חדשה. אפשר לראות אותה ולהסיר אותה במסך הניהול.', 'https://behazmana.github.io/#admin');
-  return new;
+  return new;   -- Yoav, 23.12.2026: no notification about a new review
 end
 $$;
 revoke all on function public.notify_new_review() from public, anon, authenticated;

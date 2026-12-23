@@ -6291,6 +6291,7 @@ const priceHTML = p => p === null || p === 0 ? esc(priceText(p)) : `<bdi dir="lt
 const intOrNull = v => v === null || v === undefined || v === '' ? null : Number.isInteger(+v) && +v >= 0 && +v <= 999999999 ? +v : null;
 const isGone = e => { if (!e) return false; const c = String(e.code || ''), st = String(e.status || e.statusCode || ''), m = String(e.message || '');
   return /^(42P01|PGRST205|PGRST202|42883)$/.test(c) || st === '404' || (/could not find the (table|function)|schema cache|relation .* does not exist|function .* does not exist/i.test(m) && !/column/i.test(m)); };
+const NO_NET = 'אין חיבור לשרת כרגע. נסו שוב, או עברו לרשת אחרת.';
 const isOff = e => !!e && (!navigator.onLine || /failed to fetch|networkerror|network request failed|load failed/i.test(String(e.message || '')));
 /* a list that grows: the database gives at most 1,000 rows an answer and says nothing about the rest, so it is read page by page.
    The order must be unique, or rows could repeat or be missed between pages. A page that fails is asked once more; if it fails again the answer is an error */
@@ -7747,11 +7748,11 @@ const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '
 const RESEND_MS = 60000;
 function otpErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
-  if (isOff(e)) return 'אין חיבור כרגע. נסו שוב.';
+  if (isOff(e)) return NO_NET;
   if (/signups? not allowed|signup.?disabled|otp.?disabled|signups? .*disabled/i.test(m)) return 'הכניסה עוד לא פתוחה.';
   if (st === '429' || /rate.?limit|too many|after \d+ seconds|over_email_send_rate_limit|over_request_rate_limit/i.test(m)) return 'נסו שוב בעוד כמה דקות.';
   if (/invalid|email_address_invalid|validation_failed/i.test(m)) return 'המייל לא נראה נכון. בדקו שוב.';
-  return 'הקישור לא נשלח. נסו שוב בעוד רגע.';
+  return `${CONFIG.CODE_LOGIN ? 'הקוד' : 'הקישור'} לא נשלח. נסו שוב בעוד רגע.`;
 }
 const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-title">שלחנו קישור למייל</h2><p style="margin-top:6px">פתחו את המייל <span dir="ltr">${esc(SI.email)}</span> במכשיר הזה ולחצו על הקישור. אם לא הגיע, בדקו בספאם.</p></div>
     <p class="form-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
@@ -7806,7 +7807,7 @@ async function sendLink(email) {
 }
 function codeErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
-  if (isOff(e)) return 'אין חיבור כרגע. נסו שוב.';
+  if (isOff(e)) return NO_NET;
   if (st === '429' || /rate.?limit|too many/i.test(m)) return 'נסו שוב בעוד כמה דקות.';
   return 'הקוד לא נכון. אפשר לבקש חדש.';
 }
@@ -10032,7 +10033,7 @@ const ACT = {
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();
     const bot = await botToken(); if (bot.left) { AD.busy = false; redrawAdmin(); return; }
     const { error } = await SB.auth.signInWithOtp({ email: CONFIG.ADMIN_EMAIL.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1', ...(bot.token ? { captchaToken: bot.token } : {}) } });
-    AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (botErr(error) ? BOT_MSG : String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
+    AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (isOff(error) ? NO_NET : botErr(error) ? BOT_MSG : String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
   radlogout: async () => { if (SB) await SB.auth.signOut(); AD.session = null; AD.loaded = false; AD.makers = []; AD.requests = []; AD.approved = []; AD.msg = ''; redrawAdmin(); },
   radrefresh: () => { AD.loaded = false; adminLoad(); },
   radmore: v => adminLoad(v === 'm' ? 'm' : 'r'),

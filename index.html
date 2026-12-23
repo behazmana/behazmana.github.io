@@ -553,12 +553,18 @@ select.input { appearance: auto; }
 :is(.photos, .epfeed) .art .rm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
 :is(.photos, .epfeed) .art .rm.cr { inset-inline-end: auto; inset-inline-start: 4px; }
 :is(.photos, .epfeed) .art .rm.cr svg { width: 15px; height: 15px; stroke-width: 2; }
-.crop-stage { display: grid; place-items: center; min-height: 120px; background: #14150f; padding: 0; }
-.crop-frame { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
-.crop-frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
-.crop-shapes { padding-inline: 0; }
-.crop-zoom { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--fs-1); }
-.crop-zoom input { flex: 1; }
+.crop-stage { display: grid; place-items: center; min-height: 200px; background: #14150f; color: var(--on-dark); padding: 22px; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.crop-pic { position: relative; overflow: visible; }
+.crop-pic img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.crop-pic { isolation: isolate; clip-path: inset(-6px); }
+.crop-box { position: absolute; cursor: move; box-shadow: 0 0 0 4000px rgba(12, 13, 9, .68); outline: 1px solid #fff; background: linear-gradient(#fff6, #fff6) 33.33% 0 / 1px 100% no-repeat, linear-gradient(#fff6, #fff6) 66.66% 0 / 1px 100% no-repeat, linear-gradient(#fff6, #fff6) 0 33.33% / 100% 1px no-repeat, linear-gradient(#fff6, #fff6) 0 66.66% / 100% 1px no-repeat; }
+.crop-c, .crop-box i { position: absolute; padding: 0; border: 0 solid #fff; background: none; border-radius: 0; }
+.crop-c { width: 24px; height: 24px; }
+.crop-c.tl { top: -4px; left: -4px; border-width: 4px 0 0 4px; cursor: nwse-resize; } .crop-c.tr { top: -4px; right: -4px; border-width: 4px 4px 0 0; cursor: nesw-resize; }
+.crop-c.bl { bottom: -4px; left: -4px; border-width: 0 0 4px 4px; cursor: nesw-resize; } .crop-c.br { bottom: -4px; right: -4px; border-width: 0 4px 4px 0; cursor: nwse-resize; }
+.crop-box i { background: #fff; } .crop-box :is(i.t, i.b) { left: calc(50% - 12px); width: 24px; height: 4px; cursor: ns-resize; } .crop-box :is(i.l, i.r) { top: calc(50% - 12px); height: 24px; width: 4px; cursor: ew-resize; }
+.crop-box i.t { top: -4px; } .crop-box i.b { bottom: -4px; } .crop-box i.l { left: -4px; } .crop-box i.r { right: -4px; }
+.crop-back { align-self: center; min-height: 44px; }
 .epfeed { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .epfeed .art { aspect-ratio: 4 / 5; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .epfeed .art img { pointer-events: none; }
@@ -5323,6 +5329,54 @@ function scaledCanvas(src, W, H, w, h) {
   const out = make(w, h, from); if (step) step.width = step.height = 0;
   return out;
 }
+/* empty bars around a photo (a screenshot of a picture instead of the picture itself): finds the photo inside them, or null when it is not sure.
+   It runs only after a tap on "חיתוך אוטומטי" in the crop sheet, and nothing is kept before "שמירה". All of it runs on the phone, the photo is sent nowhere.
+   A bar = one flat colour (black, gray, white) from side to side. Real walls and backdrops are never that flat. It must end in one straight, sudden line across the picture.
+   The clock, a name or small buttons may sit inside the bar. The opposite bar may end softly (a dark shirt at the bottom): there only the flat part is taken */
+const BAR = { same: 7, off: 14, row: .97, line: .88, pair: .75, min: .02, gap: .06, keep: .2, narrow: 240, long: 2400 };
+function barLines(img, W, H, down) {
+  const w = down ? Math.min(W, BAR.narrow) : Math.min(W, BAR.long), h = down ? Math.min(H, BAR.long) : Math.min(H, BAR.narrow), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);   /* no smoothing: the grain of a real photo must stay visible */
+  const d = g.getImageData(0, 0, w, h).data; c.width = c.height = 0;
+  return { n: down ? h : w, m: down ? w : h, at: down ? (i, j) => (i * w + j) * 4 : (i, j) => (j * w + i) * 4, d };
+}
+function barSide(L, rev) {
+  const { n, m, d } = L, at = (i, j) => L.at(rev ? n - 1 - i : i, j), mid = v => v.sort((a, b) => a - b)[v.length >> 1], C = [0, 1, 2].map(k => { const v = []; for (let i = 1; i < 9; i++) for (let j = 0; j < m; j += 4) v.push(d[at(i, j) + k]); return mid(v); });
+  const diff = (i, j) => { const o = at(i, j); return Math.max(Math.abs(d[o] - C[0]), Math.abs(d[o + 1] - C[1]), Math.abs(d[o + 2] - C[2])); };
+  const same = i => { let s = 0; for (let j = 0; j < m; j++) if (diff(i, j) <= BAR.same) s++; return s / m; }, off = i => { let s = 0; for (let j = 0; j < m; j++) if (diff(i, j) >= BAR.off) s++; return s / m; };
+  let i = 0, end = 0, flat = 0, edge = 0;
+  /* the line must reach both sides of the picture (a framed work on a black wall does not), and what follows must be a picture and not a thin rule or the edge of a button */
+  const rim = Math.max(3, Math.round(m * .04)), ends = i => { let a = 0, b = 0; for (let j = 0; j < rim; j++) { if (diff(i, j) >= BAR.off) a++; if (diff(i, m - 1 - j) >= BAR.off) b++; } return Math.min(a, b) / rim >= .5; };
+  const deep = [2, 3, 6, 10, 16].map(q => Math.max(q > 3 ? 4 : q, Math.round(q * n / 1600))), line = e => e >= n * BAR.min && e + deep[4] < n && ends(e + deep[0]) && ends(e + deep[2]) ? Math.min(...deep.map(q => off(e + q))) : 0;
+  for (; i < n && i - end <= n * BAR.gap; i++) {
+    const s = same(i);
+    if (s >= BAR.row) { if (i === end) flat = flat === end ? i + 1 : flat; end = i + 1; edge = 0; }
+    else { if (i === end) { edge = line(end); if (edge >= BAR.line) break; } }
+  }
+  return { len: end, flat, edge: edge || line(end), C, diff };
+}
+function barRuns(img, W, H, down) {
+  const L = barLines(img, W, H, down), n = L.n, a = barSide(L, false), z = barSide(L, true), min = n * BAR.min;
+  if (a.len >= n || !(a.edge >= BAR.line || z.edge >= BAR.line || a.edge >= BAR.pair && z.edge >= BAR.pair)) return null;
+  const hard = s => s.edge >= BAR.pair, twin = Math.abs(a.len - z.len) < n * .03;
+  /* a soft bar with things inside it, that is not the twin of the bar across: we cannot tell where the photo starts, so nothing is offered */
+  if ([a, z].some(s => !hard(s) && !twin && s.len >= min && s.len !== s.flat)) return null;
+  const cut = s => s.len < min ? 0 : s.len + 2;   /* 2 more lines: the edge itself is half bar */
+  const from = cut(a), to = n - cut(z); if (!from && to === n || to - from < n * BAR.keep) return null;
+  /* a scroll bar: a thin line near the side that runs out of the bar and into the photo. That strip goes too */
+  let s0 = 0, s1 = 1;
+  [[a, from], [z, n - to]].forEach(([s, l]) => {
+    if (!l || !hard(s)) return; const m = L.m, on = j => [4, 7, 10].every(q => s.len > q && s.diff(s.len - q, j) >= BAR.off), lim = Math.round(m * .06);
+    for (let j = 0; j < lim; j++) { if (on(j)) s0 = Math.max(s0, (j + 2) / m); if (on(m - 1 - j)) s1 = Math.min(s1, 1 - (j + 2) / m); }
+  });
+  return [from / n, to / n, s0, s1];
+}
+/* the photo's place as parts of the whole: [left, top, right, bottom] */
+function findBars(img, W, H) {
+  if (Math.min(W, H) < 200) return null;
+  const y = barRuns(img, W, H, true); if (y) return [y[2], y[0], y[3], y[1]];
+  const x = barRuns(img, W, H, false); return x ? [x[0], x[2], x[1], x[3]] : null;
+}
 const jpegOf = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 async function cleanPhoto(file) {
   const img = await decodeImg(file), W = img.naturalWidth, H = img.naturalHeight;
@@ -5361,7 +5415,7 @@ function clearPhotos() { JP.forEach(p => URL.revokeObjectURL(p.url)); if (JP.por
 const photosHTML = (L = JP, max = MAX_PHOTOS, p = 'j', label = 'העבודה שהוספתם') => L.map((x, i) => `<div class="art"><img ${x.existing ? smAttrs(x.path, LB) : `src="${esc(x.url)}"`} alt="${label}, ${i + 1}" loading="lazy" decoding="async"><button type="button" class="rm" data-act="${p}rm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${p === 'j' ? `<button type="button" class="rm cr" data-act="jcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button>` : ''}</div>`).join('')
     + (L.length < max ? `<button type="button" class="add-photo" data-act="${p}pick" id="${p}-pick" aria-label="הוספת תמונה">+</button>` : '');
 const portraitHTML = () => JP.portrait
-  ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
+  ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="jcrop" data-v="p" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
   : `<button type="button" class="add-photo" data-act="jppick" id="j-portrait" aria-label="הוספת תמונה שלכם">+</button>`;
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
 function drawPhotos() { const box = document.getElementById('photos'); if (box) box.innerHTML = photosHTML(); }
@@ -5386,6 +5440,7 @@ async function addPortrait(f) {
    If the small copy cannot go up (for example the database was not updated yet), the photo goes up alone. x.smBase remembers a small copy already up, so a retry reuses it */
 const isTaken = e => !!e && (errCode(e) === '409' || /already exists|duplicate/i.test(String(e.message || '')));
 async function uploadPhoto(bucket, base, x) {
+  if (PV !== 'admin') return { error: null, path: pvPhoto(URL.createObjectURL(x.blob)) };   /* the example screens: the photo stays on this screen only */
   if (PHOTOS_URL && bucket === BUCKET && base.includes('/') && !inR2(base)) {
     const there = base.replace(/\/([^/]+)$/, '/r2-$1');
     if (!x.smBase || x.smBase === there) {
@@ -7155,49 +7210,83 @@ SCREENS.post = ({ title = '', hint, like = '' } = {}) => `${head('בקשה חד�
       ${postForm({ title, hint, like })}
     </div>`;
 /* ---------- editing my own profile ---------- */
-const EP = { m: null, works: [], ws: [], portrait: '', portraitUrl: '', busy: false };
+const EP = { m: null, works: [], ws: [], portrait: '', portraitUrl: '', faceWas: null, busy: false };
 const epImg = (x, alt) => `<img ${x.url ? `src="${esc(x.url)}"` : smAttrs(x.path)} alt="${esc(alt)}" loading="lazy" decoding="async">`;
 const CROP_ICON = '<path d="M7 2v15h15"/><path d="M2 7h15v15"/>';
-const CR = { img: null, ratio: 0, zoom: 1, x: 0, y: 0, w: 0, h: 0, k: 1, done: null, drag: null };
-const CROP_SHAPES = [['0', 'כמו המקור'], ['0.8', 'לאורך'], ['1', 'ריבוע'], ['1.25', 'לרוחב']];
-function openCrop(src, note, done) {
-  Object.assign(CR, { img: null, ratio: 0, zoom: 1, x: 0, y: 0, done, drag: null });
-  openSheet(`<div class="sheet-body crop"><h2 class="sec-title">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p class="muted" role="status">טוענים את התמונה</p></div><div class="filters crop-shapes" role="group" aria-label="צורה">${CROP_SHAPES.map(([v, l]) => `<button type="button" data-act="cropshape" data-v="${v}" aria-pressed="${v === '0'}">${l}</button>`).join('')}</div><label class="crop-zoom">הגדלה<input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></label><p class="small muted">גוררים את התמונה כדי לבחור מה יישאר.${note ? ' ' + note : ''}</p><p class="form-err" id="crop-err" role="alert" hidden></p><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>שמירה</button></div></div>`, 'חיתוך תמונה');
-  const img = new Image(); if (!/^(blob|data):/.test(src)) img.crossOrigin = 'anonymous';
-  img.onload = () => { const st = document.getElementById('crop-stage'); if (!st) return; CR.img = img; img.alt = ''; img.draggable = false; st.innerHTML = '<div class="crop-frame" id="crop-frame"></div>'; st.firstChild.appendChild(img); cropLayout(true); document.getElementById('crop-save').disabled = false; };
-  img.onerror = () => { const e = document.getElementById('crop-err'); if (e) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
-  img.src = /^(blob|data):/.test(src) ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
+/* cropping as in a phone's gallery: the whole photo, with a frame on it whose sides and corners are pulled. The frame starts where the photo itself is (bars around it stay outside).
+   o = { src, box, done, back }: src = always the photo from before any crop, box = the frame of the last crop ([left, top, right, bottom] as parts of the whole),
+   done(photo, box) keeps the crop, back() returns to the photo as it was (only when it was cropped before) */
+const CR = { img: null, box: null, drag: null, o: null };
+const CROP_ALL = [0, 0, 1, 1], cropWhole = b => b.every((v, i) => Math.abs(v - CROP_ALL[i]) < .003);
+function openCrop(o) {
+  Object.assign(CR, { img: null, box: null, drag: null, o });
+  const src = o.blob ? URL.createObjectURL(o.blob) : o.src, own = /^(blob|data):/.test(src);
+  openSheet(`<div class="sheet-body crop"><h2 class="sr">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p role="status">טוענים את התמונה</p></div><p class="form-err" id="crop-err" role="alert" hidden></p><button type="button" class="link crop-back" data-act="cropback" id="crop-back" hidden>חזרה למקור</button><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>אישור</button></div></div>`, 'חיתוך תמונה');
+  const img = new Image(); if (!own) img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    if (o.blob) URL.revokeObjectURL(src); const st = document.getElementById('crop-stage'); if (!st || CR.o !== o) return;
+    let b = o.box; if (!b) { try { b = findBars(img, img.naturalWidth, img.naturalHeight); } catch (e) { b = null; } }
+    CR.img = img; CR.box = [...(b || CROP_ALL)]; img.style.display = ''; img.alt = ''; img.draggable = false;
+    st.innerHTML = `<div class="crop-pic" id="crop-pic"><div class="crop-box" id="crop-box">${[['tl', 'השמאלית העליונה'], ['tr', 'הימנית העליונה'], ['bl', 'השמאלית התחתונה'], ['br', 'הימנית התחתונה']].map(([k, l]) => `<button type="button" class="crop-c ${k}" data-c="${k}" aria-label="הפינה ${l}. מזיזים עם החצים"></button>`).join('')}<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div></div>`;
+    st.firstChild.prepend(img); cropLayout(); document.getElementById('crop-save').disabled = false;
+  };
+  /* it waits in the page, hidden, so that a photo that has moved is looked for in its other places like every photo on the site (they change img.src) */
+  let tried = '';
+  img.onerror = () => { if (img.src !== tried) { tried = img.src; return; } const e = document.getElementById('crop-err'); if (e && CR.o === o) { e.textContent = 'לא הצלחנו לטעון את התמונה.'; e.hidden = false; } };
+  img.style.display = 'none'; const wait = document.getElementById('crop-stage'); if (wait) wait.append(img);
+  tried = img.src = own ? src : src + '?crop=1';   /* a fresh copy: one saved on the phone for plain viewing may not be allowed to be redrawn */
 }
-function cropLayout(center) {
-  const f = document.getElementById('crop-frame'), img = CR.img; if (!f || !img) return;
-  const nw = img.naturalWidth, nh = img.naturalHeight, ratio = CR.ratio || nw / nh, maxW = f.parentNode.clientWidth, maxH = Math.round(innerHeight * .46);
-  const w = Math.min(maxW, maxH * ratio), h = w / ratio, k = Math.max(w / nw, h / nh) * CR.zoom;
-  if (center) { CR.x = (w - nw * k) / 2; CR.y = (h - nh * k) / 2; }
-  else { const cx = (CR.w / 2 - CR.x) / CR.k, cy = (CR.h / 2 - CR.y) / CR.k; CR.x = w / 2 - cx * k; CR.y = h / 2 - cy * k; }   /* the middle stays in the middle while zooming */
-  Object.assign(CR, { w, h, k }); f.style.width = w + 'px'; f.style.height = h + 'px'; cropMove(CR.x, CR.y);
+function cropLayout() {
+  const f = document.getElementById('crop-pic'), img = CR.img; if (!f || !img) return;
+  const st = f.parentNode, cs = getComputedStyle(st), maxW = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), k = Math.min(maxW / img.naturalWidth, innerHeight * .56 / img.naturalHeight);
+  f.style.width = img.naturalWidth * k + 'px'; f.style.height = img.naturalHeight * k + 'px'; cropDraw();
 }
-function cropMove(x, y) {
-  const img = CR.img; CR.x = Math.min(0, Math.max(CR.w - img.naturalWidth * CR.k, x)); CR.y = Math.min(0, Math.max(CR.h - img.naturalHeight * CR.k, y));
-  Object.assign(img.style, { width: img.naturalWidth * CR.k + 'px', height: img.naturalHeight * CR.k + 'px', transform: `translate(${CR.x}px,${CR.y}px)` });
+function cropDraw() {
+  const el = document.getElementById('crop-box'), back = document.getElementById('crop-back'); if (!el) return; const [l, t, r, b] = CR.box;
+  Object.assign(el.style, { left: l * 100 + '%', top: t * 100 + '%', width: (r - l) * 100 + '%', height: (b - t) * 100 + '%' }); back.hidden = cropWhole(CR.box);
 }
-document.addEventListener('pointerdown', e => { if (CR.img && e.target.closest && e.target.closest('#crop-frame')) { e.preventDefault(); CR.drag = { px: e.clientX, py: e.clientY, x: CR.x, y: CR.y }; } });
-document.addEventListener('pointermove', e => { if (CR.drag && document.getElementById('crop-frame')) cropMove(CR.drag.x + e.clientX - CR.drag.px, CR.drag.y + e.clientY - CR.drag.py); });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { CR.drag = null; }));
-document.addEventListener('input', e => { if (e.target && e.target.id === 'crop-zoom') { CR.zoom = +e.target.value; cropLayout(false); } });
+/* which = the sides that move (l t r b), or all four to move the whole frame. dx, dy = parts of the photo, from the frame as it was in from */
+function cropPull(which, from, dx, dy, minX, minY) {
+  let [l, t, r, b] = from; const lim = (v, a, z) => Math.min(z, Math.max(a, v));
+  if (which === 'ltrb') { dx = lim(dx, -l, 1 - r); dy = lim(dy, -t, 1 - b); CR.box = [l + dx, t + dy, r + dx, b + dy]; }
+  else {
+    if (which.includes('l')) l = lim(l + dx, 0, Math.max(0, r - minX)); if (which.includes('r')) r = lim(r + dx, Math.min(1, l + minX), 1);
+    if (which.includes('t')) t = lim(t + dy, 0, Math.max(0, b - minY)); if (which.includes('b')) b = lim(b + dy, Math.min(1, t + minY), 1);
+    CR.box = [l, t, r, b];
+  }
+  cropDraw();
+}
+document.addEventListener('pointerdown', e => {
+  const st = CR.img && !CR.drag && e.target.closest && e.target.closest('#crop-stage'), f = st && document.getElementById('crop-pic'); if (!f) return;
+  const p = f.getBoundingClientRect(), B = CR.box, x = e.clientX - p.left, y = e.clientY - p.top, L = B[0] * p.width, T = B[1] * p.height, R = B[2] * p.width, M = B[3] * p.height, out = 26, inX = Math.min(26, (R - L) / 3), inY = Math.min(26, (M - T) / 3);
+  if (x < L - out || x > R + out || y < T - out || y > M + out) return;   /* away from the frame nothing moves */
+  const w = (x < L + inX ? 'l' : x > R - inX ? 'r' : '') + (y < T + inY ? 't' : y > M - inY ? 'b' : '') || 'ltrb';   /* a finger near a side takes the side, near a corner both, inside the whole frame */
+  e.preventDefault(); CR.drag = { id: e.pointerId, w, x: e.clientX, y: e.clientY, from: [...B], pw: p.width, ph: p.height };
+});
+document.addEventListener('pointermove', e => { const d = CR.drag; if (d && d.id === e.pointerId && document.getElementById('crop-box')) cropPull(d.w, d.from, (e.clientX - d.x) / d.pw, (e.clientY - d.y) / d.ph, 44 / d.pw, 44 / d.ph); });
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (CR.drag && CR.drag.id === e.pointerId) CR.drag = null; }));
+document.addEventListener('keydown', e => {
+  const c = e.target.dataset && e.target.dataset.c, d = c && { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || !CR.img) return;
+  e.preventDefault(); const p = document.getElementById('crop-pic').getBoundingClientRect(); cropPull(c, [...CR.box], d[0] * .01, d[1] * .01, 44 / p.width, 44 / p.height);
+});
+window.addEventListener('resize', () => { if (CR.img) cropLayout(); });
 async function cropSave() {
-  const img = CR.img, done = CR.done, btn = document.getElementById('crop-save'), err = document.getElementById('crop-err'); if (!img || !done || btn.disabled) return;
-  const sw = CR.w / CR.k, sh = CR.h / CR.k, out = Math.min(1, 2400 / Math.max(sw, sh)), c = document.createElement('canvas');
+  const { img, box, o } = CR, btn = document.getElementById('crop-save'), err = document.getElementById('crop-err'); if (!img || !o || btn.disabled) return;
+  const close = () => { CR.img = CR.o = CR.drag = null; closeSheet(true); };
+  if (cropWhole(box)) { close(); if (o.back) o.back(); return; }   /* the frame is around everything: the photo as it was */
+  if (o.box && box.every((v, i) => Math.abs(v - o.box[i]) < .0005)) { close(); return; }   /* nothing moved since the last crop */
+  const W = img.naturalWidth, H = img.naturalHeight, x = Math.ceil(box[0] * W), y = Math.ceil(box[1] * H), sw = Math.max(1, Math.floor(box[2] * W) - x), sh = Math.max(1, Math.floor(box[3] * H) - y), out = Math.min(1, 2400 / Math.max(sw, sh)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(sw * out)); c.height = Math.max(1, Math.round(sh * out)); btn.disabled = true;
-  let blob = null; try { c.getContext('2d').drawImage(img, -CR.x / CR.k, -CR.y / CR.k, sw, sh, 0, 0, c.width, c.height); blob = await jpegOf(c, .92); } catch (e) { blob = null; }
-  const r = blob ? await preparePhoto(new File([blob], 'crop.jpg', { type: 'image/jpeg' })) : null;
-  const ok = r && r.photo ? await done(r.photo) : false;
+  let ok = false;
+  try { c.getContext('2d').drawImage(img, x, y, sw, sh, 0, 0, c.width, c.height); const blob = await jpegOf(c, .95), r = blob ? await preparePhoto(new File([blob], 'crop.jpg', { type: 'image/jpeg' })) : null; ok = r && r.photo ? await o.done(r.photo, [...box]) : false; } catch (e) { ok = false; }
+  if (CR.o !== o) return;
   if (!ok) { if (err) { err.textContent = 'החיתוך לא נשמר. נסו שוב.'; err.hidden = false; } btn.disabled = false; return; }
-  CR.img = null; closeSheet(true);
+  close();
 }
 const PHOTO_TIP = 'טיפ לתמונה טובה: אור טבעי, עבודה אחת במרכז, רקע נקי, ובלי טקסט או מודעות על התמונה.';
 const storyHint = (id, v) => `<ul class="sthint" aria-label="מה כדאי לכתוב"><li><b>חומרים:</b> עם אילו חומרים אתם עובדים</li><li><b>התמחות:</b> במה אתם מתמחים</li><li><b>עבודות:</b> אילו עבודות אתם עושים בדרך כלל</li><li><b>מה אתם מציעים:</b> למשל הזמנה אישית, מתנות, תיקונים</li><li><b>ניסיון:</b> כמה שנים אתם בתחום ומה למדתם</li></ul><span class="hint"><b>כדאי לפרט:</b> ככה ימצאו אתכם בקלות בחיפוש, ויהיה קל יותר לחבר אתכם לקונים שמתאימים לכם.</span><span class="hint sthint-c" id="${id}" data-story-count>${storyCue(v)}</span>`;
 const storyCue = v => { const n = Array.from(String(v || '').trim()).length; return n >= 200 ? `${n} מתוך 1000. זה כבר סיפור מלא.` : n ? `${n} מתוך 1000. עוד קצת ויהיה לכם סיפור מלא.` : 'עוד לא כתבתם כלום. התחילו ממה שאתם מכינים.'; };
-const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i === 0 ? '<span class="mk1 on">מוצגת ראשונה</span>' : `<button type="button" class="mk1" data-act="epfirst" data-v="${i}" aria-label="להציג את תמונה ${i + 1} ראשונה">להציג ראשונה</button>`}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
+const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i ? `<button type="button" class="sr" tabindex="-1" data-act="epfirst" data-v="${i}">להציג את תמונה ${i + 1} ראשונה</button>` : ''}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
 const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+</button>' : '');
 const epWsField = () => `<div class="wsrow"><span>תמונות מהסדנה</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint">עד ${WS_PHOTOS} תמונות. הן מופיעות רק בחלק הסדנאות בדף שלכם.</span><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>`;
 function drawEPWs() { const a = document.getElementById('ep-wsphotos'); if (a) a.innerHTML = epWsHTML(); }
@@ -7217,7 +7306,7 @@ document.addEventListener('change', e => {
   const t = e.target; if (!t || t.id !== 'ep-wsfile') return;
   const files = [...t.files]; t.value = ''; if (files.length && AU.maker && SB) epWsUpload(files);
 });
-const epPortraitHTML = () => EP.portrait ? `<div class="art">${epImg({ url: EP.portraitUrl, path: EP.portrait }, 'התמונה שלכם')}<button type="button" class="rm" data-act="epprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button></div><button type="button" class="chip" data-act="eppick">החלפת תמונה</button>` : '<button type="button" class="add-photo" data-act="eppick" aria-label="הוספת תמונה שלכם">+</button>';
+const epPortraitHTML = () => EP.portrait ? `<div class="art">${epImg({ url: EP.portraitUrl, path: EP.portrait }, 'התמונה שלכם')}<button type="button" class="rm" data-act="epprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="epfcrop" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="eppick">החלפת תמונה</button>` : '<button type="button" class="add-photo" data-act="eppick" aria-label="הוספת תמונה שלכם">+</button>';
 function drawEP() { if (EPD) epDragEnd(false); const a = document.getElementById('ep-works'), b = document.getElementById('ep-portrait'), c = document.getElementById('ep-count'); if (a) a.innerHTML = epWorksHTML(); if (b) b.innerHTML = epPortraitHTML(); if (c) c.textContent = `${EP.works.length} מתוך ${MAX_PHOTOS} תמונות`; }
 /* dragging a photo to a new place. With a finger: hold it for a moment first, so an ordinary swipe still scrolls the page. With a mouse: just drag */
 let EPD = null, EPP = null;
@@ -7317,7 +7406,7 @@ SCREENS.editprofile = () => {
       ${wsFields('ep', m, m.hasWorkshops, m.hasWsPhotos ? epWsField() : '')}
       <fieldset class="field"><legend class="lbl">צבע הדף שלכם</legend><div class="colorrow">${(t => `<span class="sw" id="ep-cursw" aria-hidden="true" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b></span><span class="grow" id="ep-curname">${t.l}</span>`)(themeOf(m))}<button type="button" class="chip" data-act="epcolors" aria-expanded="false" aria-controls="ep-swatches">עוד צבעים</button></div><div class="swatches" id="ep-swatches" hidden>${Object.entries(THEMES).map(([k, t]) => `<label class="swatch"><input type="radio" name="theme" value="${k}" ${themeKey(m.theme) === k ? 'checked' : ''}><span class="sw" style="background:${t.b};color:${t.t}"><b>${esc(m.name || 'אב')}</b><span class="sr">${t.l}</span></span><span class="swl">${t.l}</span></label>`).join('')}</div><span class="hint">הצבע מופיע בכותרת הדף שלכם וברשימת היוצרים.</span></fieldset>
       <div class="field"><span class="lbl">התמונה שלכם</span><div class="pt-row"><div class="photos" id="ep-portrait">${epPortraitHTML()}</div></div><input type="file" id="ep-pfile" accept="image/jpeg,image/png,image/webp" hidden aria-label="בחירת תמונה שלכם"></div>
-      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">זה הסדר שבו התמונות מופיעות בדף שלכם. כדי לשנות אותו גוררים תמונה למקום אחר. בטלפון לוחצים עליה רגע ואז גוררים.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
+      <div class="field"><span class="lbl">תמונות מהעבודות</span><span class="hint">גוררים כדי לשנות את הסדר.</span><div class="epfeed" id="ep-works">${epWorksHTML()}</div><input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות"><span class="hint">${PHOTO_TIP}</span><span class="hint" id="ep-count">${EP.works.length} מתוך ${MAX_PHOTOS} תמונות</span><span class="hint" id="ep-msg" role="status" aria-live="polite"></span></div>
       <p class="form-err" id="ep-err" role="alert" hidden></p>
       <button class="btn block" type="submit">שמירת השינויים</button>
     </form></div>`;
@@ -7435,9 +7524,7 @@ async function saveProfile(f) {
 .swatch input:checked ~ .sw{outline:3px solid var(--stamp);outline-offset:2px}
 .swatch input:focus-visible ~ .sw{outline:3px solid var(--ink);outline-offset:2px}
 .sthint{margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--fs-1);line-height:1.4}
-.sthint li::before{content:"– "}
-.mk1{position:absolute;bottom:0;inset-inline:0;z-index:2;border:0;padding:5px 2px;font-size:12px;line-height:1.1;background:var(--paper);color:var(--ink);text-align:center}
-.mk1.on{background:var(--stamp);color:var(--on-dark)}`; document.head.appendChild(st); })();
+.sthint li::before{content:"– "}`; document.head.appendChild(st); })();
 /* ---------- messages to the owner, inside the site (supabase/add-messages.sql) ----------
    Anyone can write. Signed in: the conversation belongs to the account. Not signed in: a secret code kept on this device opens it.
    The owner answers in the admin screen. Where the database has no such functions yet, only the email address is offered. */
@@ -9065,27 +9152,38 @@ Object.assign(ACT, {
   discshuffle: () => { DISC = null; FEED.shown = PAGE_OF; render(); window.scrollTo(0, 0); },
   fcraft: v => feedPick(v), farea: v => feedSet({ area: v }), fsheet: () => openSheet(feedSheet(), 'סינון'), feedclear: () => feedSet({ crafts: [], ws: false, area: '' }), feedall: () => feedSet({ crafts: [], ws: false, area: '', q: '' }), feedmore: () => feedGrow(FEED.shown + PAGE_OF),
   epsee: v => { epKeep(); go('rmaker', { id: v }); },
-  editprofile: () => { const m = AU.maker; if (!m) return; EP.draft = null; EP.m = m; EP.works = m.photos.map(p => ({ path: p })); EP.ws = (m.wsPhotos || []).map(p => ({ path: p })); EP.portrait = m.portrait || ''; EP.portraitUrl = ''; go('editprofile'); },
+  editprofile: () => { const m = AU.maker; if (!m) return; EP.draft = null; EP.m = m; EP.works = m.photos.map(p => ({ path: p })); EP.ws = (m.wsPhotos || []).map(p => ({ path: p })); EP.portrait = m.portrait || ''; EP.portraitUrl = ''; EP.faceWas = null; go('editprofile'); },
   eppick: () => { const i = document.getElementById('ep-pfile'); if (i) i.click(); },
   epwpick: () => { const i = document.getElementById('ep-file'); if (i) i.click(); },
   epprm: () => { EP.portrait = ''; EP.portraitUrl = ''; drawEP(); },
-  cropshape: (v, t) => { CR.ratio = +v; [...t.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === t))); cropLayout(true); }, cropsave: () => cropSave(),
-  jcrop: v => { const x = JP[+v]; if (!x) return; openCrop(x.url, '', photo => { const i = JP.indexOf(x); if (i < 0) return false; URL.revokeObjectURL(x.url); JP[i] = { ...photo, name: x.name, url: URL.createObjectURL(photo.blob) }; drawPhotos(); return true; }); },
-  epcrop: v => { const x = EP.works[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'התמונה החתוכה נחשבת חדשה, ולכן הלבבות שקיבלה יתאפסו. השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+  cropsave: () => cropSave(), cropback: () => { CR.box = [...CROP_ALL]; cropDraw(); document.getElementById('crop-save').focus({ preventScroll: true }); },
+  jcrop: v => {   /* v = the place in the list, or p for the person's own photo. orig = the photo before the first crop */
+    const me = v === 'p', x = me ? JP.portrait : JP[+v]; if (!x) return;
+    const put = n => { const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
+    const { url, path, smBase, xsBase, ...now } = x;
+    openCrop({ blob: (x.orig || x).blob, box: x.box, done: (photo, box) => put({ ...photo, name: x.name, orig: x.orig || now, box }), back: x.orig ? () => put({ ...x.orig }) : null }); },
+  epcrop: v => { const x = EP.works[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {
     if (!SB || !AU.maker) return false;
     const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/c-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
     const i = EP.works.indexOf(x); if (error || i < 0) return false;
-    EP.works[i] = { path, url: URL.createObjectURL(photo.blob) }; setTimeout(drawEP, 60); return true; }); },
+    EP.works[i] = { path, url: URL.createObjectURL(photo.blob), orig: o, box }; setTimeout(drawEP, 60); return true; }, back: x.orig ? () => { const i = EP.works.indexOf(x); if (i >= 0) { EP.works[i] = o; drawEP(); } } : null }); },
   epcolors: () => { const l = document.getElementById('ep-swatches'); if (l) epColors(l.hidden); },
   epfirst: v => { const i = +v; if (i > 0 && i < EP.works.length) { const [x] = EP.works.splice(i, 1); EP.works.unshift(x); drawEP(); } },
   epwrm: v => { EP.works.splice(+v, 1); drawEP(); },
   epwsadd: () => { const i = document.getElementById('ep-wsfile'); if (i) i.click(); },
   epwsrm: v => { EP.ws.splice(+v, 1); drawEPWs(); },
-  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; openCrop(x.url || photoURL(x.path), 'השינוי נשמר באתר בלחיצה על ״שמירת השינויים״.', async photo => {
+  epwscrop: v => { const x = EP.ws[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {
     if (!SB || !AU.maker) return false;
     const { error, path } = await uploadPhoto(BUCKET, `${AU.maker.id}/w-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
     const i = EP.ws.indexOf(x); if (error || i < 0) return false;
-    EP.ws[i] = { path, url: URL.createObjectURL(photo.blob) }; setTimeout(drawEPWs, 60); return true; }); },
+    EP.ws[i] = { path, url: URL.createObjectURL(photo.blob), orig: o, box }; setTimeout(drawEPWs, 60); return true; }, back: x.orig ? () => { const i = EP.ws.indexOf(x); if (i >= 0) { EP.ws[i] = o; drawEPWs(); } } : null }); },
+  epfcrop: () => {   /* the person's own photo. EP.faceWas = { path: the cropped one, orig: the one before it, box: the frame } */
+    const path = EP.portrait, was = EP.faceWas && EP.faceWas.path === path ? EP.faceWas : null, o = was ? was.orig : { path, url: EP.portraitUrl }; if (!path) return;
+    const put = (p, u, w) => { if (EP.portrait !== path) return false; EP.portrait = p; EP.portraitUrl = u; EP.faceWas = w; setTimeout(drawEP, 60); return true; };
+    openCrop({ src: o.url || photoURL(o.path), box: was && was.box, done: async (photo, box) => {
+      if (!SB || !AU.maker) return false;
+      const r = await uploadPhoto(BUCKET, `${AU.maker.id}/c-${Math.random().toString(36).slice(2, 9)}${sizeTag(photo)}`, photo);
+      return r.error ? false : put(r.path, URL.createObjectURL(photo.blob), { path: r.path, orig: o, box }); }, back: was ? () => put(o.path, o.url, null) : null }); },
   rvkit: v => { const m = (AU.maker && AU.maker.id === v) ? AU.maker : REAL.list.find(x => x.id === v); if (m) { openSheet(reviewKitSheet(m), 'קוד לשיתוף'); qrPrepare(makerLink(m.id)); } },
   rvflyer: v => { const m = (AU.maker && AU.maker.id === v) ? AU.maker : REAL.list.find(x => x.id === v); if (m) showFlyer(m); },
   flclose: () => flClose(),

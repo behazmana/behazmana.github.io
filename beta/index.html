@@ -5478,8 +5478,15 @@ if (window.customElements && !customElements.get('slip-man')) customElements.def
 const slipman = k => `<slip-man class="slipman" data-at="${k}"${k === 'row' ? ' data-point="88" data-flip' : ''} aria-hidden="true"></slip-man>`;
 const waCard = () => `<section class="wi wi-card" aria-labelledby="h-wa"><div class="wi-tx"><h2 id="h-wa">אל תדאגו, יש קבוצת וואטסאפ.</h2><p>שם נעדכן מה חדש באתר, מה אפשר לעשות בו ומתי פותחים לקונים.</p></div>${slipman('card')}<a class="btn" href="${WA_GROUP}" ${OUT}>${svg(WA_MARK)}<span>להצטרף לקבוצת היוצרים</span></a></section>`;
 const waRow = () => `<a class="wi wi-row" href="${WA_GROUP}" ${OUT}>${slipman('row')}<span><b>בואו לקבוצת היוצרים</b><span class="small">עדכונים על האתר ומה אפשר לעשות בו</span><span class="small go">להצטרף בוואטסאפ</span></span></a>`;
-let PENDING_LOGIN = null;
-(function () { const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } })();
+let PENDING_LOGIN = null, PENDING_COPY = '';
+/* the two buttons in the code mail: #login= signs in, #copy= only shows the code with a big copy button (a mail cannot copy by itself) and does not use it up */
+function readMailLink() { const c = /^#copy=(\d{4,10})$/.exec(location.hash); if (c) { PENDING_COPY = c[1]; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } }
+  const m = /^#login=([^&]{3,120})&code=(\d{4,10})$/.exec(location.hash); if (m) { try { PENDING_LOGIN = { email: decodeURIComponent(m[1]).trim().toLowerCase(), code: m[2] }; } catch (e) { PENDING_LOGIN = null; } try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } } }
+readMailLink();
+function showCopy() {
+  const c = PENDING_COPY; PENDING_COPY = ''; if (!c) return;
+  openSheet(`<div class="sheet-body"><h2 class="sec-title">הקוד שלכם</h2><p id="mc-code" dir="ltr" style="font-size:34px;letter-spacing:4px;font-weight:700;text-align:center;user-select:all;-webkit-user-select:all">${esc(c)}</p><button type="button" class="btn block" data-act="mailcopy" data-v="${esc(c)}">העתקת הקוד</button><p class="small muted">אחרי ההעתקה חזרו למסך שבו ביקשתם את הקוד, והדביקו אותו שם.</p></div>`, 'הקוד שלכם');
+}
 /* a maker's social pages. Typed as a link, or just a user name for Instagram, TikTok and Facebook. Only https links are kept. */
 const SOC_FIELDS = [['ig', 'אינסטגרם', 'שם משתמש או קישור'], ['tt', 'טיקטוק', 'שם משתמש או קישור'], ['fb', 'פייסבוק', 'קישור לעמוד'], ['web', 'אתר או רשת אחרת', 'קישור']];
 const SOC_HOSTS = { ig: ['instagram.com'], tt: ['tiktok.com'], fb: ['facebook.com', 'fb.com', 'fb.me'] };
@@ -7912,7 +7919,19 @@ async function runLogin() {
   const rv = rvWant();
   toast('נכנסים...');
   const { error } = await verifyCode(pl.email, pl.code);
-  if (error) { toast(codeErr(error)); return; }
+  if (error) {
+    /* the code works once: whoever typed it already and then taps the button is in, and is not told that something is wrong */
+    let me = ''; try { const { data } = await SB.auth.getSession(); me = String((data && data.session && data.session.user && data.session.user.email) || '').toLowerCase(); } catch (e) { /* not signed in */ }
+    if (me !== pl.email || isOff(error)) {   /* the reason stays on the screen, with the email filled in and a new code one tap away */
+      SI.buyer = false; SI.sent = 0; SI.busy = false; SI.email = pl.email; clearInterval(SI.t); SI.t = 0;
+      SI.err = isOff(error) ? NO_NET : 'הקישור מהמייל כבר שימש או שעבר זמנו. אפשר לבקש כאן קוד חדש.';
+      if (document.getElementById('sheet').hidden) openSheet(signinSheet(), 'כניסה'); else drawSignin(true);
+      return;
+    }
+  }
+  /* a maker's signup that waits on this phone for this email: back to the form, which is then sent */
+  const wait = lsGet(G_KEY, x => !!x && typeof x === 'object', null);
+  if (wait && wait.to === 'join' && String(wait.code || '').toLowerCase() === pl.email && Date.now() - wait.at < 900000) { try { history.replaceState(null, '', location.pathname + location.search + '#join'); } catch (e) { /* ignore */ } location.reload(); return; }
   if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else if (rv) rvResume(rv); else { showMe(); }
   toast('נכנסתם');
 }
@@ -10193,6 +10212,8 @@ const ACT = {
   mcraft: v => { S.mcraft = v; render(); },
   closesheet: () => closeSheet(),
   jvresend: () => jvSend(),
+  mailcopy: v => { const done = () => toast('הקוד הועתק'), hand = () => { const c = document.getElementById('mc-code'), r = document.createRange(); if (!c) return; r.selectNodeContents(c); const g = getSelection(); g.removeAllRanges(); g.addRange(r); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* by hand */ } if (ok) done(); else toast('הקוד מסומן. לחצו עליו לחיצה ארוכה והעתיקו'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, hand); else hand(); },
   emfix: (v, t) => { const i = document.getElementById(v); if (!i) return; i.value = t.dataset.s; EM.n++; emNote(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })); i.focus({ preventScroll: true }); },
   google: v => googleStart(v),
   brgo: v => { const el = v && document.getElementById(v); if (!el) return; el.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); el.tabIndex = -1; el.focus({ preventScroll: true }); },
@@ -11225,6 +11246,7 @@ function returning() {
   if (cur().s === 'joined' && !cur().gate && S.stack.length < 2) S.stack = [{ s: 'home' }];
 })();
 window.addEventListener('hashchange', () => {
+  if (/^#(login|copy)=/.test(location.hash)) { readMailLink(); if (!document.getElementById('sheet').hidden) hideSheet(); showCopy(); if (PENDING_LOGIN && SB) runLogin(); return; }   /* the site was already open when the button in the mail was tapped */
   if (mpSlug() !== null && !gated()) { const slug = mpSlug(); if (cur().s !== 'mpage' || cur().slug !== slug) { closeSheet(true); S.stack = [{ s: 'mpage', slug }]; BH = 1; replaceH(); render(true); } else mpRefresh(); return; }
   if (joinUrl() && !gated() && cur().s !== 'joined') { gateJoin(); render(true); return; }
   if (wsUrl() && !gated()) { closeSheet(true); S.stack = [{ s: 'home' }, { s: 'rmaker', id: wsUrl().id }, wsUrl()]; BH = 1; replaceH(); render(true); return; }
@@ -11239,6 +11261,7 @@ loadLocalHearts(); loadLocalCols();
 realFromCache();
 render();
 BOOTED = true;
+showCopy();
 /* arriving in the beta from the live admin: open the page or the view that was asked for there */
 (function () {
   const m = IS_BETA && /^#bz-(tab|pv)=(home|shop|post|makers|mine|maker|buyer|guest)$/.exec(location.hash); if (!m) return;

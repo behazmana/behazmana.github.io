@@ -161,7 +161,7 @@ html = sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*(")', r'\1×
 
 # --- files of the site are one folder up
 html = sub(r'''(["'`(]|,\s|\s)(img/|logo/)(?=[\w$])''', r'\1../\2', html, 'the picture paths')
-html = sub(r'''(["'])(favicon\.svg|photo-sizes\.js|photo-words\.js|map-israel\.js|apple-touch-icon\.png|admin-apple-touch-icon\.png)(?=["'])''', r'\1../\2', html, 'the file paths')
+html = sub(r'''(["'])(favicon\.svg|photo-sizes\.js|photo-words\.js|photo-prints\.json|map-israel\.js|apple-touch-icon\.png|admin-apple-touch-icon\.png)(?=["'])''', r'\1../\2', html, 'the file paths')
 if (BETA / 'photo-words.js').exists():     # newer photo words, not on the live site yet: when they are published, move the file up and delete the beta's copy
     html = html.replace('"../photo-words.js"', '"photo-words.js"')
 

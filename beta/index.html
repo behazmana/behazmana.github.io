@@ -8864,7 +8864,7 @@ function dpShow(k) {
   DPO.el.querySelector('#dp-heart').innerHTML = `${saveBtn(x)}<button type="button" class="dheart" data-act="plike" data-v="dp" aria-pressed="${on}" aria-label="${on ? 'הסרת הלב מהתמונה' : 'לב לתמונה'}">${svg(UI.heart)}</button>`;
   DPO.el.querySelector('#dp-info').innerHTML = `${cap ? `<p class="dcaption">${esc(cap)}</p>` : ''}${noteOf(m.id, x.p) ? `<p class="dnote">${esc(noteOf(m.id, x.p))}</p>` : ''}<p class="dwho">${esc(m.name)} · ${esc(craftsLine(m))}${m.city ? ' · ' + esc(m.city) : ''}</p>
     <div class="dbtns"><button type="button" class="btn small ghost" data-act="rmaker" data-v="${esc(m.id)}" data-post="${esc(x.p)}">לפרופיל</button>${writeBtn(m, x.p, "btn small ghost")}<button type="button" class="btn small ghost" data-act="dpmore">עוד כמו זה</button></div>`;
-  trackPost(m.id, x.p, 'open');
+  trackPost(m.id, x.p, 'open'); loadPrints();
 }
 /* ---- what a photo shows, for "similar works": read from its words (photo-words.js and the robot's words, the thing itself first), then its caption.
    A table brings tables, then other furniture; never a painting only because both are made of wood ---- */
@@ -8877,44 +8877,88 @@ function photoIdeas(m, p) {
   const kin = main ? new Set([main, ...wider(main)].filter(c => !LOOSE.has(c.words[0]) && !room(c))) : new Set();
   return { main, kin, all };
 }
-function similarWorks(x) {
-  const me = photoIdeas(x.m, x.p), craft = mcrafts(x.m), pool = shuffled(REAL.list.filter(m => m.id !== x.m.id).flatMap(m => worksOf(m).map(p => ({ p, m, i: photoIdeas(m, p) }))));
-  if (!me.main) return pool.filter(k => mcrafts(k.m).some(c => craft.includes(c))).slice(0, 9);   /* no words for this photo yet: the same craft */
+/* how photos look: photo-prints.json, made by tools/photo-prints.py (128 small numbers per photo). Read once, when someone opens a photo */
+let PRINTS = null, PRINTS_ASK = null;
+function loadPrints() {
+  return PRINTS_ASK ||= fetch('../photo-prints.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+    PRINTS = new Map(Object.entries(d.prints).map(([p, [code, day]]) => {
+      const raw = atob(code), v = Float32Array.from(raw, c => c.charCodeAt(0) << 24 >> 24); let len = 0; v.forEach(n => { len += n * n; }); len = Math.sqrt(len) || 1;
+      return [p, { v: v.map(n => n / len), day }];
+    }));
+  }).catch(() => { PRINTS_ASK = null; });   /* no network: words alone decide, and the next photo tries again */
+}
+/* 1: the same picture. Above 0.3: very alike. About 0: nothing in common */
+function alike(a, b) {
+  const x = PRINTS && PRINTS.get(a), y = PRINTS && PRINTS.get(b); if (!x || !y) return 0;
+  let sum = 0; for (let i = 0; i < x.v.length; i++) sum += x.v[i] * y.v[i]; return sum;
+}
+const NEW_DAYS = 30, isNewPhoto = p => { const x = PRINTS && PRINTS.get(p); return !!(x && x.day) && Date.now() - Date.parse(x.day) < NEW_DAYS * 864e5; };
+/* the works that go with x, best first. Four things add up: the kind of thing it is, the words both have, how alike they look,
+   and what people keep together (kept: photo -> { score 0 to 1, people }). The more people keep two works together, the more that counts */
+function similarWorks(x, kept = new Map()) {
+  const me = photoIdeas(x.m, x.p), craft = mcrafts(x.m), furniture = conceptsOf(norm('רהיט')).find(c => c.type === 'thing');
+  const pool = REAL.list.filter(m => m.id !== x.m.id).flatMap(m => worksOf(m).map(p => ({ p, m, i: photoIdeas(m, p), look: alike(x.p, p) })));
   const seen = new Map(); pool.forEach(k => k.i.all.forEach(c => seen.set(c, (seen.get(c) || 0) + 1)));
   const rare = c => Math.log(1 + pool.length / (1 + (seen.get(c) || 0)));   /* "wood" says little, "bookcase" says a lot */
-  const score = k => {
-    if (!k.i.main || ![...k.i.kin].some(c => me.kin.has(c))) return 0;
-    const same = k.i.main === me.main ? 12 : k.i.kin.has(me.main) || me.kin.has(k.i.main) ? 8 : me.main.near.has(k.i.main) ? 5 : 3;
-    return same + [...k.i.all].reduce((a, c) => a + (me.all.has(c) && c !== me.main ? rare(c) * .5 : 0), 0);
+  const kind = k => {   /* 0: another family, such as a painting next to a table */
+    if (!me.main || !k.i.main) return mcrafts(k.m).some(c => craft.includes(c)) ? 2 : 0;   /* no words for one of them yet: the same craft */
+    if (![...k.i.kin].some(c => me.kin.has(c))) return 0;
+    return k.i.main === me.main ? 12 : k.i.kin.has(me.main) || me.kin.has(k.i.main) ? 8 : me.main.near.has(k.i.main) ? 5 : 3;
   };
-  const list = pool.map(k => ({ ...k, s: score(k) })).filter(k => k.s > 0).sort((a, b) => b.s - a.s), per = new Map();
-  /* up to three from one maker first, so one workshop does not fill the row */
-  const first = list.filter(k => { const n = per.get(k.m.id) || 0; per.set(k.m.id, n + 1); return n < 3; });
-  return [...first, ...list.filter(k => !first.includes(k))].slice(0, 9);
+  const list = [], other = [];
+  pool.forEach(k => {
+    if (k.look > .97) return;   /* the same picture, uploaded twice */
+    const s = kind(k), t = kept.get(k.p), hold = t && (s || t.people > 2) ? 14 * t.score * t.people / (t.people + 4) : 0;
+    if (s || hold) list.push({ ...k, s: s + hold + 16 * Math.max(0, k.look) + [...k.i.all].reduce((a, c) => a + (me.all.has(c) && c !== me.main ? rare(c) * .35 : 0), 0) });
+    else if (k.look > .25 && !me.kin.has(furniture) && !k.i.kin.has(furniture)) other.push({ ...k, s: 16 * k.look });
+  });
+  list.sort((a, b) => b.s - a.s); other.sort((a, b) => b.s - a.s);
+  const out = varied(list), at = out.findIndex(k => isNewPhoto(k.p));
+  if (at > 8) out.splice(4, 0, ...out.splice(at, 1));   /* a place near the top for a new photo, which nobody had time to keep yet */
+  return list.length < 9 ? [...out, ...varied(other).slice(0, 9 - list.length)] : out;   /* a kind that almost nobody makes: works that look alike */
 }
-/* more from the same maker, and works of the same kind by others */
+/* the same works in an order with variety: each next one loses points for looking like the ones already chosen, and for a maker who was just shown */
+function varied(list) {
+  const top = list.slice(0, 240).map(k => ({ ...k, near: 0 })), out = [];
+  while (top.length) {
+    const last = out.slice(-6); let best = 0, most = -Infinity;
+    top.forEach((k, i) => { const v = k.s - 12 * Math.max(0, k.near - .45) - 2 * last.filter(o => o.m.id === k.m.id).length; if (v > most) { most = v; best = i; } });
+    const [k] = top.splice(best, 1); if (k.near > .97) continue;
+    out.push(k); top.forEach(o => { o.near = Math.max(o.near, alike(o.p, k.p)); });
+  }
+  return [...out, ...list.slice(240)];
+}
+/* more from the same maker, and works that go with this one. The list goes on while scrolling */
 function dpMore() {
   const box = DPO && DPO.el.querySelector('#dp-more'); if (!box) return;
   const x = DPO.list[DPO.at], mine = worksOf(x.m).filter(p => p !== x.p).slice(0, 9).map(p => ({ p, m: x.m }));
-  const others = similarWorks(x);
-  const grid = (title, items) => items.length ? `<h3>${title}</h3><div class="dgrid">${items.map(k => `<button type="button" data-act="dpjump" data-v="${esc(k.m.id + '|' + k.p)}" aria-label="${esc('עבודה של ' + k.m.name)}"><img ${smAttrs(k.p)} alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
+  const tile = k => `<button type="button" data-act="dpjump" data-v="${esc(k.m.id + '|' + k.p)}" aria-label="${esc('עבודה של ' + k.m.name)}"><img ${smAttrs(k.p)} alt="" loading="lazy" decoding="async"></button>`;
+  const grid = (title, items) => items.length ? `<h3>${title}</h3><div class="dgrid">${items.map(tile).join('')}</div>` : '';
   box.innerHTML = `<button type="button" class="btn small ghost dback" data-act="dpmoreclose">חזרה לתמונה</button>${grid(esc('עוד מ' + x.m.name), mine)}<div id="dp-sim"></div>`;
-  box.hidden = false; box.scrollTop = 0; box.querySelector('.dback').focus({ preventScroll: true });
-  /* the similar works: first what people keep together with this photo (their collections and hearts), then works that show the same thing (similarWorks). Waits a moment for the first, never long */
-  const shown = new Set([x.p, ...mine.map(k => k.p)]), draw = saved => {
-    const el = DPO && DPO.list[DPO.at] === x && document.getElementById('dp-sim'); if (!el || el.dataset.done) return; el.dataset.done = '1';
-    const sim = [...saved, ...others].filter(k => !shown.has(k.p) && shown.add(k.p)).slice(0, 9);
-    el.innerHTML = grid('עבודות דומות', sim) + (mine.length || sim.length ? '' : '<p>עוד אין עבודות דומות.</p>');
+  box.onscroll = null; box.hidden = false; box.scrollTop = 0; box.querySelector('.dback').focus({ preventScroll: true });
+  let kept = new Map(), done = false;
+  const draw = () => {
+    const el = DPO && DPO.list[DPO.at] === x && box.querySelector('#dp-sim'); if (!el || done) return; done = true;
+    const sim = similarWorks(x, kept), STEP = 12; let n = STEP;
+    el.innerHTML = grid('עבודות דומות', sim.slice(0, STEP)) + (mine.length || sim.length ? '' : '<p>עוד אין עבודות דומות.</p>');
+    box.onscroll = () => {
+      if (n >= sim.length || box.scrollHeight - box.scrollTop - box.clientHeight > 700) return;
+      el.querySelector('.dgrid').insertAdjacentHTML('beforeend', sim.slice(n, n += STEP).map(tile).join(''));
+    };
   };
-  savedWith(x).then(draw, () => draw([])); setTimeout(() => draw([]), 700);
+  /* waits a moment for the prints and for what people keep, never long */
+  Promise.all([loadPrints(), savedWith(x).then(r => { kept = r; }, () => {})]).then(draw); setTimeout(draw, 1200);
 }
-/* "saved together": photos that at least two people keep with this one, in a collection or among their hearts (supabase/add-collections.sql). Counts only, never who */
+/* "kept together": photos that at least two people keep with this one, in a collection or among their hearts, and photos kept with those
+   (supabase/add-saved-walk.sql; before it has run: add-collections.sql, without the second step). Counts only, never who */
 const SW = new Map();
 async function savedWith(x) {
   const key = plKey(x.m.id, x.p); if (SW.has(key)) return SW.get(key);
-  if (!SB) return [];
-  const r = await dbq(s => s.rpc('photos_saved_with', { p_maker: x.m.id, p_photo: x.p }));
-  const out = r.error || !Array.isArray(r.data) ? [] : r.data.map(d => { const m = REAL.list.find(y => y.id === String(d.maker_id)); return m && worksOf(m).includes(String(d.photo)) ? { p: String(d.photo), m } : null; }).filter(Boolean).slice(0, 9);
+  if (!SB) return new Map();
+  let r = await dbq(s => s.rpc('photos_saved_walk', { p_photo: x.p }));
+  if (r.error) r = await dbq(s => s.rpc('photos_saved_with', { p_maker: x.m.id, p_photo: x.p }));
+  const rows = Array.isArray(r.data) ? r.data : [], most = Math.max(1, ...rows.map(d => +d.n || 0));
+  const out = new Map(rows.map(d => [String(d.photo), { score: Math.min(1, +(d.score ?? d.n / most) || 0), people: +(d.people ?? d.n) || 0 }]));
   if (!r.error) SW.set(key, out);
   return out;
 }
@@ -9639,6 +9683,7 @@ const SC_FILES = [
   ['add-address.sql', 'כתובת של יוצר', ['col:makers.address', 'col:public_makers.address', 'col:my_maker.address', 'col:makers.addr_lat', 'col:public_makers.addr_lat']],
   ['add-workshops-list.sql', 'כמה סדנאות ליוצר, עם תמונות ומועדים', ['col:makers.workshops', 'col:public_makers.workshops', 'col:my_maker.workshops']],
   ['add-collections.sql', 'אוספים של תמונות שמורות, ותמונות להשראה בבקשה', ['rel:saved_collections', 'pol:saved_collections.saved_collections_own', 'fn:photos_saved_with']],
+  ['add-saved-walk.sql', '״עוד כמו זה״ לפי מה שאנשים שומרים יחד', ['rel:saved_pairs', 'fn:refresh_saved_pairs', 'fn:photos_saved_walk']],
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],

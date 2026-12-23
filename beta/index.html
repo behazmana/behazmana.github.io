@@ -330,6 +330,8 @@ body.gallery .lhint .link { color: var(--ink); }
 /* ----- the makers map (from the search): the land drawn at ₪0, a square photo for each maker on their city ----- */
 :root { --m-sea: #d3e1dc; --m-wave: #5f8a88; --m-nb: #e7e2d4; --m-n: #e5ecd2; --m-c: #faf8ef; --m-s: #f1e2c4; --m-water: #b9d0cb; --m-river: #6f9a98; --m-road: #d99a6c; --m-road2: #d8c7a6; --m-case: #fbfaf6; --m-town: #55554a; --m-tree: #a9ba86; --m-tree2: #c3d0a4; --m-trunk: #6f6a4e; --m-mtn: #cfb27e; --m-sealbl: #4f7674; --m-reg: rgba(85, 85, 74, .62); --m-urban: #ecdcc2; --m-urban2: #d4bf9c; --m-house: #c2a57c; }
 @media screen and (prefers-color-scheme: dark) { :root { --m-sea: #142220; --m-wave: #7fb0ad; --m-nb: #1a1c17; --m-n: #263021; --m-c: #23251e; --m-s: #2e291e; --m-water: #2a4643; --m-river: #5f8f8c; --m-road: #b87a4e; --m-road2: #4a4436; --m-case: #20221d; --m-town: #b9bcae; --m-tree: #6f845a; --m-tree2: #84996c; --m-trunk: #8b8566; --m-mtn: #806c49; --m-sealbl: #8fbab6; --m-reg: rgba(185, 188, 174, .6); --m-urban: #3b3427; --m-urban2: #54493a; --m-house: #7d6a4e; } }
+.sheet-panel:has([data-form="myname"]) .sheet-head .round { background: none; }
+.mn-save { align-self: flex-start; justify-self: start; min-width: 140px; }
 .mapbtn { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 11px; margin-inline-end: -6px; border: 0; border-radius: var(--r); background: var(--olive); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; flex: none; cursor: pointer; }
 .mapbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .mapbtn.on { background: var(--ink); color: var(--paper); }
@@ -7941,7 +7943,7 @@ async function runLogin() {
 const nameSheet = first => `<form class="sheet-body" data-form="myname" novalidate><h2 class="sec-title" id="mn-h">איך לקרוא לכם?</h2>
     <div class="field"><input class="input" id="mn-name" name="name" aria-labelledby="mn-h" maxlength="60" autocomplete="name" aria-required="true" value="${first ? '' : esc(myName())}"></div>
     <p class="form-err" id="mn-err" role="alert" hidden></p>
-    <button type="submit" class="btn block">שמירה</button>${first ? '<button type="button" class="link" data-act="closesheet">לא עכשיו</button>' : ''}</form>`;
+    <button type="submit" class="btn mn-save">שמירה</button></form>`;
 function nameAsk(n = 0) {
   const u = AD.session && AD.session.user; if (!G_BACK || G_BACK.to === 'join' || G_FAILED || !u || isOwner() || PV !== 'admin') return;
   const made = Date.parse(u.created_at), last = Date.parse(u.last_sign_in_at);   /* a new account: made at this very sign-in (both times are the server's) */

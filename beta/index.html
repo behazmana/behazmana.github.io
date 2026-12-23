@@ -4519,9 +4519,10 @@ function rvAskSignin(id) {
 /* the review that waits: kept in memory for the code on this page, and in the phone's database for the way through Google or the mail. A day at most */
 let RVD = null, RV_GO = '';
 const RVD_MS = 86400000;
-async function rvKeep(d) { RVD = d; await draftDB('readwrite', s => s.put(d, 'review')); }
+async function rvKeep(d) { RVD = d; const k = { ...d, photos: await Promise.all((d.photos || []).map(bare)) }; await draftDB('readwrite', s => s.put(k, 'review')); }
 async function rvKept(id) {
-  const d = RVD || await draftDB('readonly', s => s.get('review')); if (!d) return null;
+  let d = RVD; if (!d) { d = await draftDB('readonly', s => s.get('review')); if (d) d = { ...d, photos: (d.photos || []).map(x => ({ blob: x.blob instanceof Blob ? x.blob : new Blob([x.blob], { type: 'image/jpeg' }) })) }; }
+  if (!d) return null;
   if (!(Date.now() - d.at < RVD_MS)) { rvDrop(); return null; }
   return d.id === id ? d : null;
 }
@@ -5933,8 +5934,8 @@ const portraitHTML = () => JP.portrait
   ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="jcrop" data-v="p" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
   : `<button type="button" class="add-photo" data-act="jppick" id="j-portrait" aria-label="הוספת תמונה שלכם">+</button>`;
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
-function drawPhotos() { const box = document.getElementById('photos'); if (box) box.innerHTML = photosHTML(); }
-function drawPortrait() { const box = document.getElementById('portrait'); if (box) box.innerHTML = portraitHTML(); }
+function drawPhotos() { const box = document.getElementById('photos'); if (box) { box.innerHTML = photosHTML(); jdPhotos(); } }
+function drawPortrait() { const box = document.getElementById('portrait'); if (box) { box.innerHTML = portraitHTML(); jdPhotos(); } }
 async function addPhotos(files, L = JP, max = MAX_PHOTOS, msgId = 'j-pmsg', draw = drawPhotos) {
   const msg = document.getElementById(msgId), notes = [];
   for (const f of files) {
@@ -5980,7 +5981,14 @@ async function uploadPhotoTo(bucket, base, x) {
   const { error } = await photoStore(bucket).upload(path, x.blob, opts);
   return { error, path };
 }
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_RE = /^(?!\.|.*\.[.@]|.*\.$)[^\s@\u0590-\u05ff]+@[^\s@,\u0590-\u05ff]+\.[^\s@,\u0590-\u05ff]{2,}$/;
+/* a phone or a mail copied from the contacts list, WhatsApp or a document often comes with signs nobody can see (direction marks) or with a long dash.
+   It looks right, so it is put right quietly, just before any form reads it */
+const tidyContact = s => { const t = String(s).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').trim(); return t.includes('@') ? t : t.replace(/[\u2010-\u2015\u2212\u05be/]/g, '-'); };
+['submit', 'change'].forEach(type => document.addEventListener(type, e => {
+  const all = type === 'change' ? [e.target] : e.target.querySelectorAll('input');
+  all.forEach(i => { if (i.matches && i.matches('input[type="tel"], input[type="email"], #p-contact')) { const t = tidyContact(i.value); if (t !== i.value) i.value = t; } });
+}, true));
 /* a second look at an email when the person leaves the field: a likely typo in the address (gmial.com), an address that does not exist or takes no mail, a throwaway inbox.
    Only a quiet note under the field, never a block: whatever is written is sent as it is. Any failure of the check itself (no connection, slow answer) says nothing.
    The DNS question carries only the part after the @, never the whole email */
@@ -6083,8 +6091,25 @@ function fieldErr(f, el, text) {
   if (!el) return;
   const box = el.closest('.field, fieldset') || el.parentElement, p = document.createElement('p');
   p.id = 'j-fe'; p.className = 'form-err fld-err'; p.setAttribute('role', 'alert'); p.textContent = text;
-  box.appendChild(p);
-  el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const typing = isTextField(el);
+  if (typing && box.offsetHeight > 280) el.after(p); else box.appendChild(p);   /* in a long group of fields: right under the field itself */
+  el.focus({ preventScroll: true }); (typing ? el : box).scrollIntoView({ block: 'center', behavior: typing || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  aboveKeys(el, p);
+}
+/* the focus opens the phone's keyboard a moment later, and it covers the lower half of the screen: once it is up, the field and the note under it are brought into what is left */
+let AK_OFF = null;
+function aboveKeys(el, note) {
+  const vv = window.visualViewport; if (AK_OFF) AK_OFF(); if (!vv || !isTextField(el)) return;
+  let t = 0;
+  const put = () => {
+    if (!note.isConnected || note.hidden || document.activeElement !== el) return off();
+    const top = Math.min(el.getBoundingClientRect().top, note.getBoundingClientRect().top), bottom = Math.max(el.getBoundingClientRect().bottom, note.getBoundingClientRect().bottom), from = vv.offsetTop + 12, to = vv.offsetTop + vv.height - 12;
+    if (top < from || bottom > to) window.scrollBy(0, bottom - top > to - from ? bottom - to : (top + bottom) / 2 - (from + to) / 2);
+  };
+  const soon = () => { clearTimeout(t); t = setTimeout(() => { put(); if (AK_OFF === off) t = setTimeout(put, 450); }, 160); };
+  const off = () => { vv.removeEventListener('resize', soon); clearTimeout(t); clearTimeout(end); if (AK_OFF === off) AK_OFF = null; };
+  const end = setTimeout(off, 2500); AK_OFF = off;
+  vv.addEventListener('resize', soon); t = setTimeout(put, 700);
 }
 document.addEventListener('input', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
 document.addEventListener('change', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
@@ -6125,11 +6150,11 @@ function openJoinCode(email, f) {
 async function joinKeep(f, email) {
   try {
     const st = { at: Date.now(), to: 'join', gate: !!cur().gate, code: email, sent: JV.sent || Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string') };
-    await draftDB('readwrite', s => s.put({ list: JP.map(bare), portrait: JP.portrait ? bare(JP.portrait) : null }, 'join'));
-    lsSet(G_KEY, st);
+    lsSet(G_KEY, st);   /* first: the page can be gone in a moment. Without the pictures of this copy, the ones of the kept form are used */
+    const pics = await joinPack(); await draftDB('readwrite', s => s.put(pics, 'join'));
   } catch (e) { /* only a help: the page goes on without it */ }
 }
-function joinForget() { try { const o = JSON.parse(localStorage.getItem(G_KEY) || 'null'); if (o && o.code) localStorage.removeItem(G_KEY); } catch (e) { /* ignore */ } draftDB('readwrite', s => s.delete('join')); }
+function joinForget() { try { const o = JSON.parse(localStorage.getItem(G_KEY) || 'null'); if (o && o.code) localStorage.removeItem(G_KEY); } catch (e) { /* ignore */ } draftDB('readwrite', s => s.delete('join')); jdDrop(); }
 async function jvSubmit(code) {
   if (JV.busy) return;
   if (code.length < 6) { JV.err = 'כתבו את הקוד מהמייל.'; jvDraw(); return; }
@@ -6143,7 +6168,7 @@ async function jvSubmit(code) {
 async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f)), live = CFG_ON && !!SB, err = f.querySelector('#j-err'), btn = f.querySelector('button[type="submit"]');
   const v = k => String(d[k] || '').trim(), name = v('name'), city = v('city'), picked = [...new Set(new FormData(f).getAll('crafts').map(String))].filter(c => hasCraft(c) || c === 'other'), craft = picked.find(c => c !== 'other') || picked[0] || '', other = picked.includes('other') ? cleanOther(d.craft_other) : '', story = String(d.story || '').replace(/\r\n?/g, '\n').trim(), email = v('email'), phone = v('phone');
-  const done = demo => { const gate = !!cur().gate; if (!demo) joinForget(); if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); PRE.open = false; } clearPhotos();
+  const done = demo => { const gate = !!cur().gate; if (!demo) joinForget(); if (!demo) { JOINED = true; lsSet(JOINED_KEY, true); PRE.open = false; loadMe(true); } clearPhotos();   /* loadMe: their own page knows about the signup at once, not only after a reload */
     const th = { s: 'joined', name: name.split(' ')[0], demo, gate }; S.stack = gate ? [th] : [{ s: 'home' }, th]; replaceH(); render(true); };
   if (d.hp_site) { done(false); return; } /* a bot filled the hidden field: look like success, send nothing */
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -7636,7 +7661,7 @@ function showBad(f, bad) {
   const el = f.querySelector('#' + bad[0]), err = f.querySelector('#p-err');
   if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false;
   if (!f.matches('[data-form="post"], [data-form="editreq"]')) { el.focus(); return; }
-  const tiles = el.closest('.tiles'); if (tiles) tiles.before(err); else (el.closest('.field') || el.parentNode).appendChild(err); el.focus({ preventScroll: true }); err.scrollIntoView({ block: 'center' });
+  const tiles = el.closest('.tiles'); if (tiles) tiles.before(err); else (el.closest('.field') || el.parentNode).appendChild(err); el.focus({ preventScroll: true }); err.scrollIntoView({ block: 'center' }); aboveKeys(el, err);
 }
 /* saving a request, with the fallbacks for a database that is missing the newest updates. Throws when the row was not saved */
 async function insertRequest(row, extra, token) {
@@ -7735,13 +7760,17 @@ const draftDB = (mode, fn) => new Promise(res => {
     o.onsuccess = () => { const db = o.result, t = db.transaction('k', mode), r = fn(t.objectStore('k')); t.oncomplete = () => { db.close(); res(r && r.result); }; t.onabort = t.onerror = () => { db.close(); res(null); }; };
   } catch (e) { res(null); }
 });
-const bare = x => { const { url, path, smBase, ...rest } = x; return rest; };
+/* the pictures are kept as plain bytes: Safari refuses to keep picture files themselves in a private window */
+const PIC_KEYS = ['blob', 'small', 'tiny'];
+const bare = async x => { const { url, path, smBase, xsBase, ...rest } = x; for (const k of PIC_KEYS) if (rest[k] instanceof Blob) rest[k] = await new Response(rest[k]).arrayBuffer(); return rest; };
+const unbare = x => { const o = { ...x }; PIC_KEYS.forEach(k => { if (o[k] && !(o[k] instanceof Blob)) o[k] = new Blob([o[k]], { type: 'image/jpeg' }); }); return { ...o, url: URL.createObjectURL(o.blob) }; };
+const joinPack = async () => { const [portrait, ...list] = await Promise.all([JP.portrait ? bare(JP.portrait) : null, ...JP.map(bare)]); return { list, portrait }; };
 async function googleStart(v) {
   const [where, prov = 'google'] = String(v).split(':'); if (!SB || !PROV[prov]) return;
   const f = where === 'join' && document.querySelector('form[data-form="join"]'), st = { at: Date.now(), to: f ? 'join' : INBOX_LINK ? 'inbox' : 'me' };
   if (f) {
     st.gate = !!cur().gate; st.fields = [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string');
-    await draftDB('readwrite', s => s.put({ list: JP.map(bare), portrait: JP.portrait ? bare(JP.portrait) : null }, 'join'));
+    const pics = await joinPack(); await draftDB('readwrite', s => s.put(pics, 'join'));
     clearWantsMe();
   } else setWantsMe();
   lsSet(G_KEY, st);
@@ -7754,25 +7783,61 @@ function googleLand() {
   else if (G_BACK.to === 'inbox') { openInbox(); HN = 0; replaceH(); }
   else { S.stack = [{ s: 'home' }, { s: 'mine' }]; BH = 1; HN = 0; replaceH(); }
 }
-/* after the first drawing: put the form back as it was */
-async function googleRestore() {
-  if (!G_BACK) return;
-  if (G_FAILED) { const rv = G_BACK.to === 'me' && rvWant(); replaceH(location.pathname + location.search); if (rv) { rvWantClear(); RV_AUTO = rv; S.stack = [{ s: 'home' }, { s: 'rmaker', id: rv }]; BH = 1; render(true); } toast('ההתחברות לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
-  const f = G_BACK.to === 'join' && document.querySelector('form[data-form="join"]'); if (!f) return;
-  const left = (G_BACK.fields || []).slice();
+function joinPut(f, fields) {
+  const left = (fields || []).slice();
   [...f.elements].forEach(el => {
     if (!el.name || el.type === 'file' || el.name === 'hp_site') return;
     const box = el.type === 'checkbox' || el.type === 'radio', i = left.findIndex(x => x[0] === el.name && (!box || x[1] === el.value));
     if (box) el.checked = i >= 0; else if (i >= 0) el.value = left[i][1];
     if (i >= 0) { left.splice(i, 1); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   });
-  const d = await draftDB('readonly', s => s.get('join'));
-  await draftDB('readwrite', s => s.delete('join'));
+}
+function joinPics(d) {
+  clearPhotos(); (d.list || []).forEach(x => JP.push(unbare(x))); if (d.portrait) JP.portrait = unbare(d.portrait);
+  drawPhotos(); drawPortrait();
+}
+/* ---------- a half-filled signup is not lost: phones often reload the page while the person is in the camera or in another app.
+   It waits on this device (two days), pictures included, until it is sent ---------- */
+const JD_KEY = 'behazmana.draft.join';
+const jdForm = () => PV === 'admin' ? document.querySelector('#view form[data-form="join"]') : null;
+const jdRead = () => { const d = lsGet(JD_KEY, x => !!x && Array.isArray(x.fields), null); return d && Date.now() - d.at < PD_AGE ? d : null; };
+const jdSave = f => { if (f.dataset.typed) lsSet(JD_KEY, { at: Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string') }); };
+let JD_T = 0, JD_N = 0;   /* JD_N: only the latest set of pictures is kept */
+const jdSoon = f => { f.dataset.typed = '1'; clearTimeout(JD_T); JD_T = setTimeout(() => { if (f.isConnected) jdSave(f); }, 250); };
+/* called each time the pictures on the form are drawn */
+function jdPhotos() {
+  const f = jdForm(); if (!f || f.dataset.jd !== '2') return;
+  f.dataset.typed = '1'; jdSave(f);
+  const n = ++JD_N; joinPack().then(pics => { if (n === JD_N) return draftDB('readwrite', s => s.put(pics, 'joindraft')); }).catch(() => {});
+}
+function jdDrop() { clearTimeout(JD_T); JD_N++; try { localStorage.removeItem(JD_KEY); } catch (e) { /* ignore */ } draftDB('readwrite', s => s.delete('joindraft')); }
+async function jdRestore(f) {
+  if (PV !== 'admin' || f.dataset.jd) return;
+  f.dataset.jd = '1';
+  const d = !(G_BACK && G_BACK.to === 'join' && !G_BACK.done) && jdRead();   /* back from Google or from the code window: that way back has its own copy */
   if (d) {
-    const back = x => ({ ...x, url: URL.createObjectURL(x.blob) });
-    clearPhotos(); (d.list || []).forEach(x => JP.push(back(x))); if (d.portrait) JP.portrait = back(d.portrait);
-    drawPhotos(); drawPortrait();
+    joinPut(f, d.fields);
+    const pics = JP.length || JP.portrait ? null : await draftDB('readonly', s => s.get('joindraft'));
+    if (!f.isConnected) return;
+    if (pics && !JP.length && !JP.portrait) joinPics(pics);
+    const hint = f.querySelector('.hint');
+    if (hint && !f.querySelector('.pdnote')) hint.insertAdjacentHTML('afterend', '<p class="small pdnote">מה שמילאתם נשמר. <button type="button" class="link sm" data-act="joinclear">להתחיל מחדש</button></p>');
   }
+  f.dataset.jd = '2';
+  if (G_BACK) G_BACK.done = true;
+  if (JP.length || JP.portrait) jdPhotos();   /* pictures added while the kept ones were being read */
+}
+['input', 'change'].forEach(type => document.addEventListener(type, e => { const f = e.target && e.target.closest && e.target.closest('form[data-form="join"]'); if (f && f === jdForm()) jdSoon(f); }));
+window.addEventListener('pagehide', () => { const f = jdForm(); if (f) jdSave(f); });
+/* after the first drawing: put the form back as it was */
+async function googleRestore() {
+  if (!G_BACK) return;
+  if (G_FAILED) { const rv = G_BACK.to === 'me' && rvWant(); replaceH(location.pathname + location.search); if (rv) { rvWantClear(); RV_AUTO = rv; S.stack = [{ s: 'home' }, { s: 'rmaker', id: rv }]; BH = 1; render(true); } toast('ההתחברות לא הושלמה. אפשר לנסות שוב, או להמשיך עם קוד למייל.'); }
+  const f = G_BACK.to === 'join' && document.querySelector('form[data-form="join"]'); if (!f) return;
+  joinPut(f, G_BACK.fields);
+  const d = await draftDB('readonly', s => s.get('join')) || await draftDB('readonly', s => s.get('joindraft'));
+  await draftDB('readwrite', s => s.delete('join'));
+  if (d) joinPics(d);
 }
 /* signed in on the signup form: someone who is already a maker goes to their own page, anyone else gets name and email filled in, to check */
 /* back from the mail app after the phone reloaded the page, or from the link in the mail: the code window again, or straight on when the email is already confirmed */
@@ -7790,7 +7855,7 @@ async function joinCodeBack() {
 async function googleFill() {
   const u = AD.session && AD.session.user; if (!G_BACK || G_BACK.to !== 'join' || G_FAILED || !u) return;
   const r = await dbq(s => s.from('my_maker').select('id').limit(1));
-  if (!r.error && Array.isArray(r.data) && r.data.length) { clearPhotos(); showMe(); toast('כבר נרשמתם. זה האזור שלכם'); return; }
+  if (!r.error && Array.isArray(r.data) && r.data.length) { jdDrop(); clearPhotos(); showMe(); toast('כבר נרשמתם. זה האזור שלכם'); return; }
   const put = (id, v) => { const i = document.getElementById(id); if (i && !i.value && v) i.value = String(v).slice(0, i.maxLength > 0 ? i.maxLength : 120); };
   put('j-name', myName()); put('j-email', u.email);
   paintGoogle();
@@ -10069,6 +10134,7 @@ function drawAskBar(c) {
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}${m.wsOnly ? '' : `<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`}`;
 }
 function screenHooks(c) {
+  if (c.s === 'join') { const f = jdForm(); if (f) jdRestore(f).catch(() => {}); }
   if (c.s === 'post') { const f = document.querySelector('#view form[data-form="post"]'); if (f) pdRestore(f); drawPick(); probePick(); }
   if (c.s === 'mpage') mpWatch(c);
   if (c.s === 'map') requestAnimationFrame(mapInit);
@@ -10241,6 +10307,7 @@ const ACT = {
   /* search opens fresh (empty, with the keyboard up); coming back to it keeps the words and the results */
   search: () => { S.sq = ''; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
   sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
+  joinclear: () => { jdDrop(); clearPhotos(); S.stack = S.stack.map(x => ({ ...x })); render(true); const i = document.getElementById('j-name'); if (i) i.focus(); },
   draftclear: () => { clearTimeout(PD_T); RF.post = []; const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
   ask: (v, t) => { const m = t && t.dataset.m; if (m && REAL.list.some(x => x.id === m && !x.wsOnly)) PICK.ids = new Set([m]); go('post', { hint: Object.prototype.hasOwnProperty.call(CRAFTS, v) ? v : undefined }); },

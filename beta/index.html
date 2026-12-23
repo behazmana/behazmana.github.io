@@ -7937,9 +7937,9 @@ async function runLogin() {
   if (pl.email === String(CONFIG.ADMIN_EMAIL || '').trim().toLowerCase()) { location.hash = '#admin'; } else if (rv) rvResume(rv); else { showMe(); }
   toast('נכנסתם');
 }
-/* after a first sign-up with Google: the name Google gave, to correct or to leave. Closing the sheet changes nothing, and it is not asked again; settings has the same sheet */
-const nameSheet = first => `<form class="sheet-body" data-form="myname" novalidate><div><h2 class="sec-title">איך קוראים לכם?</h2>${first && myName() ? '<p style="margin-top:6px">זה השם שהגיע מחשבון Google. אפשר לשנות אותו.</p>' : ''}</div>
-    <div class="field"><label for="mn-name">השם שלכם</label><input class="input" id="mn-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(myName())}"></div>
+/* after a first sign-up with Google: an empty box for the name (Google's name stays if it is left). Closing the sheet changes nothing, and it is not asked again; settings has the same sheet */
+const nameSheet = first => `<form class="sheet-body" data-form="myname" novalidate><h2 class="sec-title" id="mn-h">איך לקרוא לכם?</h2>
+    <div class="field"><input class="input" id="mn-name" name="name" aria-labelledby="mn-h" maxlength="60" autocomplete="name" aria-required="true" value="${first ? '' : esc(myName())}"></div>
     <p class="form-err" id="mn-err" role="alert" hidden></p>
     <button type="submit" class="btn block">שמירה</button>${first ? '<button type="button" class="link" data-act="closesheet">לא עכשיו</button>' : ''}</form>`;
 function nameAsk(n = 0) {
@@ -7949,7 +7949,7 @@ function nameAsk(n = 0) {
   const busy = AU.st === 'loading' || AU.st === 'none' || !document.getElementById('sheet').hidden;
   if (rvWant() || SI.rv || RV_GO || AU.maker) return;   /* a review that waits goes first, and it has a name field of its own */
   if (busy) { if (n < 20) setTimeout(() => nameAsk(n + 1), 300); return; }
-  openSheet(nameSheet(true), 'איך קוראים לכם?');
+  openSheet(nameSheet(true), 'איך לקרוא לכם?');
 }
 async function saveMyName(f) {
   const i = f.querySelector('#mn-name'), er = f.querySelector('#mn-err'), b = f.querySelector('button[type="submit"]'), name = cleanText(i.value, 60);
@@ -10387,7 +10387,7 @@ Object.assign(ACT, {
   signupbuyer: () => { rvWantClear(); openSignup(); },
   regbuyer: () => openSignup(),
   regmaker: () => { rvWantClear(); closeSheet(true); setTimeout(() => ACT.join(), 60); },
-  myname: () => { openSheet(nameSheet(false), 'איך קוראים לכם?'); const i = document.getElementById('mn-name'); if (i) i.focus({ preventScroll: true }); },
+  myname: () => { openSheet(nameSheet(false), 'איך לקרוא לכם?'); const i = document.getElementById('mn-name'); if (i) i.focus({ preventScroll: true }); },
   regback: () => { SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   sitoggle: () => { if (!SI.buyer) return openRegister(); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),

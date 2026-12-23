@@ -1133,6 +1133,8 @@ body.beta #bdock .beta-back, body.beta.pl-striped #bdock .beta-back { position: 
 .wsdh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wsdh .round { background: var(--paper); }
 .wsdates { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wsdates .grow { flex: 1; min-width: 0; }
+.sheet-body .wsdates li { background: var(--ground); }
 .wsdates li { background: var(--paper); min-height: 48px; padding: 4px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
 .wcal { display: flex; flex-direction: column; gap: 14px; }
 .wcal h3 { margin: 0; }
@@ -5501,7 +5503,7 @@ const WS_LONG_NOTE = 'פרטי הסדנה ארוכים מדי. קצרו קצת �
    A maker who has not saved the list yet has the one workshop from workshop_info */
 const WS_LIST = 8, WS_DATES = 12, WS_ABOUT = 600, WS_DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/;
 const wsId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
-const wsDateOk = x => { const [a, b, more] = x.split('/'); return WS_DATE.test(a) && more === undefined && (b === undefined || (b.length === 10 && WS_DATE.test(b) && b >= a.slice(0, 10))); };
+const wsDateOk = x => { const [k, ...off] = x.split('!'), [a, b, more] = k.split('/'); if (off.length && (!b || off.some(o => o.length !== 10 || !WS_DATE.test(o)))) return false; return WS_DATE.test(a) && more === undefined && (b === undefined || (b.length === 10 && WS_DATE.test(b) && b >= a.slice(0, 10))); };
 const wsDates = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(wsDateOk))].sort().slice(0, WS_DATES);
 function wsClean(raw) {
   if (!Array.isArray(raw)) return null;
@@ -5526,13 +5528,14 @@ function wsOld(list, only) {
 const wsWhen = d => new Date(d.length > 10 ? d : d + 'T23:59');
 const wsYmd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 /* every single day of one entry that did not pass yet: one for a plain date, one a week for a date that comes back */
-const wsDays = d => { const [a, b] = d.split('/'), out = [], x = new Date(a.slice(0, 10) + 'T12:00'), now = new Date(); for (let i = 0; i < 60; i++) { const y = wsYmd(x); if (i && (!b || y > b)) break; const v = y + a.slice(10); if (wsWhen(v) > now) out.push(v); x.setDate(x.getDate() + 7); } return out; };
-const wsAllDays = w => [...new Set(w.d.flatMap(wsDays))].sort();
+const wsDays = (d, all) => { const [k, ...off] = d.split('!'), [a, b] = k.split('/'), out = [], x = new Date(a.slice(0, 10) + 'T12:00'), now = new Date(); for (let i = 0; i < 60; i++) { const y = wsYmd(x); if (i && (!b || y > b)) break; const v = y + a.slice(10); if (wsWhen(v) > now && (all === true || !off.includes(y))) out.push(v); x.setDate(x.getDate() + 7); } return out; };
+const wsAllDays = w => [...new Set(w.d.flatMap(d => wsDays(d)))].sort();
 /* the entries that still have a day ahead, the nearest first. What passed is not shown any more */
 const wsNext = w => w.d.map(d => [d, wsDays(d)[0]]).filter(x => x[1]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0).map(x => x[0]);
 const WS_DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], WS_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const WS_EVERY = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
-const wsDateHe = d => { const [a, b] = d.split('/'); if (b) { const s = wsWhen(a), e = wsWhen(b), dm = x => `${x.getDate()}.${x.getMonth() + 1}${x - Date.now() > 15e9 ? '.' + x.getFullYear() : ''}`; return `כל ${WS_EVERY[s.getDay()]}${a.length > 10 ? ', ' + a.slice(11) : ''}, ${s - Date.now() > 6048e5 ? `מ־${dm(s)} ` : ''}עד ${dm(e)}`; } const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
+const wsOff = d => { const off = d.split('!').slice(1); return off.length ? wsDays(d, true).filter(v => off.includes(v.slice(0, 10))) : []; };
+const wsDateHe = d => { const [a, b] = d.split('!')[0].split('/'); if (b) { const s = wsWhen(a), e = wsWhen(b), dm = x => `${x.getDate()}.${x.getMonth() + 1}${x - Date.now() > 15e9 ? '.' + x.getFullYear() : ''}`; return `כל ${WS_EVERY[s.getDay()]}${a.length > 10 ? ', ' + a.slice(11) : ''}, ${s - Date.now() > 6048e5 ? `מ־${dm(s)} ` : ''}עד ${dm(e)}${wsOff(d).length ? `, חוץ מ־${wsOff(d).map(v => dm(wsWhen(v))).join(', ')}` : ''}`; } const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
 /* the short row says only the town. The whole address is on the workshop's page */
 function wsTown(m, w) {
   const t = w.w.trim(); if (!t) return '';
@@ -5623,7 +5626,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־23.12 02:53, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־23.12 02:54, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -8056,7 +8059,7 @@ SCREENS.workshop = c => {
 /* a maker's own workshops: the list inside the profile form, and a screen for one workshop. That screen saves by itself */
 const WE = { i: '', d: [], on: false };
 const epWsList = m => `<fieldset class="field wsfields"><legend class="lbl">סדנאות <span class="m">(לא חובה)</span></legend><label class="opt"><input type="checkbox" name="gives_workshops" ${m.workshops ? 'checked' : ''}><span class="grow">יש לי סדנאות</span></label><div class="wsmore">${wsAll(m).length ? `<div class="wslist alone">${wsAll(m).map(w => wsRow(m, w, 'wsedit')).join('')}</div>` : ''}${wsAll(m).length < WS_LIST ? `<button type="button" class="btn ghost block" id="ep-wsnew" data-act="wsedit" data-k="">הוספת סדנה</button>` : `<span class="hint">אפשר עד ${WS_LIST} סדנאות.</span>`}<label class="opt"><input type="checkbox" name="ws_only" ${isWsOnly(m.workshopInfo) ? 'checked' : ''}><span class="grow">רק סדנאות, בלי עבודות בהזמנה</span></label></div></fieldset>`;
-const weDates = () => { const l = wsNext(WE); return l.length ? `<ul class="wsdates">${l.map(d => `<li>${wsDateHe(d)}<button type="button" class="link" data-act="wsdrm" data-v="${d}" aria-label="הסרת המועד ${wsDateHe(d)}">הסרה</button></li>`).join('')}</ul>` : ''; };
+const weDates = () => { const l = wsNext(WE); return l.length ? `<ul class="wsdates">${l.map(d => `<li><span class="grow">${wsDateHe(d)}</span>${d.includes('/') ? `<button type="button" class="link" data-act="wsoff" data-v="${d}" aria-haspopup="dialog" aria-label="ביטול שבוע: ${wsDateHe(d)}">ביטול שבוע</button>` : ''}<button type="button" class="link" data-act="wsdrm" data-v="${d}" aria-label="הסרת המועד ${wsDateHe(d)}">הסרה</button></li>`).join('')}</ul>` : ''; };
 const WS_REP = [[1, 'חודש'], [2, 'חודשיים'], [3, '3 חודשים'], [6, 'חצי שנה'], [12, 'שנה']];
 const weRepOpts = day => `<option value="">לא, פעם אחת</option>${WS_REP.map(([n, l]) => `<option value="${n}">כל ${WS_DATE.test(day) ? WS_EVERY[wsWhen(day).getDay()] : 'שבוע'}, למשך ${l}</option>`).join('')}`;
 /* the first day and how many months -> the last day it happens */
@@ -8078,6 +8081,8 @@ SCREENS.wsedit = () => {
     <button class="btn block" type="submit">שמירת הסדנה</button>
     ${WE.i ? '<button type="button" class="link" data-act="wsdel">מחיקת הסדנה</button>' : ''}</form></div>`;
 };
+/* the days of a weekly date, each with a button that cancels it or brings it back */
+const weOffHTML = d => `<h2 class="sec-title">ביטול שבוע</h2><p class="small muted">${wsDateHe(d.split('!')[0])}. השינוי יופיע באתר אחרי שמירת הסדנה.</p><ul class="wsdates">${wsDays(d, true).map(v => { const y = v.slice(0, 10), off = d.split('!').includes(y); return `<li><span class="grow">${off ? `<s class="muted">${wsDateHe(v)}</s> <span class="small">מבוטל</span>` : wsDateHe(v)}</span><button type="button" class="link" data-act="wsofft" data-v="${y}" aria-label="${off ? 'החזרת' : 'ביטול'} המועד ${wsDateHe(v)}">${off ? 'להחזיר' : 'לבטל'}</button></li>`; }).join('')}</ul>`;
 /* one more date from the two boxes. Answers false when something is wrong with it */
 function weAddDate(quiet) {
   const a = document.getElementById('we-day'), b = document.getElementById('we-hour'), r = document.getElementById('we-rep'), msg = document.getElementById('we-dmsg'); if (!a) return true;
@@ -8087,7 +8092,7 @@ function weAddDate(quiet) {
   if (!WS_DATE.test(one)) { a.focus(); return say('התאריך לא נראה נכון.'); }
   if (wsWhen(one) <= new Date()) { a.focus(); return say('המועד הזה כבר עבר.'); }
   const d = r.value ? one + '/' + weLast(a.value, +r.value) : one;
-  if (!WE.d.includes(d)) { if (wsNext(WE).length >= WS_DATES) return say(`אפשר עד ${WS_DATES} מועדים.`); WE.d = wsDates([...wsNext(WE), d]); }
+  if (!WE.d.some(x => x.split('!')[0] === d)) { if (wsNext(WE).length >= WS_DATES) return say(`אפשר עד ${WS_DATES} מועדים.`); WE.d = wsDates([...wsNext(WE), d]); }
   a.value = b.value = ''; r.innerHTML = weRepOpts(''); document.getElementById('we-dates').innerHTML = weDates(); if (msg) msg.textContent = 'המועד נוסף. הוא יופיע באתר אחרי השמירה.'; return true;
 }
 document.addEventListener('input', e => { if (!e.target || e.target.id !== 'we-n') return; e.target.removeAttribute('aria-invalid'); const x = document.getElementById('we-err'); if (x) x.hidden = true; });
@@ -10002,6 +10007,9 @@ const ACT = {
   wsshare: async (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); if (!x) return; const url = wsLink(v, x.w.i);
     try { if (navigator.share) await navigator.share({ title: `${wsName(x.w)}, אצל ${x.m.name}`, url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* the person closed the share sheet */ } },
   wsedit: (v, t) => { const m = AU.maker; if (!m) return; const w = wsAll(m).find(x => x.i === t.dataset.k); epKeep(); Object.assign(WE, { on: true, i: w ? w.i : '', d: w ? [...w.d] : [] }); EP.ws = w ? w.ph.map(p => ({ path: p })) : []; EP.busy = false; go('wsedit'); },
+  wsoff: v => { if (!WE.d.includes(v)) return; WE.off = v; openSheet(`<div class="sheet-body" id="we-off">${weOffHTML(v)}</div>`, 'ביטול שבוע'); },
+  wsofft: y => { const i = WE.d.indexOf(WE.off), box = document.getElementById('we-off'); if (i < 0 || !box) return; const [k, ...off] = WE.off.split('!'), l = off.includes(y) ? off.filter(x => x !== y) : [...off, y].sort();
+    WE.off = [k, ...l].join('!'); WE.d = WE.d.map((x, j) => j === i ? WE.off : x); box.innerHTML = weOffHTML(WE.off); const b = box.querySelector(`[data-v="${y}"]`); if (b) b.focus({ preventScroll: true }); const h = document.getElementById('we-dates'); if (h) h.innerHTML = weDates(); },
   wsdadd: () => { weAddDate(false); },
   wsdrm: v => { WE.d = WE.d.filter(x => x !== v); const b = document.getElementById('we-dates'); if (b) b.innerHTML = weDates(); const i = document.getElementById('we-day'); if (i) i.focus({ preventScroll: true }); },
   wsdel: () => openSheet(confirmSheet('למחוק את הסדנה?', 'היא תרד מהדף שלכם, עם התמונות והמועדים שלה.', 'wsdelyes', '1', 'כן, למחוק'), 'מחיקת הסדנה'),

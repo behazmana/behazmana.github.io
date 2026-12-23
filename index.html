@@ -5831,7 +5831,7 @@ async function jvSend() {
   let error = null;
   try { ({ error } = await SB.auth.signInWithOtp({ email: JV.email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname + '#join' } })); } catch (e) { error = e; }
   JV.busy = false;
-  if (error) JV.err = otpErr(error); else JV.sent = Date.now();
+  if (error) { JV.err = otpErr(error); codeFail(error); } else JV.sent = Date.now();
   jvDraw();
 }
 function openJoinCode(email, f) {
@@ -6044,7 +6044,7 @@ const privacySheet = () => `<div class="sheet-body">
   <div class="field"><span class="lbl">בקשה מדף אישי של יוצר</span><p>בדף כזה נשמרים מה שכתבתם, התאריך, השם, הטלפון וקישור להשראה אם צירפתם. הבקשה והפרטים עוברים אלינו ואל היוצר של אותו דף. הודעת הוואטסאפ או המייל אליו נשלחים מהטלפון שלכם, רק כשאתם לוחצים שם על שליחה.</p></div>
   <div class="field"><span class="lbl">איפה זה נשמר, ומי עוזר לנו</span><p>הפרטים נשמרים אצל Supabase, שירות אחסון בענן. השרתים שלו נמצאים בפרנקפורט שבגרמניה, בתוך האיחוד האירופי. התמונות נשמרות אצל Cloudflare, גם הן בתוך האיחוד האירופי, ולכן כתובת ה־IP של מי שצופה בהן מגיעה גם אליה. קישור הכניסה ליוצרים נשלח למייל מהשירות של Supabase. כשאנחנו שולחים בקשה ליוצרים במייל, היא עוברת דרך תיבת הג׳ימייל שלנו (Google). כדי להציג את האתר, הדפדפן שלכם טוען גופנים מ־Google Fonts וספריות קוד מ־cdnjs (Cloudflare) ומ־jsDelivr, ולכן כתובת ה־IP שלכם מגיעה גם אליהם. מפת היוצרים נטענת מ־OpenFreeMap, שירות מפות חינמי שמבוסס על OpenStreetMap, ולכן גם הוא רואה את כתובת ה־IP. תמונה שהועלתה שמורה בקישור ציבורי שקשה מאוד לנחש, והיא מוצגת באתר רק אחרי שאישרנו.${CONFIG.AUTO_TAGS ? ' תמונות של עבודות נשלחות לשירות Gemini של Google, כדי להוסיף להן מילות חיפוש. בשירות החינמי Google רשאית להשתמש בהן גם לשיפור השירותים שלה.' : ''}</p></div>
   <div class="field"><span class="lbl">במכשיר שלכם</span><p>בקשה שהתחלתם לכתוב ולא שלחתם, כולל השם ופרטי הקשר, נשמרת במכשיר הזה עד יומיים, כדי שלא תצטרכו לכתוב שוב. ביקורת שלחצתם על פרסומה לפני שנרשמתם, עם התמונות שלה, נשמרת במכשיר הזה עד יום. האתר זוכר במכשיר הזה את הלבבות שסימנתם לפני שנרשמתם, אילו תמונות כבר היו בפיד (כדי לסמן מה חדש), את כותרות הבקשות ששלחתם ואת הקוד הסודי של כל אחת, ואם כבר נרשמתם. מי שנכנס כיוצר נשאר מחובר בדפדפן עד שמתנתק. זה נשמר רק אצלכם, ואפשר למחוק את זה בניקוי נתוני האתר בדפדפן.</p></div>
-  <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
+  <div class="field"><span class="lbl">כמה זמן שומרים, ואיך מבקשים למחוק</span><p>אנחנו שומרים הרשמות, בקשות ויצירות עד שנמחק אותן. כתבו לנו ונמחק את הפרופיל והתמונות שלכם, יצירה, או את הבקשה ששלחתם, בכל זמן. אם שיניתם את דעתכם לגבי הטלפון או המייל שמוצגים באתר, כתבו לנו ונסתיר אותם. נעדכן אתכם כשזה נעשה. פעם בשבוע נשמר גיבוי של הפרטים, בלי התמונות, ב־Google Drive שלנו, למקרה של תקלה. כל גיבוי נמחק אחרי כשמונה שבועות, ואז מה שמחקנו נעלם גם משם.</p><div class="links-col">${mailLink('בקשת מחיקה מבהזמנה')}</div></div>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 const termsSheet = () => `<div class="sheet-body">
   <h2 class="sec-title">תנאי השימוש</h2>
@@ -7469,6 +7469,13 @@ async function googleFill() {
 /* ---------- maker sign-in by email link ---------- */
 const SI = { sent: 0, email: '', err: '', busy: false, t: 0, buyer: false, rv: '', name: '' };   /* rv: the maker whose review waits for this sign-in */
 const RESEND_MS = 60000;
+/* a code that was not sent is reported as a bare count (no email, nothing about the person), so that the owner hears about it: supabase/add-health-check.sql.
+   Not reported: no connection, a mistyped email, asking again within a minute */
+function codeFail(e) {
+  const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = +(e && (e.status || e.statusCode)) || 0, bot = /captcha/i.test(m);
+  if (!SB || isOff(e) || (!bot && /after \d+ seconds|not allowed|disabled|invalid|validation_failed/i.test(m))) return;
+  SB.rpc('code_failed', { p_kind: bot ? 'bot' : st === 429 ? 'limit' : st >= 500 ? 'mail' : 'other' }).then(() => {}, () => {});
+}
 function otpErr(e) {
   const m = String(e && e.message || '') + ' ' + String(e && e.code || ''), st = String(e && (e.status || e.statusCode) || '');
   if (isOff(e)) return NO_NET;
@@ -7521,7 +7528,7 @@ async function sendLink(email) {
   let error = null;
   try { ({ error } = await SB.auth.signInWithOtp({ email, options: { shouldCreateUser: SI.buyer || !SI.rv, emailRedirectTo: location.origin + location.pathname + '#me', ...(SI.buyer && SI.name ? { data: { full_name: SI.name } } : {}) } })); } catch (e) { error = e; }
   SI.busy = false;
-  if (error) { clearWantsMe(); SI.err = SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
+  if (error) { codeFail(error); clearWantsMe(); SI.err = SI.rv && !SI.buyer && /signups? not allowed|otp_disabled|user.?not.?found/i.test(String(error.message || '') + ' ' + String(error.code || '')) ? 'המייל הזה עוד לא רשום. לחצו על ״הרשמה״ למטה.' : otpErr(error); drawSignin(); const i = document.getElementById(SI.sent ? 'si-resend' : 'si-email'); if (i) i.focus(); return; }
   SI.sent = Date.now(); SI.err = ''; drawSignin(true);
   clearInterval(SI.t); SI.t = setInterval(siTick, 1000);
 }
@@ -9073,6 +9080,7 @@ const SC_FILES = [
   ['add-photo-tags.sql', 'מילות חיפוש לתמונות', ['rel:photo_tags', 'rel:public_photo_tags', 'pol:photo_tags.photo_tags_owner']],
   ['add-robot.sql', 'הסקריפט העוזר (מיילים ליוצרים, מילות חיפוש)', ['rel:robot_settings', 'rel:route_mail', 'rel:photo_tag_tries', 'fn:set_robot_key', 'fn:robot_check', 'fn:robot_take_mail', 'fn:robot_mail_done', 'fn:robot_take_photos', 'fn:robot_save_tags', 'fn:robot_release_photo']],
   ['add-messages.sql', 'הודעות אליך בתוך האתר, ותשובות ממסך הניהול', ['rel:contact_threads', 'rel:contact_messages', 'fn:contact_send', 'fn:contact_read', 'fn:contact_admin_list', 'fn:contact_admin_send', 'fn:robot_take_contact_mail']],
+  ['add-health-check.sql', 'בדיקות לילה, התראה על קוד שלא נשלח, וגיבוי שבועי', ['rel:code_failures', 'rel:robot_seen', 'fn:code_failed', 'fn:robot_watch', 'fn:robot_health', 'fn:robot_try_request', 'fn:robot_tables', 'fn:robot_backup']],
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
   ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_request', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:requests.requests_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
@@ -9572,6 +9580,7 @@ const ACT = {
   jrm: v => { const p = JP.splice(+v, 1)[0]; if (p) URL.revokeObjectURL(p.url); drawPhotos(); const m = document.getElementById('j-pmsg'); if (m) m.textContent = JP.length ? photoCount() : ''; const b = document.querySelector('#photos .add-photo'); if (b) b.focus(); },
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();
     const { error } = await SB.auth.signInWithOtp({ email: CONFIG.ADMIN_EMAIL.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?admin=1' } });
+    if (error) codeFail(error);
     AD.busy = false; AD.msgErr = !!error; AD.codeSent = !error; AD.msg = error ? (isOff(error) ? NO_NET : String(error.status || error.code || '') === '429' || /rate.?limit|too many/i.test(String(error.message || '')) ? 'נשלחו כבר כמה מיילים בשעה האחרונה. אפשר לנסות שוב בעוד כשעה, ובקשה אחת בלבד.' : (CONFIG.CODE_LOGIN ? 'הקוד לא נשלח. נסו שוב בעוד דקה.' : 'הקישור לא נשלח. נסו שוב בעוד דקה.')) : (CONFIG.CODE_LOGIN ? 'שלחנו קוד בן 8 ספרות למייל.' : 'שלחנו קישור כניסה למייל. פותחים אותו במכשיר הזה.'); redrawAdmin(); if (!error) setTimeout(() => { const c = document.getElementById('ad-code'); if (c) c.focus(); }, 50); },
   radlogout: async () => { if (SB) await SB.auth.signOut(); AD.session = null; AD.loaded = false; AD.makers = []; AD.requests = []; AD.approved = []; AD.msg = ''; redrawAdmin(); },
   radrefresh: () => { AD.loaded = false; adminLoad(); },

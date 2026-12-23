@@ -10064,7 +10064,7 @@ function drawAskBar(c) {
   document.body.classList.toggle('has-askbar', !!m && !(!ws && m.wsOnly && !(m.contact || m.email)));
   if (!m) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'askbar'; bar.className = 'askbar'; const at = document.querySelector('.nav'); at.parentNode.insertBefore(bar, at); }
-  const nav = document.querySelector('.nav'); bar.style.bottom = nav && nav.offsetHeight ? nav.offsetHeight + 'px' : '';
+  const nav = document.querySelector('.nav'); bar.style.bottom = nav && nav.offsetHeight ? Math.floor(nav.getBoundingClientRect().height) + 'px' : '';   /* rounded down, so that no line of the page shows between the two bars */
   if (ws) { const own = AU.maker && AU.maker.id === m.id, href = own ? '' : wsAskHref(m, ws.w); bar.innerHTML = `${own ? `<button type="button" class="btn" data-act="${AU.maker.hasWsList ? 'wsedit' : 'editprofile'}" data-k="${esc(ws.w.i)}">${svg(UI.pencil)}עריכת הסדנה</button>` : href ? `<a class="btn" href="${esc(href)}" ${m.contact ? OUT : ''}>${svg(m.contact ? UI.wa : UI.mail)}לשאול על הסדנה</a>` : '<span style="flex:1"></span>'}<button type="button" class="cbtn" data-act="wsshare" data-v="${esc(m.id)}" data-k="${esc(ws.w.i)}" aria-label="שיתוף הסדנה">${svg(UI.share)}</button>`; return; }
   bar.innerHTML = `${m.contact || m.email ? `<button type="button" class="btn ghost" data-act="reach" data-v="${esc(m.id)}" aria-haspopup="dialog">צור קשר</button>` : ''}${m.wsOnly ? '' : `<button type="button" class="btn" data-act="ask" data-v="${esc(m.craft)}" data-m="${esc(m.id)}">לכתוב בקשה</button>`}`;
 }

@@ -85,7 +85,7 @@ $$;
 revoke all on function public.push_test() from public, anon;
 grant execute on function public.push_test() to authenticated;
 
--- 6. What needs the owner: a maker waiting for approval, storage filling up (a new review: switched off, see below).
+-- 6. What needs the owner: a new request from a buyer, a maker waiting for approval, storage filling up (a new review: switched off, see below).
 create or replace function public.push_new_maker() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -96,6 +96,18 @@ $$;
 revoke all on function public.push_new_maker() from public, anon, authenticated;
 create or replace trigger makers_push after insert on public.makers
   for each row execute function public.push_new_maker();
+
+-- a buyer's request. The owner's own requests stay silent.
+create or replace function public.push_new_request() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not coalesce(public.is_owner(), false) then perform public.push_send('request'); end if;
+  return new;
+end
+$$;
+revoke all on function public.push_new_request() from public, anon, authenticated;
+create or replace trigger requests_push after insert on public.requests
+  for each row execute function public.push_new_request();
 
 create or replace function public.push_new_review() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -125,8 +137,8 @@ create or replace trigger storage_alerts_push after insert on public.storage_ale
 
 commit;
 
--- A summary to read: all four should be 3, 1, 0 or more, and true.
-select (select count(*) from pg_trigger where tgname in ('makers_push', 'reviews_push', 'storage_alerts_push')) as triggers,
+-- A summary to read: all four should be 4, 1, 0 or more, and true.
+select (select count(*) from pg_trigger where tgname in ('makers_push', 'requests_push', 'reviews_push', 'storage_alerts_push')) as triggers,
        (select count(*) from public.push_config) as secret_ready,
        (select count(*) from public.push_subscriptions) as devices,
        (select relrowsecurity from pg_class where oid = 'public.push_keys'::regclass) as keys_locked;

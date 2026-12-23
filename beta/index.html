@@ -9536,7 +9536,7 @@ const SC_FILES = [
   ['add-messages.sql', 'הודעות אליך בתוך האתר, ותשובות ממסך הניהול', ['rel:contact_threads', 'rel:contact_messages', 'fn:contact_send', 'fn:contact_read', 'fn:contact_admin_list', 'fn:contact_admin_send', 'fn:robot_take_contact_mail']],
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
-  ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
+  ['add-push.sql', 'התראות לטלפון שלך', ['ext:pg_net', 'rel:push_subscriptions', 'rel:push_keys', 'rel:push_config', 'fn:push_send', 'fn:push_test', 'fn:push_new_maker', 'fn:push_new_request', 'fn:push_new_review', 'fn:push_storage', 'trg:makers.makers_push', 'trg:requests.requests_push', 'trg:reviews.reviews_push', 'trg:storage_alerts.storage_alerts_push', 'pol:push_subscriptions.owner manages own devices']],
   ['add-review-photos.sql', 'תמונות בביקורות, וביקורות רק ממי שרשום', ['col:reviews.photos', 'col:reviews.user_id', 'col:public_reviews.photos']],
   ['add-bot-guard.sql', 'הגנה מהצפת ביקורות', ['fn:throttle_reviews', 'trg:reviews.reviews_throttle']],
   ['add-photo-store.sql', 'אחסון נוסף לתמונות חדשות (Cloudflare)', ['rel:photo_files', 'rel:photo_views', 'fn:photo_put_ok', 'fn:photo_views_add']],

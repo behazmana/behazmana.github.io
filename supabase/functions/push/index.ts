@@ -5,7 +5,7 @@
 //   GET  -> { publicKey }                          (a public value, needed by the phone to subscribe)
 //   POST -> { kind } with header x-push-secret     (only the database knows the secret)
 
-const KINDS = ['maker', 'review', 'message', 'storage', 'storage_full', 'views', 'test'];
+const KINDS = ['maker', 'request', 'review', 'message', 'storage', 'storage_full', 'views', 'test'];
 const SUBJECT = 'https://behazmana.github.io';
 const CORS = {
   'Access-Control-Allow-Origin': '*',

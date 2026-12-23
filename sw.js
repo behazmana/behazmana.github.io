@@ -2,6 +2,7 @@
    It has no "fetch" handler and no cache on purpose: pages and files always come from the network, exactly as without it. */
 const TEXTS = {
   maker:        ['יוצר חדש מחכה לאישור', 'פתחו את מסך הניהול כדי לבדוק ולאשר.'],
+  request:      ['בקשה חדשה באתר', 'קונה כתב בקשה. אפשר לקרוא אותה במסך הניהול.'],
   review:       ['ביקורת חדשה באתר', 'אפשר לקרוא אותה במסך הניהול.'],
   message:      ['הודעה חדשה באתר', 'מישהו כתב לכם. אפשר לענות במסך הניהול.'],
   storage:      ['המקום לתמונות מתמלא', 'עדיין יש זמן להתארגן. הפרטים במסך הניהול.'],

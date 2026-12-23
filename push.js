@@ -20,7 +20,7 @@
     notready: 'ההתראות עוד לא הוגדרו. ההוראות בקובץ "הפעלת-התראות".',
     offline: 'לא הצלחנו לבדוק כרגע. אפשר לנסות שוב.',
     denied: 'ההתראות חסומות בטלפון. פותחים את הגדרות הטלפון, נכנסים להתראות של "ניהול", ומאשרים.',
-    off: 'קבלו התראה בטלפון כשיוצר מחכה לאישור, כשנכתבת ביקורת, וכשהמקום לתמונות מתמלא.',
+    off: 'קבלו התראה בטלפון כשמישהו כותב לכם, כשיוצר מחכה לאישור, כשנכתבת ביקורת, וכשהמקום לתמונות מתמלא.',
     on: 'ההתראות פועלות במכשיר הזה.'
   };
 
@@ -74,6 +74,14 @@
     }
   }
 
+  /* the permission was given, but the browser itself would not register. The browser's own words are shown too, so a screenshot tells why.
+     Brave on a computer blocks Google's service until it is switched on; Brave on Android has no such switch. */
+  const words = e => [e && e.name, e && e.message].filter(Boolean).join(': ').replace(/[<>&]/g, '') || 'Error';
+  const refused = e => (navigator.brave && !/android/i.test(navigator.userAgent)
+    ? 'אישרתם, אבל Brave חוסם התראות מאתרים. בהגדרות שלו, תחת פרטיות, מפעילים את "Use Google services for push messaging", ופותחים אותו מחדש.'
+    : 'אישרתם, אבל הדפדפן לא הצליח להירשם להתראות. צלמו את המסך הזה ושלחו לי.')
+    + `<br><span dir="ltr">${words(e)}</span>`;
+
   async function turnOn() {
     /* iPhone: the permission question must be asked straight from the tap, before anything else is awaited */
     const perm = await Notification.requestPermission();
@@ -81,8 +89,12 @@
     await navigator.serviceWorker.ready;
     sub = await reg.pushManager.getSubscription();
     if (sub && !sameKey(sub)) { await sub.unsubscribe(); sub = null; }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64(key) });
-    await save(sub);
+    if (!sub) {
+      try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64(key) }); }
+      catch (e) { return set('off', refused(e)); }
+    }
+    try { await save(sub); }
+    catch (e) { return set('off', 'הטלפון מוכן, אבל הרישום לא נשמר באתר. אפשר לנסות שוב בעוד רגע.'); }
     set('on');
   }
   async function turnOff() {
@@ -109,7 +121,7 @@
     busy = true;
     const p = run();          /* started inside the tap */
     draw();
-    try { await p; } catch (err) { note = 'לא הצליח. אפשר לנסות שוב.'; }
+    try { await p; } catch (err) { note = `לא הצליח. אפשר לנסות שוב.<br><span dir="ltr">${words(err)}</span>`; }
     busy = false;
     draw();
   });

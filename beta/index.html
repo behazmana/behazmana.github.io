@@ -5501,7 +5501,8 @@ const WS_LONG_NOTE = 'פרטי הסדנה ארוכים מדי. קצרו קצת �
    A maker who has not saved the list yet has the one workshop from workshop_info */
 const WS_LIST = 8, WS_DATES = 12, WS_ABOUT = 600, WS_DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/;
 const wsId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
-const wsDates = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(x => WS_DATE.test(x)))].sort().slice(0, WS_DATES);
+const wsDateOk = x => { const [a, b, more] = x.split('/'); return WS_DATE.test(a) && more === undefined && (b === undefined || (b.length === 10 && WS_DATE.test(b) && b >= a.slice(0, 10))); };
+const wsDates = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(wsDateOk))].sort().slice(0, WS_DATES);
 function wsClean(raw) {
   if (!Array.isArray(raw)) return null;
   const ids = new Set();
@@ -5523,9 +5524,15 @@ function wsOld(list, only) {
   return { workshop_info: packWS(v), workshop_photos: w ? w.ph : [] };
 }
 const wsWhen = d => new Date(d.length > 10 ? d : d + 'T23:59');
-const wsNext = w => w.d.filter(d => wsWhen(d) > new Date());   /* a date that passed is not shown any more */
+const wsYmd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+/* every single day of one entry that did not pass yet: one for a plain date, one a week for a date that comes back */
+const wsDays = d => { const [a, b] = d.split('/'), out = [], x = new Date(a.slice(0, 10) + 'T12:00'), now = new Date(); for (let i = 0; i < 60; i++) { const y = wsYmd(x); if (i && (!b || y > b)) break; const v = y + a.slice(10); if (wsWhen(v) > now) out.push(v); x.setDate(x.getDate() + 7); } return out; };
+const wsAllDays = w => [...new Set(w.d.flatMap(wsDays))].sort();
+/* the entries that still have a day ahead, the nearest first. What passed is not shown any more */
+const wsNext = w => w.d.map(d => [d, wsDays(d)[0]]).filter(x => x[1]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0).map(x => x[0]);
 const WS_DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], WS_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-const wsDateHe = d => { const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
+const WS_EVERY = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+const wsDateHe = d => { const [a, b] = d.split('/'); if (b) { const s = wsWhen(a), e = wsWhen(b), dm = x => `${x.getDate()}.${x.getMonth() + 1}${x - Date.now() > 15e9 ? '.' + x.getFullYear() : ''}`; return `כל ${WS_EVERY[s.getDay()]}${a.length > 10 ? ', ' + a.slice(11) : ''}, ${s - Date.now() > 6048e5 ? `מ־${dm(s)} ` : ''}עד ${dm(e)}`; } const x = wsWhen(d); return `${WS_DAYS[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}${d.length > 10 ? ', ' + d.slice(11) : ''}`; };
 /* the short row says only the town. The whole address is on the workshop's page */
 function wsTown(m, w) {
   const t = w.w.trim(); if (!t) return '';
@@ -5616,7 +5623,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־22.12 10:17, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־23.12 02:53, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -8047,7 +8054,13 @@ SCREENS.workshop = c => {
 /* a maker's own workshops: the list inside the profile form, and a screen for one workshop. That screen saves by itself */
 const WE = { i: '', d: [], on: false };
 const epWsList = m => `<fieldset class="field wsfields"><legend class="lbl">סדנאות <span class="m">(לא חובה)</span></legend><label class="opt"><input type="checkbox" name="gives_workshops" ${m.workshops ? 'checked' : ''}><span class="grow">יש לי סדנאות</span></label><div class="wsmore">${wsAll(m).length ? `<div class="wslist alone">${wsAll(m).map(w => wsRow(m, w, 'wsedit')).join('')}</div>` : ''}${wsAll(m).length < WS_LIST ? `<button type="button" class="btn ghost block" id="ep-wsnew" data-act="wsedit" data-k="">הוספת סדנה</button>` : `<span class="hint">אפשר עד ${WS_LIST} סדנאות.</span>`}<label class="opt"><input type="checkbox" name="ws_only" ${isWsOnly(m.workshopInfo) ? 'checked' : ''}><span class="grow">רק סדנאות, בלי עבודות בהזמנה</span></label></div></fieldset>`;
-const weDates = () => { const now = new Date(), l = WE.d.filter(d => wsWhen(d) > now); return l.length ? `<ul class="wsdates">${l.map(d => `<li>${wsDateHe(d)}<button type="button" class="link" data-act="wsdrm" data-v="${d}" aria-label="הסרת המועד ${wsDateHe(d)}">הסרה</button></li>`).join('')}</ul>` : ''; };
+const weDates = () => { const l = wsNext(WE); return l.length ? `<ul class="wsdates">${l.map(d => `<li>${wsDateHe(d)}<button type="button" class="link" data-act="wsdrm" data-v="${d}" aria-label="הסרת המועד ${wsDateHe(d)}">הסרה</button></li>`).join('')}</ul>` : ''; };
+const WS_REP = [[1, 'חודש'], [2, 'חודשיים'], [3, '3 חודשים'], [6, 'חצי שנה'], [12, 'שנה']];
+const weRepOpts = day => `<option value="">לא, פעם אחת</option>${WS_REP.map(([n, l]) => `<option value="${n}">כל ${WS_DATE.test(day) ? WS_EVERY[wsWhen(day).getDay()] : 'שבוע'}, למשך ${l}</option>`).join('')}`;
+/* the first day and how many months -> the last day it happens */
+const weLast = (day, n) => { const x = new Date(day + 'T12:00'), at = x.getDate(), end = new Date(x.getFullYear(), x.getMonth() + n, 1, 12); end.setDate(Math.min(at, new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate())); let last = day; for (x.setDate(at + 7); x < end; x.setDate(x.getDate() + 7)) last = wsYmd(x); return last; };
+document.addEventListener('change', e => { const t = e.target; if (!t || (t.id !== 'we-day' && t.id !== 'we-rep')) return; const a = document.getElementById('we-day').value, r = document.getElementById('we-rep'), msg = document.getElementById('we-dmsg'); if (t.id === 'we-day') { const v = r.value; r.innerHTML = weRepOpts(a); r.value = v; }
+  if (msg) msg.textContent = r.value && WS_DATE.test(a) ? (d => `${wsDateHe(d)}. ${plural(wsDays(d).length, 'מועד אחד', 'מועדים')}.`)(a + '/' + weLast(a, +r.value)) : 'מועד שעבר יורד מהדף לבד.'; });
 SCREENS.wsedit = () => {
   const m = AU.maker, w = WE.on && m ? wsAll(m).find(x => x.i === WE.i) || {} : null;
   if (!w) return `${head('סדנה')}<div class="stack g"><p class="empty">חזרו לעריכת הפרופיל ובחרו סדנה.</p></div>`;
@@ -8057,7 +8070,7 @@ SCREENS.wsedit = () => {
     ${inp('n', 'שם הסדנה', 60, STAR)}
     <div class="field"><span class="lbl">תמונות <span class="m">(לא חובה, עד ${WS_PHOTOS})</span></span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>
     <div class="wsadd2">${of('p')}${of('l')}${of('g')}${of('a')}</div>${of('w')}
-    <div class="field"><span class="lbl">מועדים <span class="m">(לא חובה)</span></span><div id="we-dates">${weDates()}</div><div class="wsadd2"><div class="field"><label for="we-day">תאריך</label><input class="input" type="date" id="we-day" min="${today}"></div><div class="field"><label for="we-hour">שעה</label><input class="input" type="time" id="we-hour"></div><button type="button" class="btn ghost wide" data-act="wsdadd">הוספת מועד</button></div><span class="hint" id="we-dmsg" role="status" aria-live="polite">מועד שעבר יורד מהדף לבד.</span></div>
+    <div class="field"><span class="lbl">מועדים <span class="m">(לא חובה)</span></span><div id="we-dates">${weDates()}</div><div class="wsadd2"><div class="field"><label for="we-day">תאריך</label><input class="input" type="date" id="we-day" min="${today}"></div><div class="field"><label for="we-hour">שעה</label><input class="input" type="time" id="we-hour"></div><div class="field wide"><label for="we-rep">האם המועד חוזר?</label><select class="input" id="we-rep">${weRepOpts('')}</select></div><button type="button" class="btn ghost wide" data-act="wsdadd">הוספת מועד</button></div><span class="hint" id="we-dmsg" role="status" aria-live="polite">מועד שעבר יורד מהדף לבד.</span></div>
     <div class="field"><label for="we-m">על הסדנה</label><textarea class="input" id="we-m" name="m" rows="5" maxlength="${WS_ABOUT}" aria-describedby="we-mh">${esc(w.m || '')}</textarea><span class="hint" id="we-mh">מה עושים בסדנה, מה כלול במחיר ומה להביא.</span></div>
     <p class="form-err" id="we-err" role="alert" hidden></p>
     <button class="btn block" type="submit">שמירת הסדנה</button>
@@ -8065,14 +8078,15 @@ SCREENS.wsedit = () => {
 };
 /* one more date from the two boxes. Answers false when something is wrong with it */
 function weAddDate(quiet) {
-  const a = document.getElementById('we-day'), b = document.getElementById('we-hour'), msg = document.getElementById('we-dmsg'); if (!a) return true;
+  const a = document.getElementById('we-day'), b = document.getElementById('we-hour'), r = document.getElementById('we-rep'), msg = document.getElementById('we-dmsg'); if (!a) return true;
   const say = t => { if (msg) msg.textContent = t; return false; };
-  if (!a.value) { if (quiet && !b.value) return true; a.focus(); return say('בחרו תאריך.'); }
-  const d = a.value + (b.value ? 'T' + b.value.slice(0, 5) : '');
-  if (!WS_DATE.test(d)) { a.focus(); return say('התאריך לא נראה נכון.'); }
-  if (wsWhen(d) <= new Date()) { a.focus(); return say('המועד הזה כבר עבר.'); }
+  if (!a.value) { if (quiet && !b.value && !r.value) return true; a.focus(); return say('בחרו תאריך.'); }
+  const one = a.value + (b.value ? 'T' + b.value.slice(0, 5) : '');
+  if (!WS_DATE.test(one)) { a.focus(); return say('התאריך לא נראה נכון.'); }
+  if (wsWhen(one) <= new Date()) { a.focus(); return say('המועד הזה כבר עבר.'); }
+  const d = r.value ? one + '/' + weLast(a.value, +r.value) : one;
   if (!WE.d.includes(d)) { if (wsNext(WE).length >= WS_DATES) return say(`אפשר עד ${WS_DATES} מועדים.`); WE.d = wsDates([...wsNext(WE), d]); }
-  a.value = b.value = ''; document.getElementById('we-dates').innerHTML = weDates(); if (msg) msg.textContent = 'המועד נוסף. הוא יופיע באתר אחרי השמירה.'; return true;
+  a.value = b.value = ''; r.innerHTML = weRepOpts(''); document.getElementById('we-dates').innerHTML = weDates(); if (msg) msg.textContent = 'המועד נוסף. הוא יופיע באתר אחרי השמירה.'; return true;
 }
 document.addEventListener('input', e => { if (!e.target || e.target.id !== 'we-n') return; e.target.removeAttribute('aria-invalid'); const x = document.getElementById('we-err'); if (x) x.hidden = true; });
 /* saves the whole list, and shows it at once wherever this maker appears */
@@ -9981,7 +9995,7 @@ const ACT = {
   wszoom: (v, t) => { const m = makerById(v) || (AU.maker && AU.maker.id === v ? AU.maker : null); const w = m && wsAll(m).find(x => x.i === t.dataset.w); if (w) openViewer(m, +t.dataset.k || 0, w.ph); },
   workshop: (v, t) => go('workshop', { id: v, w: t.dataset.k }),
   wsmaker: v => { const p = S.stack[S.stack.length - 2]; if (p && p.s === 'rmaker' && p.id === v) back(); else go('rmaker', { id: v }); },
-  wscal: (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); WC.d = x ? wsNext(x.w) : []; if (!WC.d.length) return; const f = wsWhen(WC.d[0]); WC.y = f.getFullYear(); WC.m = f.getMonth(); openSheet(`<div class="sheet-body"><h2 class="sec-title">${esc(wsName(x.w))}</h2><div class="wcal" id="wcal">${wcHTML()}</div></div>`, 'המועדים בלוח שנה'); },
+  wscal: (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); WC.d = x ? wsAllDays(x.w) : []; if (!WC.d.length) return; const f = wsWhen(WC.d[0]); WC.y = f.getFullYear(); WC.m = f.getMonth(); openSheet(`<div class="sheet-body"><h2 class="sec-title">${esc(wsName(x.w))}</h2><div class="wcal" id="wcal">${wcHTML()}</div></div>`, 'המועדים בלוח שנה'); },
   wcstep: v => { const x = new Date(WC.y, WC.m + +v, 1), box = document.getElementById('wcal'); WC.y = x.getFullYear(); WC.m = x.getMonth(); if (!box) return; box.innerHTML = wcHTML(); const b = box.querySelector(`[data-v="${v}"]:not(:disabled)`) || box.querySelector('.round:not(:disabled)'); if (b) b.focus({ preventScroll: true }); },
   wsshare: async (v, t) => { const x = wsOf({ s: 'workshop', id: v, w: t.dataset.k }); if (!x) return; const url = wsLink(v, x.w.i);
     try { if (navigator.share) await navigator.share({ title: `${wsName(x.w)}, אצל ${x.m.name}`, url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* the person closed the share sheet */ } },

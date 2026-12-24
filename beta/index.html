@@ -719,8 +719,8 @@ select.input { appearance: auto; }
 .adm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 
 /* bottom sheet; sized to the visible screen so the keyboard never covers it */
-.sheet { position: fixed; z-index: 50; left: 0; right: 0; top: 0; padding-top: var(--vvt, 0px); height: var(--vvb, 100vh); display: flex; flex-direction: column; justify-content: flex-end; }
-/* its foot glides with the keyboard instead of jumping ahead of it; the shade covers the whole screen, so the page never shows bare in between */
+.sheet { position: fixed; z-index: 50; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100vh); display: flex; flex-direction: column; justify-content: flex-end; }
+/* its foot glides with the keyboard instead of jumping ahead of it (only the height glides: when the phone also moves the screen up to the field, --vvt follows at once, or the sheet would hang above the keyboard); the shade covers the whole screen, so the page never shows bare in between */
 @media (prefers-reduced-motion: no-preference) { .sheet { transition: height .25s cubic-bezier(.2, 0, 0, 1); } }
 .bot-box > :is(.bot-say, .link) { display: none; }
 .bot-box.on { padding-block: 14px 4px; display: flex; flex-direction: column; gap: 10px; }
@@ -848,6 +848,7 @@ body.sheet-open { overflow: hidden; }
 .cap-photo { width: 120px; aspect-ratio: 1; overflow: hidden; }
 .cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
 
+body.kb-open .authpage { padding-bottom: 55vh; }   /* room to bring a field and its note above the keyboard */
 .authpage { width: 100%; max-width: 520px; margin-inline: auto; padding-top: 20px; }
 .whos { display: grid; gap: 12px; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
@@ -6141,6 +6142,7 @@ function aboveKeys(el, note) {
   const put = () => {
     if (!note.isConnected || note.hidden || document.activeElement !== el) return off();
     const top = Math.min(el.getBoundingClientRect().top, note.getBoundingClientRect().top), bottom = Math.max(el.getBoundingClientRect().bottom, note.getBoundingClientRect().bottom), from = vv.offsetTop + 12, to = vv.offsetTop + vv.height - 12;
+    if (el.closest('.sheet-panel')) { sheetFit(el); if (note.getBoundingClientRect().bottom > to) note.scrollIntoView({ block: 'nearest' }); return; }
     if (top < from || bottom > to) window.scrollBy(0, bottom - top > to - from ? bottom - to : (top + bottom) / 2 - (from + to) / 2);
   };
   const soon = () => { clearTimeout(t); t = setTimeout(() => { put(); if (AK_OFF === off) t = setTimeout(put, 450); }, 160); };
@@ -7302,7 +7304,7 @@ const SCREENS = {
           <span class="hint">תמונה שלכם, בסדנה או ליד עבודה.</span><span class="hint" id="j-prmsg" role="status" aria-live="polite"></span></div>
         <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם <span id="j-ph-req">${STAR}<span class="sr">, חובה</span></span><span class="m" id="j-ph-opt" hidden>(לא חובה)</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${jWorksHTML()}</div>
           <input type="file" id="j-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות של העבודות">
-          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">שם ותגיות עוזרים לקונים למצוא את היצירה בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
+          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">שם ותיאור עוזרים לקונים למצוא את היצירה בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
         ${socFields('j', [], REAL.socials)}
         ${wsFields('j', {}, REAL.workshops, '', true)}
         <div class="field"><label for="j-story">הסיפור שלכם <span class="m">(לא חובה)</span></label><textarea class="input" id="j-story" name="story" rows="3" maxlength="1000" aria-describedby="j-story-c"></textarea>${storyHint('j-story-c', '')}</div>
@@ -10744,13 +10746,13 @@ document.addEventListener('submit', e => {
   if (kind === 'colrename') { colRename(f); return; }
   if (kind === 'editreq') { submitEdit(f); return; }
   if (kind === 'signin') { const em = String(new FormData(f).get('email') || '').trim(), er = f.querySelector('#si-err'), i = f.querySelector('#si-email'), nm = f.querySelector('#si-name');
-    if (nm) { SI.name = nm.value.trim().slice(0, 60); if (!SI.name) { SI.email = em; er.textContent = 'כתבו את השם שלכם.'; er.hidden = false; nm.setAttribute('aria-invalid', 'true'); nm.focus(); return; } nm.removeAttribute('aria-invalid'); }
-    if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+    if (nm) { SI.name = nm.value.trim().slice(0, 60); if (!SI.name) { SI.email = em; er.textContent = 'כתבו את השם שלכם.'; er.hidden = false; nm.closest('.field').after(er); nm.setAttribute('aria-invalid', 'true'); nm.focus(); aboveKeys(nm, er); return; } nm.removeAttribute('aria-invalid'); }
+    if (!em || !EMAIL_RE.test(em)) { SI.email = em; er.textContent = em ? 'המייל לא נראה נכון. בדקו שוב.' : 'כתבו את המייל שלכם.'; er.hidden = false; i.closest('.field').after(er); i.setAttribute('aria-invalid', 'true'); i.focus(); aboveKeys(i, er); return; }
     sendLink(em); return; }
   if (kind === 'myname') { saveMyName(f); return; }
   if (kind === 'jcode') { jvSubmit(String(new FormData(f).get('code') || '').replace(/\D/g, '')); return; }
   if (kind === 'sicode') { const code = String(new FormData(f).get('code') || '').replace(/\D/g, ''), er = f.querySelector('#si-err'), i = f.querySelector('#si-code');
-    if (code.length < 6) { er.textContent = 'כתבו את הקוד מהמייל.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+    if (code.length < 6) { er.textContent = 'כתבו את הקוד מהמייל.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); aboveKeys(i, er); return; }
     SI.busy = true; SI.err = ''; drawSignin();
     verifyCode(SI.email, code).then(({ error }) => { SI.busy = false;
       if (error) { SI.err = codeErr(error); drawSignin(); const c = document.getElementById('si-code'); if (c) c.focus(); return; }
@@ -10783,18 +10785,24 @@ document.addEventListener('focusout', () => { clearTimeout(kbT); kbT = setTimeou
 document.addEventListener('touchstart', () => {}, { passive: true });   /* lets :active press feedback show on iOS */
 function vvUpdate() {
   const vv = window.visualViewport;
-  if (!vv) { root.style.setProperty('--vvb', window.innerHeight + 'px'); root.style.setProperty('--vvt', '0px'); return; }
+  if (!vv) { root.style.setProperty('--vvh', window.innerHeight + 'px'); root.style.setProperty('--vvt', '0px'); return; }
   const top = Math.max(0, vv.offsetTop);
   root.style.setProperty('--vvt', top + 'px');
-  root.style.setProperty('--vvb', top + vv.height + 'px');   /* the foot of what is visible */
+  root.style.setProperty('--vvh', vv.height + 'px');
   kbVV = window.innerHeight - vv.height > 120;
   setKb();
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', vvUpdate); visualViewport.addEventListener('scroll', vvUpdate); }
 window.addEventListener('resize', vvUpdate);
 vvUpdate();
-/* once a sheet has settled above the keyboard, the field being filled is still in sight */
-document.getElementById('sheet').addEventListener('transitionend', e => { const el = document.activeElement; if (e.target.id === 'sheet' && kbVV && isTextField(el) && e.target.contains(el)) el.scrollIntoView({ block: 'nearest' }); });
+/* once a sheet has settled above the keyboard, the field being filled is still in sight, and the button that sends it too when both fit */
+document.getElementById('sheet').addEventListener('transitionend', e => { const el = document.activeElement; if (e.target.id === 'sheet' && kbVV && isTextField(el) && e.target.contains(el)) sheetFit(el); });
+function sheetFit(el) {
+  el.scrollIntoView({ block: 'nearest' });
+  const p = el.closest('.sheet-panel'), b = el.form && el.form.querySelector('[type="submit"]'), h = p && p.querySelector('.sheet-head'); if (!b || !h) return;
+  const over = b.getBoundingClientRect().bottom + 8 - p.getBoundingClientRect().bottom, room = el.getBoundingClientRect().top - h.getBoundingClientRect().bottom - 8;
+  if (over > 0 && over <= room) p.scrollTop += over;
+}
 
 /* ---------- motion (GSAP from cdnjs): the picture on "how it works" ----------
    The picture is drawn in its final state, so it is complete without any script. When the section is about to scroll into view, GSAP 3.12.5 is fetched

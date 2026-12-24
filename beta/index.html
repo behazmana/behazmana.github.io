@@ -665,7 +665,14 @@ select.input { appearance: auto; }
 .photos { display: flex; gap: 8px; flex-wrap: wrap; }
 .photos .art { width: 84px; height: 84px; }
 .jwork { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px; background: var(--tone); }
-.jw { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; }
+.jw { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.jt-box { display: grid; gap: 6px; justify-items: start; }
+.jt-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.jt { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px; border: 0; background: var(--paper); color: var(--ink); font-size: var(--fs-1); font-weight: 600; }
+.jt svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.jt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%; }
+.jt-row .btn { background: var(--ground); }
+.jt-open { min-height: 44px; }
 .jw label { font-size: var(--fs-1); font-weight: 600; }
 .add-photo { width: 84px; height: 84px; border: 0; background: var(--tone); color: var(--ink); font-size: var(--fs-4); }
 :is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
@@ -5941,14 +5948,24 @@ const portraitHTML = () => JP.portrait
   ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="jcrop" data-v="p" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
   : `<button type="button" class="add-photo" data-act="jppick" id="j-portrait" aria-label="הוספת תמונה שלכם">+</button>`;
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
-/* the works on the sign-up form: beside each picture, what it is and of what material. Not required. The words live on the picture (cap, mat), so they follow it when one is removed */
+/* the works on the sign-up form: beside each picture, the work's name, and tags for whoever wants them. Neither is required. They live on the picture (cap, tags), so they follow it when one is removed */
+const JT_MAX = 6;
+const jTagList = s => String(s || '').split(/[,#\n\u060c]/).map(x => cleanText(x, 20).replace(/^[\s"'.]+|[\s"'.]+$/g, '')).filter(Boolean);
+function jTagAdd(x, s) { const l = x.tags || (x.tags = []); jTagList(s).forEach(v => { if (l.length < JT_MAX && !l.includes(v)) l.push(v); }); }
+const jTagsHTML = (x, i) => { const l = x.tags || [], full = l.length >= JT_MAX;
+  return `${l.length ? `<div class="jt-l">${l.map((v, k) => `<button type="button" class="jt" data-act="jtrm" data-v="${i}:${k}" aria-label="${esc('הסרת התגית ' + v)}"><bdi>#${esc(v)}</bdi>${svg(UI.close)}</button>`).join('')}</div>` : ''}
+    ${x.tagsOn && !full ? `<label for="jw-t${i}">תגית</label><div class="jt-row"><input class="input" id="jw-t${i}" data-jt="${i}" maxlength="60" autocomplete="off" enterkeyhint="done"><button type="button" class="btn ghost small" data-act="jtadd" data-v="${i}">הוספה</button></div>` : full ? '' : `<button type="button" class="link sm jt-open" data-act="jtopen" data-v="${i}">+ הוספת תגיות</button>`}`; };
+function jTagsDraw(i, focus) { const b = document.getElementById('jt-' + i); if (!b || !JP[i]) return; b.innerHTML = jTagsHTML(JP[i], i); const f = jdForm(); if (f) jdSoon(f); if (focus) { const e = b.querySelector('input') || b.querySelector('button'); if (e) e.focus({ preventScroll: true }); } }
 const jWorksHTML = () => JP.map((x, i) => `<div class="jwork">${photosHTML([x], 0).replace(/data-v="0"/g, `data-v="${i}"`).replace(/, 1"/, `, ${i + 1}"`).replace(/תמונה 1"/g, `תמונה ${i + 1}"`)}
-    <div class="jw"><label for="jw-c${i}">מה זה?</label><input class="input" id="jw-c${i}" data-jw="cap" data-i="${i}" maxlength="60" autocomplete="off" value="${esc(x.cap || '')}">
-    <label for="jw-m${i}">מאיזה חומר?</label><input class="input" id="jw-m${i}" data-jw="mat" data-i="${i}" maxlength="40" autocomplete="off" value="${esc(x.mat || '')}"></div></div>`).join('')
+    <div class="jw"><label for="jw-c${i}">שם היצירה</label><input class="input" id="jw-c${i}" data-jw="cap" data-i="${i}" maxlength="60" autocomplete="off" value="${esc(x.cap || '')}"><div class="jt-box" id="jt-${i}">${jTagsHTML(x, i)}</div></div></div>`).join('')
   + (JP.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="jpick" id="j-pick" aria-label="הוספת תמונה">+</button>' : '');
 document.addEventListener('input', e => { const k = e.target && e.target.dataset && e.target.dataset.jw, x = k && JP[+e.target.dataset.i]; if (x) x[k] = e.target.value; });
-/* what is sent: [{ p: path, c: what it is, n: description }]. The description begins with the material, like the words a maker writes later (noteJoin) */
-const jWords = () => JP.map(x => { const c = cleanText(x.cap, 60), m = cleanText(x.mat, 40); return { p: x.path, c: c || m, n: c && m ? noteJoin(m, '', '') : '' }; }).filter(x => x.c);
+/* a comma or Enter closes a tag, and so does leaving the box: nothing typed is lost */
+document.addEventListener('input', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !JP[+i] || !/[,\u060c]|.#/.test(e.target.value)) return; jTagAdd(JP[+i], e.target.value); jTagsDraw(+i, true); });
+document.addEventListener('keydown', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (JP[+i] && e.target.value.trim()) { jTagAdd(JP[+i], e.target.value); jTagsDraw(+i, true); } else e.target.blur(); });
+document.addEventListener('change', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !JP[+i] || !e.target.value.trim()) return; jTagAdd(JP[+i], e.target.value); e.target.value = ''; setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#jt-' + i))) jTagsDraw(+i); }, 250); });
+/* what is sent: [{ p: path, c: the name, n: the tags, as #one #two_words }] */
+const jWords = () => JP.map(x => { const l = x.tags || [], c = cleanText(x.cap, 60); return { p: x.path, c: c || l[0] || '', n: l.map(v => '#' + v.replace(/\s+/g, '_')).join(' ').slice(0, 200) }; }).filter(x => x.c);
 function drawPhotos() { const box = document.getElementById('photos'); if (box) { box.innerHTML = jWorksHTML(); jdPhotos(); } }
 function drawPortrait() { const box = document.getElementById('portrait'); if (box) { box.innerHTML = portraitHTML(); jdPhotos(); } }
 async function addPhotos(files, L = JP, max = MAX_PHOTOS, msgId = 'j-pmsg', draw = drawPhotos) {
@@ -7257,7 +7274,7 @@ const SCREENS = {
           <span class="hint">תמונה שלכם, בסדנה או ליד עבודה.</span><span class="hint" id="j-prmsg" role="status" aria-live="polite"></span></div>
         <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם <span id="j-ph-req">${STAR}<span class="sr">, חובה</span></span><span class="m" id="j-ph-opt" hidden>(לא חובה)</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${jWorksHTML()}</div>
           <input type="file" id="j-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות של העבודות">
-          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">כמה מילים ליד כל תמונה עוזרות לקונים למצוא אתכם בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
+          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">שם ותגיות עוזרים לקונים למצוא את היצירה בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
         ${socFields('j', [], REAL.socials)}
         ${wsFields('j', {}, REAL.workshops, '', true)}
         <div class="field"><label for="j-story">הסיפור שלכם <span class="m">(לא חובה)</span></label><textarea class="input" id="j-story" name="story" rows="3" maxlength="1000" aria-describedby="j-story-c"></textarea>${storyHint('j-story-c', '')}</div>
@@ -7854,7 +7871,7 @@ function joinPics(d) {
 const JD_KEY = 'behazmana.draft.join';
 const jdForm = () => PV === 'admin' ? document.querySelector('#view form[data-form="join"]') : null;
 const jdRead = () => { const d = lsGet(JD_KEY, x => !!x && Array.isArray(x.fields), null); return d && Date.now() - d.at < PD_AGE ? d : null; };
-const jdSave = f => { if (f.dataset.typed) lsSet(JD_KEY, { at: Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string'), words: JP.map(x => [x.cap || '', x.mat || '']) }); };
+const jdSave = f => { if (f.dataset.typed) lsSet(JD_KEY, { at: Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string'), words: JP.map(x => [x.cap || '', (x.tags || []).join(',')]) }); };
 let JD_T = 0, JD_N = 0;   /* JD_N: only the latest set of pictures is kept */
 const jdSoon = f => { f.dataset.typed = '1'; clearTimeout(JD_T); JD_T = setTimeout(() => { if (f.isConnected) jdSave(f); }, 250); };
 /* called each time the pictures on the form are drawn */
@@ -7872,7 +7889,7 @@ async function jdRestore(f) {
     joinPut(f, d.fields);
     const pics = JP.length || JP.portrait ? null : await draftDB('readonly', s => s.get('joindraft'));
     if (!f.isConnected) return;
-    if (pics && Array.isArray(d.words)) (pics.list || []).forEach((x, i) => { if (d.words[i]) [x.cap, x.mat] = d.words[i].map(String); });   /* the words are kept at every letter, the pictures only when they change */
+    if (pics && Array.isArray(d.words)) (pics.list || []).forEach((x, i) => { if (d.words[i]) { x.cap = String(d.words[i][0] || ''); x.tags = jTagList(d.words[i][1]).slice(0, JT_MAX); } });   /* the words are kept at every letter, the pictures only when they change */
     if (pics && !JP.length && !JP.portrait) joinPics(pics);
     const hint = f.querySelector('.hint');
     if (hint && !f.querySelector('.pdnote')) hint.insertAdjacentHTML('afterend', '<p class="small pdnote">מה שמילאתם נשמר. <button type="button" class="link sm" data-act="joinclear">להתחיל מחדש</button></p>');
@@ -10408,6 +10425,9 @@ const ACT = {
   vision: () => openSheet(visionSheet(), 'מי אנחנו'),
   jppick: () => { const i = document.getElementById('j-pfile'); if (i) i.click(); },
   jprm: () => { if (JP.portrait) URL.revokeObjectURL(JP.portrait.url); delete JP.portrait; drawPortrait(); const b = document.getElementById('j-portrait'); if (b) b.focus(); },
+  jtopen: v => { const x = JP[+v]; if (x) { x.tagsOn = true; jTagsDraw(+v, true); } },
+  jtadd: v => { const x = JP[+v], i = document.getElementById('jw-t' + v); if (!x) return; if (i) jTagAdd(x, i.value); jTagsDraw(+v, true); },
+  jtrm: v => { const [i, k] = v.split(':').map(Number), x = JP[i]; if (x && x.tags) { x.tags.splice(k, 1); jTagsDraw(i, true); } },
   jpick: () => { const i = document.getElementById('j-file'); if (i) i.click(); },
   jrm: v => { const p = JP.splice(+v, 1)[0]; if (p) URL.revokeObjectURL(p.url); drawPhotos(); const m = document.getElementById('j-pmsg'); if (m) m.textContent = JP.length ? photoCount() : ''; const b = document.querySelector('#photos .add-photo'); if (b) b.focus(); },
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();
@@ -10474,7 +10494,7 @@ Object.assign(ACT, {
   cropsave: () => cropSave(), cropback: () => { CR.box = [...CROP_ALL]; cropDraw(); document.getElementById('crop-save').focus({ preventScroll: true }); },
   jcrop: v => {   /* v = the place in the list, or p for the person's own photo. orig = the photo before the first crop */
     const me = v === 'p', x = me ? JP.portrait : JP[+v]; if (!x) return;
-    const put = n => { if (!me) Object.assign(n, { cap: x.cap, mat: x.mat }); const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
+    const put = n => { if (!me) Object.assign(n, { cap: x.cap, tags: x.tags, tagsOn: x.tagsOn }); const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
     const { url, path, smBase, xsBase, ...now } = x;
     openCrop({ blob: (x.orig || x).blob, box: x.box, done: (photo, box) => put({ ...photo, name: x.name, orig: x.orig || now, box }), back: x.orig ? () => put({ ...x.orig }) : null }); },
   epcrop: v => { const x = EP.works[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {

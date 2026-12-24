@@ -586,17 +586,16 @@ select.input { appearance: auto; }
 .adm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 
 /* bottom sheet; sized to the visible screen so the keyboard never covers it */
-.sheet { position: fixed; z-index: 50; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100vh); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { position: fixed; z-index: 50; left: 0; right: 0; top: 0; padding-top: var(--vvt, 0px); height: var(--vvb, 100vh); display: flex; flex-direction: column; justify-content: flex-end; }
+/* its foot glides with the keyboard instead of jumping ahead of it; the shade covers the whole screen, so the page never shows bare in between */
+@media (prefers-reduced-motion: no-preference) { .sheet { transition: height .25s cubic-bezier(.2, 0, 0, 1); } }
 .bot-box > :is(.bot-say, .link) { display: none; }
 .bot-box.on { padding-block: 14px 4px; display: flex; flex-direction: column; gap: 10px; }
 .bot-box.on > .bot-say { display: block; } .bot-box.on > .link { display: inline-flex; align-self: start; }
 .bot-say:focus { outline: none; }
 .bot-box.alone { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; width: min(440px, 100%); margin-inline: auto; background: var(--paper); }
 .bot-box.alone.on { padding: 14px 16px 20px; }
-/* the sheet shrinks before the keyboard finishes sliding in (and grows only after it has left): the shade covers the whole screen, and the paper goes on below the sheet, so the page never shows there */
 .sheet-back { position: fixed; inset: -100vh 0; background: rgba(31, 34, 24, .6); }
-.sheet::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); height: 100vh; background: var(--paper); }
-.sheet.viewer::after { background: #0f100c; width: 100%; }
 .sheet-panel { position: relative; width: min(440px, 100%); margin-inline: auto; max-height: calc(100% - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); padding: 0 var(--gr) max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px)) var(--gl); border-radius: 20px 20px 0 0; }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding-block: 8px 6px; }
@@ -6047,7 +6046,7 @@ function openSheet(html, label) {
   const s = document.getElementById('sheet');
   sheetReturn = document.activeElement; s.classList.remove('viewer');
   s.innerHTML = `<div class="sheet-back" data-act="closesheet"></div><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="sheet-head"><span class="grab" aria-hidden="true"></span><button type="button" class="round" data-act="closesheet" aria-label="סגירה">${svg(UI.close)}</button></div>${html}</div>`;
-  s.hidden = false; document.body.classList.add('sheet-open');
+  s.hidden = false; document.body.classList.add('sheet-open'); if (window.gsap) gsap.globalTimeline.pause();   /* the picture on the page waits */
   ['view', 'nav'].forEach(id => { document.getElementById(id).inert = true; }); document.querySelector('.skip').inert = true;
   pushH({ sheet: 1 });
   const h = s.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -6055,7 +6054,7 @@ function openSheet(html, label) {
 function hideSheet() {
   const s = document.getElementById('sheet'); if (s.hidden) return;
   if (s.querySelector('#si-body')) siDrop();   /* the person closed it */
-  s.hidden = true; s.innerHTML = ''; s.classList.remove('viewer'); document.body.classList.remove('sheet-open');
+  s.hidden = true; s.innerHTML = ''; s.classList.remove('viewer'); document.body.classList.remove('sheet-open'); if (window.gsap) gsap.globalTimeline.resume();
   ['view', 'nav'].forEach(id => { document.getElementById(id).inert = false; }); document.querySelector('.skip').inert = false;
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
 }
@@ -10065,15 +10064,18 @@ document.addEventListener('focusout', () => { clearTimeout(kbT); kbT = setTimeou
 document.addEventListener('touchstart', () => {}, { passive: true });   /* lets :active press feedback show on iOS */
 function vvUpdate() {
   const vv = window.visualViewport;
-  if (!vv) { root.style.setProperty('--vvh', window.innerHeight + 'px'); root.style.setProperty('--vvt', '0px'); return; }
-  root.style.setProperty('--vvh', vv.height + 'px');
-  root.style.setProperty('--vvt', Math.max(0, vv.offsetTop) + 'px');
+  if (!vv) { root.style.setProperty('--vvb', window.innerHeight + 'px'); root.style.setProperty('--vvt', '0px'); return; }
+  const top = Math.max(0, vv.offsetTop);
+  root.style.setProperty('--vvt', top + 'px');
+  root.style.setProperty('--vvb', top + vv.height + 'px');   /* the foot of what is visible */
   kbVV = window.innerHeight - vv.height > 120;
   setKb();
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', vvUpdate); visualViewport.addEventListener('scroll', vvUpdate); }
 window.addEventListener('resize', vvUpdate);
 vvUpdate();
+/* once a sheet has settled above the keyboard, the field being filled is still in sight */
+document.getElementById('sheet').addEventListener('transitionend', e => { const el = document.activeElement; if (e.target.id === 'sheet' && kbVV && isTextField(el) && e.target.contains(el)) el.scrollIntoView({ block: 'nearest' }); });
 
 /* ---------- motion (GSAP from cdnjs): the picture on "how it works" ----------
    The picture is drawn in its final state, so it is complete without any script. When the section is about to scroll into view, GSAP 3.12.5 is fetched

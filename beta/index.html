@@ -664,6 +664,9 @@ select.input { appearance: auto; }
 .field > label.opt { font-weight: 400; }
 .photos { display: flex; gap: 8px; flex-wrap: wrap; }
 .photos .art { width: 84px; height: 84px; }
+.jwork { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px; background: var(--tone); }
+.jw { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; }
+.jw label { font-size: var(--fs-1); font-weight: 600; }
 .add-photo { width: 84px; height: 84px; border: 0; background: var(--tone); color: var(--ink); font-size: var(--fs-4); }
 :is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
 :is(.photos, .epfeed) .art .rm::before { content: ""; position: absolute; inset: -8px; }
@@ -5938,7 +5941,15 @@ const portraitHTML = () => JP.portrait
   ? `<div class="art"><img src="${JP.portrait.url}" alt="התמונה שבחרתם" decoding="async"><button type="button" class="rm" data-act="jprm" aria-label="הסרת התמונה שלכם">${svg(UI.close)}</button><button type="button" class="rm cr" data-act="jcrop" data-v="p" aria-label="חיתוך התמונה שלכם">${svg(CROP_ICON)}</button></div><button type="button" class="chip" data-act="jppick">החלפת תמונה</button>`
   : `<button type="button" class="add-photo" data-act="jppick" id="j-portrait" aria-label="הוספת תמונה שלכם">+</button>`;
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
-function drawPhotos() { const box = document.getElementById('photos'); if (box) { box.innerHTML = photosHTML(); jdPhotos(); } }
+/* the works on the sign-up form: beside each picture, what it is and of what material. Not required. The words live on the picture (cap, mat), so they follow it when one is removed */
+const jWorksHTML = () => JP.map((x, i) => `<div class="jwork">${photosHTML([x], 0).replace(/data-v="0"/g, `data-v="${i}"`).replace(/, 1"/, `, ${i + 1}"`).replace(/תמונה 1"/g, `תמונה ${i + 1}"`)}
+    <div class="jw"><label for="jw-c${i}">מה זה?</label><input class="input" id="jw-c${i}" data-jw="cap" data-i="${i}" maxlength="60" autocomplete="off" value="${esc(x.cap || '')}">
+    <label for="jw-m${i}">מאיזה חומר?</label><input class="input" id="jw-m${i}" data-jw="mat" data-i="${i}" maxlength="40" autocomplete="off" value="${esc(x.mat || '')}"></div></div>`).join('')
+  + (JP.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="jpick" id="j-pick" aria-label="הוספת תמונה">+</button>' : '');
+document.addEventListener('input', e => { const k = e.target && e.target.dataset && e.target.dataset.jw, x = k && JP[+e.target.dataset.i]; if (x) x[k] = e.target.value; });
+/* what is sent: [{ p: path, c: what it is, n: description }]. The description begins with the material, like the words a maker writes later (noteJoin) */
+const jWords = () => JP.map(x => { const c = cleanText(x.cap, 60), m = cleanText(x.mat, 40); return { p: x.path, c: c || m, n: c && m ? noteJoin(m, '', '') : '' }; }).filter(x => x.c);
+function drawPhotos() { const box = document.getElementById('photos'); if (box) { box.innerHTML = jWorksHTML(); jdPhotos(); } }
 function drawPortrait() { const box = document.getElementById('portrait'); if (box) { box.innerHTML = portraitHTML(); jdPhotos(); } }
 async function addPhotos(files, L = JP, max = MAX_PHOTOS, msgId = 'j-pmsg', draw = drawPhotos) {
   const msg = document.getElementById(msgId), notes = [];
@@ -6213,7 +6224,9 @@ async function submitJoin(f) {
       if (error) { if (isTaken(error)) delete jobs[i].smBase; throw error; } jobs[i].path = path;
     }
     stage = ''; btn.textContent = 'שומרים את ההרשמה...';
-    const { error } = await SB.from('makers').insert({ name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(REAL.address && v('address') ? { address: v('address').slice(0, 120) } : {}), ...(REAL.addrGeo && v('address') ? await addrGeoCols(v('address').slice(0, 120), city) : {}), ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending' });
+    const words = jWords(), row = { name, city, craft, crafts: picked, ...(picked.includes('other') ? { craft_other: other } : {}), story, email, phone, ...(REAL.address && v('address') ? { address: v('address').slice(0, 120) } : {}), ...(REAL.addrGeo && v('address') ? await addrGeoCols(v('address').slice(0, 120), city) : {}), ...(soc.links.length ? { socials: soc.links } : {}), ...(offWs ? readWorkshops(new FormData(f), wsOnly, true) : {}), phone_public: true, email_public: true, portrait: JP.portrait.path, photos: JP.map(p => p.path), status: 'pending', ...(words.length ? { photo_words: words } : {}) };
+    let { error } = await SB.from('makers').insert(row);
+    if (error && row.photo_words && /photo_words/.test(String(error.message || ''))) { delete row.photo_words; ({ error } = await SB.from('makers').insert(row)); }   /* add-signup-photo-words.sql was not run yet: the sign-up itself is what matters */
     if (error) throw error;
   } catch (e) {
     console.error('join failed', errCode(e), e);
@@ -6345,7 +6358,7 @@ document.addEventListener('keydown', e => {
 });
 const privacySheet = () => `<div class="sheet-body">
   <h2 class="sec-title">מה אנחנו עושים עם הפרטים שלכם</h2>
-  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. כשאתם כותבים ביקורת, נשמר אצלנו גם מאיזה חשבון היא נכתבה, ורק אנחנו רואים את זה. מהתמונות והאוספים האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע עבודות דומות טובות יותר ב״עוד כמו זה״. רק חיבור ששני אנשים או יותר עשו נלקח בחשבון. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on.length ? ' אם ממשיכים עם ' + provNames() + ', מתקבלים משם השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
+  <div class="field"><span class="lbl">מה נשמר</span><p>בהרשמה כיוצרים: שם, עיר, כתובת (אם כתבתם), תחום, סיפור, התמונה שלכם, תמונות של העבודות ומה שכתבתם עליהן, מייל וטלפון. בבקשה: מה שכתבתם בה, תמונות להשראה שצירפתם, המייל או הטלפון שהשארתם, והסכמה שלכם שהיא תגיע ליוצרים. תמונה שהעליתם מהטלפון נשמרת בלי פרטי המצלמה והמיקום, ונפתחת רק למי שיש לו את הקישור שבבקשה. כשאתם מחוברים: התמונות שאהבתם והאוספים ששמרתם, שרק אתם רואים. כשאתם כותבים ביקורת, נשמר אצלנו גם מאיזה חשבון היא נכתבה, ורק אנחנו רואים את זה. מהתמונות והאוספים האתר סופר, בלי שמות, אילו תמונות אנשים שומרים יחד, כדי להציע עבודות דומות טובות יותר ב״עוד כמו זה״. רק חיבור ששני אנשים או יותר עשו נלקח בחשבון. בכניסה ליוצרים: כתובת המייל, ששמורה אצל Supabase Authentication, וההתחברות עצמה, שנשמרת בדפדפן שלכם עד שמתנתקים. ביצירה שיוצר מוסיף: כותרת, תיאור, מחיר ותמונות.${GOOG.on.length ? ' אם ממשיכים עם ' + provNames() + ', מתקבלים משם השם, כתובת המייל ותמונת הפרופיל של החשבון, והם נשמרים אצל Supabase Authentication. באתר אנחנו משתמשים רק בשם ובמייל.' : ''}</p></div>
   ${REAL.posts ? `<div class="field"><span class="lbl">ספירה בפיד</span><p>אנחנו סופרים כמה פעמים פתחו תמונה בפיד, כמה נכנסו ממנה לדף של היוצר וכמה לחצו אחר כך על כפתור פנייה. נשמר רק מספר לכל יום, בלי שם ובלי פרטים על מי שלחץ, והיוצר רואה את המספרים של התמונות שלו.</p></div>` : ''}
   <div class="field"><span class="lbl">למה</span><p>כדי שנוכל לבדוק כל הרשמה ויצירה, להביא כל בקשה ליוצרים שבחרתם, ולתת ליוצרים מקום משלהם באתר. אנחנו לא מוכרים את הפרטים ולא משתמשים בהם לפרסום.</p></div>
   <div class="field"><span class="lbl">מי רואה</span><p>אחרי שאישרנו יוצר, אלה מופיעים באתר לכולם: שם, עיר, כתובת (אם נכתבה) והמקום שלה על מפת היוצרים, תחום, סיפור ותמונות. הטלפון והמייל של יוצר מופיעים באתר גם הם, אחרי האישור שלנו, כדי שקונים יוכלו לפנות אליו. מי שרואה מספר או מייל מוצגים יכול להעתיק אותם. אפשר לבקש מאיתנו בכל זמן להסתיר או להסיר אותם.</p></div>
@@ -7242,9 +7255,9 @@ const SCREENS = {
         <div class="field"><span class="lbl" id="j-pr-l">תמונה שלכם ${STAR}<span class="sr">, חובה</span></span><div class="pt-row"><div class="photos" id="portrait" role="group" aria-labelledby="j-pr-l">${portraitHTML()}</div></div>
           <input type="file" id="j-pfile" accept="image/jpeg,image/png,image/webp" hidden aria-label="בחירת תמונה שלכם">
           <span class="hint">תמונה שלכם, בסדנה או ליד עבודה.</span><span class="hint" id="j-prmsg" role="status" aria-live="polite"></span></div>
-        <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם <span id="j-ph-req">${STAR}<span class="sr">, חובה</span></span><span class="m" id="j-ph-opt" hidden>(לא חובה)</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${photosHTML()}</div>
+        <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם <span id="j-ph-req">${STAR}<span class="sr">, חובה</span></span><span class="m" id="j-ph-opt" hidden>(לא חובה)</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${jWorksHTML()}</div>
           <input type="file" id="j-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות של העבודות">
-          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
+          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">כמה מילים ליד כל תמונה עוזרות לקונים למצוא אתכם בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
         ${socFields('j', [], REAL.socials)}
         ${wsFields('j', {}, REAL.workshops, '', true)}
         <div class="field"><label for="j-story">הסיפור שלכם <span class="m">(לא חובה)</span></label><textarea class="input" id="j-story" name="story" rows="3" maxlength="1000" aria-describedby="j-story-c"></textarea>${storyHint('j-story-c', '')}</div>
@@ -7841,7 +7854,7 @@ function joinPics(d) {
 const JD_KEY = 'behazmana.draft.join';
 const jdForm = () => PV === 'admin' ? document.querySelector('#view form[data-form="join"]') : null;
 const jdRead = () => { const d = lsGet(JD_KEY, x => !!x && Array.isArray(x.fields), null); return d && Date.now() - d.at < PD_AGE ? d : null; };
-const jdSave = f => { if (f.dataset.typed) lsSet(JD_KEY, { at: Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string') }); };
+const jdSave = f => { if (f.dataset.typed) lsSet(JD_KEY, { at: Date.now(), fields: [...new FormData(f)].filter(x => x[0] !== 'hp_site' && typeof x[1] === 'string'), words: JP.map(x => [x.cap || '', x.mat || '']) }); };
 let JD_T = 0, JD_N = 0;   /* JD_N: only the latest set of pictures is kept */
 const jdSoon = f => { f.dataset.typed = '1'; clearTimeout(JD_T); JD_T = setTimeout(() => { if (f.isConnected) jdSave(f); }, 250); };
 /* called each time the pictures on the form are drawn */
@@ -7859,6 +7872,7 @@ async function jdRestore(f) {
     joinPut(f, d.fields);
     const pics = JP.length || JP.portrait ? null : await draftDB('readonly', s => s.get('joindraft'));
     if (!f.isConnected) return;
+    if (pics && Array.isArray(d.words)) (pics.list || []).forEach((x, i) => { if (d.words[i]) [x.cap, x.mat] = d.words[i].map(String); });   /* the words are kept at every letter, the pictures only when they change */
     if (pics && !JP.length && !JP.portrait) joinPics(pics);
     const hint = f.querySelector('.hint');
     if (hint && !f.querySelector('.pdnote')) hint.insertAdjacentHTML('afterend', '<p class="small pdnote">מה שמילאתם נשמר. <button type="button" class="link sm" data-act="joinclear">להתחיל מחדש</button></p>');
@@ -9874,6 +9888,7 @@ const SC_FILES = [
   ['add-thumbs.sql', 'עותקים קטנים של התמונות (פיד מהיר)', ['rel:photo_thumbs', 'rel:public_photo_thumbs', 'pol:photo_thumbs.photo_thumbs_owner']],
   ['add-posts.sql', 'שמות לתמונות בפיד, וספירת צפיות', ['rel:photo_posts', 'rel:photo_stats', 'rel:public_photo_posts', 'fn:is_maker_photo', 'fn:track_photo', 'fn:my_photo_stats', 'pol:photo_posts.photo_posts_maker_read', 'pol:photo_posts.photo_posts_maker_add', 'pol:photo_posts.photo_posts_maker_edit', 'pol:photo_posts.photo_posts_remove']],
   ['add-photo-notes.sql', 'תיאור קצר ליד תמונה', ['col:photo_posts.note', 'col:public_photo_posts.note']],
+  ['add-signup-photo-words.sql', 'פרטים על כל עבודה כבר בהרשמה', ['col:makers.photo_words', 'trg:makers.makers_words_tr']],
   ['add-photo-tags.sql', 'מילות חיפוש לתמונות', ['rel:photo_tags', 'rel:public_photo_tags', 'pol:photo_tags.photo_tags_owner']],
   ['add-robot.sql', 'הסקריפט העוזר (מיילים ליוצרים, מילות חיפוש)', ['rel:robot_settings', 'rel:route_mail', 'rel:photo_tag_tries', 'fn:set_robot_key', 'fn:robot_check', 'fn:robot_take_mail', 'fn:robot_mail_done', 'fn:robot_take_photos', 'fn:robot_save_tags', 'fn:robot_release_photo']],
   ['add-messages.sql', 'הודעות אליך בתוך האתר, ותשובות ממסך הניהול', ['rel:contact_threads', 'rel:contact_messages', 'fn:contact_send', 'fn:contact_read', 'fn:contact_admin_list', 'fn:contact_admin_send', 'fn:robot_take_contact_mail']],
@@ -10459,7 +10474,7 @@ Object.assign(ACT, {
   cropsave: () => cropSave(), cropback: () => { CR.box = [...CROP_ALL]; cropDraw(); document.getElementById('crop-save').focus({ preventScroll: true }); },
   jcrop: v => {   /* v = the place in the list, or p for the person's own photo. orig = the photo before the first crop */
     const me = v === 'p', x = me ? JP.portrait : JP[+v]; if (!x) return;
-    const put = n => { const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
+    const put = n => { if (!me) Object.assign(n, { cap: x.cap, mat: x.mat }); const i = me ? 0 : JP.indexOf(x); if (me ? JP.portrait !== x : i < 0) return false; URL.revokeObjectURL(x.url); n.url = URL.createObjectURL(n.blob); if (me) { JP.portrait = n; drawPortrait(); } else { JP[i] = n; drawPhotos(); } return true; };
     const { url, path, smBase, xsBase, ...now } = x;
     openCrop({ blob: (x.orig || x).blob, box: x.box, done: (photo, box) => put({ ...photo, name: x.name, orig: x.orig || now, box }), back: x.orig ? () => put({ ...x.orig }) : null }); },
   epcrop: v => { const x = EP.works[+v]; if (!x) return; const o = x.orig || x; openCrop({ src: o.url || photoURL(o.path), box: x.box, done: async (photo, box) => {

@@ -330,7 +330,6 @@ body.gallery .lhint .link { color: var(--ink); }
 /* ----- the makers map (from the search): the land drawn at ₪0, a square photo for each maker on their city ----- */
 :root { --m-sea: #d3e1dc; --m-wave: #5f8a88; --m-nb: #e7e2d4; --m-n: #e5ecd2; --m-c: #faf8ef; --m-s: #f1e2c4; --m-water: #b9d0cb; --m-river: #6f9a98; --m-road: #d99a6c; --m-road2: #d8c7a6; --m-case: #fbfaf6; --m-town: #55554a; --m-tree: #a9ba86; --m-tree2: #c3d0a4; --m-trunk: #6f6a4e; --m-mtn: #cfb27e; --m-sealbl: #4f7674; --m-reg: rgba(85, 85, 74, .62); --m-urban: #ecdcc2; --m-urban2: #d4bf9c; --m-house: #c2a57c; }
 @media screen and (prefers-color-scheme: dark) { :root { --m-sea: #142220; --m-wave: #7fb0ad; --m-nb: #1a1c17; --m-n: #263021; --m-c: #23251e; --m-s: #2e291e; --m-water: #2a4643; --m-river: #5f8f8c; --m-road: #b87a4e; --m-road2: #4a4436; --m-case: #20221d; --m-town: #b9bcae; --m-tree: #6f845a; --m-tree2: #84996c; --m-trunk: #8b8566; --m-mtn: #806c49; --m-sealbl: #8fbab6; --m-reg: rgba(185, 188, 174, .6); --m-urban: #3b3427; --m-urban2: #54493a; --m-house: #7d6a4e; } }
-.sheet-panel:has([data-form="myname"]) .sheet-head .round { background: none; }
 .mn-save { align-self: flex-start; justify-self: start; min-width: 140px; }
 .mapbtn { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 11px; margin-inline-end: -6px; border: 0; border-radius: var(--r); background: var(--olive); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; flex: none; cursor: pointer; }
 .mapbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -561,9 +560,12 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .viewer-track { display: flex; gap: 24px; height: 100%; }
 .viewer-slide { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; }
 .viewer-slide img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
-.viewer-nav { flex: none; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px; color: #fbfaf6; }
-.viewer-nav .fwd svg { transform: scaleX(-1); }
-.viewer-nav .round { color: var(--ink); }
+/* which picture this is, without numbers: five small dots at most, the last ones shrink when there are more */
+.viewer-dots { flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 14px 12px 8px; }
+.viewer-dots i { width: 6px; height: 6px; border-radius: 50%; background: #fbfaf6; opacity: .35; transition: opacity .2s, transform .2s; }
+.viewer-dots i.on { opacity: 1; }
+.viewer-dots i.end { transform: scale(.55); }
+@media (hover: hover) and (pointer: fine) { .viewer-scroll { cursor: grab; } .viewer-scroll:active { cursor: grabbing; } }
 .viewer-cap { width: min(520px, 100%); margin: 0 auto; padding: 8px 16px 12px; color: #fbfaf6; }
 /* a work under its picture: the name, who made it, and the description, short until it is opened */
 .wk-n { margin: 0; font-family: var(--display); font-size: var(--fs-3); line-height: 1.15; overflow-wrap: anywhere; }
@@ -680,11 +682,12 @@ select.input { appearance: auto; }
 .jw .input + label { margin-top: 6px; }
 .field > label.cap-h { font-family: var(--display); font-weight: 400; font-size: var(--fs-4); line-height: 1.05; }
 .add-photo { width: 84px; height: 84px; border: 0; background: var(--tone); color: var(--ink); font-size: var(--fs-4); }
-:is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
+:is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: none; color: #fff; }
 :is(.photos, .epfeed) .art .rm::before { content: ""; position: absolute; inset: -8px; }
-:is(.photos, .epfeed) .art .rm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+:is(.photos, .epfeed) .art .rm svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; }
+:is(.photos .art, .epfeed .art, .refrow) .rm svg { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 0 3px rgba(0, 0, 0, .75)); }
 :is(.photos, .epfeed) .art .rm.cr { inset-inline-end: auto; inset-inline-start: 4px; }
-:is(.photos, .epfeed) .art .rm.cr svg { width: 15px; height: 15px; stroke-width: 2; }
+:is(.photos, .epfeed) .art .rm.cr svg { width: 18px; height: 18px; stroke-width: 2.2; }
 .crop-stage { display: grid; place-items: center; min-height: 200px; background: #14150f; color: var(--on-dark); padding: 22px; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .crop-pic { position: relative; overflow: visible; }
 .crop-pic img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
@@ -730,7 +733,14 @@ select.input { appearance: auto; }
   background: var(--paper); padding: 0 var(--gr) max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px)) var(--gl); border-radius: 20px 20px 0 0; }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding-block: 8px 6px; }
 .sheet-head .grab { width: 40px; height: 4px; background: var(--tone); position: absolute; inset-inline: 0; margin-inline: auto; top: 8px; }
-.sheet-head .round { margin-inline-start: auto; margin-top: 8px; }
+.sheet-head .round { margin-inline: auto -12px; margin-top: 8px; color: var(--ink); }
+#sheet.viewer .sheet-head .round { color: #fbfaf6; }
+/* an X is the sign alone, never in a square */
+.sheet-head .round, .sheet-head .round:hover { background: none; border: 0; box-shadow: none; clip-path: none; }
+.sheet-head .round svg { width: 24px; height: 24px; }
+/* reached with the keyboard: a thick X instead of a frame */
+:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .fl-x, .art .rm, .refrow .rm):focus-visible { outline: none !important; box-shadow: none !important; }
+:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .fl-x, .art .rm, .refrow .rm):focus-visible svg { stroke-width: 4 !important; }
 .sheet-panel h2:focus { outline: none; }
 .sheet-body { display: flex; flex-direction: column; gap: 18px; }
 body.sheet-open { overflow: hidden; }
@@ -774,8 +784,8 @@ body.sheet-open { overflow: hidden; }
 .refrow:empty { display: none; }
 .refrow .art { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--tone); }
 .refrow img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.refrow .rm { position: absolute; top: 4px; inset-inline-start: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(28,33,22,.72); color: var(--on-dark); display: grid; place-items: center; padding: 0; }
-.refrow .rm svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.refrow .rm { position: absolute; top: 4px; inset-inline-start: 4px; width: 32px; height: 32px; border: 0; background: none; color: #fff; display: grid; place-items: center; padding: 0; }
+.refrow .rm svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
 .refadd { display: flex; gap: 8px; margin-top: 10px; }
 .refadd .btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 8px; }
 .refadd svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -3997,7 +4007,7 @@ const FLYER_CSS = `#flyer{display:none}
 /* the editor: a slim top bar, the sign always in view (scaled to fit), and a small control area that scrolls inside itself */
 #flyer.show{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "panel";position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:9999;background:var(--ground);color:var(--ink);overflow:hidden}
 #flyer .fe-top{grid-area:top;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:var(--paper)}
-#flyer .fl-x{flex:none;width:44px;height:44px;padding:0;border:0;background:var(--ground);color:var(--ink);display:grid;place-items:center}
+#flyer .fl-x{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center}
 #flyer .fl-x svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 #flyer .fl-title{flex:1;min-width:0;margin:0;font:700 17px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #flyer .fl-go{flex:none;min-height:44px;padding:8px 14px;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
@@ -6320,19 +6330,37 @@ function viewerGestures(box, track, n, first, onIndex, onDown) {
   };
   box.addEventListener('touchend', end, { passive: false });
   box.addEventListener('touchcancel', end, { passive: false });
+  /* a computer: drag with the mouse, or slide two fingers on the touchpad */
+  box.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button || s > 1) return;
+    e.preventDefault(); calm(); measure(); glide(false); const x0 = e.clientX, t0 = performance.now();
+    const move = q => { const d = q.clientX - x0; off = (i === 0 && d < 0) || (i === n - 1 && d > 0) ? d * .3 : d; draw(); };
+    const up = q => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); const d = q.type === 'pointerup' ? q.clientX - x0 : 0, fast = Math.abs(d) > 30 && Math.abs(d) / (performance.now() - t0) > .35; go(i + (Math.abs(d) > step * .22 || fast ? Math.sign(d) : 0), true); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  let wheelAt = 0;
+  box.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); const at = performance.now(), quiet = at - wheelAt > 160; wheelAt = at; if (quiet && Math.abs(e.deltaX) > 3) { calm(); go(i + (e.deltaX < 0 ? 1 : -1), true); } }, { passive: false });
+  /* the picture moves aside a little by itself, so the edge of the next one is seen, and comes back */
+  let peek = null; const calm = () => { if (peek) { peek.cancel(); peek = null; } };
+  box.addEventListener('touchstart', () => calm(), { passive: true });
+  const hint = () => { if (!track.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; peek = track.animate([{ translate: '0px' }, { translate: '72px', offset: .4 }, { translate: '72px', offset: .55 }, { translate: '0px' }], { duration: 1300, delay: 550, easing: 'cubic-bezier(.4,0,.2,1)' }); };
   go(first, false);
-  return { step: d => go(i + d, true), resize: () => { unzoom(); go(i, false); } };
+  return { hint, step: d => { calm(); go(i + d, true); }, resize: () => { unzoom(); go(i, false); } };
 }
 /* iPhone also zooms the whole page from a pinch that begins outside the photo: not while the viewer is open */
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if ((VIEW && document.getElementById('sheet').classList.contains('viewer')) || document.querySelector('.dp.full')) e.preventDefault(); }, { passive: false }));
 window.addEventListener('resize', () => { if (VIEW && document.getElementById('sheet').classList.contains('viewer')) VIEW.resize(); if (DPO && DPO.view) DPO.view.resize(); });
+document.addEventListener('keydown', e => { if (VIEW && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.querySelector('#sheet.viewer .viewer-scroll')) { e.preventDefault(); VIEW.step(e.key === 'ArrowLeft' ? 1 : -1); } });
+const SWIPED_KEY = 'behazmana.swiped';   /* who has already moved between pictures does not need the hint again */
 function openViewer(m, k, list) {
   const all = list || viewPhotos(m); if (!all.length) return;
   const many = all.length > 1;
-  openSheet(`<div class="viewer-scroll"><div class="viewer-track">${all.map((p, i) => `<div class="viewer-slide"><img ${zoomAttrs(p)} alt="${esc(`תמונה ${i + 1} של ${m.name}`)}" decoding="async" draggable="false"></div>`).join('')}</div></div>${many ? `<div class="viewer-nav"><button type="button" class="round" data-act="vstep" data-v="-1" aria-label="התמונה הקודמת">${svg(UI.back)}</button><span class="viewer-count" role="status"></span><button type="button" class="round fwd" data-act="vstep" data-v="1" aria-label="התמונה הבאה">${svg(UI.back)}</button></div>` : ''}`, `התמונות של ${m.name}`);
-  const root = document.getElementById('sheet'), count = root.querySelector('.viewer-count');
+  openSheet(`<div class="viewer-scroll"><div class="viewer-track">${all.map((p, i) => `<div class="viewer-slide"><img ${zoomAttrs(p)} alt="${esc(`תמונה ${i + 1} של ${m.name}`)}" decoding="async" draggable="false"></div>`).join('')}</div></div>${many ? `<div class="viewer-dots" aria-hidden="true">${all.slice(0, 5).map(() => '<i></i>').join('')}</div><span class="sr viewer-count" role="status"></span><button type="button" class="sr" tabindex="-1" data-act="vstep" data-v="-1">התמונה הקודמת</button><button type="button" class="sr" tabindex="-1" data-act="vstep" data-v="1">התמונה הבאה</button>` : ''}`, `התמונות של ${m.name}`);
+  const root = document.getElementById('sheet'), count = root.querySelector('.viewer-count'), dots = [...root.querySelectorAll('.viewer-dots i')], first = Math.max(0, Math.min(all.length - 1, k));
+  const dot = i => { const a = Math.max(0, Math.min(all.length - 5, i - 2)); dots.forEach((d, j) => { d.className = a + j === i ? 'on' : (j === 0 && a > 0) || (j === 4 && a + 5 < all.length) ? 'end' : ''; }); };
   root.classList.add('viewer');
-  VIEW = viewerGestures(root.querySelector('.viewer-scroll'), root.querySelector('.viewer-track'), all.length, Math.max(0, Math.min(all.length - 1, k)), i => { if (count) count.textContent = `${i + 1} מתוך ${all.length}`; viewerCap(root, m, all[i]); [...root.querySelectorAll('.viewer-slide')].forEach((el, j) => { el.setAttribute('aria-hidden', j === i ? 'false' : 'true'); if (Math.abs(j - i) <= 1) sharpen(el.querySelector('img')); }); });
+  VIEW = viewerGestures(root.querySelector('.viewer-scroll'), root.querySelector('.viewer-track'), all.length, first, i => { dot(i); if (i !== first) lsSet(SWIPED_KEY, true); if (count) count.textContent = `${i + 1} מתוך ${all.length}`; viewerCap(root, m, all[i]); [...root.querySelectorAll('.viewer-slide')].forEach((el, j) => { el.setAttribute('aria-hidden', j === i ? 'false' : 'true'); if (Math.abs(j - i) <= 1) sharpen(el.querySelector('img')); }); });
+  if (first < all.length - 1 && !lsGet(SWIPED_KEY, v => v === true, false)) VIEW.hint();
   const x = root.querySelector('.sheet-head button'); if (x) x.focus({ preventScroll: true });
 }
 /* a work's words, in the order people know from a shop: name, who made it, description. The description opens in place */
@@ -8809,7 +8837,7 @@ body.dp-open{overflow:hidden}
 .dq-card .face-row{gap:12px;align-items:flex-start}.dq-card .face-row .av{width:56px;height:68px}.dq-who{flex:1;min-width:0}.dq-who b{display:block;font-family:var(--display);font-size:var(--fs-3);line-height:1.1}
 .dq-story{margin:14px 0 0;line-height:1.5;white-space:pre-line}
 .dq-row{display:flex;gap:6px;margin-top:14px}.dq-th{position:relative;flex:1 1 0;aspect-ratio:1;overflow:hidden;background:var(--tone)}.dq-th .art{position:absolute;inset:0;aspect-ratio:auto;height:100%}
-.dq-acts{display:flex;gap:2px;background:var(--paper);padding:8px 16px 16px;flex:none}.dq-acts .btn:first-child{flex:1 1 auto}.dq-x{flex:none;min-width:48px;padding-inline:14px}.dq-x svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.dq-acts{display:flex;gap:2px;background:var(--paper);padding:8px 16px 16px;flex:none}.dq-acts .btn:first-child{flex:1 1 auto}.dq-x{flex:none;width:48px;min-height:48px;padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.dq-x svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .dquote.b1{background:var(--stamp);color:var(--on-dark)}.dquote.b1 .by{color:#dfe3ef}
 .dquote.b2{background:var(--tone);color:var(--ink)}.dquote.b2 .by{color:var(--muted)}
 .dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.dhead .chip{flex:none;white-space:nowrap}
@@ -9228,7 +9256,7 @@ function dqOpen(i) {
   el.innerHTML = `<div class="dp-back" data-act="dpclose"></div><div class="dp-card dq-card" role="dialog" aria-modal="true" aria-label="${esc('הסיפור של ' + m.name)}">
     <div class="dq-body"><div class="face-row">${realAv(m)}<div class="dq-who"><b>${esc(m.name)}</b><div class="small muted">${esc(craftsLine(m))}${m.city ? ' · ' + esc(m.city) : ''}</div>${works.length ? `<div class="small muted">${plural(works.length, 'עבודה אחת באתר', 'עבודות באתר')}</div>` : ''}</div>${favBtn(m)}</div>
     <p class="dq-story">${esc(m.story)}</p>${shown.length ? `<div class="dq-row">${shown.map(p => `<span class="dq-th">${rImg(p, '')}</span>`).join('')}</div>` : ''}</div>
-    <div class="dq-acts"><button type="button" class="btn" data-act="rmaker" data-v="${esc(m.id)}">לפרופיל</button><button type="button" class="btn ghost dq-x" data-act="dpclose" aria-label="סגירה">${svg(UI.close)}</button></div></div>`;
+    <div class="dq-acts"><button type="button" class="btn" data-act="rmaker" data-v="${esc(m.id)}">לפרופיל</button><button type="button" class="dq-x" data-act="dpclose" aria-label="סגירה">${svg(UI.close)}</button></div></div>`;
   DPO = { el, tile: t, i, story: 1, y: window.scrollY, ret: document.activeElement };
   document.body.appendChild(el); document.body.classList.add('dp-open');
   pushH({ dp: 1 });

@@ -673,6 +673,9 @@ select.input { appearance: auto; }
 .jt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%; }
 .jt-row .btn { background: var(--ground); }
 .jt-open { min-height: 44px; }
+#jt-e :is(.jt, .btn) { background: var(--tone); }
+#jt-e label { font-weight: 600; }
+#cap-note { resize: none; min-height: 72px; }
 .jw label { font-size: var(--fs-1); font-weight: 600; }
 .add-photo { width: 84px; height: 84px; border: 0; background: var(--tone); color: var(--ink); font-size: var(--fs-4); }
 :is(.photos, .epfeed) .art .rm { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 28px; height: 28px; border: 0; padding: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
@@ -832,8 +835,7 @@ body.sheet-open { overflow: hidden; }
 .capl svg { flex: none; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cap-photo { width: 120px; aspect-ratio: 1; overflow: hidden; }
 .cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
-.cap-use { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.cap-use label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--ground); cursor: pointer; }
+
 .authpage { width: 100%; max-width: 520px; margin-inline: auto; padding-top: 20px; }
 .whos { display: grid; gap: 12px; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
@@ -5950,22 +5952,25 @@ const portraitHTML = () => JP.portrait
 const photoCount = (L = JP, max = MAX_PHOTOS) => `${L.length} מתוך ${max} תמונות`;
 /* the works on the sign-up form: beside each picture, the work's name, and tags for whoever wants them. Neither is required. They live on the picture (cap, tags), so they follow it when one is removed */
 const JT_MAX = 6;
+const CAPX = { tags: [], tagsOn: true };   /* the picture that is open in capSheet */
+const jtX = i => i === 'e' ? CAPX : JP[+i];
+const jtHash = l => l.map(v => '#' + v.replace(/\s+/g, '_')).join(' ');
 const jTagList = s => String(s || '').split(/[,#\n\u060c]/).map(x => cleanText(x, 20).replace(/^[\s"'.]+|[\s"'.]+$/g, '')).filter(Boolean);
 function jTagAdd(x, s) { const l = x.tags || (x.tags = []); jTagList(s).forEach(v => { if (l.length < JT_MAX && !l.includes(v)) l.push(v); }); }
 const jTagsHTML = (x, i) => { const l = x.tags || [], full = l.length >= JT_MAX;
   return `${l.length ? `<div class="jt-l">${l.map((v, k) => `<button type="button" class="jt" data-act="jtrm" data-v="${i}:${k}" aria-label="${esc('הסרת התגית ' + v)}"><bdi>#${esc(v)}</bdi>${svg(UI.close)}</button>`).join('')}</div>` : ''}
     ${x.tagsOn && !full ? `<label for="jw-t${i}">תגית</label><div class="jt-row"><input class="input" id="jw-t${i}" data-jt="${i}" maxlength="60" autocomplete="off" enterkeyhint="done"><button type="button" class="btn ghost small" data-act="jtadd" data-v="${i}">הוספה</button></div>` : full ? '' : `<button type="button" class="link sm jt-open" data-act="jtopen" data-v="${i}">+ הוספת תגיות</button>`}`; };
-function jTagsDraw(i, focus) { const b = document.getElementById('jt-' + i); if (!b || !JP[i]) return; b.innerHTML = jTagsHTML(JP[i], i); const f = jdForm(); if (f) jdSoon(f); if (focus) { const e = b.querySelector('input') || b.querySelector('button'); if (e) e.focus({ preventScroll: true }); } }
+function jTagsDraw(i, focus) { const b = document.getElementById('jt-' + i); if (!b || !jtX(i)) return; b.innerHTML = jTagsHTML(jtX(i), i); const f = jdForm(); if (f) jdSoon(f); if (focus) { const e = b.querySelector('input') || b.querySelector('button'); if (e) e.focus({ preventScroll: true }); } }
 const jWorksHTML = () => JP.map((x, i) => `<div class="jwork">${photosHTML([x], 0).replace(/data-v="0"/g, `data-v="${i}"`).replace(/, 1"/, `, ${i + 1}"`).replace(/תמונה 1"/g, `תמונה ${i + 1}"`)}
     <div class="jw"><label for="jw-c${i}">שם היצירה</label><input class="input" id="jw-c${i}" data-jw="cap" data-i="${i}" maxlength="60" autocomplete="off" value="${esc(x.cap || '')}"><div class="jt-box" id="jt-${i}">${jTagsHTML(x, i)}</div></div></div>`).join('')
   + (JP.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="jpick" id="j-pick" aria-label="הוספת תמונה">+</button>' : '');
 document.addEventListener('input', e => { const k = e.target && e.target.dataset && e.target.dataset.jw, x = k && JP[+e.target.dataset.i]; if (x) x[k] = e.target.value; });
 /* a comma or Enter closes a tag, and so does leaving the box: nothing typed is lost */
-document.addEventListener('input', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !JP[+i] || !/[,\u060c]|.#/.test(e.target.value)) return; jTagAdd(JP[+i], e.target.value); jTagsDraw(+i, true); });
-document.addEventListener('keydown', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (JP[+i] && e.target.value.trim()) { jTagAdd(JP[+i], e.target.value); jTagsDraw(+i, true); } else e.target.blur(); });
-document.addEventListener('change', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !JP[+i] || !e.target.value.trim()) return; jTagAdd(JP[+i], e.target.value); e.target.value = ''; setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#jt-' + i))) jTagsDraw(+i); }, 250); });
+document.addEventListener('input', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !jtX(i) || !/[,\u060c]|.#/.test(e.target.value)) return; jTagAdd(jtX(i), e.target.value); jTagsDraw(i, true); });
+document.addEventListener('keydown', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (jtX(i) && e.target.value.trim()) { jTagAdd(jtX(i), e.target.value); jTagsDraw(i, true); } else e.target.blur(); });
+document.addEventListener('change', e => { const i = e.target && e.target.dataset && e.target.dataset.jt; if (i == null || !jtX(i) || !e.target.value.trim()) return; jTagAdd(jtX(i), e.target.value); e.target.value = ''; setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#jt-' + i))) jTagsDraw(i); }, 250); });
 /* what is sent: [{ p: path, c: the name, n: the tags, as #one #two_words }] */
-const jWords = () => JP.map(x => { const l = x.tags || [], c = cleanText(x.cap, 60); return { p: x.path, c: c || l[0] || '', n: l.map(v => '#' + v.replace(/\s+/g, '_')).join(' ').slice(0, 200) }; }).filter(x => x.c);
+const jWords = () => JP.map(x => { const l = x.tags || [], c = cleanText(x.cap, 60); return { p: x.path, c: c || l[0] || '', n: jtHash(l).slice(0, 200) }; }).filter(x => x.c);
 function drawPhotos() { const box = document.getElementById('photos'); if (box) { box.innerHTML = jWorksHTML(); jdPhotos(); } }
 function drawPortrait() { const box = document.getElementById('portrait'); if (box) { box.innerHTML = portraitHTML(); jdPhotos(); } }
 async function addPhotos(files, L = JP, max = MAX_PHOTOS, msgId = 'j-pmsg', draw = drawPhotos) {
@@ -9663,28 +9668,29 @@ function postsHTML() {
   return `<div class="pst-sum">${cols.map(([l, f]) => `<div><b>${total(f)}</b><span>${l}</span></div>`).join('')}</div>${note}${works.map((p, i) => { const c = capOf(mk.id, p);
     return `<article class="pst">${rImg(p, `פוסט ${i + 1}`)}<div class="pst-body">${on ? `<p class="pst-name${c ? '' : ' none'}">${c ? esc(c) : 'עוד אין שם'}</p>` : ''}<div class="pst-nums">${cols.map(([l, f]) => `<div><b>${f(p)}</b><span>${l}</span></div>`).join('')}</div>${on ? `<button type="button" class="link sm" data-act="capedit" data-v="${i}" aria-label="${c ? 'שינוי' : 'הוספת'} שם לפוסט ${i + 1}">${c ? 'שינוי השם' : 'הוספת שם'}</button>` : ''}</div></article>`; }).join('')}`;
 }
-/* material and use are kept at the start of the description, so the public can read them too and no database change is needed */
-const USES = ['לשימוש', 'לנוי', 'לשימוש ולנוי'];
+/* the public description of a photo: what was written before there were tags (material, use, a few words), and after it the tags as #one #two_words. The older words are kept as they are */
 function noteParts(n) {
-  const parts = String(n || '').split(' · '); let mat = '', use = '';
-  if (parts[0] && parts[0].startsWith('חומר: ')) mat = parts.shift().slice(6);
-  if (USES.includes(parts[0])) use = parts.shift();
-  return { mat, use, text: parts.join(' · ') };
+  const parts = String(n || '').split(' · '), last = parts[parts.length - 1], tags = /^#\S+( #\S+)*$/.test(last) ? parts.pop().split(' ').map(x => x.slice(1).replace(/_/g, ' ')) : [];
+  return { tags, text: parts.join(' · ') };
 }
-const noteJoin = (mat, use, text) => [mat ? 'חומר: ' + mat : '', use, text].filter(Boolean).join(' · ').slice(0, 200);
+const noteJoin = (text, tags) => [text, jtHash(tags)].filter(Boolean).join(' · ');
 function capSheet(i) {
   const mk = AU.maker, photo = mk && myPosts(mk)[i]; if (!photo) return;
   const c = capOf(mk.id, photo), n = noteOf(mk.id, photo), withNote = REAL.notes || PV !== 'admin', np = noteParts(n);
-  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'כמה מילים על התמונה' : 'שם לתמונה'}</h2><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">מה זה?</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" placeholder="למשל: ארנק עור בתפירת יד" value="${esc(c)}"></div>${withNote ? `<div class="field"><label for="cap-mat">מאיזה חומר? <span class="m">(לא חובה)</span></label><input class="input" id="cap-mat" maxlength="40" autocomplete="off" placeholder="למשל: עץ אלון" value="${esc(np.mat)}"></div><fieldset class="field cap-use"><legend class="lbl">לשימוש או לנוי? <span class="m">(לא חובה)</span></legend>${USES.map(u => `<label><input type="radio" name="use" value="${u}" ${np.use === u ? 'checked' : ''}><span>${u === USES[2] ? 'גם וגם' : u}</span></label>`).join('')}</fieldset><div class="field"><label for="cap-note">עוד כמה מילים <span class="m">(לא חובה)</span></label><textarea class="input" id="cap-note" name="note" rows="3" maxlength="140" placeholder="צבע, גודל, למי זה מתאים">${esc(np.text)}</textarea></div>` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'כמה מילים על התמונה');
+  CAPX.tags = np.tags.slice(0, JT_MAX); CAPX.tagsOn = CAPX.tags.length > 0;
+  openSheet(`<form class="sheet-body" data-form="caption" data-v="${i}" novalidate><h2 class="sec-title">${withNote ? 'שם ותגיות' : 'שם לתמונה'}</h2><div class="cap-photo">${rImg(photo, 'העבודה')}</div><div class="field"><label for="cap-text">שם היצירה</label><input class="input" id="cap-text" name="caption" maxlength="60" autocomplete="off" value="${esc(c)}"></div>${withNote ? `<div class="jt-box" id="jt-e">${jTagsHTML(CAPX, 'e')}</div>${np.text ? `<div class="field"><label for="cap-note">פרטים שכתבתם</label><textarea class="input" id="cap-note" name="note" rows="2" maxlength="200">${esc(np.text)}</textarea></div>` : ''}` : ''}<p class="form-err" id="cap-err" role="alert" hidden></p><button class="btn block" type="submit">שמירה</button></form>`, 'שם ותגיות');
 }
 async function saveCaption(f) {
   const mk = AU.maker, photo = mk && myPosts(mk)[+f.dataset.v]; if (!photo) return;
-  const noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), used = f.querySelector('[name="use"]:checked'), note = noteEl ? noteJoin(cleanText(f.querySelector('#cap-mat').value, 40), used ? used.value : '', cleanText(noteEl.value, 140)) : '', err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
-  if (!text && note) { err.textContent = 'כתבו גם מה זה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
+  const box = f.querySelector('#jt-e'), typed = f.querySelector('#jw-te'), noteEl = f.querySelector('#cap-note'), text = cleanText(f.querySelector('#cap-text').value, 60), err = f.querySelector('#cap-err'), btn = f.querySelector('button[type="submit"]');
+  if (typed && typed.value.trim()) { jTagAdd(CAPX, typed.value); jTagsDraw('e'); }   /* a tag that was typed and not added yet */
+  const note = box ? noteJoin(noteEl ? cleanText(noteEl.value, 200) : '', CAPX.tags) : '';
+  if (!text && note) { err.textContent = 'כתבו גם את שם היצירה.'; err.hidden = false; f.querySelector('#cap-text').focus(); return; }
+  if (note.length > 200) { err.textContent = 'הפרטים והתגיות ארוכים מדי יחד. הסירו תגית או קצרו.'; err.hidden = false; return; }
   if (PV === 'admin') {
     if (!SB) { err.textContent = 'אין חיבור כרגע. נסו שוב.'; err.hidden = false; return; }
     btn.disabled = true;
-    const row = { maker_id: mk.id, photo, caption: text, updated_at: new Date().toISOString(), ...(noteEl ? { note: note || null } : {}) };
+    const row = { maker_id: mk.id, photo, caption: text, updated_at: new Date().toISOString(), ...(box ? { note: note || null } : {}) };
     const r = await dbq(x => text ? x.from('photo_posts').upsert(row, { onConflict: 'maker_id,photo' }) : x.from('photo_posts').delete().eq('maker_id', mk.id).eq('photo', photo));
     if (r.error) { err.textContent = friendly(r.error) || 'השמירה לא הצליחה. נסו שוב.'; err.hidden = false; btn.disabled = false; return; }
   }
@@ -9699,8 +9705,8 @@ function capsLine(mk) {
   if (!CONFIG.CAPTIONS || CONFIG.POSTS || (PV === 'admin' && (!REAL.caps || mk.status !== 'approved'))) return '';
   const works = myPosts(mk); if (!works.length) return '';
   const bare = works.filter(p => !capOf(mk.id, p)).length;
-  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי תיאור)` : ''}</summary><p class="capwhy">ככה מוצאים אתכם בחיפוש.</p><div class="capgrid">${works.map((p, i) => { const c = capOf(mk.id, p);
-    return `<button type="button" class="capt${c ? ' has' : ''}" data-act="capedit" data-v="${i}">${rImg(p, `עבודה ${i + 1}`)}<span class="capl"><span class="capx">${c ? esc(c) : 'להוסיף תיאור'}</span>${svg(c ? UI.pencil : UI.plus)}${c ? '<span class="sr">, לשנות את התיאור</span>' : ''}</span></button>`; }).join('')}</div></details>`;
+  return `<details class="likeline" id="capline"${CAPOPEN ? ' open' : ''}><summary>כמה מילים על התמונות${bare ? ` (${bare} בלי שם)` : ''}</summary><p class="capwhy">ככה מוצאים אתכם בחיפוש.</p><div class="capgrid">${works.map((p, i) => { const c = capOf(mk.id, p);
+    return `<button type="button" class="capt${c ? ' has' : ''}" data-act="capedit" data-v="${i}">${rImg(p, `עבודה ${i + 1}`)}<span class="capl"><span class="capx">${c ? esc(c) : 'להוסיף שם'}</span>${svg(c ? UI.pencil : UI.plus)}${c ? '<span class="sr">, לשנות את השם והתגיות</span>' : ''}</span></button>`; }).join('')}</div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPEN = e.target.open; }, true);
 /* the maker's own photos and workshops, two folded lines under the tabs. A workshop opens its page, the same one the buyers see */
@@ -10425,9 +10431,9 @@ const ACT = {
   vision: () => openSheet(visionSheet(), 'מי אנחנו'),
   jppick: () => { const i = document.getElementById('j-pfile'); if (i) i.click(); },
   jprm: () => { if (JP.portrait) URL.revokeObjectURL(JP.portrait.url); delete JP.portrait; drawPortrait(); const b = document.getElementById('j-portrait'); if (b) b.focus(); },
-  jtopen: v => { const x = JP[+v]; if (x) { x.tagsOn = true; jTagsDraw(+v, true); } },
-  jtadd: v => { const x = JP[+v], i = document.getElementById('jw-t' + v); if (!x) return; if (i) jTagAdd(x, i.value); jTagsDraw(+v, true); },
-  jtrm: v => { const [i, k] = v.split(':').map(Number), x = JP[i]; if (x && x.tags) { x.tags.splice(k, 1); jTagsDraw(i, true); } },
+  jtopen: v => { const x = jtX(v); if (x) { x.tagsOn = true; jTagsDraw(v, true); } },
+  jtadd: v => { const x = jtX(v), i = document.getElementById('jw-t' + v); if (!x) return; if (i) jTagAdd(x, i.value); jTagsDraw(v, true); },
+  jtrm: v => { const [i, k] = v.split(':'), x = jtX(i); if (x && x.tags) { x.tags.splice(+k, 1); jTagsDraw(i, true); } },
   jpick: () => { const i = document.getElementById('j-file'); if (i) i.click(); },
   jrm: v => { const p = JP.splice(+v, 1)[0]; if (p) URL.revokeObjectURL(p.url); drawPhotos(); const m = document.getElementById('j-pmsg'); if (m) m.textContent = JP.length ? photoCount() : ''; const b = document.querySelector('#photos .add-photo'); if (b) b.focus(); },
   radlogin: async () => { if (!SB || AD.busy) return; AD.busy = true; AD.msg = ''; redrawAdmin();

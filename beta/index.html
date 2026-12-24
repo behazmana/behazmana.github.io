@@ -708,7 +708,10 @@ select.input { appearance: auto; }
 .bot-say:focus { outline: none; }
 .bot-box.alone { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; width: min(440px, 100%); margin-inline: auto; background: var(--paper); }
 .bot-box.alone.on { padding: 14px 16px 20px; }
-.sheet-back { position: absolute; inset: 0; background: rgba(31, 34, 24, .6); }
+/* the sheet shrinks before the keyboard finishes sliding in (and grows only after it has left): the shade covers the whole screen, and the paper goes on below the sheet, so the page never shows there */
+.sheet-back { position: fixed; inset: -100vh 0; background: rgba(31, 34, 24, .6); }
+.sheet::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; margin-inline: auto; width: min(440px, 100%); height: 100vh; background: var(--paper); }
+.sheet.viewer::after { background: #0f100c; width: 100%; }
 .sheet-panel { position: relative; width: min(440px, 100%); margin-inline: auto; max-height: calc(100% - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); padding: 0 var(--gr) max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px)) var(--gl); border-radius: 20px 20px 0 0; }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding-block: 8px 6px; }

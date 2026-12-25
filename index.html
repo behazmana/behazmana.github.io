@@ -323,43 +323,53 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); font-size: var(--fs-1); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .stack.home { padding-top: 12px; }
-.how { --hw: 208px; background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
+/* the stage takes the height that is left on the screen (so the button under it stays in sight), and --u, a 320th of it, sizes everything drawn on it */
+.how { --hw: clamp(250px, 100vh - 440px, 350px); --u: min(var(--hw) / 320, (100vw - 40px) / 320); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
+@supports (height: 1svh) { .how { --hw: clamp(250px, 100svh - 440px, 350px); } }
 /* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
 .how .hw-win { position: relative; height: var(--hw); overflow: hidden; background: var(--ground); cursor: pointer; }
 .how .hw-p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .how .hw-ic svg, .how .hw-chk svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.how i { display: block; height: 5px; background: var(--ink); opacity: .75; }
+.how i { display: block; height: calc(7 * var(--u)); background: var(--ink); opacity: .75; }
 .how .hw-cap { display: none; }
-.hw-title { display: grid; justify-items: center; margin-top: 10px; font-family: inherit; font-weight: 700; font-size: var(--fs-3); line-height: 1.25; text-align: center; }
+.hw-title { display: grid; justify-items: center; margin-top: 8px; font-family: inherit; font-weight: 700; font-size: var(--fs-3); line-height: 1.25; text-align: center; }
 .hw-title span { grid-area: 1 / 1; }
-.hw-steps { display: grid; grid-template-columns: repeat(4, 22px); justify-content: center; gap: 6px; margin-top: 8px; }
+.hw-steps { display: grid; grid-template-columns: repeat(4, 34px); justify-content: center; gap: 6px; margin-top: 8px; }
 .how .hw-steps b { display: block; height: 4px; background: var(--tone); overflow: hidden; }
 .how .hw-steps i { height: 4px; background: var(--stamp); opacity: 1; transform-origin: 100% 50%; }
-.hw-slip { display: flex; flex-direction: column; gap: 12px; width: min(200px, 100% - 32px); background: var(--paper); border-top: 10px solid var(--stamp); padding: 14px 16px 18px; }
+.hw-slip { position: relative; display: flex; flex-direction: column; gap: calc(25 * var(--u)); width: calc(264 * var(--u)); background: var(--paper); border-top: calc(15 * var(--u)) solid var(--stamp); padding: calc(26 * var(--u)) calc(24 * var(--u)) calc(34 * var(--u)); }
 .hw-slip .hw-line { transform-origin: 100% 50%; }
-.hw-slip .hw-line:nth-of-type(2) { width: 80%; } .hw-slip .hw-line:nth-of-type(3) { width: 55%; }
-.hw-pick { display: flex; justify-content: center; gap: 8px; margin-bottom: 3px; }
-.hw-ic { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; background: var(--tone); color: var(--ink); }
-.hw-ic svg { position: relative; width: 23px; height: 23px; }
+.hw-slip .hw-line:nth-of-type(2) { width: 82%; } .hw-slip .hw-line:nth-of-type(3) { width: 92%; } .hw-slip .hw-line:nth-of-type(4) { width: 50%; }
+.hw-pick { display: flex; justify-content: center; gap: calc(14 * var(--u)); margin-bottom: calc(4 * var(--u)); }
+.hw-ic { position: relative; flex: none; display: grid; place-items: center; width: calc(66 * var(--u)); height: calc(66 * var(--u)); background: var(--tone); color: var(--ink); }
+.hw-ic svg { position: relative; width: 66%; height: 66%; }
 .hw-ic .hw-fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--stamp); color: var(--on-dark); }
-.hw-tiles { display: grid; grid-template-columns: repeat(3, 66px); grid-auto-rows: 66px; gap: 10px; }
+.hw-tiles { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: calc(94 * var(--u)); gap: calc(9 * var(--u)); width: min(calc(var(--hw) * 1.2), 100% - 12px); }
 .hw-tile { position: relative; display: grid; place-items: center; background: var(--paper); }
-.hw-tile .hw-ic { width: 38px; height: 38px; background: transparent; } .hw-tile .hw-ic svg { width: 32px; height: 32px; }
-.hw-ring { position: absolute; inset: 0; border: 3px solid var(--stamp); }
-.hw-chk { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 19px; height: 19px; background: var(--stamp); color: var(--on-dark); }
-.how .hw-chk svg { width: 13px; height: 13px; stroke-width: 3.4; }
-.hw-chat { direction: ltr; display: flex; flex-direction: column; gap: 12px; width: min(216px, 100% - 32px); }
-.hw-msg { position: relative; align-self: flex-start; margin-left: 9px; transform-origin: 0 100%; }
-.hw-msg.me { align-self: flex-end; margin: 0 9px 0 0; transform-origin: 100% 100%; }
-.hw-bub { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 146px; background: var(--paper); padding: 11px 13px; }
+.hw-tile .hw-ic { width: calc(60 * var(--u)); height: calc(60 * var(--u)); background: transparent; } .hw-tile .hw-ic svg { width: 100%; height: 100%; }
+.how .hw-tile svg { stroke-width: 1.5; }
+.hw-ring { position: absolute; inset: 0; border: 4px solid var(--stamp); }
+.hw-chk { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: calc(30 * var(--u)); height: calc(30 * var(--u)); background: var(--stamp); color: var(--on-dark); }
+.how .hw-chk svg { width: 66%; height: 66%; stroke-width: 3.4; }
+.hw-chat { direction: ltr; display: flex; flex-direction: column; gap: calc(14 * var(--u)); width: min(calc(var(--hw) * 1.1), 100%); }
+.hw-msg { position: relative; align-self: flex-start; margin-left: 14px; transform-origin: 0 100%; }
+.hw-msg.me { align-self: flex-end; margin: 0 14px 0 0; transform-origin: 100% 100%; }
+.hw-bub { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: calc(10 * var(--u)); width: calc(214 * var(--u)); background: var(--paper); padding: calc(18 * var(--u)); }
 .hw-bub i { width: 100%; } .hw-bub i + i { width: 60%; }
-.hw-bub.short { width: 108px; }
-.hw-bub::after { content: ''; position: absolute; bottom: 0; right: 100%; width: 9px; height: 10px; background: var(--paper); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.hw-bub.short { width: calc(170 * var(--u)); }
+.hw-bub::after { content: ''; position: absolute; bottom: 0; right: 100%; width: 14px; height: 15px; background: var(--paper); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .hw-msg.me .hw-bub { background: var(--stamp); } .how .hw-msg.me .hw-bub i { background: var(--paper); opacity: .9; }
 .hw-msg.me .hw-bub::after { right: auto; left: 100%; background: var(--stamp); clip-path: polygon(0 0, 100% 100%, 0 100%); }
-.hw-dots { position: absolute; left: 13px; bottom: 15px; display: flex; gap: 5px; opacity: 0; }
-.how .hw-dots i { width: 7px; height: 7px; opacity: .55; }
-.hw-gift { display: block; width: min(220px, 100% - 24px); height: auto; overflow: visible; }
+/* the last message is a picture: the mug that was made */
+.hw-bub.pic { padding: calc(9 * var(--u)); }
+.hw-shot { display: grid; place-items: center; width: 100%; height: calc(112 * var(--u)); background: var(--tone); }
+.how .hw-shot svg { width: calc(84 * var(--u)); height: calc(84 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hw-dots { position: absolute; left: calc(18 * var(--u)); bottom: calc(20 * var(--u)); display: flex; gap: calc(7 * var(--u)); opacity: 0; }
+.how .hw-dots i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); opacity: .55; }
+.hw-gift { display: block; width: calc(320 * var(--u)); height: calc(312 * var(--u)); overflow: visible; }
+/* paper bits that fly out of the box */
+.hw-bit { position: absolute; left: 50%; top: 52%; width: calc(11 * var(--u)); height: calc(11 * var(--u)); background: var(--stamp); opacity: 0; }
+.hw-bit:nth-of-type(3n) { background: var(--clay); } .hw-bit:nth-of-type(3n + 1) { background: var(--olive); width: calc(16 * var(--u)); height: calc(7 * var(--u)); }
 .hw-gift .g-in { fill: var(--ink); opacity: .82; }
 .hw-gift .g-box { fill: var(--tone); }
 .hw-gift .g-band { fill: var(--stamp); }
@@ -373,12 +383,11 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .how:not(.still) .hw-title span + span { opacity: 0; }
 .how:not(.still) .hw-steps i { transform: scaleX(0); }
 /* reduced motion, or the motion library did not load: the four scenes one under the other, each with its name */
+.how.still { --hw: 250px; }
 .how.still .hw-win { height: auto; overflow: visible; background: none; cursor: auto; display: flex; flex-direction: column; gap: 6px; }
-.how.still .hw-p { position: static; height: 196px; background: var(--ground); gap: 8px; }
+.how.still .hw-p { position: static; padding-block: 8px; background: var(--ground); gap: 12px; }
 .how.still .hw-cap { display: block; font-size: var(--fs-2); }
-.how.still .hw-title, .how.still .hw-steps, .how.still .g-lid { display: none; }
-.how.still .hw-chat { gap: 8px; } .how.still .hw-bub { padding-block: 8px; }
-.how.still .hw-gift { width: 168px; }
+.how.still .hw-title, .how.still .hw-steps, .how.still .g-lid, .how.still .hw-bit { display: none; }
 .how-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
 .how-cta .btn { align-self: stretch; }
 .hworks { background: var(--olive); color: var(--on-olive); padding-block: 28px; display: flex; flex-direction: column; gap: 16px; }
@@ -391,7 +400,6 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 @media (max-height: 660px) {
   .mast { padding-block: calc(8px + env(safe-area-inset-top, 0px)) 2px; }
   .mast-logo { width: 158px; }
-  .how { --hw: 188px; }
 }
 /* "me", signed out */
 .mehead.guest .mehi { font-size: var(--fs-3); line-height: 1.25; }
@@ -6771,7 +6779,7 @@ const HOW = [
 const flowCaps = () => '<div class="flow-caps" aria-hidden="true"><span class="f-c1">כותבים בקשה</span><span class="f-c2">בוחרים יוצרים</span><span class="f-c3">מדברים ישירות</span></div>';
 const HOW_STEPS = ['כותבים בקשה', 'בוחרים יוצרים', 'מדברים ישירות', 'מתחדשים בהזמנה'];
 /* the finished piece: a wrapped box opens and a handmade mug comes up out of it */
-const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false"><rect width="220" height="170" style="fill:var(--ground)"/>
+const GIFT_SVG = `<svg class="hw-gift" viewBox="30 8 164 156" focusable="false"><rect width="220" height="170" style="fill:var(--ground)"/>
   <rect class="g-in" x="58" y="92" width="104" height="14"/>
   <g class="g-cup">
     <path class="g-steam" d="M98 38c-7-7 7-12 0-20"/><path class="g-steam" d="M118 38c-7-7 7-12 0-20"/>
@@ -6783,26 +6791,29 @@ const GIFT_SVG = `<svg class="hw-gift" viewBox="0 0 220 170" focusable="false"><
   <g class="g-lid"><rect class="g-box" x="50" y="86" width="120" height="20"/><rect class="g-band" x="101" y="86" width="18" height="20"/><path class="g-band" d="M110 86L86 70v16zM110 86l24-16v16z"/></g>
   <g class="g-sparks"><path class="g-spark" d="M60 50L46 42"/><path class="g-spark" d="M56 74H40"/><path class="g-spark" d="M164 42l14-9"/><path class="g-spark" d="M170 66h15"/></g>
 </svg>`;
-/* six different cups to choose from; the second one, with the bands, is the mug that arrives at the end */
+/* nine different pieces to choose from; the middle one, with the bands, is the mug that arrives at the end */
 const HOW_CUPS = [
   '<path d="M4 8h13v2.5a6.5 6.5 0 0 1-13 0z"/><path d="M17 9.5h1a2.5 2.5 0 0 1 0 5h-2M3 20h15"/>',
-  '<path d="M5 5h11v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 8h1.5a3 3 0 0 1 0 6H16M5 9h11M5 12.5h11"/>',
+  '<path d="M9 3h6M10 3v4c-3 1.5-5 4-5 7.5 0 3 1.8 6.5 4 6.5h6c2.2 0 4-3.5 4-6.5 0-3.5-2-6-5-7.5V3"/>',
   '<path d="M3.5 8h17c0 6-3.5 10-8.5 10S3.5 14 3.5 8zM9 18v2h6v-2"/>',
+  '<path d="M7 10h10a6 6 0 0 1-2 9H9a6 6 0 0 1-2-9zM9 10a3 3 0 0 1 6 0M12 7V5.5M17.5 13l3.5-3M6.6 11.5c-4-1.2-4.4 5-.3 5"/>',
+  '<path d="M5 5h11v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 8h1.5a3 3 0 0 1 0 6H16M5 9h11M5 12.5h11"/>',
   '<path d="M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8 20h8"/>',
   '<path d="M7 5h8c2 3 2.5 6 2 9s-2.5 5-6 5-5.5-2-6-5 0-6 2-9z"/><path d="M17 9c3-.5 4 1 3 3s-2.4 2.6-3.2 2.6"/>',
-  '<path d="M6 4h12l-1.6 16H7.6zM6.7 11c1.8-1.4 3.5 1.4 5.3 0s3.5-1.4 5.3 0"/>'
+  '<path d="M6 4h12l-1.6 16H7.6zM6.7 11c1.8-1.4 3.5 1.4 5.3 0s3.5-1.4 5.3 0"/>',
+  '<path d="M3 9h18a9 9 0 0 1-18 0zM8.5 17.2V20h7v-2.8M5 13l2.5-4 3 4.5 3-4.5 3 4.5L19 11"/>'
 ];
 function howHTML() {
   const ic = (k, on) => `<span class="hw-ic${on ? ' on' : ''}">${svg(UI['c_' + k])}${on ? `<span class="hw-fill">${svg(UI['c_' + k])}</span>` : ''}</span>`;
   const tile = (n, on) => `<span class="hw-tile${on ? ' on' : ''}"><span class="hw-ic">${svg(HOW_CUPS[n])}</span>${on ? `<span class="hw-ring"></span><span class="hw-chk">${svg(UI.tick)}</span>` : ''}</span>`;
-  const msg = (who, short, dots) => `<span class="hw-msg ${who}"><span class="hw-bub${short ? ' short' : ''}"><i></i><i></i></span>${dots ? '<span class="hw-dots"><i></i><i></i><i></i></span>' : ''}</span>`;
+  const msg = (who, short, dots) => `<span class="hw-msg ${who}"><span class="hw-bub${short ? ' short' : ''}${dots ? ' pic' : ''}">${dots ? `<span class="hw-shot">${svg(HOW_CUPS[4])}</span>` : '<i></i><i></i>'}</span>${dots ? '<span class="hw-dots"><i></i><i></i><i></i></span>' : ''}</span>`;
   const cap = n => `<b class="hw-cap">${HOW_STEPS[n]}</b>`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return `<div class="how${still ? ' still' : ''}" role="img" aria-label="${HOW_STEPS.join(', ')}"><div class="hw-win" aria-hidden="true">
-      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('wood')}${ic('ceramic', 1)}${ic('textile')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap(0)}</div>
-      <div class="hw-p hw-2"><span class="hw-tiles">${HOW_CUPS.map((c, n) => tile(n, n === 1)).join('')}</span>${cap(1)}</div>
+      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('wood')}${ic('ceramic', 1)}${ic('textile')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap(0)}</div>
+      <div class="hw-p hw-2"><span class="hw-tiles">${HOW_CUPS.map((c, n) => tile(n, n === 4)).join('')}</span>${cap(1)}</div>
       <div class="hw-p hw-3"><span class="hw-chat">${msg('them')}${msg('me', 1)}${msg('them', 1, 1)}</span>${cap(2)}</div>
-      <div class="hw-p hw-4">${GIFT_SVG}${cap(3)}</div>
+      <div class="hw-p hw-4">${'<span class="hw-bit"></span>'.repeat(18)}${GIFT_SVG}${cap(3)}</div>
     </div><div class="hw-title" aria-hidden="true">${HOW_STEPS.map(t => `<span>${t}</span>`).join('')}</div>
     <div class="hw-steps" aria-hidden="true">${HOW_STEPS.map(() => '<b><i></i></b>').join('')}</div></div>`;
 }
@@ -10139,26 +10150,27 @@ function playHow(root) {
   const lines = q('.hw-line'), fill = one('.hw-pick .hw-fill'), picks = q('.hw-pick .hw-ic'), tiles = q('.hw-tile'), chosen = q('.hw-tile.on');
   const msgs = q('.hw-msg'), dots = one('.hw-dots'), last = msgs[2].querySelector('.hw-bub');
   const cup = one('.g-cup'), lid = one('.g-lid'), steam = q('.g-steam'), sparks = one('.g-sparks'), ground = q('.hw-ring, .hw-chk');
-  const START = [0, 3, 6.4, 10.4], END = 15.4;   /* the fourth scene stays long before the round starts again */
-  g.set(scene, { opacity: i => i ? 0 : 1, y: i => i ? 18 : 0, scale: i => i ? .97 : 1 });
+  const H = one('.hw-win').clientHeight, bits = q('.hw-bit');
+  const START = [0, 3.3, 6.9, 11.1], END = 16.3;   /* the fourth scene stays long before the round starts again */
+  g.set(scene, { opacity: i => i ? 0 : 1, y: i => i ? H * .16 : 0, scale: i => i ? .9 : 1 });
   g.set(title, { opacity: i => i ? 0 : 1, y: i => i ? 10 : 0 });
   g.set(bar, { scaleX: 0 });
   g.set(sparks, { opacity: 0, scale: .6, svgOrigin: '112 66' });
   /* one scene leaves upwards while the next arrives from below; the caption changes with it */
   const turn = (from, to, at) => tl
-    .to(scene[from], { opacity: 0, y: -18, scale: .97, duration: .55, ease: 'power2.in' }, at)
-    .fromTo(scene[to], { opacity: 0, y: 18, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'power3.out', immediateRender: false }, at + .3)
+    .to(scene[from], { opacity: 0, y: -H * .16, scale: .92, duration: .5, ease: 'power2.in' }, at)
+    .fromTo(scene[to], { opacity: 0, y: H * .16, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'power3.out', immediateRender: false }, at + .3)
     .to(title[from], { opacity: 0, y: -10, duration: .35, ease: 'power2.in' }, at)
     .fromTo(title[to], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, at + .35);
-  [3, 3.4, 4, END - START[3]].forEach((d, i) => tl.fromTo(bar[i], { scaleX: 0 }, { scaleX: 1, duration: d - .1, ease: 'none', immediateRender: false }, START[i]));
+  START.map((t, i) => (START[i + 1] || END) - t).forEach((d, i) => tl.fromTo(bar[i], { scaleX: 0 }, { scaleX: 1, duration: d - .1, ease: 'none', immediateRender: false }, START[i]));
 
   /* 1. the request is written */
-  tl.fromTo(picks, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: .09, duration: .4 }, .05)
+  tl.fromTo(picks, { opacity: 0, y: H * .08 }, { opacity: 1, y: 0, stagger: .1, duration: .5, ease: 'back.out(1.7)' }, .05)
     .fromTo(fill, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, .6)
     .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .3, duration: .6, ease: 'power2.inOut' }, .9);
   /* 2. the cups arrive and one is chosen */
   turn(0, 1, START[1]);
-  tl.fromTo(tiles, { opacity: 0, scale: .75 }, { opacity: 1, scale: 1, stagger: .07, duration: .45, ease: 'back.out(1.6)' }, START[1] + .4);
+  tl.fromTo(tiles, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, stagger: .05, duration: .45, ease: 'back.out(1.6)' }, START[1] + .4);
   chosen.forEach((t, i) => {
     const at = START[1] + 1.4 + i * .55;
     tl.to(t, { scale: .93, duration: .14, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at)
@@ -10166,14 +10178,14 @@ function playHow(root) {
       .fromTo(t.querySelector('.hw-chk'), { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2.4)' }, at + .18);
   });
   tl.to(Array.from(tiles).filter(t => !t.classList.contains('on')), { opacity: .45, duration: .5 }, START[1] + 1.9)
-    .to(Array.from(chosen), { scale: 1.08, duration: .5, ease: 'back.out(2)' }, START[1] + 1.9);
+    .to(Array.from(chosen), { scale: 1.16, duration: .5, ease: 'back.out(2.4)' }, START[1] + 1.9);
   /* 3. the talk: a message, an answer, the dots of someone writing, one more */
   turn(1, 2, START[2]);
   const say = (m, at) => tl.fromTo(m, { opacity: 0, scale: .6, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(1.7)' }, at);
   say(msgs[0], START[2] + .6); say(msgs[1], START[2] + 1.4);
   tl.set(msgs[2], { opacity: 1 }, START[2] + 2.1).set(last, { opacity: 0 }, START[2] + 2.1)
     .fromTo(dots, { opacity: 0 }, { opacity: 1, duration: .2 }, START[2] + 2.1)
-    .fromTo(dots.children, { y: 0 }, { y: -5, duration: .22, stagger: { each: .12, repeat: 1, yoyo: true }, ease: 'sine.inOut' }, START[2] + 2.15)
+    .fromTo(dots.children, { y: 0 }, { y: -H * .03, duration: .22, stagger: { each: .12, repeat: 1, yoyo: true }, ease: 'sine.inOut' }, START[2] + 2.15)
     .to(dots, { opacity: 0, duration: .15 }, START[2] + 2.85)
     .fromTo(last, { opacity: 0, scale: .6, transformOrigin: '0% 100%' }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)' }, START[2] + 2.9);
   /* 4. the box shakes a little, the lid comes off and the mug rises */
@@ -10186,12 +10198,19 @@ function playHow(root) {
     .fromTo(sparks, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, START[3] + 2.1)
     .fromTo(steam, { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: .15, duration: .7 }, START[3] + 2.2)
     .to(steam, { y: -5, duration: .9, yoyo: true, repeat: 1, stagger: .15, ease: 'sine.inOut' }, START[3] + 2.9);
+  /* paper bits burst out with the mug, spread sideways, and fall */
+  bits.forEach((b, i) => {
+    const side = (i + .5) / bits.length * 2 - 1, up = H * (.3 + .17 * ((i * 7) % 5) / 4), at = START[3] + 1.5 + (i % 4) * .04;
+    tl.fromTo(b, { x: 0, rotation: 0 }, { x: side * H * .5, rotation: (i % 2 ? 1 : -1) * (200 + i * 23), duration: 1.9, ease: 'power2.out' }, at)
+      .fromTo(b, { y: 0 }, { y: -up, duration: .6, ease: 'power2.out' }, at).to(b, { y: H * .42, duration: 1.3, ease: 'power1.in' }, at + .6)
+      .set(b, { opacity: 1 }, at).to(b, { opacity: 0, duration: .45, ease: 'none' }, at + 1.45);
+  });
   /* back to the first scene, already empty, so the next round starts exactly where this one ends */
   tl.set([fill, ...picks], { opacity: 0 }, END - .2).set(lines, { scaleX: 0 }, END - .2).set(ground, { opacity: 0 }, END - .2).set(msgs, { opacity: 0 }, END - .2)
     .to(bar, { opacity: 0, duration: .3 }, END)
-    .fromTo(scene[3], { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: .55, ease: 'power2.in', immediateRender: false }, END)
+    .fromTo(scene[3], { opacity: 1, y: 0 }, { opacity: 0, y: -H * .16, duration: .5, ease: 'power2.in', immediateRender: false }, END)
     .to(title[3], { opacity: 0, y: -10, duration: .35, ease: 'power2.in' }, END)
-    .fromTo(scene[0], { opacity: 0, y: 18, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .6, immediateRender: false }, END + .3)
+    .fromTo(scene[0], { opacity: 0, y: H * .16, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, immediateRender: false }, END + .3)
     .fromTo(title[0], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, END + .3)
     .set(sparks, { opacity: 0 }, END + .8).set(bar, { scaleX: 0, opacity: 1 }, END + .85);
   tl.addLabel('p1', START[1] - .05).addLabel('p2', START[2] - .05).addLabel('p3', START[3] - .15).addLabel('p4', END - .25);

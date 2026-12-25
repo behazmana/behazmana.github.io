@@ -3904,7 +3904,6 @@ const UI = {
 };
 Object.assign(UI, {
   cal: '<rect x="3.5" y="5" width="17" height="15.500"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4M8 14h.01M12 14h.01M16 14h.01M8 17.300h.01M12 17.300h.01"/>',
-  camera: '<path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.2" r="3.6"/>',
   copy: '<rect x="9" y="9" width="11" height="11"/><path d="M5 15H4V4h11v1"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   print: '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3"/><path d="M7 14h10v6H7z"/>',
@@ -4021,8 +4020,7 @@ let RVF = [];                     // the photos picked in the open review sheet:
 const rvPaths = a => Array.isArray(a) ? a.filter(p => okPath(p) && /^v\//.test(p)).slice(0, RV_PH_MAX) : [];
 const rvPics = L => L && L.length ? `<div class="rv-pics">${L.map((p, i) => `<a href="${esc(photoURL(p, RVB))}" target="_blank" rel="noopener" aria-label="${esc('תמונה ' + (i + 1) + ' מהביקורת, בגודל מלא')}">${rImg(p, '', RVB, true)}</a>`).join('')}</div>` : '';
 const rvPhInner = () => `<div class="refrow">${RVF.map((x, i) => `<div class="art"><img src="${esc(x.url)}" alt="${esc('תמונה ' + (i + 1))}" decoding="async" draggable="false"><button type="button" class="rm" data-act="rvphrm" data-v="${i}" aria-label="${esc('הסרת תמונה ' + (i + 1))}">${svg(UI.close)}</button></div>`).join('')}</div>
-  ${RVF.length < RV_PH_MAX ? `<button type="button" class="btn ghost small rv-phadd" data-act="rvphadd" aria-expanded="false" aria-controls="rv-phmenu">${svg(UI.image)}הוספת תמונה</button>
-  <div class="refadd" id="rv-phmenu" hidden><button type="button" class="btn ghost small" data-act="rvcam">${svg(UI.camera)}צילום</button><button type="button" class="btn ghost small" data-act="rvgal">${svg(UI.image)}מהגלריה</button></div>` : `<p class="small muted">הגעתם ל־${RV_PH_MAX} תמונות.</p>`}`;
+  ${RVF.length < RV_PH_MAX ? `<button type="button" class="btn ghost small rv-phadd" data-act="rvgal">${svg(UI.image)}הוספת תמונה</button>` : `<p class="small muted">הגעתם ל־${RV_PH_MAX} תמונות.</p>`}`;
 function rvPhDraw() { const b = document.getElementById('rv-phbox'); if (b) b.innerHTML = rvPhInner(); }
 async function rvAddFiles(files) {
   const msg = document.getElementById('rv-phmsg'), notes = [];
@@ -4564,9 +4562,9 @@ const reviewSheet = m => `<form class="sheet-body" data-form="review" data-v="${
     <fieldset class="field"><legend class="lbl">איך היה?</legend><div class="rv-pick-row">${['גרוע', 'לא משהו', 'בסדר', 'טוב', 'מעולה'].map((w, i) => `<label><input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} מתוך 5, ${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${RV_STAR}</svg><span aria-hidden="true">${w}</span></label>`).join('')}</div></fieldset>
     <div class="field"><label for="rv-name">השם שלכם</label><input class="input" id="rv-name" name="name" maxlength="60" autocomplete="given-name" value="${esc(rvMyName())}"></div>
     <div class="field"><label for="rv-body">מה תרצו לספר</label><textarea class="input" id="rv-body" name="body" rows="4" maxlength="800"></textarea></div>
-    <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות, מהמצלמה או מהגלריה.</span>
+    <div class="field" id="rv-ph"${RV_PH ? '' : ' hidden'}><span class="lbl">תמונות של מה שקיבלתם</span><span class="hint">עד ${RV_PH_MAX} תמונות מהגלריה.</span>
       <div id="rv-phbox">${rvPhInner()}</div><p class="small" id="rv-phmsg" role="status"></p>
-      <input type="file" id="rv-cam" accept="image/*" capture="environment" hidden><input type="file" id="rv-gal" accept="image/*" multiple hidden></div>
+      <input type="file" id="rv-gal" accept="image/*" multiple hidden></div>
     <div class="hp" aria-hidden="true"><label for="rv-hp">אל תמלאו את השדה הזה</label><input id="rv-hp" name="hp_site" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-err" id="rv-err" role="alert" hidden></p>
     <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block">פרסום הביקורת</button></div></form>`;
@@ -7361,7 +7359,7 @@ const SCREENS = {
           <span class="hint">תמונה שלכם, בסדנה או ליד עבודה.</span><span class="hint" id="j-prmsg" role="status" aria-live="polite"></span></div>
         <div class="field"><span class="lbl" id="j-ph-l">תמונות של העבודות שלכם <span id="j-ph-req">${STAR}<span class="sr">, חובה</span></span><span class="m" id="j-ph-opt" hidden>(לא חובה)</span></span><div class="photos" id="photos" role="group" aria-labelledby="j-ph-l">${jWorksHTML()}</div>
           <input type="file" id="j-file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות של העבודות">
-          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. צלמו ליד חלון, על רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">שם ותיאור עוזרים לקונים למצוא את היצירה בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
+          <span class="hint">עבודות שהכנתם בעצמכם: אחת לפחות ועד ${MAX_PHOTOS}. בחרו מהגלריה תמונות יפות וברורות: אור טוב, רקע פשוט, עבודה אחת במרכז ובלי טקסט או מודעות על התמונה. אנחנו מקטינים אותן ומסירים מהן מיקום ופרטי מצלמה. עד 60MB (JPG, PNG או WebP).</span><span class="hint">שם ותיאור עוזרים לקונים למצוא את היצירה בחיפוש. לא חובה.</span><span class="hint" id="j-ph-ws" hidden>בסדנה בלבד אפשר לדלג על התמונות האלה. את תמונות הסדנה אפשר להוסיף אחר כך באזור האישי.</span><span class="hint" id="j-pmsg" role="status" aria-live="polite">${JP.length ? photoCount() : ''}</span></div>
         ${socFields('j', [], REAL.socials)}
         ${wsFields('j', {}, REAL.workshops, '', true)}
         <div class="field"><label for="j-story">הסיפור שלכם <span class="m">(לא חובה)</span></label><textarea class="input" id="j-story" name="story" rows="3" maxlength="1000" aria-describedby="j-story-c"></textarea>${storyHint('j-story-c', '')}</div>
@@ -8344,7 +8342,7 @@ const PHOTO_TIP = 'טיפ לתמונה טובה: אור טבעי, עבודה א�
 const storyHint = (id, v) => `<ul class="sthint" aria-label="מה כדאי לכתוב"><li><b>חומרים:</b> עם אילו חומרים אתם עובדים</li><li><b>התמחות:</b> במה אתם מתמחים</li><li><b>עבודות:</b> אילו עבודות אתם עושים בדרך כלל</li><li><b>מה אתם מציעים:</b> למשל הזמנה אישית, מתנות, תיקונים</li><li><b>ניסיון:</b> כמה שנים אתם בתחום ומה למדתם</li></ul><span class="hint"><b>כדאי לפרט:</b> ככה ימצאו אתכם בקלות בחיפוש, ויהיה קל יותר לחבר אתכם לקונים שמתאימים לכם.</span><span class="hint sthint-c" id="${id}" data-story-count>${storyCue(v)}</span>`;
 const storyCue = v => { const n = Array.from(String(v || '').trim()).length; return n >= 200 ? `${n} מתוך 1000. זה כבר סיפור מלא.` : n ? `${n} מתוך 1000. עוד קצת ויהיה לכם סיפור מלא.` : 'עוד לא כתבתם כלום. התחילו ממה שאתם מכינים.'; };
 const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i ? `<button type="button" class="sr" tabindex="-1" data-act="epfirst" data-v="${i}">להציג את תמונה ${i + 1} ראשונה</button>` : ''}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
-const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+<span class="t">' + svg(UI.camera) + 'הוספת תמונות</span></button>' : '');
+const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+<span class="t">' + svg(UI.image) + 'הוספת תמונות</span></button>' : '');
 const epWsField = () => `<div class="wsrow"><span>תמונות מהסדנה</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint">עד ${WS_PHOTOS} תמונות. הן מופיעות רק בחלק הסדנאות בדף שלכם.</span><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>`;
 function drawEPWs() { const a = document.getElementById('ep-wsphotos'); if (a) a.innerHTML = epWsHTML(); }
 async function epWsUpload(files) {
@@ -10642,8 +10640,6 @@ Object.assign(ACT, {
     if (f.isConnected) submitReview(f, v);   /* they already pressed publish, before signing in */
   },
   rvup: () => openRegister(),
-  rvphadd: (v, b) => { const m = document.getElementById('rv-phmenu'); if (!m) return; m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },
-  rvcam: () => { const i = document.getElementById('rv-cam'); if (i) i.click(); },
   rvgal: () => { const i = document.getElementById('rv-gal'); if (i) i.click(); },
   rvphrm: v => { const x = RVF.splice(+v, 1)[0]; if (x) { try { URL.revokeObjectURL(x.url); } catch (e) { /* gone */ } } rvPhDraw(); },
   radrvok: v => rvSet(v, 'approved'),
@@ -10808,7 +10804,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'mp-nodate') { const d = document.getElementById('mp-date'); if (d) { if (e.target.checked) { d.value = ''; d.removeAttribute('aria-invalid'); } d.disabled = e.target.checked; } return; }
   if (e.target.id === 'l-file') { addPhotos([...e.target.files], LP, MAX_LP, 'l-pmsg', drawLP).then(() => { e.target.value = ''; }); return; }
   if (e.target.id === 'l-onreq') { const p = document.getElementById('l-price'); p.disabled = e.target.checked; if (e.target.checked) { p.value = ''; p.removeAttribute('aria-invalid'); } return; }
-  if (e.target.id === 'rv-cam' || e.target.id === 'rv-gal') { const files = [...e.target.files]; e.target.value = ''; if (files.length) rvAddFiles(files); return; }
+  if (e.target.id === 'rv-gal') { const files = [...e.target.files]; e.target.value = ''; if (files.length) rvAddFiles(files); return; }
   if (e.target.id === 'p-reffile') { const f = e.target.closest('form'), files = [...e.target.files]; e.target.value = ''; if (f && files.length) refAddFiles(f, files); return; }
   if (e.target.id === 'pc-other') { const o = document.getElementById('p-other'); o.hidden = !e.target.checked; if (e.target.checked) o.focus(); }
 });

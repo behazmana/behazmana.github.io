@@ -409,6 +409,28 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .s-empty { display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper); align-items: flex-start; }
 .s-empty .say { font-family: var(--display); font-size: var(--fs-4); line-height: 1.1; }
 .s-empty .btn { align-self: stretch; }
+/* the search before anything is written: the crafts as tiles, the last searches, a few words to try */
+.sq-home { display: grid; gap: 26px; padding-block: 6px 24px; }
+.sq-sec { display: grid; gap: 10px; }
+.sq-sec h2 { margin: 0; font-size: var(--fs-1); font-weight: 700; color: var(--muted); }
+.sq-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.sqtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sqtiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 4px; border: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-1); font-weight: 700; cursor: pointer; }
+.sqtiles svg, .sq-rq svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sqtiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sqtiles svg { width: 28px; height: 28px; }
+@media (hover: hover) { .sqtiles button:hover { background: var(--tone); } }
+.sq-rec { list-style: none; margin: 0; padding: 0; display: grid; }
+.sq-rec li { display: flex; align-items: center; border-bottom: 1px solid var(--tone); }
+.sq-rq { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.sq-rq span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sq-rq svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.sq-x { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; flex: none; cursor: pointer; }
+.sq-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.sq-try { display: flex; flex-wrap: wrap; gap: 8px; }
+.sq-on { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.sq-on .small { color: var(--muted); }
+.sq-on b { font-weight: 700; }
 mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 
 /* how it works: one slip, three lines */
@@ -747,8 +769,8 @@ select.input { appearance: auto; }
 .sheet-head .round, .sheet-head .round:hover { background: none; border: 0; box-shadow: none; clip-path: none; }
 .sheet-head .round svg { width: 24px; height: 24px; }
 /* reached with the keyboard: a thick X instead of a frame */
-:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .fl-x, .art .rm, .refrow .rm):focus-visible { outline: none !important; box-shadow: none !important; }
-:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .fl-x, .art .rm, .refrow .rm):focus-visible svg { stroke-width: 4 !important; }
+:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .sq-x, .fl-x, .art .rm, .refrow .rm):focus-visible { outline: none !important; box-shadow: none !important; }
+:is(.sheet-head .round, .dclose, .dq-x, .mx, .sq-clear, .sq-x, .fl-x, .art .rm, .refrow .rm):focus-visible svg { stroke-width: 4 !important; }
 .sheet-panel h2:focus { outline: none; }
 .sheet-body { display: flex; flex-direction: column; gap: 18px; }
 body.sheet-open { overflow: hidden; }
@@ -3893,6 +3915,7 @@ const UI = {
   c_art: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="9.5" cy="7" r=".8"/><circle cx="14.5" cy="7" r=".8"/>',
   c_other: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  hist: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
   s_ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
   s_tt: '<path d="M14 3v12a4 4 0 1 1-4-4"/><path d="M14 3c.4 3 2.4 4.8 5.5 5"/>',
   s_fb: '<path transform="translate(1.5 1.5) scale(.875)" style="fill:currentColor;stroke:none" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/>',
@@ -3949,7 +3972,7 @@ const dateHe = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDa
 /* ---------- state and navigation ----------
    S.stack is the trail of screens. Every step forward is also a browser history entry, so the phone's back button
    walks the same trail (and closes an open sheet first). Switching tabs replaces the entry instead of adding one. */
-const S = { stack: [{ s: 'home' }], sq: '', mcraft: 'all', scraft: 'all' };
+const S = { stack: [{ s: 'home' }], sq: '', sqc: '', mcraft: 'all', scraft: 'all' };
 const cur = () => S.stack[S.stack.length - 1];
 let HN = 0, BH = 1, RENDERED = '', BOOTED = false;     // HN: history entries above the first one; BH: the first entry is home
 const snap = () => S.stack.map(x => ({ ...x }));
@@ -5744,7 +5767,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־23.12 03:17, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 09:30, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -10241,10 +10264,37 @@ const lReject = l => `<form class="sheet-body" data-form="lreject" data-v="${esc
 
 /* search results: the makers who joined, or a way to ask for it */
 let sqT;
+/* the last searches stay on this phone only (never sent anywhere), six at most */
+const SQ_RK = 'bzRecentSearches';
+const sqRecent = () => { try { const a = JSON.parse(localStorage.getItem(SQ_RK) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.trim()).map(x => cleanText(x, 80)).slice(0, 6) : []; } catch (e) { return []; } };
+const sqKeep = a => { try { if (a.length) localStorage.setItem(SQ_RK, JSON.stringify(a.slice(0, 6))); else localStorage.removeItem(SQ_RK); } catch (e) { /* private mode: nothing is kept */ } };
+const sqRemember = q => { q = cleanText(q, 80).trim(); if (Array.from(q).length < 2) return; sqKeep([q, ...sqRecent().filter(x => x !== q)]); };
+/* a craft chosen from the tiles: the makers of that craft (or who give workshops) and their works */
+const SQ_TRY = ['ארנק', 'ספל', 'טבעת', 'קערה', 'סדנת קרמיקה', 'מתנה ליום הולדת'];
+const sqLabel = c => c === 'workshops' ? 'סדנאות' : CRAFTS[c] || 'אחר';
+const sqFit = m => !S.sqc || (S.sqc === 'workshops' ? !!m.workshops : mcrafts(m).includes(S.sqc));
+const sqFitL = l => { if (!S.sqc) return true; if (S.sqc === 'workshops') return false; const m = REAL.list.find(x => x.id === l.makerId); return m ? mcrafts(m).includes(S.sqc) : l.mcraft === S.sqc; };
+const sqTiles = () => { const have = new Set(REAL.list.flatMap(mcrafts)); return [...Object.entries(CRAFTS).filter(([k]) => have.has(k)), ...(have.has('other') ? [['other', 'אחר']] : []), ...(REAL.list.some(m => m.workshops) ? [['workshops', 'סדנאות']] : [])]; };
+const sqOn = () => S.sqc ? `<div class="sq-on"><span class="small">תחום</span><b>${esc(sqLabel(S.sqc))}</b><button type="button" class="sq-x" data-act="sqcoff" aria-label="${esc(`להסיר את הסינון ${sqLabel(S.sqc)}`)}">${svg(UI.close)}</button></div>` : '';
+function sqHome() {
+  const tiles = sqTiles(), rec = sqRecent(), tries = SQ_TRY.filter(t => !rec.includes(t) && (searchMakers(t).list.length || searchListings(t).length)).slice(0, 5);
+  return `<div class="sq-home">
+    ${tiles.length > 1 ? `<section class="sq-sec" aria-labelledby="sqh-c"><h2 id="sqh-c">תחומים</h2><div class="sqtiles${[4, 7, 8].includes(tiles.length) ? ' four' : ''}">${tiles.map(([k, l]) => `<button type="button" data-act="sqcraft" data-v="${k}">${svg(UI['c_' + k] || UI.cal)}<span>${esc(l)}</span></button>`).join('')}</div></section>` : ''}
+    ${rec.length ? `<section class="sq-sec" aria-labelledby="sqh-r"><div class="sq-h"><h2 id="sqh-r">חיפושים אחרונים</h2><button type="button" class="link small" data-act="sqrclear">לנקות</button></div><ul class="sq-rec">${rec.map((r, i) => `<li><button type="button" class="sq-rq" data-act="sqrecent" data-v="${i}">${svg(UI.hist)}<span>${esc(r)}</span></button><button type="button" class="sq-x" data-act="sqforget" data-v="${i}" aria-label="${esc(`להסיר את ״${r}״ מהחיפושים האחרונים`)}">${svg(UI.close)}</button></li>`).join('')}</ul></section>` : ''}
+    ${tries.length ? `<section class="sq-sec" aria-labelledby="sqh-t"><h2 id="sqh-t">אפשר לנסות</h2><div class="sq-try">${tries.map(t => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></section>` : ''}
+    ${!tiles.length && !rec.length && !tries.length ? '<p class="small muted">אפשר לחפש שם, עיר, חפץ או סדנה.</p>' : ''}
+  </div>`;
+}
 function searchHTML() {
-  const q = S.sq.trim(), { terms, list, partial } = searchMakers(q), h = t => hl(t, terms), lst = searchListings(q);
+  const q = S.sq.trim(), { terms, list: list0, partial: partial0 } = searchMakers(q), h = t => hl(t, terms), lst0 = searchListings(q);
   if (realState() === 'loading') return '<p class="muted" role="status">טוענים את היוצרים</p>';
-  if (!terms.length) return !REAL.list.length ? emptyMakers() : '<p class="small muted">אפשר לחפש שם, עיר, חפץ או סדנה: ארנק, ספל, טבעת, סדנת קרמיקה.</p>';
+  if (!terms.length && !S.sqc) return !REAL.list.length ? emptyMakers() : sqHome();
+  const list = list0.filter(sqFit), partial = partial0.filter(sqFit), lst = lst0.filter(sqFitL);
+  if (!terms.length) {
+    const ms = REAL.list.filter(sqFit), ls = shopOf('all').list.filter(sqFitL);
+    return `${sqOn()}${ms.length ? `<div class="mlist">${ms.map(m => realRow(m)).join('')}</div>` : `<p class="empty">עוד אין כאן יוצרים ב${esc(sqLabel(S.sqc))}.</p>`}
+      ${ls.length ? `<h2 class="sec-title small">יצירות</h2><div class="lgrid">${ls.map(l => lcard(l)).join('')}</div>` : ''}`;
+  }
   if (!REAL.list.length && !lst.length && searchSweeping()) return '<p class="muted" role="status">מחפשים</p>';
   if (!REAL.list.length && !lst.length && shopOf('all').list.length) return `<div class="s-empty"><p class="say">לא מצאנו התאמה.</p>
       <p class="small muted">כתבו בקשה ושלחו ליוצרים.</p>
@@ -10258,21 +10308,29 @@ function searchHTML() {
   }
   const rows = ms => ms.map(m => { const direct = [m.name, m.city, craftsLine(m)].some(t => scoreDoc(terms, [[t, 1]]));
       return realRow(m, h, !direct && m.story && termScores(terms, [[m.story, 1]]).some(Boolean) ? `<span class="small clamp">${h(m.story)}</span>` : ''); }).join('');
-  if (!list.length && !partial.length && !lst.length) return `<div class="s-empty"><p class="say">לא מצאנו התאמה.</p>
-      <p class="small muted">כתבו בקשה ושלחו ליוצרים.</p>
+  if (!list.length && !partial.length && !lst.length) return `${sqOn()}<div class="s-empty"><p class="say">לא מצאנו התאמה${S.sqc ? ` ב${esc(sqLabel(S.sqc))}` : ''}.</p>
+      <p class="small muted">${S.sqc ? 'אפשר להסיר את התחום, או ' : ''}כתבו בקשה ושלחו ליוצרים.</p>
       <button type="button" class="btn" data-act="askfor">לבקש: ${esc(q)}</button></div>`;
-  return `${list.length ? `<div class="mlist">${rows(list)}</div>` : ''}
+  return `${sqOn()}${list.length ? `<div class="mlist">${rows(list)}</div>` : ''}
     ${partial.length ? `<h2 class="sec-title small">${list.length ? 'אולי גם' : 'הכי קרוב למה שחיפשתם'}</h2><div class="mlist">${rows(partial)}</div>` : ''}
     ${lst.length ? `<h2 class="sec-title small">יצירות</h2><div class="lgrid">${lst.map(l => lcard(l, h)).join('')}</div>` : ''}
     <button type="button" class="btn ghost block" data-act="askfor">לא בדיוק זה? לבקש: ${esc(q)}</button>`;
 }
 function searchStatus() {
-  const q = S.sq.trim(), { terms, list, partial } = searchMakers(q); if (!terms.length) return '';
-  const m = searchListings(q).length; if (!REAL.list.length && !m) return '';
+  const q = S.sq.trim(), { terms, list: l0, partial: p0 } = searchMakers(q); if (!terms.length) return '';
+  const list = l0.filter(sqFit), partial = p0.filter(sqFit), m = searchListings(q).filter(sqFitL).length; if (!REAL.list.length && !m) return '';
   const n = list.length, k = partial.length;   /* no maker numbers on screen */
   if (!n && !k) return m ? 'נמצאו יצירות' : `לא נמצאו יוצרים ל״${q}״`;
   return n ? 'נמצאו יוצרים' : 'נמצאו יוצרים קרובים';
 }
+/* a word tapped from the last searches or the ideas: it is written in the box and searched at once */
+function sqSet(q) {
+  const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = q; sqRemember(q);
+  if (i) { i.value = q; const c = document.querySelector('.sq-clear'); if (c) c.hidden = false; }
+  runSearch(); window.scrollTo(0, 0);
+}
+/* a search is kept among the last ones when the person opens something it found */
+document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#sq-results [data-act]'); if (t && !/^sq/.test(t.dataset.act) && S.sq.trim()) sqRemember(S.sq); }, true);
 function runSearch() {
   const box = document.getElementById('sq-results'); if (!box) return;
   box.innerHTML = searchHTML();
@@ -10512,7 +10570,13 @@ const ACT = {
   join: () => { clearPhotos(); go('join'); },
   seesite: () => { S.stack = [{ s: 'home' }]; HN = 0; BH = 1; replaceH(location.pathname + location.search); render(true); },
   /* search opens fresh (empty, with the keyboard up); coming back to it keeps the words and the results */
-  search: () => { S.sq = ''; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
+  search: () => { S.sq = ''; S.sqc = ''; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
+  sqcraft: v => { S.sqc = v; runSearch(); window.scrollTo(0, 0); const x = document.querySelector('.sq-on .sq-x'); if (x) x.focus({ preventScroll: true }); },
+  sqcoff: () => { S.sqc = ''; runSearch(); const i = document.getElementById('sq'); if (i) i.focus({ preventScroll: true }); },
+  sqtry: v => sqSet(v),
+  sqrecent: v => { const q = sqRecent()[+v]; if (q) sqSet(q); },
+  sqforget: v => { const a = sqRecent(); a.splice(+v, 1); sqKeep(a); runSearch(); const b = document.querySelectorAll('.sq-rec .sq-x')[Math.min(+v, a.length - 1)] || document.getElementById('sq'); if (b) b.focus({ preventScroll: true }); },
+  sqrclear: () => { sqKeep([]); runSearch(); const i = document.getElementById('sq'); if (i) i.focus({ preventScroll: true }); },
   sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
   joinclear: () => { jdDrop(); clearPhotos(); S.stack = S.stack.map(x => ({ ...x })); render(true); const i = document.getElementById('j-name'); if (i) i.focus(); },
   draftclear: () => { clearTimeout(PD_T); RF.post = []; const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
@@ -10829,7 +10893,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, kind = f.dataset.form;
-  if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); runSearch(); f.querySelector('input').blur(); return; }
+  if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); sqRemember(S.sq); runSearch(); f.querySelector('input').blur(); return; }
   if (kind === 'post') { submitPost(f); return; }
   if (kind === 'chat') { chSend(f); return; }
   if (kind === 'achat') { acSend(f); return; }

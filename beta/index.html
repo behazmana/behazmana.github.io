@@ -10781,7 +10781,11 @@ const isTextField = el => !!el && el.matches && el.matches('textarea, input:not(
 let kbFocus = false, kbVV = false, kbT;
 function setKb() { document.body.classList.toggle('kb-open', kbVV || (kbFocus && COARSE.matches)); }
 document.addEventListener('focusin', e => { if (isTextField(e.target)) { clearTimeout(kbT); kbFocus = true; setKb(); } });
-document.addEventListener('focusout', () => { clearTimeout(kbT); kbT = setTimeout(() => { kbFocus = isTextField(document.activeElement); setKb(); }, 150); });
+const kbCheck = () => { clearTimeout(kbT); kbT = setTimeout(() => { kbFocus = isTextField(document.activeElement); setKb(); }, 150); };
+document.addEventListener('focusout', kbCheck);
+/* Safari says nothing when a field that was being typed in leaves the page (back, another screen), and the bottom bar stayed hidden */
+const kbGone = new MutationObserver(() => { if (kbFocus && !isTextField(document.activeElement)) kbCheck(); });
+['view', 'sheet'].forEach(id => kbGone.observe(document.getElementById(id), { childList: true, subtree: true }));
 document.addEventListener('touchstart', () => {}, { passive: true });   /* lets :active press feedback show on iOS */
 function vvUpdate() {
   const vv = window.visualViewport;

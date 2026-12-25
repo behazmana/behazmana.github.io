@@ -5829,11 +5829,14 @@ function mailtoFor(r) {
   const href = `mailto:?bcc=${mails.map(encodeURIComponent).join(',')}&${base}`;
   return { mails, noMail: rows.length - rows.filter(m => okMail(String(m.email || '').trim())).length, href, tooLong: href.length > MAILTO_MAX, bare: `mailto:?${base}` };
 }
+/* the mail goes out only if the owner wrote one here (supabase/add-maker-mails.sql, tools/robot.gs). The button always says which of the two will happen */
+const RR_SEND = 'לדחות ולשלוח את המייל', RR_QUIET = 'לדחות בלי לשלוח מייל';
 const radRejectSheet = m => `<form class="sheet-body" data-form="rreject" data-v="${esc(m.id)}" novalidate>
-    <div><h2 class="sec-title">דחיית ההרשמה של ${esc(m.name)}</h2><p class="small muted" style="margin-top:4px">ההערה נשמרת רק אצלכם ולא נשלחת למי שנרשם. אם צריך, כתבו להם בנפרד.</p></div>
-    <div class="field"><label for="rr-note">הערה</label><textarea class="input" id="rr-note" name="note" rows="3" maxlength="300"></textarea></div>
+    <h2 class="sec-title">דחיית ההרשמה של ${esc(m.name)}</h2>
+    ${okMail(String(m.email || '').trim()) ? `<div class="field"><label for="rr-mail">המייל שיישלח אל ${esc(m.name)}</label><textarea class="input" id="rr-mail" name="mail" rows="8" maxlength="2000" aria-describedby="rr-hint"></textarea><p class="small muted" id="rr-hint">נשלח בדיוק מה שתכתבו, מתחת לכותרת ״תודה שנרשמתם״. אם התיבה ריקה, לא יישלח מייל.</p></div>` : '<p class="small muted">אין כתובת מייל בהרשמה הזו, ולכן לא יישלח מייל.</p>'}
+    <div class="field"><label for="rr-note">הערה פרטית, רק לכם</label><textarea class="input" id="rr-note" name="note" rows="2" maxlength="300"></textarea></div>
     <p class="form-err" id="rr-err" role="alert" hidden></p>
-    <div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="submit" class="btn block warnbtn">דחייה</button></div>
+    <button type="submit" class="btn block warnbtn" id="rr-go">${RR_QUIET}</button><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button>
   </form>`;
 
 /* ---------- joining as a maker: photos go up sharp, without their hidden details ----------
@@ -6267,11 +6270,20 @@ async function submitJoin(f) {
   done(false);
 }
 async function rejectMaker(f, id) {
-  const note = f.querySelector('#rr-note').value.trim(), err = f.querySelector('#rr-err'), m = AD.makers.find(x => x.id === id);
-  if (!note) { err.textContent = 'כתבו הערה קצרה לפני הדחייה.'; err.hidden = false; f.querySelector('#rr-note').focus(); return; }
-  const { data, error } = await SB.from('makers').update({ status: 'rejected', admin_note: note }).eq('id', id).select('id');
-  if (error || !data || !data.length) { err.textContent = 'השמירה לא הצליחה, נסו שוב.'; err.hidden = false; return; }
-  AD.makers = AD.makers.filter(x => x.id !== id); closeSheet(true); redrawAdmin(); toast(`ההרשמה של ${m ? m.name : 'מי שנרשם'} נדחתה, וההערה נשמרה`);
+  const val = q => { const e = f.querySelector(q); return e ? e.value.trim() : ''; };
+  const mail = val('#rr-mail'), note = val('#rr-note'), err = f.querySelector('#rr-err'), go = f.querySelector('#rr-go'), m = AD.makers.find(x => x.id === id), name = m ? m.name : 'מי שנרשם';
+  const fail = t => { err.textContent = t; err.hidden = false; go.disabled = false; };
+  if (go.disabled) return;
+  go.disabled = true; err.hidden = true;
+  let { data, error } = await dbq(s => s.rpc('reject_maker', { p_id: id, p_mail: mail, p_note: note }));
+  if (error && errCode(error) === 'PGRST202') {   /* add-maker-mails.sql was not run yet: a rejection without a mail still works */
+    if (mail) { fail('שליחת מיילים עוד לא הופעלה במסד הנתונים, ולכן ההרשמה לא נדחתה. אפשר למחוק את המייל ולדחות בלעדיו.'); return; }
+    const r = await dbq(s => s.from('makers').update({ status: 'rejected', admin_note: note || null }).eq('id', id).select('id'));
+    error = r.error; data = r.data && r.data.length ? 'quiet' : 'gone';
+  }
+  if (error) { fail('השמירה לא הצליחה ושום מייל לא נשלח. נסו שוב.'); return; }
+  AD.makers = AD.makers.filter(x => x.id !== id); closeSheet(true); redrawAdmin();
+  toast(data === 'sent' ? `ההרשמה של ${name} נדחתה. המייל יוצא בדקות הקרובות` : data === 'quiet' ? `ההרשמה של ${name} נדחתה, בלי מייל` : 'ההרשמה הזו כבר לא מחכה לאישור');
 }
 
 /* ---------- a buyer's request: saved for the owner, who routes it by hand ---------- */
@@ -9930,6 +9942,7 @@ const SC_FILES = [
   ['add-photo-tags.sql', 'מילות חיפוש לתמונות', ['rel:photo_tags', 'rel:public_photo_tags', 'pol:photo_tags.photo_tags_owner']],
   ['add-robot.sql', 'הסקריפט העוזר (מיילים ליוצרים, מילות חיפוש)', ['rel:robot_settings', 'rel:route_mail', 'rel:photo_tag_tries', 'fn:set_robot_key', 'fn:robot_check', 'fn:robot_take_mail', 'fn:robot_mail_done', 'fn:robot_take_photos', 'fn:robot_save_tags', 'fn:robot_release_photo']],
   ['add-messages.sql', 'הודעות אליך בתוך האתר, ותשובות ממסך הניהול', ['rel:contact_threads', 'rel:contact_messages', 'fn:contact_send', 'fn:contact_read', 'fn:contact_admin_list', 'fn:contact_admin_send', 'fn:robot_take_contact_mail']],
+  ['add-maker-mails.sql', 'מיילים ליוצרים על אישור ועל דחייה', ['rel:maker_mail', 'trg:makers.makers_approved_mail_tr', 'fn:reject_maker', 'fn:robot_take_maker_mail', 'fn:robot_maker_mail_done', 'fn:robot_maker_mail_stuck']],
   ['add-health-check.sql', 'בדיקות לילה, התראה על קוד שלא נשלח, וגיבוי שבועי', ['rel:code_failures', 'rel:robot_seen', 'fn:code_failed', 'fn:robot_watch', 'fn:robot_health', 'fn:robot_try_request', 'fn:robot_tables', 'fn:robot_backup']],
   ['add-buyer-routing.sql', 'הקונה שולח בקשה ישר ליוצרים שבחר', ['fn:send_request']],
   ['add-popularity.sql', 'הסדר ״הכי פנו אליהם״', ['rel:maker_contacts', 'fn:track_maker_contact', 'rel:public_maker_popularity']],
@@ -10704,6 +10717,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'j-story' || e.target.id === 'ep-story') { const c = document.getElementById(e.target.id + '-c'); if (c) c.textContent = storyCue(e.target.value); return; }
   if (e.target.classList && e.target.classList.contains('fl-in')) { flInput(e.target); return; }
+  if (e.target.id === 'rr-mail') { const b = document.getElementById('rr-go'); if (b) b.textContent = e.target.value.trim() ? RR_SEND : RR_QUIET; return; }
   if (e.target.id === 'l-desc') { const c = document.getElementById('l-count'); if (c) c.textContent = `${Array.from(e.target.value).length} מתוך 1500`; return; }
   if (e.target.id === 'sq') { const c = document.querySelector('.sq-clear'); if (c) c.hidden = !e.target.value; clearTimeout(sqT); const val = e.target.value; sqT = setTimeout(() => { S.sq = val; runSearch(); }, 120); }
 });

@@ -6,8 +6,9 @@
  *   4. Checks the site every night, and writes to the owner only when something is broken (and when it is fine again).
  *   5. Within minutes: someone could not get a sign-in code. It tries for itself first, then writes to the owner.
  *   6. On Sunday: a backup of the database to this account's Google Drive (the last 8 are kept), and one "all is well" mail.
+ *   7. Mails a maker: "you are approved", and a rejection in the owner's own words, only if the owner wrote one.
  * No secrets are written here. GEMINI_KEY is pasted by the owner into Script properties; ROBOT_KEY is made by setup().
- * The database side is supabase/add-robot.sql, and for 4 to 6 supabase/add-health-check.sql.
+ * The database side is supabase/add-robot.sql, and for 4 to 6 supabase/add-health-check.sql, for 7 supabase/add-maker-mails.sql.
  * For the backup: Project Settings > show appsscript.json, and paste tools/appsscript.json (it may touch only files it made itself).
  * To try 4 and 6 now: run checkNow() or backupNow(). Setup guide: Desktop\בהזמנה\עסק\הפעלת-הודעות-וזיהוי-תמונות.md
  */
@@ -19,6 +20,7 @@ const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']; // the second
 const PHOTOS_PER_RUN = 5;
 const PHOTOS_PER_DAY = 200; // well under the free daily limit
 const MAIL_RESERVE = 10;    // leave some of Google's daily mail allowance unused
+const WA_GROUP = 'https://chat.whatsapp.com/HIJI8yQNGhZCVlAQZLomob'; // the makers' group: the same link as in index.html
 const REPO = 'behazmana/behazmana.github.io';
 const NIGHT_HOUR = 4;       // the nightly check starts at the first run after 4 in the morning, Israel time
 const BACKUPS_KEPT = 8;
@@ -56,6 +58,7 @@ function run() {
     let failure = null;
     try { sendMails_(); } catch (e) { failure = e; }
     try { sendAnswers_(); } catch (e) { failure = failure || e; }
+    try { sendDecisions_(); } catch (e) { failure = failure || e; }
     try { tagPhotos_(); } catch (e) { failure = failure || e; } // a mail problem must not stop the photos
     try { watch_(); } catch (e) { failure = failure || e; }
     if (failure) throw failure;
@@ -111,6 +114,76 @@ function sendAnswers_() {
     } catch (e) { console.warn('answer mail failed: ' + e); return; } // it is tried again later
     rpc_('robot_contact_mail_done', { p_thread: row.thread_id });
   });
+}
+
+/* approved or rejected. Needs supabase/add-maker-mails.sql: until it has run nothing is sent */
+function sendDecisions_() {
+  const room = MailApp.getRemainingDailyQuota() - MAIL_RESERVE;
+  if (room <= 0) return;
+  let rows;
+  try { rows = rpc_('robot_take_maker_mail', { p_limit: Math.min(room, 5) }) || []; }
+  catch (e) { if (missing_(e)) return; throw e; }
+  rows.forEach(function (row) {
+    const m = row.what === 'approved' ? approvedMail_(row.maker_name, row.maker) : rejectedMail_(row.words);
+    try { MailApp.sendEmail({ to: row.mail_to, name: 'בהזמנה', subject: m.subject, body: m.body, htmlBody: m.htmlBody }); }
+    catch (e) { console.warn('decision mail failed: ' + e); return; } // it is tried again later
+    rpc_('robot_maker_mail_done', { p_maker: row.maker, p_what: row.what });
+  });
+}
+
+/* both mails to this account itself, to see how they look */
+function testDecisionMails() {
+  const me = Session.getEffectiveUser().getEmail();
+  [approvedMail_('נועה', ''), rejectedMail_('היי נועה,\nזה מייל ניסיון. כאן מופיע מה שכתבתם במסך הניהול.')].forEach(function (m) {
+    MailApp.sendEmail({ to: me, name: 'בהזמנה', subject: m.subject, body: m.body, htmlBody: m.htmlBody });
+  });
+  Logger.log('Sent two test mails to ' + me);
+}
+
+const MAIL_FOOT = 'קיבלתם את המייל כי נרשמתם כיוצרים בבהזמנה.';
+
+function approvedMail_(name, id) {
+  const link = SITE + (id ? '#maker=' + id : ''), hi = 'היי ' + String(name).trim() + ',';
+  const up = 'הפרופיל שלכם כבר מופיע באתר.', ask = 'כשתגיע אליכם בקשה, נשלח לכם מייל.', edit = 'כדי לשנות פרטים או תמונות, נכנסים לאתר עם המייל הזה ולוחצים על ״אני״.';
+  const wa = 'תהיו הראשונים לדעת', news = 'בקבוצת הוואטסאפ של היוצרים נספר מה חדש באתר, ואיך לגרום לעבודות שלכם לבלוט.';
+  return {
+    subject: 'ההרשמה שלכם לבהזמנה אושרה',
+    body: [hi, up, link, '', ask, edit, '', wa + '. ' + news, WA_GROUP, '', MAIL_FOOT].join('\n'),
+    htmlBody: mailPage_('ההרשמה שלכם אושרה', mailRow_(esc_(hi) + '<br>' + up, '14px 28px 0') +
+      mailButton_('לפרופיל שלי', link, '24px 24px 0') +
+      mailRow_(ask + '<br>' + edit, '28px 28px 0') +
+      '<tr><td style="padding:32px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#d3dfba" style="background:#d3dfba">' +
+      mailRow_(wa, '24px 18px 0', 'font-size:20px;line-height:28px;font-weight:bold;color:#1c2116') + mailRow_(news, '6px 18px 0') +
+      mailButton_('להצטרף לקבוצה', WA_GROUP, '18px 18px 26px') + '</table></td></tr>')
+  };
+}
+
+function rejectedMail_(words) {
+  const text = String(words).trim();
+  return {
+    subject: 'לגבי ההרשמה שלכם לבהזמנה',
+    body: [text, '', MAIL_FOOT].join('\n'),
+    htmlBody: mailPage_('תודה שנרשמתם', mailRow_(esc_(text).replace(/\r?\n/g, '<br>'), '18px 28px 0'))
+  };
+}
+
+/* the look of the sign-in code mail: blue band, paper card on stone */
+const MAIL_FONT = "font-family:'Miriam Libre',Assistant,'Segoe UI',Arial,sans-serif;";
+function esc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function mailRow_(html, pad, look) {
+  return '<tr><td align="center" style="padding:' + pad + ';' + MAIL_FONT + (look || 'font-size:16px;line-height:25px;color:#1c2116') + '">' + html + '</td></tr>';
+}
+function mailButton_(text, url, pad) {
+  return '<tr><td align="center" style="padding:' + pad + '"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#1040c3" style="background:#1040c3"><a href="' + url +
+    '" style="display:block;padding:14px 32px;' + MAIL_FONT + 'font-size:16px;line-height:20px;font-weight:bold;color:#fbfaf6;text-decoration:none">' + text + '</a></td></tr></table></td></tr>';
+}
+function mailPage_(title, rows) {
+  return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>' +
+    '<body style="margin:0;padding:0;background:#ebe9e0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ebe9e0" style="background:#ebe9e0"><tr><td align="center" style="padding:32px 14px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fbfaf6" style="max-width:480px;background:#fbfaf6">' +
+    '<tr><td style="padding:0;font-size:0;line-height:0"><img src="' + SITE + 'mail/head.png" width="480" alt="בהזמנה" style="display:block;width:100%;height:auto;border:0;font:bold 26px Arial,sans-serif;color:#1040c3;text-align:center"></td></tr>' +
+    mailRow_(title, '36px 24px 0', 'font-size:28px;line-height:36px;font-weight:bold;color:#1c2116') + rows +
+    mailRow_(MAIL_FOOT, '32px 24px 32px', 'font-size:13px;line-height:20px;color:#4b4f40') + '</table></td></tr></table></body></html>';
 }
 
 function tagPhotos_() {
@@ -326,6 +399,9 @@ function checkDatabase_() {
   if (h.new_account !== 'ok') out.push('אי אפשר לפתוח חשבון חדש (' + h.new_account + ').');
   if (h.stuck_requests) out.push(h.stuck_requests + ' בקשות מחכות כבר שעות למייל שמודיע עליהן ליוצר.');
   if (h.stuck_answers) out.push(h.stuck_answers + ' תשובות שלכם מחכות כבר שעות למייל שמודיע עליהן.');
+  let late = 0;
+  try { late = rpc_('robot_maker_mail_stuck', {}); } catch (e) { if (!missing_(e)) throw e; }
+  if (late) out.push(late + ' מיילים ליוצרים על אישור או דחייה מחכים כבר שעות.');
   if (h.jobs.length) out.push('עבודות יומיות שלא רצו: ' + h.jobs.join(', ') + '.');
   return out.join(' ');
 }

@@ -449,13 +449,11 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .hw-steps { display: grid; grid-template-columns: repeat(4, 34px); justify-content: center; gap: 6px; margin-top: 8px; }
 .how .hw-steps b { display: block; height: 4px; background: var(--tone); overflow: hidden; }
 .how .hw-steps i { height: 4px; background: var(--stamp); opacity: 1; transform-origin: 100% 50%; }
-.hw-slip { position: relative; display: flex; flex-direction: column; gap: calc(18 * var(--u)); width: calc(264 * var(--u)); height: calc(290 * var(--u)); background: var(--paper); border-top: calc(15 * var(--u)) solid var(--stamp); padding: calc(24 * var(--u)) calc(24 * var(--u)) 0; }
+.hw-slip { position: relative; display: flex; flex-direction: column; gap: calc(25 * var(--u)); width: calc(264 * var(--u)); background: var(--paper); border-top: calc(15 * var(--u)) solid var(--stamp); padding: calc(26 * var(--u)) calc(24 * var(--u)) calc(34 * var(--u)); }
 .hw-slip .hw-line { transform-origin: 100% 50%; }
 .hw-slip .hw-line:nth-of-type(2) { width: 82%; } .hw-slip .hw-line:nth-of-type(3) { width: 92%; } .hw-slip .hw-line:nth-of-type(4) { width: 50%; }
-/* the stamp that lands on the finished request */
-.hw-seal { position: absolute; left: calc(18 * var(--u)); bottom: calc(20 * var(--u)); padding: calc(5 * var(--u)) calc(14 * var(--u)) calc(3 * var(--u)); background: var(--stamp); color: var(--on-dark); font: 700 calc(38 * var(--u)) / 1 var(--display); transform: rotate(-5deg); }
 .hw-pick { display: flex; justify-content: center; gap: calc(14 * var(--u)); margin-bottom: calc(4 * var(--u)); }
-.hw-ic { position: relative; flex: none; display: grid; place-items: center; width: calc(58 * var(--u)); height: calc(58 * var(--u)); background: var(--tone); color: var(--ink); }
+.hw-ic { position: relative; flex: none; display: grid; place-items: center; width: calc(66 * var(--u)); height: calc(66 * var(--u)); background: var(--tone); color: var(--ink); }
 .hw-ic svg { position: relative; width: 66%; height: 66%; }
 .hw-ic .hw-fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--stamp); color: var(--on-dark); }
 .hw-tiles { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: calc(94 * var(--u)); gap: calc(9 * var(--u)); width: min(calc(var(--hw) * 1.2), 100% - 12px); }
@@ -493,7 +491,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 /* the starting picture while the motion loads, so nothing changes size or flashes when it starts */
 .how:not(.still) .hw-2, .how:not(.still) .hw-3, .how:not(.still) .hw-4 { opacity: 0; }
 .how:not(.still) .hw-line { transform: scaleX(0); }
-.how:not(.still) .hw-ring, .how:not(.still) .hw-chk, .how:not(.still) .hw-msg, .how:not(.still) .hw-seal { opacity: 0; }
+.how:not(.still) .hw-ring, .how:not(.still) .hw-chk, .how:not(.still) .hw-msg { opacity: 0; }
 .how:not(.still) .hw-title span + span { opacity: 0; }
 .how:not(.still) .hw-steps i { transform: scaleX(0); }
 /* reduced motion, or the motion library did not load: the four scenes one under the other, each with its name */
@@ -7213,7 +7211,7 @@ function howHTML() {
   const cap = n => `<b class="hw-cap">${HOW_STEPS[n]}</b>`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return `<div class="how${still ? ' still' : ''}" role="img" aria-label="${HOW_STEPS.join(', ')}"><div class="hw-win" aria-hidden="true">
-      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('wood')}${ic('ceramic', 1)}${ic('textile')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i><span class="hw-seal">בהזמנה</span></span>${cap(0)}</div>
+      <div class="hw-p hw-1"><span class="hw-slip"><span class="hw-pick">${ic('wood')}${ic('ceramic', 1)}${ic('textile')}</span><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i><i class="hw-line"></i></span>${cap(0)}</div>
       <div class="hw-p hw-2"><span class="hw-tiles">${HOW_CUPS.map((c, n) => tile(n, n === 4)).join('')}</span>${cap(1)}</div>
       <div class="hw-p hw-3"><span class="hw-chat">${msg('them')}${msg('me', 1)}${msg('them', 1, 1)}</span>${cap(2)}</div>
       <div class="hw-p hw-4">${'<span class="hw-bit"></span>'.repeat(18)}${GIFT_SVG}${cap(3)}</div>
@@ -10936,8 +10934,8 @@ function playHow(root) {
   const lines = q('.hw-line'), fill = one('.hw-pick .hw-fill'), picks = q('.hw-pick .hw-ic'), tiles = q('.hw-tile'), chosen = q('.hw-tile.on');
   const msgs = q('.hw-msg'), dots = one('.hw-dots'), last = msgs[2].querySelector('.hw-bub');
   const cup = one('.g-cup'), lid = one('.g-lid'), steam = q('.g-steam'), sparks = one('.g-sparks'), ground = q('.hw-ring, .hw-chk');
-  const H = one('.hw-win').clientHeight, seal = one('.hw-seal'), bits = q('.hw-bit');
-  const START = [0, 3.6, 7.2, 11.4], END = 16.6;   /* the fourth scene stays long before the round starts again */
+  const H = one('.hw-win').clientHeight, bits = q('.hw-bit');
+  const START = [0, 3.3, 6.9, 11.1], END = 16.3;   /* the fourth scene stays long before the round starts again */
   g.set(scene, { opacity: i => i ? 0 : 1, y: i => i ? H * .16 : 0, scale: i => i ? .9 : 1 });
   g.set(title, { opacity: i => i ? 0 : 1, y: i => i ? 10 : 0 });
   g.set(bar, { scaleX: 0 });
@@ -10953,9 +10951,7 @@ function playHow(root) {
   /* 1. the request is written */
   tl.fromTo(picks, { opacity: 0, y: H * .08 }, { opacity: 1, y: 0, stagger: .1, duration: .5, ease: 'back.out(1.7)' }, .05)
     .fromTo(fill, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, .6)
-    .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .25, duration: .55, ease: 'power2.inOut' }, .9)
-    .fromTo(seal, { opacity: 0, scale: 1.7, rotation: -14 }, { opacity: 1, scale: 1, rotation: -5, duration: .32, ease: 'power3.in' }, 2.15)
-    .to(one('.hw-slip'), { y: H * .015, duration: .08, yoyo: true, repeat: 1, ease: 'sine.out' }, 2.45);
+    .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .3, duration: .6, ease: 'power2.inOut' }, .9);
   /* 2. the cups arrive and one is chosen */
   turn(0, 1, START[1]);
   tl.fromTo(tiles, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, stagger: .05, duration: .45, ease: 'back.out(1.6)' }, START[1] + .4);
@@ -10994,7 +10990,7 @@ function playHow(root) {
       .set(b, { opacity: 1 }, at).to(b, { opacity: 0, duration: .45, ease: 'none' }, at + 1.45);
   });
   /* back to the first scene, already empty, so the next round starts exactly where this one ends */
-  tl.set([fill, ...picks], { opacity: 0 }, END - .2).set(lines, { scaleX: 0 }, END - .2).set(ground, { opacity: 0 }, END - .2).set([seal, ...msgs], { opacity: 0 }, END - .2)
+  tl.set([fill, ...picks], { opacity: 0 }, END - .2).set(lines, { scaleX: 0 }, END - .2).set(ground, { opacity: 0 }, END - .2).set(msgs, { opacity: 0 }, END - .2)
     .to(bar, { opacity: 0, duration: .3 }, END)
     .fromTo(scene[3], { opacity: 1, y: 0 }, { opacity: 0, y: -H * .16, duration: .5, ease: 'power2.in', immediateRender: false }, END)
     .to(title[3], { opacity: 0, y: -10, duration: .35, ease: 'power2.in' }, END)

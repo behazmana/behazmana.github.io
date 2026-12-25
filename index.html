@@ -1028,8 +1028,13 @@ body.gallery #view .fsearch input { color: var(--ink); }
 
 /* the vision text (a bottom sheet) and the quiet request line on a maker without a public phone */
 .vision { display: flex; flex-direction: column; gap: 18px; }
-.vision .pull { background: var(--ground); padding: 20px 18px; font-family: var(--display); font-size: var(--fs-4); line-height: 1.12; text-wrap: balance; }
-.vision .last { font-weight: 700; font-size: var(--fs-3); line-height: 1.35; }
+.about { gap: 24px; }
+.ab-top, .ab-why { margin-inline: calc(-1 * var(--gr)) calc(-1 * var(--gl)); }
+.ab-top { position: relative; }
+.ab-top img { display: block; width: 100%; height: auto; background: var(--tone); }
+.ab-name { position: absolute; bottom: -1px; inset-inline-start: 0; background: var(--paper); padding: 12px var(--gr) 0 22px; font-family: var(--display); font-size: var(--fs-5); line-height: .95; }
+.ab-story { display: flex; flex-direction: column; gap: 14px; }
+.ab-why { background: var(--olive); color: var(--ink); padding: 28px var(--gr) 30px var(--gl); display: flex; flex-direction: column; gap: 14px; }
 .askline { background: var(--paper); padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 
 /* the request screen: a workshop order slip. The form sits on a paper slip with the torn edge, a stamp-blue label on top,
@@ -6123,14 +6128,29 @@ const termsSheet = () => `<div class="sheet-body">
   <p class="small muted">זו גרסה ראשונה, והיא עוד עשויה להשתנות.</p>
   <button type="button" class="btn block" data-act="closesheet">הבנתי</button></div>`;
 
-const visionSheet = () => `<div class="sheet-body vision">
+/* the age counts itself from the month and the year; the full birth date is not written here, this file is public */
+const yoavAge = (d = new Date()) => Math.floor((d.getFullYear() * 12 + d.getMonth() - (2003 * 12 + 2)) / 12);
+/* one photo at a time: a random one on every opening, never the one that was shown last (this device remembers which) */
+const YOAV_PHOTOS = ['יואב צוחק, ומאחוריו שדה ובתי עץ', 'יואב בחולצה שחורה, מול בניין צהוב', 'יואב מחייך בכובע, ברחוב של בתי עץ', 'יואב מהגב, ידיים למעלה, מול שדה ירוק', 'יואב ומאיה מחייכים, עם תיקי גב בהרים', 'יואב ומאיה יד ביד, מול הרים ירוקים'];
+let yoavLast = -1;
+function yoavPhoto() {
+  let last = yoavLast;
+  try { const n = parseInt(localStorage.getItem('behazmana.yoav'), 10); if (n >= 0 && n < YOAV_PHOTOS.length) last = n; } catch (e) { /* no storage: the variable is enough until the page reloads */ }
+  const left = YOAV_PHOTOS.map((_, i) => i).filter(i => i !== last), i = left[Math.floor(Math.random() * left.length)];
+  yoavLast = i; try { localStorage.setItem('behazmana.yoav', String(i)); } catch (e) { /* same */ }
+  const src = `img/about/yoav-${i + 1}`;
+  return `<img src="${src}-880.jpg" srcset="${src}-480.jpg 480w, ${src}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="880" alt="${esc(YOAV_PHOTOS[i])}">`;
+}
+const visionSheet = () => `<div class="sheet-body vision about">
   <h2 class="sec-title">מי אנחנו</h2>
-  <p class="pull">חפץ שנוצר במיוחד בשבילכם, אצל יוצר שאתם מכירים בשמו.</p>
-  <p>יש חפצים שאי אפשר לקנות מוכנים. ארנק עם האותיות של אבא, שולחן שמתאים בדיוק לפינה שלכם. אצלנו כותבים במילים שלכם מה תרצו, מאיזה חומר ועד מתי, בלי מחיר.</p>
-  <p>את הבקשה שולחים ליוצרים שבוחרים, ואנחנו רואים כל בקשה. כל יוצר באתר אושר אצלנו אישית, והשם, העיר והעבודות שלו גלויים לכולם.</p>
-  <p>ליוצרים יש באתר מקום משלהם: שם הם רואים את הבקשות שנשלחו אליהם, עונים להן ומציגים באתר את מה שהכינו. מי שביקש רואה לאילו יוצרים הבקשה הגיעה ומה כל אחד ענה.</p>
-  <p>דרך האתר לא עובר כסף ואנחנו לא לוקחים עמלה. את המחיר, הזמן והמסירה מסכמים אתם והיוצר, ישירות. האתר עוד בתחילת הדרך, והשימוש בו חינם.</p>
-  <p class="last">כל יצירה כאן מתחילה בשיחה.</p>
+  <div class="ab-top">${yoavPhoto()}<p class="ab-name">אני יואב</p></div>
+  <div class="ab-story">
+    <p>בן ${yoavAge()}, גדלתי בקריית טבעון. הדבר הראשון שבניתי היה מרית עץ, במקום הישנה שהייתה לנו בבית. מאז אני אוהב לבנות בעץ ובמתכת.</p>
+    <p>את בהזמנה הקמתי כשנמאס לי לראות אומנים שעסוקים בשיווק יותר מאשר באומנות.</p>
+    <p>היום אני מטייל בעולם כנווד דיגיטלי עם בת זוגי מאיה.</p></div>
+  <div class="ab-why">
+    <p>יש חפצים שאי אפשר לקנות מוכנים. ארנק עם האותיות של אבא, שולחן שמתאים בדיוק לפינה שלכם, מתנה לאדם שאתם הכי אוהבים.</p>
+    <p>כתבו לנו מה תרצו. אנחנו סורקים כל בקשה ומוצאים את היוצרים שהכי מתאימים, ואתם בוחרים למי מהם לשלוח.</p></div>
   <button type="button" class="btn ghost block" data-act="closesheet">סגירה</button></div>`;
 
 /* ---------- shop, accounts, tracking ----------

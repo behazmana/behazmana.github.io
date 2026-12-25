@@ -462,10 +462,11 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .stack.home { padding-top: 12px; }
 /* on opening, the first screen shows the animation alone: --room is what is left between the heading (--ht from the top) and the tab bar, so the button under it comes
    with a small scroll. --u, a 320th of the stage, sizes everything drawn on it */
-.how { --ht: 227px; --vh: 100vh; --room: calc(var(--vh) - var(--ht) - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); --hw: clamp(200px, var(--room) - 54px, 460px); --u: min(var(--hw) / 320, (min(100vw, 440px) - 40px) / 300); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
+.how { --ht: 227px; --vh: 100vh; --room: calc(var(--vh) - var(--ht) - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); --hw: min(max(200px, var(--room) - 54px), (min(100vw, 440px) - 40px) * 1.067); --u: min(var(--hw) / 320, (min(100vw, 440px) - 40px) / 300); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
 @supports (height: 1svh) { .how { --vh: 100svh; } }
 body.pl-striped .how { --ht: 257px; }
 .how:not(.still) { min-height: var(--room); display: flex; flex-direction: column; justify-content: center; }
+.how:not(.still) .hw-win { transform: scale(.9); }   /* 10% smaller, Yoav 25.12: the room it stands in stays, so the button stays below the first screen */
 @media (max-height: 660px) { .how { --ht: 188px; } body.pl-striped .how { --ht: 218px; } }
 /* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
 .how .hw-win { position: relative; height: var(--hw); overflow: hidden; background: var(--ground); cursor: pointer; }

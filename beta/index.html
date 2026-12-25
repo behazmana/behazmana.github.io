@@ -849,7 +849,37 @@ body.sheet-open { overflow: hidden; }
 .cap-photo .art, .cap-photo img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
 
 body.kb-open .authpage { padding-bottom: 55vh; }   /* room to bring a field and its note above the keyboard */
-.authpage { width: 100%; max-width: 520px; margin-inline: auto; padding-top: 20px; }
+.authpage { width: 100%; max-width: 480px; margin-inline: auto; padding: 0 0 40px; }
+/* signing in and signing up: one order slip with two paper tabs, lying on a photo from the workshop. The tab on top is the one you are on */
+.top.au-top { position: relative; }
+.au-top .au-logo { position: absolute; inset-inline: 0; top: 10px; margin-inline: auto; width: 104px; height: 44px; pointer-events: none; }
+.au-photo { height: 196px; overflow: hidden; background: var(--tone); }
+.au-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.au-slip { position: relative; margin: -72px 16px 0; }
+.au-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; }
+.au-tabs button { min-height: 50px; padding: 6px 8px; border: 0; background: var(--tone); color: var(--ink); font-family: var(--display); font-size: var(--fs-3); line-height: 1; cursor: pointer; }
+.au-tabs button[aria-current] { min-height: 56px; background: var(--paper); font-size: var(--fs-4); cursor: default; }
+.au-tabs button:not([aria-current]):hover { background: var(--tone-press); }
+.au-tabs button:focus-visible { outline-offset: -4px; }
+.au-in { background: var(--paper); padding: 24px 20px 28px; }
+.au-in, .au-in form { display: flex; flex-direction: column; gap: 18px; }
+.au-in form { padding: 0; margin: 0; }
+.au-in h2 { font-family: var(--display); font-size: var(--fs-4); line-height: 1.05; }
+.au-in .input { background: var(--ground); min-height: 52px; }
+.au-in .entry { background: var(--ground); min-height: 84px; }
+.au-in .entry:hover { background: var(--tone); }
+.au-in .btn { min-height: 52px; }
+.au-lead { margin: 0; }
+.au-lead bdi { font-weight: 700; overflow-wrap: anywhere; }
+.au-role { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; }
+.au-role svg { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.au-role .link { margin-inline-start: auto; }
+.au-in #si-code { font-size: var(--fs-4); font-weight: 700; letter-spacing: .18em; text-align: center; min-height: 64px; padding-inline: 8px; }
+.au-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 18px; }
+.au-more .link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.au-more .small { flex-basis: 100%; }
+@media (prefers-reduced-motion: no-preference) { .au-tabs button { transition: background-color .15s var(--ease); } }
+@media (forced-colors: active) { .au-tabs button { border: 2px solid ButtonText; } .au-tabs button[aria-current] { border-color: Highlight; } }
 .whos { display: grid; gap: 12px; }
 .whoq { margin-top: 6px; font-size: var(--fs-3); font-weight: 700; }
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -6153,6 +6183,8 @@ function aboveKeys(el, note) {
   const end = setTimeout(off, 2500); AK_OFF = off;
   vv.addEventListener('resize', soon); t = setTimeout(put, 700);
 }
+/* on the sign-in page the button is brought above the keyboard together with the field, when both fit */
+document.addEventListener('focusin', e => { const f = e.target.closest && e.target.closest('.authpage form'), b = f && f.querySelector('[type="submit"]'), er = f && f.querySelector('.form-err:not([hidden])'); if (b && !er && COARSE.matches && isTextField(e.target)) aboveKeys(e.target, b); });
 document.addEventListener('input', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
 document.addEventListener('change', e => { const p = document.getElementById('j-fe'); if (p && e.target && e.target.closest && p.parentElement.contains(e.target)) p.remove(); });
 /* a signup is sent only by someone who showed that the email is theirs: the same emailed code as sign-in, over the form, so nothing typed or picked is lost */
@@ -8056,7 +8088,7 @@ function otpErr(e) {
   if (/invalid|email_address_invalid|validation_failed/i.test(m)) return 'המייל לא נראה נכון. בדקו שוב.';
   return `${CONFIG.CODE_LOGIN ? 'הקוד' : 'הקישור'} לא נשלח. נסו שוב בעוד רגע.`;
 }
-const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-title">שלחנו קישור למייל</h2><p style="margin-top:6px">פתחו את המייל <span dir="ltr">${esc(SI.email)}</span> במכשיר הזה ולחצו על הקישור. אם לא הגיע, בדקו בספאם.</p></div>
+const signinBody = () => !SI.rv && cur().s === 'auth' ? authBody(cur().m) : SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-title">שלחנו קישור למייל</h2><p style="margin-top:6px">פתחו את המייל <span dir="ltr">${esc(SI.email)}</span> במכשיר הזה ולחצו על הקישור. אם לא הגיע, בדקו בספאם.</p></div>
     <p class="form-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>
     <div class="field"><button type="button" class="btn ghost block" id="si-resend" data-act="siresend" ${Date.now() - SI.sent >= RESEND_MS && !SI.busy ? '' : 'disabled'}>לא הגיע?</button><span class="small muted" id="si-wait"></span></div>
     <button type="button" class="btn block" data-act="closesheet">סגירה</button>`
@@ -8075,9 +8107,26 @@ const signinBody = () => SI.sent && !CONFIG.CODE_LOGIN ? `<div><h2 class="sec-ti
 /* the page for signing up and signing in ({ s: 'auth', m }): 'who' maker or buyer, before anything is typed. 'buyer' the buyer's sign-up. 'in' signing in. 'ask' a new account that has not said yet who they are.
    A maker goes on from here to the makers' form. Only a review that waits (SI.rv) asks in its own sheet, over what was written */
 const whoCards = (mk, by) => `<div class="whos">${meEntry(UI.pencil, 'באתי ליצור', 'להציג את העבודות שלי ולקבל הזמנות', mk, '1')}${meEntry(UI.heart, 'באתי להזמין', 'למצוא יוצר שיכין לי משהו משלי', by, '1')}</div>`;
-const authBody = m => m === 'who' ? `<div><h2 class="display">מה מביא אתכם?</h2></div>${whoCards('regmaker', 'regbuyer')}${signinOK() ? '<button type="button" class="link" data-act="regback">כבר רשומים? כניסה</button>' : ''}`
-  : m === 'ask' ? `<div><h2 class="display">מה מביא אתכם?</h2></div>${whoCards('iammaker', 'iambuyer')}` : signinBody();
-const authFocus = () => { const i = document.getElementById(SI.sent ? 'si-code' : cur().m === 'buyer' ? 'si-name' : cur().m === 'in' ? 'si-email' : ''); if (i) i.focus({ preventScroll: true }); };
+const authErr = () => `<p class="form-err" id="si-err" role="alert" ${SI.err ? '' : 'hidden'}>${esc(SI.err)}</p>${SI.err && SI.bot ? botHelp('me') : ''}`;
+const authTabs = up => { const tab = (on, act, l) => `<button type="button" ${on ? 'aria-current="page"' : `data-act="${act}"`}>${l}</button>`; return signinOK() ? `<nav class="au-tabs" aria-label="כניסה או הרשמה">${tab(!up, 'regback', 'כניסה')}${tab(up, 'sitoggle', 'הרשמה')}</nav>` : ''; };
+const authForm = up => `<form data-form="signin" novalidate>${up ? `<h2 class="sr">הרשמה</h2><p class="au-role">${svg(UI.heart)}<span>באתי להזמין</span><button type="button" class="link sm" data-act="authwho">שינוי</button></p>` : `<h2 class="sr">כניסה</h2><p class="au-lead">כתבו את המייל ונשלח אליו ${CONFIG.CODE_LOGIN ? 'קוד' : 'קישור'}. בלי סיסמה.</p>`}
+    ${googleHTML('me')}
+    ${up ? `<div class="field"><label for="si-name">השם שלכם</label><input class="input" id="si-name" name="name" maxlength="60" autocomplete="name" aria-required="true" value="${esc(SI.name)}"></div>` : ''}
+    <div class="field"><label for="si-email">מייל</label><input class="input" id="si-email" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email" aria-required="true" value="${esc(SI.email)}" ${SI.err ? 'aria-invalid="true"' : ''}></div>
+    ${authErr()}
+    <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'שולחים...' : CONFIG.CODE_LOGIN ? 'שליחת קוד' : 'שליחת קישור'}</button></form>`;
+const authSent = () => { const wait = Date.now() - SI.sent < RESEND_MS || SI.busy, more = `<div class="au-more"><button type="button" class="link" id="si-resend" data-act="siresend" ${wait ? 'disabled' : ''}>לא הגיע? לשלוח שוב</button><button type="button" class="link" data-act="sichange">להחליף מייל</button><span class="small muted" id="si-wait"></span></div>`;
+  return CONFIG.CODE_LOGIN ? `<form data-form="sicode" novalidate><h2>שלחנו לכם קוד</h2><p class="au-lead">קוד בן 8 ספרות מחכה במייל <bdi dir="ltr">${esc(SI.email)}</bdi>. אם לא הגיע, בדקו בספאם.</p>
+    <div class="field"><label for="si-code">הקוד</label><input class="input" id="si-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="80" dir="ltr" aria-required="true" ${SI.err ? 'aria-invalid="true"' : ''}></div>
+    ${authErr()}
+    <button type="submit" class="btn block" ${SI.busy ? 'disabled' : ''}>${SI.busy ? 'בודקים...' : 'כניסה'}</button>${more}</form>`
+    : `<h2>שלחנו לכם קישור</h2><p class="au-lead">פתחו את המייל <bdi dir="ltr">${esc(SI.email)}</bdi> במכשיר הזה ולחצו על הקישור. אם לא הגיע, בדקו בספאם.</p>${authErr()}${more}`; };
+/* the slip: two tabs on top (not while a code is on its way, and not when only the question is left) and what belongs to the open one under them */
+const authBody = m => SI.sent && (m === 'in' || m === 'buyer') ? `<div class="au-in zig">${authSent()}</div>`
+  : m === 'ask' ? `<div class="au-in zig"><h2>מה מביא אתכם?</h2>${whoCards('iammaker', 'iambuyer')}</div>`
+  : `${authTabs(m !== 'in')}<div class="au-in zig">${m === 'who' ? `<h2>מה מביא אתכם?</h2>${whoCards('regmaker', 'regbuyer')}` : authForm(m === 'buyer')}</div>`;
+/* a phone is not made to open its keyboard over the choice: only the code box asks for it */
+const authFocus = () => { if (COARSE.matches && !SI.sent) return; const i = document.getElementById(SI.sent ? 'si-code' : cur().m === 'buyer' ? 'si-name' : cur().m === 'in' ? 'si-email' : ''); if (i) i.focus({ preventScroll: true }); };
 /* swap: the other side of the same page (sign-in instead of sign-up), so the back button does not walk between them */
 function authGo(m, swap) {
   if (m !== 'who' && m !== 'ask') Object.assign(SI, { buyer: m === 'buyer', sent: 0, err: '', busy: false });
@@ -8184,7 +8233,7 @@ function showMe() { if (INBOX_LINK) { openInbox(); INBOX_LINK = false; } else { 
 
 /* ---------- screens added to the site ---------- */
 Object.assign(SCREENS, {
-  auth: ({ m }) => { if (m === 'in' || m === 'buyer') SI.buyer = m === 'buyer'; return `${head(m === 'in' ? '<span class="sr">כניסה</span>' : m === 'buyer' ? '<span class="sr">הרשמה</span>' : 'הרשמה')}<div class="stack tight g authpage"><div class="sheet-body" id="si-body">${authBody(m)}</div></div>`; },
+  auth: ({ m }) => { if (m === 'in' || m === 'buyer') SI.buyer = m === 'buyer'; return `<header class="top g au-top">${S.stack.length > 1 && !gated() ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">כניסה והרשמה</h1><span class="blogo blogo-word au-logo" aria-hidden="true"></span></header><div class="authpage"><div class="au-photo"><img src="../img/h/shop-880.jpg" srcset="../img/h/shop-480.jpg 480w, ../img/h/shop-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" alt="" decoding="async"></div><div class="au-slip" id="si-body">${authBody(m)}</div></div>`; },
   shop: () => { const crafts = SHOP_CR;
     return `${head('יצירות', `<button type="button" class="round" data-act="discshuffle" aria-label="ערבוב התמונות">${svg(SHUFFLE_ICON)}</button>`)}
     <div class="stack tight g">
@@ -10603,6 +10652,8 @@ Object.assign(ACT, {
   regbuyer: () => openSignup(),
   regmaker: () => { rvWantClear(); if (document.getElementById('sheet').hidden) ACT.join(); else closeSheetThen(() => ACT.join()); },
   myname: () => { openSheet(nameSheet(false), 'איך לקרוא לכם?'); const i = document.getElementById('mn-name'); if (i) i.focus({ preventScroll: true }); },
+  authwho: () => { const p = S.stack[S.stack.length - 2]; if (p && p.s === 'auth' && p.m === 'who') ACT.back(); else authGo('who', true); },
+  sichange: () => { siDrop(); clearInterval(SI.t); SI.t = 0; Object.assign(SI, { sent: 0, err: '', busy: false }); drawSignin(); const i = document.getElementById('si-email'); if (i) { i.focus({ preventScroll: true }); i.select(); } },
   regback: () => { if (!SI.rv) return authGo('in', true); SI.buyer = false; SI.sent = 0; SI.err = ''; SI.busy = false; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   sitoggle: () => { if (!SI.buyer) return openRegister(); if (!SI.rv) return authGo('in', true); SI.buyer = false; SI.err = ''; drawSignin(true); const i = document.getElementById('si-email'); if (i) i.focus({ preventScroll: true }); },
   fav: v => favToggle(v),

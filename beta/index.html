@@ -10793,7 +10793,8 @@ function vvUpdate() {
   const top = Math.max(0, vv.offsetTop);
   root.style.setProperty('--vvt', top + 'px');
   root.style.setProperty('--vvh', vv.height + 'px');
-  kbVV = window.innerHeight - vv.height > 120;
+  const was = kbVV; kbVV = window.innerHeight - vv.height > 120;
+  if (was && !kbVV) kbFocus = false;   /* the phone's back button closes the keyboard and leaves the cursor in the field: nobody is typing, so the bottom bar comes back */
   setKb();
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', vvUpdate); visualViewport.addEventListener('scroll', vvUpdate); }

@@ -1289,6 +1289,21 @@ body.gallery #view .round[data-act="search"], body.gallery #view .round[data-act
   .mrow:hover, .entry:hover { background: var(--tone); }
   .hworks .btn.paper { background: #eeefe9; color: #191c13; }
 }
+/* ---------- waiting: a small pot takes shape on the wheel (a lump, a bowl, a vase, a sprout). It shows only when something takes longer than a blink.
+   .ldp a line that says what is loading, .ldg a photo that has not arrived, .ldb a button that is working. The script at LOADING SIGN puts the last two */
+:root { --ld: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%231c2116%22 fill-opacity=%22.22%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%235f7a3a%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%235f7a3a%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%235b2c19%22%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%23fbfaf6%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220.55%22 transform=%22translate(11.5 0)%22/%3E%3C/svg%3E"); --ld-l: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%23fbfaf6%22 fill-opacity=%22.4%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%23d3dfba%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%23d3dfba%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%23fbfaf6%22%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%235b2c19%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220.55%22 transform=%22translate(11.5 0)%22/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) { :root { --ld: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%231c2116%22 fill-opacity=%22.22%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3CanimateTransform attributeName=%22transform%22 type=%22scale%22 additive=%22sum%22 calcMode=%22spline%22 keyTimes=%220;.54;.68;.84;.92;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%220;0;1;1;0;0%22 dur=%222.8s%22 repeatCount=%22indefinite%22/%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%235f7a3a%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%235f7a3a%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%235b2c19%22%3E%3Canimate attributeName=%22d%22 calcMode=%22spline%22 keyTimes=%220;.08;.28;.36;.58;.86;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%22M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z%22 dur=%222.8s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%23fbfaf6%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220%22%3E%3CanimateTransform attributeName=%22transform%22 type=%22translate%22 values=%2221 0;11 0%22 dur=%22.7s%22 repeatCount=%22indefinite%22/%3E%3Canimate attributeName=%22opacity%22 values=%220;0.55;0%22 dur=%22.7s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3C/svg%3E"); --ld-l: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%23fbfaf6%22 fill-opacity=%22.4%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3CanimateTransform attributeName=%22transform%22 type=%22scale%22 additive=%22sum%22 calcMode=%22spline%22 keyTimes=%220;.54;.68;.84;.92;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%220;0;1;1;0;0%22 dur=%222.8s%22 repeatCount=%22indefinite%22/%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%23d3dfba%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%23d3dfba%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%23fbfaf6%22%3E%3Canimate attributeName=%22d%22 calcMode=%22spline%22 keyTimes=%220;.08;.28;.36;.58;.86;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%22M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z%22 dur=%222.8s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%235b2c19%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220%22%3E%3CanimateTransform attributeName=%22transform%22 type=%22translate%22 values=%2221 0;11 0%22 dur=%22.7s%22 repeatCount=%22indefinite%22/%3E%3Canimate attributeName=%22opacity%22 values=%220;0.55;0%22 dur=%22.7s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3C/svg%3E"); } }
+.ldp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px; font-size: var(--fs-1); text-align: center; }
+.ldp::before { content: ""; width: 40px; height: 40px; background: var(--ld) center / contain no-repeat; }
+.ldg { background: var(--ld) center / 32px 32px no-repeat; }
+.dtile .ldg { background: var(--ld) center / 32px 32px no-repeat !important; }
+.ldb::before { content: ""; display: inline-block; vertical-align: middle; flex: none; width: 24px; height: 24px; margin-block: -4px; background: var(--ld) center / contain no-repeat; }
+.ldg.ldl { background-image: var(--ld-l) !important; }
+:is(.ldp, .ldb).ldl::before { background-image: var(--ld-l); }
+.lcard.sk .art::after { content: ""; position: absolute; inset: 0; background: var(--ld) center / 32px 32px no-repeat; }
+.mapld { position: absolute; inset: 0; justify-content: center; pointer-events: none; }
+.crop-stage .ldp { direction: rtl; }
+@media (prefers-reduced-motion: no-preference) { .ldp { animation: ld-in .2s ease .25s backwards; } .ldp.now { animation: none; } .lcard.sk .art::after { animation: ld-in .2s ease .25s backwards; } @keyframes ld-in { from { opacity: 0; } } }
 </style>
 </head>
 <body>
@@ -3750,7 +3765,7 @@ function reviewsHTML(m) {
   const slip = x => `<article class="rv-slip">${rvStars(x.stars)}${x.body ? `<p class="rv-q" dir="auto">${esc(x.body)}</p>${x.body.length > 140 ? '<button type="button" class="rv-more" data-act="rvmore" aria-expanded="false">להמשך</button>' : ''}` : ''}${rvPics(x.photos)}
       <div class="rv-who"><span class="rv-av" aria-hidden="true">${esc(Array.from(x.name || 'ל')[0])}</span><div><b dir="auto">${esc(rvName(x.name))}</b><span>${esc(rvMonth(x.at))}</span></div></div></article>`;
   return `<section aria-labelledby="h-rv"><div class="sec-head"><h2 class="sec-title" id="h-rv">${n ? 'מה לקוחות כתבו' : 'ביקורות'}</h2></div>
-    ${rv.st === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : n ? `<div class="rv-sum">${rvStars(Math.round(+avg))}<span>${plural(n, 'ביקורת אחת', 'ביקורות')}</span></div>
+    ${rv.st === 'loading' ? '<p class="muted ldp" role="status">טוענים...</p>' : n ? `<div class="rv-sum">${rvStars(Math.round(+avg))}<span>${plural(n, 'ביקורת אחת', 'ביקורות')}</span></div>
     <div class="rv-rail bleed${n === 1 ? ' one' : ''}" tabindex="0" aria-label="ביקורות, אפשר להחליק לצד">${rv.list.map(slip).join('')}</div>
     ${n > 1 && n <= 12 ? `<div class="rv-dots" aria-hidden="true">${rv.list.map((x, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '<div style="height:16px"></div>'}` : '<p class="rv-none">עוד אין ביקורות. אפשר להיות הראשונים לספר איך היה.</p>'}
     <button type="button" class="btn ghost block" data-act="rvwrite" data-v="${esc(m.id)}">לכתוב ביקורת</button></section>`;
@@ -4926,6 +4941,56 @@ async function uploadOne(bucket, p, blob) {
   const { error } = await SB.storage.from(bucket).upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
   return { error, path: p };
 }
+/* ============================ LOADING SIGN ============================
+   Watches the page and marks what is still waiting: a photo that is on the screen and has not arrived after a moment (.ldg), and a button or a note
+   that says it is working (.ldb). A photo already on the phone never gets it. The picture itself is in the CSS (--ld) */
+(() => {
+  if (!('MutationObserver' in window) || !('IntersectionObserver' in window)) return;
+  const WAIT = 280, since = new Map(), BUSY = /^\s*(שולחים|בודקים|שומרים|מעלים|מכינים|טוענים)(\s|\.|$)/;
+  const dark = el => {
+    for (; el; el = el.parentElement) {
+      if (el.matches('.dp.full')) return true;   /* the large photo: its black is drawn beside it, not behind it */
+      const m = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/.exec(getComputedStyle(el).backgroundColor);
+      if (m && (m[4] === undefined || +m[4] > .5)) return m[1] * .3 + m[2] * .59 + m[3] * .11 < 170;
+    }
+    return false;
+  };
+  const waiting = i => !!i.getAttribute('src') && !i.complete && !i.naturalWidth;
+  const host = i => {
+    const t = i.closest('.dtile .dimg'); if (t) return t;
+    const big = e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) >= 56; };
+    return big(i) ? i : i.parentElement && big(i.parentElement) && i.getBoundingClientRect().height < 8 ? i.parentElement : null;
+  };
+  const off = i => { const h = i._ldh; if (h) { h.classList.remove('ldg', 'ldl'); i._ldh = null; } };
+  const check = i => {
+    i._ldt = 0; if (!i.isConnected || !waiting(i) || i._ldh) return;
+    const h = host(i); if (!h) return; i._ldh = h; h.classList.toggle('ldl', dark(h)); h.classList.add('ldg');
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const i = e.target; if (!e.isIntersecting || i._ldt || i._ldh) return; if (!waiting(i)) return;
+    const now = performance.now(), k = i.currentSrc || i.src; if (since.size > 400) since.clear(); if (!since.has(k)) since.set(k, now);   /* a screen drawn again does not start the wait again */
+    i._ldt = setTimeout(check, Math.max(0, WAIT - (now - since.get(k))), i);
+  }));
+  const photo = i => { if (waiting(i)) { io.unobserve(i); io.observe(i); } };
+  const end = e => { const i = e.target; if (!i || i.tagName !== 'IMG') return;
+    if (e.type === 'load') { since.delete(i.currentSrc || i.src); io.unobserve(i); off(i); }
+    else setTimeout(() => { if (!waiting(i)) off(i); }, 0); };   /* not found: the page may be trying another copy of it */
+  document.addEventListener('load', end, true); document.addEventListener('error', end, true);
+  const busy = b => { const on = (b.tagName !== 'BUTTON' || b.disabled) && BUSY.test(b.textContent); if (on === b.classList.contains('ldb')) return;
+    b.classList.toggle('ldb', on); b.classList.toggle('ldl', on && dark(b)); };
+  const BTN = 'button.btn, [id$="msg"]'; let seen = 0;
+  const line = p => { const now = performance.now(); if (now - seen < 400) p.classList.add('now'); if (dark(p)) p.classList.add('ldl'); };
+  const scan = n => { const all = (s, f) => { if (n.matches(s)) f(n); n.querySelectorAll(s).forEach(f); }; all('img', photo); all(BTN, busy); all('.ldp', line); };
+  new MutationObserver(ms => {
+    if (ms.some(m => [...m.removedNodes].some(n => n.nodeType === 1 && (n.matches('.ldp') || n.querySelector('.ldp'))))) seen = performance.now();   /* one waiting line took the place of another: no second fade */
+    ms.forEach(m => {
+      if (m.type === 'attributes') { const i = m.target; if (i.tagName === 'IMG') photo(i); return; }
+      const b = m.target.closest && m.target.closest(BTN); if (b) busy(b);
+      m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.isConnected) scan(n); });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  if (document.body) scan(document.body);
+})();
 const photoURL = (p, bucket = BUCKET) => !okPath(p) ? '#' : PV_URL.has(p) ? PV_URL.get(p) : `${PHOTOS_URL && bucket !== 'listing-photos' ? PHOTOS_URL : SB_PHOTOS}/${bucket}/${String(p).split('/').map(encodeURIComponent).join('/')}`;
 /* two files for one photo: a full one whose name ends in -2v.jpg, and a small copy beside it ending in -sm.jpg. Only the full path is saved in the database.
    A photo uploaded earlier has no such ending, so only its one file is ever asked for */
@@ -5463,7 +5528,7 @@ const byMix = (a, b) => mixAt(a.id) - mixAt(b.id);
 function remix() { MIX = new Map(); REAL.list.sort(byMix); }
 function makersBlock(list, limit) {
   const st = realState();
-  if (st === 'loading') return '<p class="muted" role="status">טוענים את היוצרים</p>';
+  if (st === 'loading') return '<p class="muted ldp" role="status">טוענים את היוצרים</p>';
   if (st === 'failed') return '<p class="note">הרשימה לא נטענה. נסו לרענן את הדף.</p>';
   if (!REAL.list.length) return emptyMakers();
   const shown = limit ? list.slice(0, limit) : list;
@@ -6313,7 +6378,7 @@ const waListing = l => `${l.phone.wa}?text=${encodeURIComponent(`היי ${firstO
 const mailListing = l => `mailto:${l.email}?subject=${encodeURIComponent('לגבי ״' + l.title + '״ בבהזמנה')}`;
 function listingScreen({ id }) {
   const l = LST.get(id);
-  if (!l) return `${head('<span class="sr">יצירה</span>')}<div class="stack g">${LFETCH[id] === 'missing' || SHOP.gone ? '<p class="empty">לא מצאנו את היצירה הזו. ייתכן שהיא כבר לא מוצגת.</p>' : LFETCH[id] === 'failed' ? '<div class="s-empty"><p>היצירה לא נטענה. בדקו את החיבור.</p><button type="button" class="btn" data-act="lretry" data-v="' + esc(id) + '">לנסות שוב</button></div>' : '<p class="muted" role="status">טוענים</p>'}</div>`;
+  if (!l) return `${head('<span class="sr">יצירה</span>')}<div class="stack g">${LFETCH[id] === 'missing' || SHOP.gone ? '<p class="empty">לא מצאנו את היצירה הזו. ייתכן שהיא כבר לא מוצגת.</p>' : LFETCH[id] === 'failed' ? '<div class="s-empty"><p>היצירה לא נטענה. בדקו את החיבור.</p><button type="button" class="btn" data-act="lretry" data-v="' + esc(id) + '">לנסות שוב</button></div>' : '<p class="muted ldp" role="status">טוענים</p>'}</div>`;
   const m = REAL.list.find(x => x.id === l.makerId);
   const av = l.mportrait ? `<span class="av">${rImg(l.mportrait, '')}</span>` : `<span class="av"><span class="ini">${esc(initials(l.mname))}</span></span>`;
   const contact = l.sold ? `<div class="askline"><p>היצירה הזו נמכרה.</p><button type="button" class="link" data-act="tab" data-v="post">אפשר לבקש יצירה דומה</button></div>`
@@ -6435,7 +6500,7 @@ async function favToggle(id) {
 function favBody() {
   const list = REAL.list.filter(m => favOn(m.id));
   return list.length ? makerGrid(list)
-    : FAV.st === 'loading' ? '<p class="muted" role="status">טוענים</p>'
+    : FAV.st === 'loading' ? '<p class="muted ldp" role="status">טוענים</p>'
     : FAV.st === 'failed' || FAV.st === 'gone' ? '<p class="note">המועדפים לא נטענו.</p>'
     : '<div class="s-empty"><p>עוד אין מועדפים. לחצו על הלב ליד יוצר.</p><button type="button" class="btn small" data-act="tab" data-v="makers">ליוצרים</button></div>';
 }
@@ -6523,7 +6588,7 @@ function inboxCard(it) {
 }
 function inboxHTML() {
   const ib = AU.inbox;
-  if (ib.st === 'loading' || ib.st === 'idle') return '<p class="muted" role="status">טוענים את הבקשות</p>';
+  if (ib.st === 'loading' || ib.st === 'idle') return '<p class="muted ldp" role="status">טוענים את הבקשות</p>';
   if (ib.st === 'gone') return '<div class="s-empty"><p>תיבת הבקשות תיפתח בקרוב.</p></div>';
   if (ib.st === 'failed') return '<div class="s-empty"><p>הבקשות לא נטענו.</p><button type="button" class="btn" data-act="ibretry">לנסות שוב</button></div>';
   if (!ib.list.length) return '<div class="s-empty"><p class="say">עוד לא הגיעו בקשות.</p><p class="small muted">בקשות שישלחו אליכם יופיעו כאן.</p></div>';
@@ -6580,7 +6645,7 @@ const myCard = l => `<article class="mine-l${l.sold ? ' sold' : ''}"><div class=
 function myListingsHTML() {
   const my = AU.my;
   const add = '<button type="button" class="btn block" data-act="mladd">להוסיף יצירה</button>';
-  if (my.st === 'idle' || my.st === 'loading') return '<p class="muted" role="status">טוענים את היצירות</p>';
+  if (my.st === 'idle' || my.st === 'loading') return '<p class="muted ldp" role="status">טוענים את היצירות</p>';
   if (my.st === 'gone') return '<div class="s-empty"><p>היצירות יעלו בקרוב.</p></div>';
   if (my.st === 'failed') return '<div class="s-empty"><p>היצירות לא נטענו.</p><button type="button" class="btn" data-act="mlretry">לנסות שוב</button></div>';
   return `${add}${my.list.length ? `<div class="rq-list">${my.list.map(myCard).join('')}</div>` : '<div class="s-empty"><p class="say">עוד לא הוספתם יצירות.</p><p class="small muted">היצירה תופיע באתר מיד.</p></div>'}${my.err ? '<p class="note" role="alert">לא הצלחנו לטעון עוד. נסו שוב.</p>' : ''}${my.more ? `<button type="button" class="btn ghost block" data-act="mlmore" ${my.busy ? 'disabled' : ''}>עוד</button>` : ''}`;
@@ -6734,7 +6799,7 @@ function myReqScreen({ token }) {
   const oth = d ? POST_OTHER.exec(d.text) : null, bodyText = d ? refText(d.text.replace(POST_NAME, '').replace(POST_OTHER, '').trim()) : '';
   const title = d ? d.title : loc.title;
   let state;
-  if (o.st === 'loading') state = '<p class="muted" role="status">טוענים את מצב הבקשה</p>';
+  if (o.st === 'loading') state = '<p class="muted ldp" role="status">טוענים את מצב הבקשה</p>';
   else if (o.st === 'gone') state = '<p class="note" role="note">המעקב עוד לא פעיל. הבקשה נשמרה אצלנו, ונעדכן כשהמעקב יתחיל.</p>';
   else if (o.st === 'unknown') state = `<div class="panel"><p><b>הבקשה לא נמצאה יותר.</b></p><p class="small muted">אפשר שהיא נמחקה. אם אתם רוצים, נסירו אותה מהרשימה במכשיר הזה.</p><button type="button" class="btn ghost" data-act="rqremove" data-v="${esc(token)}">הסרה מהרשימה</button></div>`;
   else if (o.st === 'failed' || o.st === 'busy') state = `<div class="panel"><p>${esc(o.err || 'לא הצלחנו לטעון את מצב הבקשה.')}</p><button type="button" class="btn" data-act="rqrefresh">לנסות שוב</button></div>`;
@@ -6930,7 +6995,7 @@ const SCREENS = {
 
   /* a real maker (approved, from public_makers): full story and photos. Every field goes through esc(). */
   rmaker: ({ id }) => { const m = makerById(id);
-    if (!m) return `${head('יוצר')}<div class="stack g">${realState() === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : '<p class="empty">לא מצאנו את היוצר הזה.</p>'}</div>`;
+    if (!m) return `${head('יוצר')}<div class="stack g">${realState() === 'loading' ? '<p class="muted ldp" role="status">טוענים...</p>' : '<p class="empty">לא מצאנו את היוצר הזה.</p>'}</div>`;
     const face = m.portrait || m.photos[0], works = m.portrait ? m.photos : m.photos.slice(1);   /* old rows have no portrait: their first photo stands in */
     return `${head(`<span class="sr">פרופיל של ${esc(m.name)}</span>`)}<section class="banner" style="${themeVars(m)}">${face ? zoomBtn(m, face, rImg(face, `${m.name}`, BUCKET, true)) : ''}
       <div class="copy g"><h2>${esc(m.name)}</h2><span class="where">${esc(craftsLine(m))}${m.city ? ` · ${esc(m.city)}` : ''}</span></div></section>
@@ -7002,7 +7067,7 @@ const SCREENS = {
         ${AD.msg ? `<p class="${AD.msgErr ? 'form-err' : 'form-ok'}" role="status">${esc(AD.msg)}</p>` : ''}
         ${AD.codeSent && CONFIG.CODE_LOGIN ? `<form class="f" data-form="radcode" novalidate><div class="field"><label for="ad-code">הקוד מהמייל</label><input class="input" id="ad-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="80" dir="ltr" aria-required="true"></div><button type="submit" class="btn block" ${AD.busy ? 'disabled' : ''}>${AD.busy ? 'בודקים...' : 'כניסה'}</button></form><button class="link" type="button" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>לשלוח קוד חדש</button>` : `<button class="btn" data-act="radlogin" ${AD.busy ? 'disabled' : ''}>${CONFIG.CODE_LOGIN ? 'שליחת קוד כניסה' : 'שליחת קישור כניסה'}</button>`}</section>`;
     else if (!isOwner()) body = '<section class="panel"><h2 class="sec-title">המסך הזה לבעלים בלבד</h2><p>נכנסתם עם מייל שאינו של הבעלים.</p><button class="btn ghost" data-act="radlogout">יציאה</button></section>';
-    else if (!AD.loaded && !AD.err) body = '<p class="muted" role="status">טוענים...</p>';
+    else if (!AD.loaded && !AD.err) body = '<p class="muted ldp" role="status">טוענים...</p>';
     else body = adminBody();
     return `${head('ניהול')}<div class="stack g">${body}</div>`; }
 };
@@ -7797,7 +7862,7 @@ const CROP_ALL = [0, 0, 1, 1], cropWhole = b => b.every((v, i) => Math.abs(v - C
 function openCrop(o) {
   Object.assign(CR, { img: null, box: null, drag: null, o });
   const src = o.blob ? URL.createObjectURL(o.blob) : o.src, own = /^(blob|data):/.test(src);
-  openSheet(`<div class="sheet-body crop"><h2 class="sr">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p role="status">טוענים את התמונה</p></div><p class="form-err" id="crop-err" role="alert" hidden></p><button type="button" class="link crop-back" data-act="cropback" id="crop-back" hidden>חזרה למקור</button><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>אישור</button></div></div>`, 'חיתוך תמונה');
+  openSheet(`<div class="sheet-body crop"><h2 class="sr">חיתוך תמונה</h2><div class="crop-stage" id="crop-stage"><p class="ldp" role="status">טוענים את התמונה</p></div><p class="form-err" id="crop-err" role="alert" hidden></p><button type="button" class="link crop-back" data-act="cropback" id="crop-back" hidden>חזרה למקור</button><div class="row"><button type="button" class="btn ghost block" data-act="closesheet">ביטול</button><button type="button" class="btn block" data-act="cropsave" id="crop-save" disabled>אישור</button></div></div>`, 'חיתוך תמונה');
   const img = new Image(); if (!own) img.crossOrigin = 'anonymous';
   img.onload = () => {
     if (o.blob) URL.revokeObjectURL(src); const st = document.getElementById('crop-stage'); if (!st || CR.o !== o) return;
@@ -7964,7 +8029,7 @@ document.addEventListener('change', e => {
 });
 SCREENS.workshop = c => {
   const x = wsOf(c), m = makerById(c.id);
-  if (!x) return `${head('סדנה')}<div class="stack g">${!m && realState() === 'loading' ? '<p class="muted" role="status">טוענים...</p>' : `<p class="empty">הסדנה הזאת כבר לא באתר.</p>${m ? `<button type="button" class="btn ghost" data-act="rmaker" data-v="${esc(m.id)}">לדף של ${esc(m.name)}</button>` : ''}`}</div>`;
+  if (!x) return `${head('סדנה')}<div class="stack g">${!m && realState() === 'loading' ? '<p class="muted ldp" role="status">טוענים...</p>' : `<p class="empty">הסדנה הזאת כבר לא באתר.</p>${m ? `<button type="button" class="btn ghost" data-act="rmaker" data-v="${esc(m.id)}">לדף של ${esc(m.name)}</button>` : ''}`}</div>`;
   const { w } = x, n = w.ph.length, dates = wsNext(w), more = wsAll(m).filter(o => o.i !== w.i), facts = ['p', 'l', 'g', 'a'].filter(k => k === 'p' || w[k]), label = Object.fromEntries(WS_PARTS.map(([k, l]) => [k, l]));
   const fact = (k, wide) => `<div${wide ? ' class="wide"' : ''}><dt>${label[k]}</dt><dd>${esc(k !== 'p' ? w[k] : w.p ? wsPrice(w) : 'בפנייה')}</dd></div>`;
   return `${head(`<span class="sr">${esc(wsName(w))}</span>`)}
@@ -8242,7 +8307,7 @@ SCREENS.chat = () => {
   if (PV === 'admin' && isOwner()) return wrap('<section class="panel"><p>כאן אנשים כותבים לך. ההודעות שלהם מחכות במסך הניהול.</p><button type="button" class="btn" data-act="toadmin">למסך הניהול</button></section>');
   if (!CFG_ON || CH.st === 'gone' || AD.failed) return wrap(`<section class="panel"><p>אפשר לכתוב לנו במייל:</p><div class="links-col">${mailLink('שלום מבהזמנה')}</div></section>`);
   if (d) return wrap(`<ol class="ch-list" id="ch-list" role="log" aria-live="polite">${chBubbles(d.messages, false)}</ol>${chComposer('chat', CH)}<p class="small muted">${chMailNote(d.email)}</p>`);
-  if (PV === 'admin' && (chToken() || AD.session) && CH.st === 'idle') return wrap('<p class="muted" role="status">טוענים</p>');
+  if (PV === 'admin' && (chToken() || AD.session) && CH.st === 'idle') return wrap('<p class="muted ldp" role="status">טוענים</p>');
   if (CH.st === 'failed' && (chToken() || AD.session)) return wrap('<section class="panel"><p>לא הצלחנו לטעון את השיחה.</p><button type="button" class="btn" data-act="chretry">לנסות שוב</button></section>');
   return wrap(`<form class="panel" data-form="chat" novalidate><p>שאלה, רעיון או משהו שלא עובד? כתבו לנו, ונענה לכם כאן.</p>
       <div class="field"><label for="ch-body">ההודעה</label><textarea class="input" id="ch-body" name="body" data-ch="chat" rows="5" maxlength="${CH_MAX}" aria-required="true">${esc(CH.draft)}</textarea></div>
@@ -8307,7 +8372,7 @@ SCREENS.achat = c => {
   const x = (AD.msgs || []).find(y => y.id === c.id), t = x ? `<bdi>${esc(acWho(x))}</bdi>` : 'הודעה';
   const who = x ? `<p class="small muted">${x.maker && x.email ? `<bdi dir="ltr">${esc(x.email)}</bdi> · ` : ''}${x.maker ? (x.maker.ok ? `<button type="button" class="link sm" data-act="rmaker" data-v="${esc(x.maker.id)}">לפרופיל</button>` : 'יוצר/ת, עוד לא באתר') : x.member ? 'מחוברים לחשבון' : 'כתבו בלי חשבון, אז לא בטוח שהמייל באמת שלהם'}</p>` : '';
   const body = AC.st === 'ok' && AC.id === c.id ? `<ol class="ch-list" id="ac-list" data-n="${AC.d.messages.length}">${chBubbles(AC.d.messages, true, AC.d.seen)}</ol>${chComposer('achat', AC)}<div class="row wrap"><button type="button" class="btn small ghost" data-act="acclose">${AC.d.closed ? 'לפתוח מחדש' : 'טופל, לסגור'}</button><button type="button" class="btn small ghost" data-act="acdel">מחיקת השיחה</button></div>`
-    : AC.st === 'none' ? '<p class="empty">השיחה נמחקה.</p>' : AC.st === 'failed' ? '<p class="form-err" role="alert">השיחה לא נטענה.</p><button type="button" class="btn" data-act="acretry">לנסות שוב</button>' : '<p class="muted" role="status">טוענים</p>';
+    : AC.st === 'none' ? '<p class="empty">השיחה נמחקה.</p>' : AC.st === 'failed' ? '<p class="form-err" role="alert">השיחה לא נטענה.</p><button type="button" class="btn" data-act="acretry">לנסות שוב</button>' : '<p class="muted ldp" role="status">טוענים</p>';
   return `${head(t)}<div class="stack tight g">${who}${body}</div>`;
 };
 async function acSend(f) {
@@ -8783,7 +8848,7 @@ const shopHas = () => { if (!CFG_ON) return false; const st = shopState('all'); 
 function discoverHTML() {
   if (!document.getElementById('disc-css')) { const st = document.createElement('style'); st.id = 'disc-css'; st.textContent = DISC_CSS; document.head.appendChild(st); }
   const st = realState();
-  if (st === 'loading') return '<p class="muted" role="status">טוענים</p>';
+  if (st === 'loading') return '<p class="muted ldp" role="status">טוענים</p>';
   if (st === 'failed') return '<p class="note">התמונות לא נטענו. נסו לרענן את הדף.</p>';
   if (!REAL.list.length) return emptyMakers();
   return `${feedFilters()}${localHint(true)}<div id="feed-area">${feedBody()}</div>`;
@@ -8844,7 +8909,7 @@ function matchList() {
 }
 function matchResults() {
   const st = realState();
-  if (st === 'loading') return '<p class="muted" role="status">טוענים את היוצרים</p>';
+  if (st === 'loading') return '<p class="muted ldp" role="status">טוענים את היוצרים</p>';
   if (st === 'failed') return '<p class="note">הרשימה לא נטענה. נסו לרענן את הדף.</p>';
   if (!REAL.list.length) return emptyMakers();
   const rows = matchList(), bp = MT.city ? cityPoint(MT.city) : null;
@@ -8935,7 +9000,7 @@ function buyerPageHTML(title) {
   const mode = meMode();
   const joined = JOINED && !AU.maker ? `<section class="panel" aria-labelledby="h-joined"><h2 class="sr" id="h-joined">ההרשמה שלכם</h2><p>נרשמתם. אחרי האישור הפרופיל יופיע באתר.</p>${AD.session ? '' : signinOK() ? '<p class="small muted">אישרנו אתכם? היכנסו עם מייל ההרשמה.</p><button type="button" class="btn" data-act="signin">כניסה</button>' : ''}</section>` : joinCard();
   const adminHint = isOwner() ? '<button type="button" class="link sm" data-act="toadmin">למסך הניהול</button>' : '';
-  if (mode === 'loading') return `${head(title, gearBtn())}<div class="stack g">${meHead(mode)}<p class="muted" role="status">טוענים</p></div>`;
+  if (mode === 'loading') return `${head(title, gearBtn())}<div class="stack g">${meHead(mode)}<p class="muted ldp" role="status">טוענים</p></div>`;
   const note = mode === 'pending' ? meNote('ההרשמה בבדיקה. אחרי האישור כאן יופיעו הבקשות.')
     : mode === 'rejected' ? meNote('ההרשמה הקודמת לא אושרה. אפשר לכתוב לנו.')
     : mode === 'failed' ? '<div class="note" role="note">לא הצלחנו לבדוק את הכניסה. <button type="button" class="link sm" data-act="meretry">לנסות שוב</button></div>' : '';
@@ -9509,9 +9574,9 @@ const lReject = l => `<form class="sheet-body" data-form="lreject" data-v="${esc
 let sqT;
 function searchHTML() {
   const q = S.sq.trim(), { terms, list, partial } = searchMakers(q), h = t => hl(t, terms), lst = searchListings(q);
-  if (realState() === 'loading') return '<p class="muted" role="status">טוענים את היוצרים</p>';
+  if (realState() === 'loading') return '<p class="muted ldp" role="status">טוענים את היוצרים</p>';
   if (!terms.length) return !REAL.list.length ? emptyMakers() : '<p class="small muted">אפשר לחפש שם, עיר, חפץ או סדנה: ארנק, ספל, טבעת, סדנת קרמיקה.</p>';
-  if (!REAL.list.length && !lst.length && searchSweeping()) return '<p class="muted" role="status">מחפשים</p>';
+  if (!REAL.list.length && !lst.length && searchSweeping()) return '<p class="muted ldp" role="status">מחפשים</p>';
   if (!REAL.list.length && !lst.length && shopOf('all').list.length) return `<div class="s-empty"><p class="say">לא מצאנו התאמה.</p>
       <p class="small muted">כתבו בקשה ושלחו ליוצרים.</p>
       <button type="button" class="btn" data-act="askfor">לבקש: ${esc(q)}</button></div>`;
@@ -9524,12 +9589,13 @@ function searchHTML() {
   }
   const rows = ms => ms.map(m => { const direct = [m.name, m.city, craftsLine(m)].some(t => scoreDoc(terms, [[t, 1]]));
       return realRow(m, h, !direct && m.story && termScores(terms, [[m.story, 1]]).some(Boolean) ? `<span class="small clamp">${h(m.story)}</span>` : ''); }).join('');
+  if (!list.length && !partial.length && !lst.length && searchSweeping()) return `<p class="muted ldp" role="status">מחפשים</p>`;   /* no verdict before all the works were looked through */
   if (!list.length && !partial.length && !lst.length) return `<div class="s-empty"><p class="say">לא מצאנו התאמה.</p>
       <p class="small muted">כתבו בקשה ושלחו ליוצרים.</p>
       <button type="button" class="btn" data-act="askfor">לבקש: ${esc(q)}</button></div>`;
   return `${list.length ? `<div class="mlist">${rows(list)}</div>` : ''}
     ${partial.length ? `<h2 class="sec-title small">${list.length ? 'אולי גם' : 'הכי קרוב למה שחיפשתם'}</h2><div class="mlist">${rows(partial)}</div>` : ''}
-    ${lst.length ? `<h2 class="sec-title small">יצירות</h2><div class="lgrid">${lst.map(l => lcard(l, h)).join('')}</div>` : ''}
+    ${lst.length ? `<h2 class="sec-title small">יצירות</h2><div class="lgrid">${lst.map(l => lcard(l, h)).join('')}</div>` : ''}${searchSweeping() ? '<p class="muted ldp" role="status">מחפשים עוד יצירות</p>' : ''}
     <button type="button" class="btn ghost block" data-act="askfor">לא בדיוק זה? לבקש: ${esc(q)}</button>`;
 }
 function searchStatus() {
@@ -10318,7 +10384,7 @@ function mpData(slug) {
 const mpHome = (cls, label = 'לאתר בהזמנה') => `<a class="${cls}" href="${esc(location.pathname)}">${label}</a>`;
 function mpScreen(c) {
   const d = mpData(c.slug);
-  if (d.st === 'loading') return '<div class="mp-state g" data-mp="loading"><p class="muted" role="status">טוענים את הדף</p></div>';
+  if (d.st === 'loading') return '<div class="mp-state g" data-mp="loading"><p class="muted ldp" role="status">טוענים את הדף</p></div>';
   if (d.st === 'failed') return `<div class="mp-state g" data-mp="failed"><h1>הדף לא נטען</h1><p role="status">נראה שיש בעיה בחיבור. בדקו את האינטרנט ונסו שוב.</p><button type="button" class="btn" data-act="mpretry">לנסות שוב</button>${mpHome('link')}</div>`;
   if (d.st === 'none') return `<div class="mp-state g" data-mp="none"><h1>העמוד לא נמצא</h1><p>יכול להיות שהקישור לא מדויק, או שהדף לא פתוח כרגע.</p>${mpHome('btn')}</div>`;
   return mpSentOK(c.sent) ? mpThanks(d, c.sent) : mpPage(d);
@@ -10588,7 +10654,7 @@ function mapScreen() {
     <div class="g mapbar"><div class="fbar"><div class="search sq fsearch" role="search">${svg(UI.search)}<input id="mq" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים על המפה" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>${REAL.list.length ? `<div class="ffilters">${mapFbtn()}</div>` : ''}</div></div>`;
   if (MP.st === 'failed') return `<div class="mapscr">${top}<div class="mapfail stack tight"><p class="say">המפה לא נטענה.</p><p class="small muted">בדקו את החיבור ונסו שוב, או חזרו לרשימה.</p><button type="button" class="btn" data-act="mapretry">לנסות שוב</button></div></div>`;
   return `<div class="mapscr">${top}<div class="mapbox" id="mapbox" tabindex="0" aria-label="מפת היוצרים. גוררים כדי לזוז, צובטים או לוחצים על הפלוס כדי להגדיל. כל תמונה היא יוצר, בעיר שלו.">
-    <div class="mgl" id="mgl"></div><div class="mlay" id="mlay"></div>
+    ${MP.gl ? '' : '<p class="muted ldp mapld" id="mapld" role="status">טוענים את המפה</p>'}<div class="mgl" id="mgl"></div><div class="mlay" id="mlay"></div>
     <div class="mzoom"><button type="button" data-act="mapzoom" data-v="1" aria-label="להגדיל">${svg('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" data-act="mapzoom" data-v="-1" aria-label="להקטין">${svg('<path d="M5 12h14"/>')}</button></div>
     <div id="mapnote"></div><div id="mapcard"></div><div id="mpick"></div></div></div>`;
 }
@@ -10610,7 +10676,7 @@ function mapInit() {
   gl.touchZoomRotate.disableRotation(); gl.keyboard.disableRotation();
   gl.on('move', mapFrame);
   gl.on('moveend', () => { const c = gl.getCenter(); MP.view = { c: [c.lng, c.lat], z: gl.getZoom() }; mapBuild(); });
-  gl.on('load', () => { if (!MP.zMin) { MP.zMin = Math.max(5.3, gl.getZoom() - .15); gl.setMinZoom(MP.zMin); } mapRadDraw(); mapBuild(); const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+  gl.on('load', () => { const w = document.getElementById('mapld'); if (w) w.remove(); if (!MP.zMin) { MP.zMin = Math.max(5.3, gl.getZoom() - .15); gl.setMinZoom(MP.zMin); } mapRadDraw(); mapBuild(); const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
   gl.on('click', () => { if (MP.sel) { MP.sel = ''; mapBuild(); } });
   gl.on('error', e => console.warn('map', e && e.error));
   mapBuild();

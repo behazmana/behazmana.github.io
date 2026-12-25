@@ -1275,7 +1275,7 @@ body.gallery #view .fsearch input { color: var(--ink); }
 .about { gap: 24px; }
 .ab-top, .ab-why { margin-inline: calc(-1 * var(--gr)) calc(-1 * var(--gl)); }
 .ab-top { position: relative; }
-.ab-top img { display: block; width: 100%; height: auto; background: var(--tone); }
+.about img { display: block; width: 100%; height: auto; background: var(--tone); }
 .ab-name { position: absolute; bottom: -1px; inset-inline-start: 0; background: var(--paper); padding: 12px var(--gr) 0 22px; font-family: var(--display); font-size: var(--fs-5); line-height: .95; }
 .ab-story { display: flex; flex-direction: column; gap: 14px; }
 .ab-why { background: var(--olive); color: var(--ink); padding: 28px var(--gr) 30px var(--gl); display: flex; flex-direction: column; gap: 14px; }
@@ -6495,24 +6495,28 @@ const termsSheet = () => `<div class="sheet-body">
 
 /* the age counts itself from the month and the year; the full birth date is not written here, this file is public */
 const yoavAge = (d = new Date()) => Math.floor((d.getFullYear() * 12 + d.getMonth() - (2003 * 12 + 2)) / 12);
-/* one photo of Yoav at a time: a random one on every opening, never the one that was shown last (this device remembers which) */
-const YOAV_PHOTOS = ['יואב צוחק, ומאחוריו שדה ובתי עץ', 'יואב בחולצה שחורה, מול בניין צהוב', 'יואב מחייך בכובע, ברחוב של בתי עץ', 'יואב מהגב, ידיים למעלה, מול שדה ירוק'];
-let yoavLast = -1;
-function yoavPhoto() {
-  let last = yoavLast;
-  try { const n = parseInt(localStorage.getItem('behazmana.yoav'), 10); if (n >= 0 && n < YOAV_PHOTOS.length) last = n; } catch (e) { /* no storage: the variable is enough until the page reloads */ }
-  const left = YOAV_PHOTOS.map((_, i) => i).filter(i => i !== last), i = left[Math.floor(Math.random() * left.length)];
-  yoavLast = i; try { localStorage.setItem('behazmana.yoav', String(i)); } catch (e) { /* same */ }
-  const src = `../img/about/yoav-${i + 1}`;
-  return `<img src="${src}-880.jpg" srcset="${src}-480.jpg 480w, ${src}-880.jpg 880w" sizes="(max-width: 440px) 100vw, 440px" width="880" height="880" alt="${esc(YOAV_PHOTOS[i])}">`;
+/* one photo at a time in each place: a random one on every opening, never the one that was shown last (this device remembers which) */
+const ABOUT_PHOTOS = {
+  yoav: { w: 880, h: 880, sizes: '(max-width: 440px) 100vw, 440px', alts: ['יואב צוחק, ומאחוריו שדה ובתי עץ', 'יואב בחולצה שחורה, מול בניין צהוב', 'יואב מחייך בכובע, ברחוב של בתי עץ', 'יואב מהגב, ידיים למעלה, מול שדה ירוק'] },
+  both: { w: 800, h: 533, sizes: '(max-width: 440px) calc(100vw - 40px), 400px', alts: ['יואב ומאיה מחייכים, עם תיקי גב בהרים', 'יואב ומאיה יד ביד, מול הרים ירוקים'] },
+};
+const aboutLast = {};
+function aboutPhoto(k) {
+  const p = ABOUT_PHOTOS[k], key = 'behazmana.' + k; let last = aboutLast[k];
+  try { const n = parseInt(localStorage.getItem(key), 10); if (n >= 0 && n < p.alts.length) last = n; } catch (e) { /* no storage: the variable is enough until the page reloads */ }
+  const left = p.alts.map((_, i) => i).filter(i => i !== last), i = left[Math.floor(Math.random() * left.length)];
+  aboutLast[k] = i; try { localStorage.setItem(key, String(i)); } catch (e) { /* same */ }
+  const src = `../img/about/${k}-${i + 1}`;
+  return `<img src="${src}-${p.w}.jpg" srcset="${src}-480.jpg 480w, ${src}-${p.w}.jpg ${p.w}w" sizes="${p.sizes}" width="${p.w}" height="${p.h}" alt="${esc(p.alts[i])}">`;
 }
 const visionSheet = () => `<div class="sheet-body vision about">
   <h2 class="sec-title">מי אנחנו</h2>
-  <div class="ab-top">${yoavPhoto()}<p class="ab-name">אני יואב</p></div>
+  <div class="ab-top">${aboutPhoto('yoav')}<p class="ab-name">אני יואב</p></div>
   <div class="ab-story">
     <p>בן ${yoavAge()}, גדלתי בקריית טבעון. הדבר הראשון שבניתי היה מרית עץ, במקום הישנה שהייתה לנו בבית. מאז אני אוהב לבנות בעץ ובמתכת.</p>
     <p>את בהזמנה הקמתי כשנמאס לי לראות אומנים שעסוקים בשיווק יותר מאשר באומנות.</p>
-    <p>היום אני מטייל בעולם כנווד דיגיטלי עם בת זוגי מאיה.</p></div>
+    <p>היום אני מטייל בעולם כנווד דיגיטלי עם בת זוגי מאיה.</p>
+    ${aboutPhoto('both')}</div>
   <div class="ab-why">
     <p>יש חפצים שאי אפשר לקנות מוכנים. ארנק עם האותיות של אבא, שולחן שמתאים בדיוק לפינה שלכם, מתנה לאדם שאתם הכי אוהבים.</p>
     <p>כתבו לנו מה תרצו. אנחנו סורקים כל בקשה ומוצאים את היוצרים שהכי מתאימים, ואתם בוחרים למי מהם לשלוח.</p></div>

@@ -457,9 +457,13 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); font-size: var(--fs-1); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .stack.home { padding-top: 12px; }
-/* the stage takes the height that is left on the screen (so the button under it stays in sight), and --u, a 320th of it, sizes everything drawn on it */
-.how { --hw: clamp(250px, 100vh - 440px, 350px); --u: min(var(--hw) / 320, (100vw - 40px) / 320); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
-@supports (height: 1svh) { .how { --hw: clamp(250px, 100svh - 440px, 350px); } }
+/* on opening, the first screen shows the animation alone: --room is what is left between the heading (--ht from the top) and the tab bar, so the button under it comes
+   with a small scroll. --u, a 320th of the stage, sizes everything drawn on it */
+.how { --ht: 227px; --vh: 100vh; --room: calc(var(--vh) - var(--ht) - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); --hw: clamp(200px, var(--room) - 54px, 460px); --u: min(var(--hw) / 320, (min(100vw, 440px) - 40px) / 300); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
+@supports (height: 1svh) { .how { --vh: 100svh; } }
+body.pl-striped .how { --ht: 257px; }
+.how:not(.still) { min-height: var(--room); display: flex; flex-direction: column; justify-content: center; }
+@media (max-height: 660px) { .how { --ht: 188px; } body.pl-striped .how { --ht: 218px; } }
 /* four scenes on top of each other in one fixed box, one caption under it: only transform and opacity move */
 .how .hw-win { position: relative; height: var(--hw); overflow: hidden; background: var(--ground); cursor: pointer; }
 .how .hw-p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -500,7 +504,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .how .hw-shot svg { width: calc(84 * var(--u)); height: calc(84 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .hw-dots { position: absolute; left: calc(18 * var(--u)); bottom: calc(20 * var(--u)); display: flex; gap: calc(7 * var(--u)); opacity: 0; }
 .how .hw-dots i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); opacity: .55; }
-.hw-gift { display: block; width: calc(320 * var(--u)); height: calc(312 * var(--u)); overflow: visible; }
+.hw-gift { display: block; width: min(calc(320 * var(--u)), 100%); height: calc(312 * var(--u)); overflow: visible; }
 /* paper bits that fly out of the box */
 .hw-bit { position: absolute; left: 50%; top: 52%; width: calc(11 * var(--u)); height: calc(11 * var(--u)); background: var(--stamp); opacity: 0; }
 .hw-bit:nth-of-type(3n) { background: var(--clay); } .hw-bit:nth-of-type(3n + 1) { background: var(--olive); width: calc(16 * var(--u)); height: calc(7 * var(--u)); }
@@ -517,7 +521,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .how:not(.still) .hw-title span + span { opacity: 0; }
 .how:not(.still) .hw-steps i { transform: scaleX(0); }
 /* reduced motion, or the motion library did not load: the four scenes one under the other, each with its name */
-.how.still { --hw: 250px; }
+.how.how.still { --hw: 250px; }
 .how.still .hw-win { height: auto; overflow: visible; background: none; cursor: auto; display: flex; flex-direction: column; gap: 6px; }
 .how.still .hw-p { position: static; padding-block: 8px; background: var(--ground); gap: 12px; }
 .how.still .hw-cap { display: block; font-size: var(--fs-2); }
@@ -7240,12 +7244,12 @@ const HOW_CUPS = [
   '<path d="M4 8h13v2.5a6.5 6.5 0 0 1-13 0z"/><path d="M17 9.5h1a2.5 2.5 0 0 1 0 5h-2M3 20h15"/>',
   '<path d="M9 3h6M10 3v4c-3 1.5-5 4-5 7.5 0 3 1.8 6.5 4 6.5h6c2.2 0 4-3.5 4-6.5 0-3.5-2-6-5-7.5V3"/>',
   '<path d="M3.5 8h17c0 6-3.5 10-8.5 10S3.5 14 3.5 8zM9 18v2h6v-2"/>',
-  '<path d="M7 10h10a6 6 0 0 1-2 9H9a6 6 0 0 1-2-9zM9 10a3 3 0 0 1 6 0M12 7V5.5M17.5 13l3.5-3M6.6 11.5c-4-1.2-4.4 5-.3 5"/>',
+  '<path d="M6.8 10.5h8.4c1.6 1.2 2.4 2.7 2.4 4.3 0 2.7-2.2 4.7-4.8 4.7H9.2c-2.6 0-4.8-2-4.8-4.7 0-1.6.8-3.1 2.4-4.3z"/><path d="M7.6 10.5C7.8 8.6 9.2 7.4 11 7.4s3.2 1.2 3.4 3.1M11 7.4V5.6M17.4 16.4c2.8-.4 2.2-4.4 4.4-6.6l-2.3-.8c-1.2.9-1.4 2.3-2.6 3M4.8 12.6c-4-.9-4 5 .4 4.7"/>',
   '<path d="M5 5h11v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 8h1.5a3 3 0 0 1 0 6H16M5 9h11M5 12.5h11"/>',
   '<path d="M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8 20h8"/>',
   '<path d="M7 5h8c2 3 2.5 6 2 9s-2.5 5-6 5-5.5-2-6-5 0-6 2-9z"/><path d="M17 9c3-.5 4 1 3 3s-2.4 2.6-3.2 2.6"/>',
   '<path d="M6 4h12l-1.6 16H7.6zM6.7 11c1.8-1.4 3.5 1.4 5.3 0s3.5-1.4 5.3 0"/>',
-  '<path d="M3 9h18a9 9 0 0 1-18 0zM8.5 17.2V20h7v-2.8M5 13l2.5-4 3 4.5 3-4.5 3 4.5L19 11"/>'
+  '<path d="M6 13h12M7.2 13l1.1 7.5h7.4l1.1-7.5M12 13V8.2M12 8.6c0-3 1.9-4.9 5.2-5.1 0 3.2-1.9 5.1-5.2 5.1zM12 11c0-2.4-1.6-3.9-4.6-4 0 2.5 1.6 4 4.6 4z"/>'
 ];
 function howHTML() {
   const ic = (k, on) => `<span class="hw-ic${on ? ' on' : ''}">${svg(UI['c_' + k])}${on ? `<span class="hw-fill">${svg(UI['c_' + k])}</span>` : ''}</span>`;
@@ -10441,7 +10445,7 @@ function plDraw() {
   const el = document.getElementById('prelaunch'); if (!el) return;
   if (PRE.scr !== cur().s) { PRE.scr = cur().s; document.body.classList.remove('pl-typed'); if (cur().s === 'join') PRE.open = false; }
   const show = !!CONFIG.PRELAUNCH && !PL_OFF.includes(cur().s);
-  el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show); document.body.classList.toggle('pl-carded', show && plOpen());
+  el.hidden = !show; el.classList.toggle('strip', show); el.classList.toggle('open', show && plOpen()); document.body.classList.toggle('pl-striped', show); document.body.classList.toggle('pl-carded', show && plOpen()); flowGo();
   if (!show) return;
   const html = plHTML(); if (html === PRE.sig) return;
   el.innerHTML = PRE.sig = html;
@@ -11018,7 +11022,7 @@ function playHow(root) {
   const lines = q('.hw-line'), fill = one('.hw-pick .hw-fill'), picks = q('.hw-pick .hw-ic'), tiles = q('.hw-tile'), chosen = q('.hw-tile.on');
   const msgs = q('.hw-msg'), dots = one('.hw-dots'), last = msgs[2].querySelector('.hw-bub');
   const cup = one('.g-cup'), lid = one('.g-lid'), steam = q('.g-steam'), sparks = one('.g-sparks'), ground = q('.hw-ring, .hw-chk');
-  const H = one('.hw-win').clientHeight, bits = q('.hw-bit');
+  const H = one('.hw-win').clientHeight, W = one('.hw-win').clientWidth, bits = q('.hw-bit');
   const START = [0, 3.3, 6.9, 11.1], END = 16.3;   /* the fourth scene stays long before the round starts again */
   g.set(scene, { opacity: i => i ? 0 : 1, y: i => i ? H * .16 : 0, scale: i => i ? .9 : 1 });
   g.set(title, { opacity: i => i ? 0 : 1, y: i => i ? 10 : 0 });
@@ -11069,7 +11073,7 @@ function playHow(root) {
   /* paper bits burst out with the mug, spread sideways, and fall */
   bits.forEach((b, i) => {
     const side = (i + .5) / bits.length * 2 - 1, up = H * (.3 + .17 * ((i * 7) % 5) / 4), at = START[3] + 1.5 + (i % 4) * .04;
-    tl.fromTo(b, { x: 0, rotation: 0 }, { x: side * H * .5, rotation: (i % 2 ? 1 : -1) * (200 + i * 23), duration: 1.9, ease: 'power2.out' }, at)
+    tl.fromTo(b, { x: 0, rotation: 0 }, { x: side * Math.min(H * .5, W * .47), rotation: (i % 2 ? 1 : -1) * (200 + i * 23), duration: 1.9, ease: 'power2.out' }, at)
       .fromTo(b, { y: 0 }, { y: -up, duration: .6, ease: 'power2.out' }, at).to(b, { y: H * .42, duration: 1.3, ease: 'power1.in' }, at + .6)
       .set(b, { opacity: 1 }, at).to(b, { opacity: 0, duration: .45, ease: 'none' }, at + 1.45);
   });
@@ -11085,7 +11089,9 @@ function playHow(root) {
   return tl;
 }
 /* data that arrives redraws the page: a playing animation carries on from where it was. A tap holds it still, another tap goes on */
-let FLOW_TL = null, FLOW_AT = 0, FLOW_HELD = false;
+let FLOW_TL = null, FLOW_AT = 0, FLOW_HELD = false, FLOW_SEEN = false;
+/* plays only when it is in view, not held by a tap, and the opening note does not cover it. Without the note (CONFIG.PRELAUNCH false) it starts as soon as it is seen */
+function flowGo() { if (FLOW_TL) FLOW_TL.paused(!FLOW_SEEN || FLOW_HELD || document.body.classList.contains('pl-carded')); }
 function motionFor(c) {
   if (FLOW_TL) { FLOW_TL.kill(); FLOW_TL = null; }
   if (FLOW_IO) { FLOW_IO.disconnect(); FLOW_IO = null; }
@@ -11101,8 +11107,8 @@ function motionFor(c) {
     tl.eventCallback('onUpdate', () => { FLOW_AT = tl.time(); });
     if (!how) { const end = tl.eventCallback('onComplete'); tl.eventCallback('onComplete', () => { FLOW_DONE = true; FLOW_TL = null; end(); }); }
     tl.seek(FLOW_AT, false);
-    if (how) root.querySelector('.hw-win').addEventListener('click', () => { FLOW_HELD = !FLOW_HELD; tl.paused(FLOW_HELD); });
-    FLOW_IO = new IntersectionObserver(es => { const seen = es[es.length - 1].isIntersecting; if (seen && !FLOW_HELD) tl.play(); else tl.pause(); }, { threshold: .35 });
+    if (how) root.querySelector('.hw-win').addEventListener('click', () => { FLOW_HELD = !FLOW_HELD; flowGo(); });
+    FLOW_IO = new IntersectionObserver(es => { FLOW_SEEN = es[es.length - 1].isIntersecting; flowGo(); }, { threshold: .35 });
     FLOW_IO.observe(root);
   };
   if (window.gsap) return start();

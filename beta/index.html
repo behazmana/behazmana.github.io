@@ -1250,11 +1250,17 @@ form[data-form="wsedit"] { gap: 32px; }
 #we-n { font-family: var(--display); font-size: var(--fs-4); line-height: 1.2; min-height: 64px; }
 form[data-form="wsedit"] .epfeed { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gr)) calc(-1 * var(--gl)); padding-inline: var(--gr) var(--gl); }
 form[data-form="wsedit"] .epfeed::-webkit-scrollbar { display: none; }
-form[data-form="wsedit"] :is(.epfeed .art, .epfeed .add-photo) { flex: 0 0 112px; width: 112px; height: 112px; aspect-ratio: auto; cursor: default; }
-.add-photo .t { display: none; }
-form[data-form="wsedit"] .add-photo:only-child { flex: 1 0 auto; width: auto; font-size: 0; }
-form[data-form="wsedit"] .add-photo:only-child .t { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-2); font-weight: 700; }
-.add-photo .t svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+form[data-form="wsedit"] :is(.epfeed .art, .epfeed .add-photo) { flex: 0 0 144px; width: 144px; height: 144px; aspect-ratio: auto; cursor: default; }
+.mywsp { gap: 12px; }
+.myws { display: block; width: 100%; padding: 0; border: 0; background: var(--paper); color: inherit; font: inherit; text-align: start; }
+.myws .cover { display: block; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tone); }
+.myws .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.myws .cover i { position: absolute; bottom: 10px; inset-inline-start: 10px; background: rgba(28, 33, 22, .78); color: var(--on-dark); font-style: normal; font-weight: 700; font-size: var(--fs-1); padding: 2px 10px; }
+.myws .tx { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
+.myws b { font-family: var(--display); font-size: var(--fs-4); line-height: 1.15; }
+.myws .tx > span { color: var(--muted); font-size: var(--fs-1); }
+.myws .nx { display: flex; align-items: center; gap: 8px; }
+.myws .nx svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .werows { background: var(--paper); }
 .werows label { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); align-items: center; min-height: 54px; padding-inline-start: 14px; cursor: text; }
 .werows label + label { border-top: 1px solid var(--tone); }
@@ -1280,8 +1286,9 @@ form .werows label .input.input { background: none; box-shadow: none; min-height
 .wcal-g button.rep { background: var(--tone); }
 .wcal-g button.had { box-shadow: inset 0 -3px 0 var(--stamp); }
 @media (hover: hover) { .wcal-g button:not(:disabled):not(.on):hover { background: var(--tone); } }
-.wp-t { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
-.wp-t .input { width: 150px; background: var(--ground); }
+.wp-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wp-times label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 700; }
+.wp-times .input { background: var(--ground); }
 .wp-sum { margin: 0; min-height: 1.5em; }
 .f .wslist.alone + .btn { margin-top: 0; }
 .fnote { margin: 0 0 8px; }
@@ -5234,7 +5241,7 @@ const rImg = (p, alt = '', bucket = BUCKET, big = false) => !okPath(p) ? '<div c
 const isOwner = () => !!(AD.session && AD.session.user && (CONFIG.ADMIN_EMAIL || '').trim() && String(AD.session.user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.trim().toLowerCase());
 /* the owner's screen is at #admin; the magic link comes back with ?admin=1 and the login tokens in the hash */
 const ownerIn = () => { if (cur().s === 'wait' && isOwner()) { S.stack = [{ s: 'home' }]; BH = 1; replaceH(); render(true); } };   /* the owner, once signed in, gets the whole site instead of the waiting page */
-const WAIT_OK = ['auth', 'mpage', 'wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myreqs', 'myreq', 'editreq', 'rmaker', 'workshop', 'wsedit', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
+const WAIT_OK = ['auth', 'mpage', 'wait', 'join', 'joined', 'post', 'sent', 'radmin', 'mine', 'mebuyer', 'memaker', 'myws', 'myreqs', 'myreq', 'editreq', 'rmaker', 'workshop', 'wsedit', 'makers', 'match', 'settings', 'editprofile', 'lform', 'lthanks'];   /* the sign-up pages, the person's own account and the makers who joined; not the shop or search */
 const WAITING = () => !!CONFIG.WAITLIST && !isOwner();
 const G_KEY = 'behazmana.google';
 const G_FAILED = /[#?&]error(_code|_description)?=/.test(location.hash + location.search);
@@ -5642,11 +5649,15 @@ function wsFields(pre, m, show, extra = '', join = false) {
   return `<fieldset class="field wsfields" ${show ? '' : 'hidden'}><legend class="lbl">סדנאות <span class="m">(לא חובה)</span></legend><label class="opt"><input type="checkbox" name="gives_workshops" ${m.workshops ? 'checked' : ''}><span class="grow">יש לי סדנה</span></label><div class="wsmore"><span class="hint">ממלאים מה שרלוונטי. שדה ריק לא יופיע בדף.</span>${WS_PARTS.map(one).join('')}<label class="opt"><input type="checkbox" name="ws_only" ${isWsOnly(m.workshopInfo) ? 'checked' : ''}><span class="grow">רק סדנאות, בלי עבודות בהזמנה</span></label>${extra}</div></fieldset>`;
 }
 const readWorkshops = (fd, only = !!fd.get('ws_only'), force = false) => { const on = force || !!fd.get('gives_workshops'); const v = Object.fromEntries(WS_PARTS.map(([k]) => { const raw = String(fd.get('ws_' + k) || ''); return [k, k === 'm' ? cleanBlock(raw, WS_MAX) : cleanText(raw, 100)]; })); v.o = on && only ? '1' : ''; return { gives_workshops: on, workshop_info: on ? packWS(v) : '' }; };
+const wsHasNum = v => /\d/.test(String(v || ''));
+const WS_PRICE_NOTE = 'במחיר צריך להיות מספר, למשל 220 לאדם.';
+/* a price that was written in the one-workshop forms must have a number too */
+const wsBadPrice = fd => !!cleanText(fd.get('ws_p'), 100) && !wsHasNum(fd.get('ws_p'));
 const wsTooLong = (fd, only, force) => readWorkshops(fd, only, force).workshop_info.length > WS_MAX;
 const WS_LONG_NOTE = 'פרטי הסדנה ארוכים מדי. קצרו קצת את "עוד פרטים".';
 /* several workshops for one maker (makers.workshops). Each: i its id, the details of WS_PARTS, ph photos, d dates ("2027-01-07T18:00", or without an hour).
    A maker who has not saved the list yet has the one workshop from workshop_info */
-const WS_LIST = 8, WS_DATES = 12, WS_ABOUT = 600, WS_DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/;
+const WS_LIST = 8, WS_DATES = 12, WS_ABOUT = 600, WS_DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d(-([01]\d|2[0-3]):[0-5]\d)?)?$/;
 const wsId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 const wsDateOk = x => { const [k, ...off] = x.split('!'), [a, b, more] = k.split('/'); if (off.length && (!b || off.some(o => o.length !== 10 || !WS_DATE.test(o)))) return false; return WS_DATE.test(a) && more === undefined && (b === undefined || (b.length === 10 && WS_DATE.test(b) && b >= a.slice(0, 10))); };
 const wsDates = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(wsDateOk))].sort().slice(0, WS_DATES);
@@ -5670,7 +5681,7 @@ function wsOld(list, only) {
   while (packWS(v).length > WS_MAX && v.m) v.m = Array.from(v.m).slice(0, -20).join('').trim();
   return { workshop_info: packWS(v), workshop_photos: w ? w.ph : [] };
 }
-const wsWhen = d => new Date(d.length > 10 ? d : d + 'T23:59');
+const wsWhen = d => new Date(d.length > 10 ? d.slice(0, 16) : d + 'T23:59');
 const wsYmd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 /* every single day of one entry that did not pass yet: one for a plain date, one a week for a date that comes back */
 const wsDays = (d, all) => { const [k, ...off] = d.split('!'), [a, b] = k.split('/'), out = [], x = new Date(a.slice(0, 10) + 'T12:00'), now = new Date(); for (let i = 0; i < 60; i++) { const y = wsYmd(x); if (i && (!b || y > b)) break; const v = y + a.slice(10); if (wsWhen(v) > now && (all === true || !off.includes(y))) out.push(v); x.setDate(x.getDate() + 7); } return out; };
@@ -5771,7 +5782,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 09:30, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 09:35, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -6295,6 +6306,7 @@ async function submitJoin(f) {
     : !JP.portrait ? ['j-portrait', 'הוסיפו תמונה שלכם.'] : !JP.length && !wsOnly ? ['j-pick', 'הוסיפו תמונת עבודה.']
     : jNoName() >= 0 ? [`jw-c${jNoName()}`, 'כתבו גם את שם היצירה.']
     : soc.bad ? [`j-soc-${soc.bad}`, `${socName(soc.bad)}: כתבו קישור מלא, או שם משתמש.`]
+    : offWs && wsBadPrice(new FormData(f)) ? ['j-ws-p', WS_PRICE_NOTE]
     : offWs && wsTooLong(new FormData(f), wsOnly, true) ? ['j-ws-m', WS_LONG_NOTE]
     : !d.consent ? ['j-consent', 'סמנו הסכמה לתנאים ולפרטיות.'] : null;
   if (bad) { const el = f.querySelector('#' + bad[0]); if (el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.hidden = true; fieldErr(f, el, bad[1]); return; }
@@ -6729,7 +6741,7 @@ const MCOLS = 'id,name,city,craft,crafts,craft_other,story,photos,portrait,phone
 const freshAU = () => ({ st: 'none', uid: '', rows: [], maker: null, probe: '', inbox: { list: [], st: 'idle', more: false, busy: false, open: '', seenSet: new Set() }, my: { list: [], st: 'idle', more: false, busy: false } });
 let AU = freshAU();
 const ME = { tab: 'inbox' };
-const ME_SCREENS = ['mine', 'mebuyer', 'memaker'];
+const ME_SCREENS = ['mine', 'mebuyer', 'memaker', 'myws'];
 const meRedraw = () => { if (ME_SCREENS.includes(cur().s)) render(); };
 const WANTS_KEY = 'behazmana.wantsMe';
 const wantsMe = () => { try { const t = +localStorage.getItem(WANTS_KEY); return !!t && Date.now() - t < 3600000; } catch (e) { return false; } };
@@ -8387,7 +8399,7 @@ const PHOTO_TIP = 'טיפ לתמונה טובה: אור טבעי, עבודה א�
 const storyHint = (id, v) => `<ul class="sthint" aria-label="מה כדאי לכתוב"><li><b>חומרים:</b> עם אילו חומרים אתם עובדים</li><li><b>התמחות:</b> במה אתם מתמחים</li><li><b>עבודות:</b> אילו עבודות אתם עושים בדרך כלל</li><li><b>מה אתם מציעים:</b> למשל הזמנה אישית, מתנות, תיקונים</li><li><b>ניסיון:</b> כמה שנים אתם בתחום ומה למדתם</li></ul><span class="hint"><b>כדאי לפרט:</b> ככה ימצאו אתכם בקלות בחיפוש, ויהיה קל יותר לחבר אתכם לקונים שמתאימים לכם.</span><span class="hint sthint-c" id="${id}" data-story-count>${storyCue(v)}</span>`;
 const storyCue = v => { const n = Array.from(String(v || '').trim()).length; return n >= 200 ? `${n} מתוך 1000. זה כבר סיפור מלא.` : n ? `${n} מתוך 1000. עוד קצת ויהיה לכם סיפור מלא.` : 'עוד לא כתבתם כלום. התחילו ממה שאתם מכינים.'; };
 const epWorksHTML = () => EP.works.map((x, i) => `<div class="art" data-i="${i}">${epImg(x, 'עבודה ' + (i + 1))}<button type="button" class="rm cr" data-act="epcrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1}">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1}">${svg(UI.close)}</button>${i ? `<button type="button" class="sr" tabindex="-1" data-act="epfirst" data-v="${i}">להציג את תמונה ${i + 1} ראשונה</button>` : ''}</div>`).join('') + (EP.works.length < MAX_PHOTOS ? '<button type="button" class="add-photo" data-act="epwpick" aria-label="הוספת תמונה">+</button>' : '');
-const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+<span class="t">' + svg(UI.image) + 'הוספת תמונות</span></button>' : '');
+const epWsHTML = () => EP.ws.map((x, i) => `<div class="art">${epImg(x, 'תמונה מהסדנה ' + (i + 1))}<button type="button" class="rm cr" data-act="epwscrop" data-v="${i}" aria-label="חיתוך תמונה ${i + 1} מהסדנה">${svg(CROP_ICON)}</button><button type="button" class="rm" data-act="epwsrm" data-v="${i}" aria-label="הסרת תמונה ${i + 1} מהסדנה">${svg(UI.close)}</button></div>`).join('') + (EP.ws.length < WS_PHOTOS ? '<button type="button" class="add-photo" data-act="epwsadd" aria-label="הוספת תמונה מהסדנה">+</button>' : '');
 const epWsField = () => `<div class="wsrow"><span>תמונות מהסדנה</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint">עד ${WS_PHOTOS} תמונות. הן מופיעות רק בחלק הסדנאות בדף שלכם.</span><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>`;
 function drawEPWs() { const a = document.getElementById('ep-wsphotos'); if (a) a.innerHTML = epWsHTML(); }
 async function epWsUpload(files) {
@@ -8514,9 +8526,9 @@ SCREENS.wsedit = () => {
   const w = { ...was, ...WE.v }, max = Object.fromEntries(WS_PARTS.map(p => [p[0], p[3]])), label = Object.fromEntries(WS_PARTS);
   const box = (k, more = '') => `<input class="input" id="we-${k}" name="${k}" maxlength="${Math.max(max[k], (w[k] || '').length)}" autocomplete="off" enterkeyhint="next" value="${esc(w[k] || '')}" ${more}>`;
   return `${head(WE.i ? 'עריכת סדנה' : 'סדנה חדשה')}<div class="stack tight g"><form class="f" data-form="wsedit" novalidate>
-    <div class="field"><label for="we-n">שם הסדנה</label>${box('n', 'aria-required="true" aria-describedby="we-nh"')}<span class="hint" id="we-nh">רק השם חובה. את השאר אפשר להשלים אחר כך.</span></div>
+    <div class="field"><label for="we-n">שם הסדנה ${STAR}</label>${box('n', 'aria-required="true" aria-describedby="we-nh"')}<span class="hint" id="we-nh">חובה: שם ומחיר. את השאר אפשר להשלים אחר כך.</span></div>
     <div class="field"><span class="lbl">תמונות</span><div class="epfeed" id="ep-wsphotos">${epWsHTML()}</div><input type="file" id="ep-wsfile" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="בחירת תמונות מהסדנה"><span class="hint" id="ep-wsmsg" role="status" aria-live="polite"></span></div>
-    <div class="field"><span class="lbl">פרטים</span><div class="werows">${['p', 'l', 'w', 'g', 'a'].map(k => `<label for="we-${k}"><span>${label[k]}</span>${box(k)}</label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">פרטים</span><div class="werows">${['p', 'l', 'w', 'g', 'a'].map(k => `<label for="we-${k}"><span>${label[k]}${k === 'p' ? ' ' + STAR : ''}</span>${box(k, k === 'p' ? 'aria-required="true"' : '')}</label>`).join('')}</div></div>
     <div class="field"><span class="lbl">מועדים</span><div id="we-dates">${weDates()}</div><button type="button" class="btn ghost block" id="we-add" data-act="wsdadd" aria-haspopup="dialog">בחירת תאריכים</button></div>
     <div class="field"><label for="we-m">על הסדנה</label><textarea class="input" id="we-m" name="m" rows="4" maxlength="${WS_ABOUT}" aria-describedby="we-mh">${esc(w.m || '')}</textarea><span class="hint" id="we-mh">מה עושים בסדנה, מה כלול במחיר ומה להביא.</span></div>
     <p class="form-err" id="we-err" role="alert" hidden></p>
@@ -8531,8 +8543,21 @@ function weStart(i) {
   Object.assign(WE, { on: true, i: w ? w.i : '', m: AU.maker.id, v: {}, d, ph, back: false, was: JSON.stringify([d, ph.map(x => x.path)]) });
 }
 /* picking dates in a sheet: single days (as many as you like), or one weekday that comes back */
-const WP = { wk: false, y: 0, m: 0, on: new Set(), n: 1, t: '', say: '' };
-const wpList = () => { const l = [...WP.on].sort(), t = WP.t ? 'T' + WP.t : ''; return WP.wk ? l.slice(0, 1).map(d => `${d}${t}/${weLast(d, WP.n)}`) : l.map(d => d + t); };
+const WP = { wk: false, y: 0, m: 0, on: new Set(), n: 1, t: '', e: '', auto: true, dur: 0, say: '' };
+/* how many minutes "כמה זמן" says: "3 שעות", "שעתיים", "שעה וחצי", "90 דקות". 0 when it does not say */
+function wsMinutes(text) {
+  const s = String(text || '').replace(/(\d),(\d)/g, '$1.$2').trim(), W = { שתי: 2, שלוש: 3, ארבע: 4, חמש: 5, שש: 6, שבע: 7, שמונה: 8, תשע: 9, עשר: 10 };
+  if (/\d\s*[-–]\s*\d+(\.\d+)?\s*(שעות|דק)/.test(s)) return 0;
+  if (/^\d(\.\d+)?$/.test(s)) return Math.round(+s * 60);
+  const part = x => !x ? 0 : /רבע/.test(x) ? 15 : 30, n = s.match(/(\d+(?:\.\d+)?|שתי|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר)(\s+ו(?:חצי|רבע))?\s+שעות(\s+ו(?:חצי|רבע))?/);
+  let h = 0, m = n ? Math.round((W[n[1]] || +n[1]) * 60) + part(n[2]) + part(n[3]) : 0;
+  if (!m) { const two = s.match(/שעתיים(\s+ו(?:חצי|רבע))?/), one = s.match(/(^|[^א-ת])[כובהל]?(חצי |רבע )?שעה(?![א-ת])(\s+ו(?:חצי|רבע))?/);
+    if (two) m = 120 + part(two[1]); else if (one) m = one[2] ? part(one[2]) : 60 + part(one[3]); }
+  const d = s.match(/(\d+)\s*דק/); if (d) m += +d[1];
+  return m < 24 * 60 ? m : 0;
+}
+const wsEnd = (t, min) => { if (!t || !min) return ''; const x = +t.slice(0, 2) * 60 + +t.slice(3) + min; return x < 24 * 60 ? `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}` : ''; };
+const wpList = () => { const l = [...WP.on].sort(), t = WP.t ? 'T' + WP.t + (WP.e && WP.e > WP.t ? '-' + WP.e : '') : ''; return WP.wk ? l.slice(0, 1).map(d => `${d}${t}/${weLast(d, WP.n)}`) : l.map(d => d + t); };
 function wpHTML() {
   const now = new Date(), day0 = wsYmd(now), first = new Date(WP.y, WP.m, 1).getDay(), days = new Date(WP.y, WP.m + 1, 0).getDate(), l = wpList(), at = WP.y * 12 + WP.m, from = now.getFullYear() * 12 + now.getMonth();
   const rep = new Set(WP.wk && l.length ? wsDays(l[0]).map(d => d.slice(0, 10)) : []), had = new Set(wsAllDays(WE).map(d => d.slice(0, 10)));
@@ -8543,15 +8568,17 @@ function wpHTML() {
   return `<div class="two"><button type="button" data-act="wpmode" data-v="" aria-pressed="${!WP.wk}">תאריכים</button><button type="button" data-act="wpmode" data-v="1" aria-pressed="${WP.wk}">כל שבוע</button></div>
     <div><div class="wcal-h">${step(-1, at <= from, 'החודש הקודם')}<h3 aria-live="polite">${WS_MONTHS[WP.m]} ${WP.y}</h3>${step(1, at >= from + 18, 'החודש הבא', 'fwd')}</div><div class="wcal-g">${g}</div></div>
     ${WP.wk ? `<div class="field"><span class="lbl">למשך</span><div class="chips">${WS_REP.map(([k, t]) => `<button type="button" class="chip" data-act="wpmon" data-v="${k}" aria-pressed="${WP.n === k}">${t}</button>`).join('')}</div></div>` : ''}
-    <label class="wp-t" for="wp-t">שעת התחלה<input class="input" type="time" id="wp-t" value="${WP.t}"></label>
+    <div class="wp-times"><label for="wp-t">שעת התחלה<input class="input" type="time" id="wp-t" value="${WP.t}"></label><label for="wp-e">שעת סוף<input class="input" type="time" id="wp-e" value="${WP.e}"></label></div>
     <p class="wp-sum" role="status" aria-live="polite">${sum}</p>
     <button type="button" class="btn block" data-act="wpadd">${n > 1 && !WP.wk ? `הוספת ${n} תאריכים` : 'הוספה'}</button>`;
 }
 function wpDraw(sel) { const b = document.getElementById('wp'); if (!b) return; b.innerHTML = wpHTML(); const x = sel && (b.querySelector(sel + ':not(:disabled)') || b.querySelector('.wcal-h .round:not(:disabled)')); if (x) x.focus({ preventScroll: true }); }
-document.addEventListener('input', e => { if (e.target && e.target.id === 'wp-t') { WP.t = /^\d\d:\d\d/.test(e.target.value) ? e.target.value.slice(0, 5) : ''; WP.say = ''; if (WP.wk && WP.on.size) { const p = document.querySelector('#wp .wp-sum'), d = wpList()[0]; if (p) p.textContent = `${wsDateHe(d)}. ${plural(wsDays(d).length, 'מועד אחד', 'מועדים')}.`; } } });
+document.addEventListener('input', e => { const id = e.target && e.target.id; if (id !== 'wp-t' && id !== 'wp-e') return; const v = /^\d\d:\d\d/.test(e.target.value) ? e.target.value.slice(0, 5) : '';
+  if (id === 'wp-t') { WP.t = v; if (WP.auto) { WP.e = wsEnd(v, WP.dur); const x = document.getElementById('wp-e'); if (x) x.value = WP.e; } } else { WP.e = v; WP.auto = !v; }
+  WP.say = ''; if (WP.wk && WP.on.size) { const p = document.querySelector('#wp .wp-sum'), d = wpList()[0]; if (p) p.textContent = `${wsDateHe(d)}. ${plural(wsDays(d).length, 'מועד אחד', 'מועדים')}.`; } });
 /* the days of a weekly date, each with a button that cancels it or brings it back */
 const weOffHTML = d => `<h2 class="sec-title">ביטול שבוע</h2><p class="small muted">${wsDateHe(d.split('!')[0])}. השינוי יופיע באתר אחרי שמירת הסדנה.</p><ul class="wsdates">${wsDays(d, true).map(v => { const y = v.slice(0, 10), off = d.split('!').includes(y); return `<li><span class="grow">${off ? `<s class="muted">${wsDateHe(v)}</s> <span class="small">מבוטל</span>` : wsDateHe(v)}</span><button type="button" class="link" data-act="wsofft" data-v="${y}" aria-label="${off ? 'החזרת' : 'ביטול'} המועד ${wsDateHe(v)}">${off ? 'להחזיר' : 'לבטל'}</button></li>`; }).join('')}</ul>`;
-document.addEventListener('input', e => { if (!e.target || e.target.id !== 'we-n') return; e.target.removeAttribute('aria-invalid'); const x = document.getElementById('we-err'); if (x) x.hidden = true; });
+document.addEventListener('input', e => { if (!e.target || (e.target.id !== 'we-n' && e.target.id !== 'we-p')) return; e.target.removeAttribute('aria-invalid'); const x = document.getElementById('we-err'); if (x) x.hidden = true; });
 /* saves the whole list, and shows it at once wherever this maker appears */
 async function wsStore(list, on) {
   const m = AU.maker, only = isWsOnly(m.workshopInfo), old = wsOld(list, only), row = { workshops: list, gives_workshops: on, ...old };
@@ -8565,6 +8592,8 @@ async function saveWorkshop(f) {
   err.hidden = true; if (btn.disabled) return;
   if (!n) { f.querySelector('#we-n').setAttribute('aria-invalid', 'true'); return bad('כתבו את שם הסדנה.', f.querySelector('#we-n')); }
   f.querySelector('#we-n').removeAttribute('aria-invalid');
+  const price = f.querySelector('#we-p'); if (!wsHasNum(price.value)) { price.setAttribute('aria-invalid', 'true'); return bad(price.value.trim() ? WS_PRICE_NOTE : 'כתבו כמה הסדנה עולה, למשל 220.', price); }
+  price.removeAttribute('aria-invalid');
   if (EP.busy) return bad('תמונה עוד עולה. חכו רגע ושמרו שוב.');
   const w = { i: WE.i || wsId(), ...Object.fromEntries(WS_PARTS.map(([k]) => [k, k === 'm' ? cleanBlock(fd.get(k), WS_ABOUT) : cleanText(fd.get(k), 100)])), ph: EP.ws.map(x => x.path).slice(0, WS_PHOTOS), d: wsNext(WE) };
   const all = wsAll(AU.maker), list = WE.i ? all.map(x => x.i === WE.i ? w : x) : [...all, w];
@@ -8620,7 +8649,7 @@ async function saveProfile(f) {
     : phone && !(phoneOK(phone) && contactPhone(phone)) ? ['ep-phone', 'הטלפון לא נראה נכון. כתבו מספר ישראלי רגיל, למשל 050-1234567.']
     : AU.maker.hasSocials && soc.bad ? [`ep-soc-${soc.bad}`, `${socName(soc.bad)}: כתבו קישור מלא, או שם משתמש.`]
     : AU.maker.hasWsList ? (fd.get('gives_workshops') && fd.get('ws_only') && !wsAll(AU.maker).length ? ['ep-wsnew', 'הוסיפו סדנה אחת לפחות.'] : epPhotosBad(fd))
-    : AU.maker.hasWorkshops && fd.get('gives_workshops') && !String(fd.get('ws_n') || '').trim() && fd.get('ws_only') ? ['ep-ws-n', 'כתבו מה לומדים בסדנה.'] : AU.maker.hasWorkshops && wsTooLong(fd) ? ['ep-ws-m', WS_LONG_NOTE]
+    : AU.maker.hasWorkshops && fd.get('gives_workshops') && !String(fd.get('ws_n') || '').trim() && fd.get('ws_only') ? ['ep-ws-n', 'כתבו מה לומדים בסדנה.'] : AU.maker.hasWorkshops && fd.get('gives_workshops') && wsBadPrice(fd) ? ['ep-ws-p', WS_PRICE_NOTE] : AU.maker.hasWorkshops && wsTooLong(fd) ? ['ep-ws-m', WS_LONG_NOTE]
     : epPhotosBad(fd);
   f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
   if (bad) { const el = f.querySelector('#' + bad[0]) || f.querySelector('#' + bad[0].replace('ep-portrait', 'ep-pfile')); if (el && el.classList.contains('input')) el.setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; if (el && el.focus) el.focus(); return; }
@@ -9844,11 +9873,20 @@ document.addEventListener('toggle', e => { if (e.target.id === 'capline') CAPOPE
 /* the maker's own photos and workshops, two folded lines under the tabs. A workshop opens its page, the same one the buyers see */
 function mineDrops(mk) {
   const drop = (k, title, n, body) => `<details class="wsdrop" data-m="mine-${k}"${WS_OPEN.has('mine-' + k) ? ' open' : ''}><summary><span>${title}${n ? ` <span class="small muted">${n}</span>` : ''}</span></summary><div class="wsbody">${body}</div></details>`;
-  const pics = myPosts(mk).filter(okPath), list = wsAll(mk), on = mk.workshops, can = mk.hasWsList, rows = on ? 'workshop' : can ? 'wsedit' : 'editprofile';
-  const add = !can ? `<button type="button" class="btn ghost block" data-act="editprofile">${list.length ? 'עריכת הסדנה' : 'הוספת סדנה'}</button>` : list.length < WS_LIST ? '<button type="button" class="btn ghost block" data-act="wsedit" data-k="">הוספת סדנה</button>' : '';
+  const pics = myPosts(mk).filter(okPath);
   return drop('ph', 'התמונות שלי', pics.length, pics.length ? `<div class="wsgrid">${pics.map((p, i) => zoomBtn(mk, p, rImg(p, `עבודה ${i + 1}`))).join('')}</div>` : '<p class="muted">עוד אין תמונות של העבודות.</p><button type="button" class="btn ghost block" data-act="editprofile">להוסיף תמונות</button>')
-    + (can || mk.hasWorkshops ? drop('ws', 'הסדנאות שלי', list.length, `${!list.length ? '<p class="muted">עוד אין סדנאות בדף שלכם.</p>' : on ? '' : '<p class="muted">הסדנאות לא מוצגות עכשיו בדף שלכם. אפשר להחזיר אותן בעריכת הפרופיל.</p>'}${add}${list.length ? `<div class="wslist">${list.map(w => wsRow(mk, w, rows)).join('')}</div>` : ''}`) : '');
+    + (mk.hasWsList || mk.hasWorkshops ? meEntry(UI.cal, 'הסדנאות שלי', wsAll(mk).length ? plural(wsAll(mk).length, 'סדנה אחת', 'סדנאות') : 'עוד אין סדנאות', 'go', 'myws') : '');
 }
+/* the maker's workshops, one big card each. A card opens the page the buyers see */
+function myWsCard(mk, w) {
+  const act = mk.workshops ? 'workshop' : mk.hasWsList ? 'wsedit' : 'editprofile', next = wsNext(w)[0], meta = [wsPrice(w), wsTown(mk, w), w.l].filter(Boolean).join(' · ');
+  return `<button type="button" class="myws" data-act="${act}" data-v="${esc(mk.id)}" data-k="${esc(w.i)}">${w.ph.length ? `<span class="cover"><img ${smAttrs(w.ph[0])} alt="" loading="lazy" decoding="async">${w.ph.length > 1 ? `<i>${plural(w.ph.length, 'תמונה אחת', 'תמונות')}</i>` : ''}</span>` : ''}<span class="tx"><b>${esc(wsName(w))}</b>${meta ? `<span>${esc(meta)}</span>` : ''}${next ? `<span class="nx">${svg(UI.cal)}${wsDateHe(next)}</span>` : ''}</span></button>`;
+}
+SCREENS.myws = () => {
+  const mk = meMode() === 'maker' ? AU.maker : null; if (!mk) return buyerPageHTML('אני');
+  const list = wsAll(mk), add = !mk.hasWsList ? `<button type="button" class="btn block" data-act="editprofile">${list.length ? 'עריכת הסדנה' : 'הוספת סדנה'}</button>` : list.length < WS_LIST ? '<button type="button" class="btn block" data-act="wsedit" data-k="">הוספת סדנה</button>' : `<p class="muted">אפשר עד ${WS_LIST} סדנאות.</p>`;
+  return `${head('הסדנאות שלי')}<div class="stack g mywsp">${!list.length ? '<p class="muted">עוד אין סדנאות בדף שלכם.</p>' : mk.workshops ? '' : '<p class="muted">הסדנאות לא מוצגות עכשיו בדף שלכם. אפשר להחזיר אותן בעריכת הפרופיל.</p>'}${list.map(w => myWsCard(mk, w)).join('')}${add}</div>`;
+};
 const TAG_ICON = '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>';
 function makerPageHTML() {
   const nNew = AU.inbox.list.filter(x => x.rs === 'sent' && x.rstatus !== 'closed').length;
@@ -10546,12 +10584,13 @@ const ACT = {
   wsoff: v => { if (!WE.d.includes(v)) return; WE.off = v; openSheet(`<div class="sheet-body" id="we-off">${weOffHTML(v)}</div>`, 'ביטול שבוע'); },
   wsofft: y => { const i = WE.d.indexOf(WE.off), box = document.getElementById('we-off'); if (i < 0 || !box) return; const [k, ...off] = WE.off.split('!'), l = off.includes(y) ? off.filter(x => x !== y) : [...off, y].sort();
     WE.off = [k, ...l].join('!'); WE.d = WE.d.map((x, j) => j === i ? WE.off : x); box.innerHTML = weOffHTML(WE.off); const b = box.querySelector(`[data-v="${y}"]`); if (b) b.focus({ preventScroll: true }); const h = document.getElementById('we-dates'); if (h) h.innerHTML = weDates(); },
-  wsdadd: () => { if (wsNext(WE).length >= WS_DATES) { toast(`אפשר עד ${WS_DATES} שורות של מועדים.`); return; } const n = new Date(), l = wsNext(WE), t = l.length ? l[l.length - 1].split('/')[0].slice(11, 16) : ''; Object.assign(WP, { wk: false, y: n.getFullYear(), m: n.getMonth(), on: new Set(), n: 1, t, say: '' }); openSheet(`<div class="sheet-body"><h2 class="sec-title">מתי הסדנה?</h2><div class="wp" id="wp">${wpHTML()}</div></div>`, 'בחירת תאריכים'); },
+  wsdadd: () => { if (wsNext(WE).length >= WS_DATES) { toast(`אפשר עד ${WS_DATES} שורות של מועדים.`); return; } const n = new Date(), l = wsNext(WE), last = l.length ? l[l.length - 1].split('!')[0].split('/')[0] : '', t = last.slice(11, 16), box = document.getElementById('we-l'), dur = wsMinutes(box && box.value), e = last.slice(17, 22) || wsEnd(t, dur); Object.assign(WP, { wk: false, y: n.getFullYear(), m: n.getMonth(), on: new Set(), n: 1, t, e, auto: !e || e === wsEnd(t, dur), dur, say: '' }); openSheet(`<div class="sheet-body"><h2 class="sec-title">מתי הסדנה?</h2><div class="wp" id="wp">${wpHTML()}</div></div>`, 'בחירת תאריכים'); },
   wpmode: v => { WP.wk = !!v; WP.say = ''; if (WP.wk) WP.on = new Set([...WP.on].sort().slice(0, 1)); wpDraw(`[data-act="wpmode"][data-v="${v}"]`); },
   wpstep: v => { const x = new Date(WP.y, WP.m + +v, 1); WP.y = x.getFullYear(); WP.m = x.getMonth(); wpDraw(`[data-act="wpstep"][data-v="${v}"]`); },
   wpday: v => { WP.say = ''; const had = WP.on.has(v); if (WP.wk) WP.on = new Set(had ? [] : [v]); else if (had) WP.on.delete(v); else WP.on.add(v); wpDraw(`[data-act="wpday"][data-v="${v}"]`); },
   wpmon: v => { WP.n = +v; wpDraw(`[data-act="wpmon"][data-v="${v}"]`); },
   wpadd: () => { const l = wpList(), say = t => { WP.say = t; wpDraw('[data-act="wpadd"]'); }, now = new Date(), have = wsNext(WE); if (!l.length) return say(WP.wk ? 'עוד לא נבחר יום. לחצו על יום בלוח.' : 'עוד לא נבחר תאריך. לחצו על יום בלוח.');
+    if (WP.e && !WP.t) return say('כתבו גם את שעת ההתחלה.'); if (WP.e && WP.e <= WP.t) return say('שעת הסוף צריכה להיות אחרי שעת ההתחלה.');
     if (l.some(d => wsWhen(d.split('/')[0]) <= now)) return say('השעה הזאת כבר עברה היום. שנו את השעה או את היום.');
     const add = l.filter(d => !have.some(x => x.split('!')[0] === d)); if (have.length + add.length > WS_DATES) return say(`אפשר עד ${WS_DATES} שורות של מועדים. נשאר מקום ל־${WS_DATES - have.length}.`);
     WE.d = wsDates([...have, ...add]); const b = document.getElementById('we-dates'); if (b) b.innerHTML = weDates(); closeSheet(); },

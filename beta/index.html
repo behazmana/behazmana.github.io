@@ -460,6 +460,7 @@ mark { background: var(--stamp); color: var(--on-dark); padding-inline: 2px; }
 .mast-search { position: absolute; inset-inline-end: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); }
 .mast-auth { position: absolute; inset-inline-start: var(--gl); top: calc(10px + env(safe-area-inset-top, 0px)); font-size: var(--fs-1); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .stack.home { padding-top: 12px; }
+.stack.home > section:nth-last-child(2) { padding-bottom: 40px; }   /* the last part does not touch the green field */
 /* on opening, the first screen shows the animation alone: --room is what is left between the heading (--ht from the top) and the tab bar, so the button under it comes
    with a small scroll. --u, a 320th of the stage, sizes everything drawn on it */
 .how { --ht: 227px; --vh: 100vh; --room: calc(var(--vh) - var(--ht) - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); --hw: min(max(200px, var(--room) - 54px), (min(100vw, 440px) - 40px) * 1.067); --u: min(var(--hw) / 320, (min(100vw, 440px) - 40px) / 300); background: var(--paper); color: var(--ink); padding: 12px 12px 14px; }
@@ -5478,14 +5479,17 @@ function loadBackend() {
   };
   document.head.appendChild(s);
 }
+const HOME_REVIEWS = false;   // "מה אומרים הלקוחות" on the home page: hidden for now (Yoav, 25.12). true brings it back
 const LR = { list: [] };
 async function loadLatestReviews() {
+  if (!HOME_REVIEWS) return;
   const r = await dbq(s => s.from('public_reviews').select('id,maker_id,name,stars,body,created_at').neq('body', '').order('created_at', { ascending: false }).limit(3));
   if (r.error || !Array.isArray(r.data)) return;
   LR.list = r.data.map(x => ({ id: String(x.id), maker: String(x.maker_id), name: cleanText(x.name, 60), stars: Math.min(5, Math.max(1, (+x.stars) | 0)), body: cleanBlock(x.body, 300) }));
   if (cur().s === 'home') render();
 }
 function latestReviewsHTML() {
+  if (!HOME_REVIEWS) return '';
   const rows = LR.list.map(x => ({ x, m: REAL.list.find(y => y.id === x.maker) })).filter(o => o.m);
   if (!rows.length) return '';
   return `<section aria-labelledby="h-lr"><div class="sec-head"><h2 class="sec-title" id="h-lr">מה אומרים הלקוחות</h2></div><div style="display:flex;flex-direction:column;gap:12px">${rows.map(({ x, m }) => `<article class="panel"><p class="rstory">${esc(x.body)}</p><p class="small muted" style="margin-top:6px">${esc(x.name)}, ${x.stars} מתוך 5, על <button type="button" class="link" data-act="rmaker" data-v="${esc(m.id)}">${esc(m.name)}</button></p></article>`).join('')}</div></section>`;
@@ -5866,7 +5870,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 12:48, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 14:43, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');

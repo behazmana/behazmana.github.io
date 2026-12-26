@@ -431,6 +431,7 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .sq-ac { padding-block: 2px 6px; }
 .sq-fix { margin: 0; color: var(--muted); }
 .sq-fix b { color: var(--ink); }
+.sq-idea { display: grid; gap: 6px; } .sq-idea p { margin: 0; }
 .sq-on { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sq-on .small { color: var(--muted); }
 .sq-on b { font-weight: 700; }
@@ -5870,7 +5871,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־25.12 14:43, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:21, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -10433,8 +10434,81 @@ function sqIndex() {
   REAL.list.forEach(m => toks(`${m.name} ${m.city}`).forEach(w => all.add(w)));
   return (SQX = { key, list: REAL.list, cand: [...cand.values()], words, all, orig });
 }
+/* what a person means when they describe a need and not an object. Written ahead of time, so it answers at once and
+   nothing is sent anywhere. Each line: the phrase offered | the words that must appear, groups split by +, alternatives
+   by commas | the things that answer it. Works on new photos too, since it points at kinds of things. */
+const SQ_IDEAS = `
+מתנה לחתונה|חתונה,מתחתנים,מתחתנת,מתחתן,נישואים,נישואין|גביע קערה מגש קרש ציור
+מתנה לאירוסין|אירוסין,מתארסים,הצעת|טבעת גביע תכשיט
+מתנה ליום נישואין|יום_נישואין,נישואין|תכשיט ציור גביע אגרטל
+מתנה לחנוכת בית|חנוכת_בית,חנוכת_דירה,חנוכת,דירה_חדשה,בית_חדש,עוברים|מזוזה אגרטל קערה מגש ציור
+מתנה ליום הולדת|הולדת,יומולדת|תכשיט ספל אגרטל ארנק ציור
+מתנה ללידה|לידה,תינוק,תינוקת,נולד,נולדה,יולדת,ברית,בריתה|צעצוע שמיכה
+מתנה לבר מצווה|מצווה|יודאיקה גביע תכשיט
+מתנה לאמא|מתנה,שי,לקנות,להביא+אמא,אימא,אם|תכשיט שרשרת אגרטל ספל קערה
+מתנה לאבא|מתנה,שי,לקנות,להביא+אבא|ארנק חגורה ספל קרש סכין
+מתנה לחברה|מתנה,שי,לקנות+חברה,חברתי|תכשיט צמיד עגילים ספל אגרטל
+מתנה לחבר|מתנה,שי,לקנות+חבר,חברי|ארנק ספל קרש חגורה
+מתנה לבת זוג|מתנה,שי+זוג,אהובה,אשתי,אישתי,בת_זוג|טבעת שרשרת תכשיט עגילים
+מתנה לבעל|מתנה,שי+בעלי,בעל|ארנק חגורה ספל סכין
+מתנה לסבתא|מתנה,שי+סבתא|אגרטל קערה שמיכה ציור
+מתנה לסבא|מתנה,שי+סבא|ספל קרש ארנק מחברת
+מתנה למורה|מתנה,שי,סוף_שנה+מורה,גננת,מורים,סייעת|ספל אגרטל קערה מחברת
+מתנה לילדים|ילד,ילדה,ילדים|צעצוע שמיכה
+מתנה לאוהבי קפה|קפה|ספל כוס מגש
+מתנה לאוהבי תה|תה|ספל קומקום כוס
+מתנה לאוהבי יין|יין|גביע כוס מדף
+מתנה לאוהבי בישול|מבשל,מבשלת,בישול,לבשל,טבח|קרש קערה סכין מגש
+מתנה לאופה|אופה,אפייה,לאפות|קרש קערה מגש
+משהו לפרחים|פרחים,פרח,זר|אגרטל
+משהו לסלון|סלון|אגרטל ציור שולחן מדף מנורה
+משהו למטבח|מטבח|קרש קערה צלחת ספל מגש
+משהו לחדר שינה|שינה|מנורה מדף שמיכה כרית ציור
+משהו לחדר ילדים|חדר_ילדים,לילדים|צעצוע מדף ציור
+משהו לקיר|קיר,לתלות,תלוי|ציור מדף ויטראז
+משהו למרפסת|מרפסת,גינה,גינות|אגרטל שולחן
+משהו למשרד|משרד,שולחן_עבודה|ספל מחברת מדף קופסה
+משהו לשבת|שבת|גביע פמוט מגש
+משהו לחג|חג,חגים,ראש_השנה,פסח|גביע מגש קערה פמוט
+משהו לאחסון|לאחסן,אחסון,לשמור,לארגן|קופסה מדף ארון תיק
+משהו לתכשיטים|תכשיטים|קופסה
+משהו לנרות|נרות,נר|פמוט מנורה
+משהו להגשה|להגיש,הגשה,לארח,אירוח|מגש קרש קערה צלחת
+משהו לאור|אור,תאורה,להאיר|מנורה פמוט
+מתנה אישית עם שם|שם,אישי,אישית,הקדשה|תכשיט שרשרת ספל מזוזה
+כלים מקרמיקה|סרוויס|צלחת קערה ספל
+`
+    .trim().split('\n').map(l => { const [ph, k, w] = l.split('|'); return { p: ph, k: k.split('+').map(g => g.split(',').map(x => norm(x.replace(/_/g, ' ')))), w: w.split(' ') }; });
+const SQ_IDEA_W = new Set([...SQ_IDEAS.flatMap(d => d.k.flat()).flatMap(x => x.split(' ')), ...['מתנה', 'שי'].map(norm)]);
+/* which whole needs are offered first, the most wanted last */
+const SQ_TOP = ['משהו לקיר', 'משהו למטבח', 'משהו לסלון', 'משהו לפרחים', 'מתנה למורה', 'מתנה ליום הולדת', 'מתנה לחנוכת בית', 'מתנה לחתונה', 'מתנה לאמא'];
+/* the idea a sentence describes, or null. When it names a thing itself ("ציור של פרחים") the plain search is right */
+function sqIdea(q) {
+  const ws = toks(q); if (!ws.length || ws.some(w => conceptsOf(w).some(c => c.words.includes('סדנה')))) return null;   /* a workshop is not a present to buy */
+  const hit = (i, a) => { const parts = a.split(' '); if (parts.length > 1) return parts.every((x, j) => ws[i + j] && forms(ws[i + j]).has(x)) ? parts.length : 0; return forms(ws[i]).has(a) ? 1 : 0; };
+  let best = null;
+  for (const d of SQ_IDEAS) {
+    const used = new Set(); let size = 0;
+    const all = d.k.every(g => ws.some((_, i) => !used.has(i) && g.some(a => { const n = hit(i, a); if (n) { for (let j = 0; j < n; j++) used.add(i + j); size += n; } return !!n; })));
+    if (!all) continue;
+    if (ws.some((w, i) => !used.has(i) && ![...forms(w)].some(x => SQ_IDEA_W.has(x)) && !STOPW.has(w) && conceptsOf(w).some(c => c.type === 'thing'))) continue;
+    size -= [...used].filter(i => ['מתנה', 'שי', 'לקנות', 'להביא'].some(x => forms(ws[i]).has(norm(x)))).length;   /* "gift" alone says little */
+    if (!best || size > best.size) best = { ...d, size };
+  }
+  return best;
+}
+/* the makers and works that answer an idea: those who answer more of its things come first */
+function sqIdeaFind(d) {
+  const mk = new Map(), ls = new Map();
+  d.w.forEach((w, i) => {
+    searchMakers(w).list.forEach(m => mk.set(m, (mk.get(m) || 0) + 10 - i));
+    searchListings(w).forEach(l => ls.set(l, (ls.get(l) || 0) + 10 - i));
+  });
+  const order = m => [...m].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return { list: order(mk), lst: order(ls), things: d.w.filter(w => searchMakers(w).list.length || searchListings(w).length) };
+}
 const SQ_HAS = new Map();
-const sqHas = q => { const k = sqIndex().key + '|' + q; let v = SQ_HAS.get(k); if (v === undefined) { if (SQ_HAS.size > 400) SQ_HAS.clear(); v = searchMakers(q).list.length > 0 || searchListings(q).length > 0; SQ_HAS.set(k, v); } return v; };
+const sqHas = q => { const k = sqIndex().key + '|' + q; let v = SQ_HAS.get(k); if (v === undefined) { if (SQ_HAS.size > 400) SQ_HAS.clear(); v = searchMakers(q).list.length > 0 || searchListings(q).length > 0 || (d => !!d && sqIdeaFind(d).things.length > 0)(sqIdea(q)); SQ_HAS.set(k, v); } return v; };
 /* letters that sound alike are the usual slips: ט/ת, כ/ק/ח, א/ע, ס/ש, ב/ו */
 const sqSound = w => w.replace(/ט/g, 'ת').replace(/ק/g, 'כ').replace(/ע/g, 'א').replace(/ש/g, 'ס').replace(/ח/g, 'כ').replace(/ו/g, 'ב');
 /* a word the site or the dictionary knows as written (or with ה/ו/ב/ל before it) */
@@ -10454,7 +10528,7 @@ const KB_HE = { e: 'ק', r: 'ר', t: 'א', y: 'ט', u: 'ו', i: 'ן', o: 'ם', p
 function sqFix(q) {
   const lat = String(q).toLowerCase();
   if (/[a-z]/.test(lat) && !/[א-ת]/.test(lat)) { const he = [...lat].map(c => KB_HE[c] || c).join(''); if (sqHas(he)) return he; }
-  const ws = String(q).trim().split(/\s+/).filter(Boolean); if (!ws.length) return '';
+  const ws = String(q).trim().split(/\s+/).filter(Boolean); if (!ws.length || sqIdea(q)) return '';
   let changed = false;
   const out = ws.map(w => {
     const t = norm(w); if (t.length < 2 || /\d/.test(t) || sqKnown(t)) return w;
@@ -10478,11 +10552,15 @@ function sqSuggest() {
   const ws = q.split(/\s+/), last = norm(ws[ws.length - 1]), head = ws.slice(0, -1).join(' '), out = [];
   const push = v => { if (out.length < 5 && norm(v) !== norm(q) && !out.some(x => norm(x) === norm(v)) && sqHas(v)) out.push(v); };
   const known = !!last && (sqKnown(last) && (conceptsOf(last).length > 0 || sqIndex().all.has(last)));
-  if (!/\s$/.test(raw) && last) {
+  /* a whole need that starts the way they are writing ("מתנה ל…") */
+  const typed = norm(q);
+  if (typed.length >= 2) SQ_IDEAS.filter(d => { const n = norm(d.p); return n !== typed && (n.startsWith(typed) || n.includes(' ' + typed)); }).sort((a, b) => SQ_TOP.indexOf(b.p) - SQ_TOP.indexOf(a.p)).slice(0, 8).forEach(d => { if (out.length < 4) push(d.p); });
+  const whole = !!sqIdea(q) || !parseQuery(q).length;   /* a whole need: other whole needs are offered, not one more word */
+  if (!whole && !/\s$/.test(raw) && last) {
     const { pre, nr } = sqLike(last), seen = new Set(conceptsOf(last));
     [...pre, ...(known || pre.length ? [] : nr)].slice(0, 30).forEach(c => { const cs = conceptsOf(c.n); if (cs.some(x => seen.has(x))) return; cs.forEach(x => seen.add(x)); push(head ? `${head} ${c.d}` : c.d); });
   }
-  if (out.length < 5 && (known || /\s$/.test(raw))) {
+  if (!whole && out.length < 5 && (known || /\s$/.test(raw))) {
     /* what is often seen together with these words: a material, a colour, a style */
     const { words, orig } = sqIndex(), terms = parseQuery(q), n = new Map();
     words.forEach(w => { const list = [...w]; if (!terms.every(t => bestHit(t, list) >= STRONG)) return;
@@ -10503,7 +10581,7 @@ let SQ_SUG = { k: null, l: [] };
 const sqChips = () => { const k = S.sq + '|' + sqIndex().key; if (SQ_SUG.k !== k) SQ_SUG = { k, l: sqSuggest() }; const l = SQ_SUG.l; return l.length ? `<div class="sq-try sq-ac" role="group" aria-label="הצעות להשלמה">${l.map(v => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''; };
 /* "אפשר לנסות": things people look for. A new mix every time the search opens, the first two close to what this person
    searched for or gave a heart to (read on the phone only) */
-const SQ_POOL = ['ספל קרמיקה', 'קערה לסלט', 'מגש עץ', 'שולחן אוכל', 'קרש חיתוך', 'טבעת', 'שרשרת', 'עגילים', 'צמיד', 'ארנק עור', 'תיק', 'חגורה', 'אגרטל', 'פמוט', 'מנורה', 'מדף', 'צעצוע מעץ', 'ציור לסלון', 'פורטרט', 'מחברת', 'ויטראז', 'כוס קידוש', 'מזוזה', 'חנוכייה', 'סכין', 'שמיכה', 'כרית', 'קופסה', 'פסל', 'מתנה לחתונה', 'חנוכת בית', 'יום הולדת', 'סדנת קרמיקה', 'סדנה', 'כלים מחרס', 'תכשיט מכסף', 'מתנה לתינוק', 'שעון'];
+const SQ_POOL = ['ספל קרמיקה', 'קערה לסלט', 'מגש עץ', 'שולחן אוכל', 'קרש חיתוך', 'טבעת', 'שרשרת', 'עגילים', 'צמיד', 'ארנק עור', 'תיק', 'חגורה', 'אגרטל', 'פמוט', 'מנורה', 'מדף', 'צעצוע מעץ', 'ציור לסלון', 'פורטרט', 'מחברת', 'ויטראז', 'כוס קידוש', 'מזוזה', 'חנוכייה', 'סכין', 'שמיכה', 'כרית', 'קופסה', 'פסל', 'מתנה לחתונה', 'חנוכת בית', 'יום הולדת', 'סדנת קרמיקה', 'סדנה', 'כלים מחרס', 'מתנה לאמא', 'מתנה למורה', 'משהו לפרחים', 'משהו לסלון', 'מתנה לאוהבי קפה', 'תכשיט מכסף', 'מתנה לתינוק', 'שעון'];
 function sqTry(rec) {
   if (S.sqt && S.sqt.length) return S.sqt;
   const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -10531,8 +10609,10 @@ function searchHTML() {
   const { q, fix } = sqEff(), { terms, list: list0, partial: partial0 } = searchMakers(q), h = t => hl(t, terms), lst0 = searchListings(q);
   const top = `${fix ? `<p class="small sq-fix">מציג תוצאות ל<b>${esc(fix)}</b></p>` : ''}${sqChips()}`;
   if (realState() === 'loading') return '<p class="muted ldp" role="status">טוענים את היוצרים</p>';
-  if (!terms.length && !S.sqc) return !REAL.list.length ? emptyMakers() : sqHome();
-  const list = list0.filter(sqFit), partial = partial0.filter(sqFit), lst = lst0.filter(sqFitL);
+  if (!terms.length && !S.sqc) return !REAL.list.length ? emptyMakers() : `${q ? sqChips() : ''}${sqHome()}`;
+  const idea = sqIdea(q), more = idea ? sqIdeaFind(idea) : null;
+  const list = (more ? [...new Set([...more.list, ...list0])] : list0).filter(sqFit), partial = partial0.filter(m => !list.includes(m)).filter(sqFit), lst = (more ? [...new Set([...more.lst, ...lst0])] : lst0).filter(sqFitL);
+  const things = more && more.things.length ? `<div class="sq-idea"><p class="small muted">רעיונות:</p><div class="sq-try">${more.things.map(t => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>` : '';
   if (!terms.length) {
     const ms = REAL.list.filter(sqFit), ls = shopOf('all').list.filter(sqFitL);
     return `${sqOn()}${ms.length ? `<div class="mlist">${ms.map(m => realRow(m)).join('')}</div>` : `<p class="empty">עוד אין כאן יוצרים ב${esc(sqLabel(S.sqc))}.</p>`}
@@ -10555,14 +10635,15 @@ function searchHTML() {
   if (!list.length && !partial.length && !lst.length) return `${top}${sqOn()}<div class="s-empty"><p class="say">לא מצאנו התאמה${S.sqc ? ` ב${esc(sqLabel(S.sqc))}` : ''}.</p>
       <p class="small muted">${S.sqc ? 'אפשר להסיר את התחום, או ' : ''}כתבו בקשה ושלחו ליוצרים.</p>
       <button type="button" class="btn" data-act="askfor">לבקש: ${esc(q)}</button></div>`;
-  return `${top}${sqOn()}${list.length ? `<div class="mlist">${rows(list)}</div>` : ''}
+  return `${top}${things}${sqOn()}${list.length ? `<div class="mlist">${rows(list)}</div>` : ''}
     ${partial.length ? `<h2 class="sec-title small">${list.length ? 'אולי גם' : 'הכי קרוב למה שחיפשתם'}</h2><div class="mlist">${rows(partial)}</div>` : ''}
     ${lst.length ? `<h2 class="sec-title small">יצירות</h2><div class="lgrid">${lst.map(l => lcard(l, h)).join('')}</div>` : ''}${searchSweeping() ? '<p class="muted ldp" role="status">מחפשים עוד יצירות</p>' : ''}
     <button type="button" class="btn ghost block" data-act="askfor">לא בדיוק זה? לבקש: ${esc(q)}</button>`;
 }
 function searchStatus() {
   const q = sqEff().q, { terms, list: l0, partial: p0 } = searchMakers(q); if (!terms.length) return '';
-  const list = l0.filter(sqFit), partial = p0.filter(sqFit), m = searchListings(q).filter(sqFitL).length; if (!REAL.list.length && !m) return '';
+  const d = sqIdea(q), more = d ? sqIdeaFind(d) : null;
+  const list = (more ? [...new Set([...more.list, ...l0])] : l0).filter(sqFit), partial = p0.filter(sqFit), m = (more ? [...new Set([...more.lst, ...searchListings(q)])] : searchListings(q)).filter(sqFitL).length; if (!REAL.list.length && !m) return '';
   const n = list.length, k = partial.length;   /* no maker numbers on screen */
   if (!n && !k) return m ? 'נמצאו יצירות' : `לא נמצאו יוצרים ל״${q}״`;
   return n ? 'נמצאו יוצרים' : 'נמצאו יוצרים קרובים';

@@ -10540,7 +10540,8 @@ function sqFix(q) {
   const out = ws.map(w => {
     const t = norm(w); if (t.length < 2 || /\d/.test(t) || sqKnown(t)) return w;
     const { pre, nr } = sqLike(t), best = nr.find(c => sqSound(c.n) === sqSound(t)) || pre[0] || nr[0];
-    if (!best) return w; changed = true; return best.d;
+    if (!best) return w; changed = true;
+    return (sing(best.n).slice(1).map(x => sqIndex().cand.find(o => o.n === x && o.n.startsWith(t))).find(Boolean) || best).d;   /* "ספל", not "ספלים" */
   });
   const fixed = out.join(' ');
   return changed && sqHas(fixed) ? fixed : '';

@@ -428,9 +428,13 @@ html.mapon, html.mapon body { overflow: hidden; overscroll-behavior: none; }
 .sq-x { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; padding: 0; flex: none; cursor: pointer; }
 .sq-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .sq-try { display: flex; flex-wrap: wrap; gap: 8px; }
-.sq-ac { padding-block: 2px 6px; }
+.sq-drop { list-style: none; margin: 0; padding: 0; }
+.sq-drop li { border-bottom: 1px solid var(--tone); }
+.sq-drop button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.sq-drop span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sq-drop svg { width: 18px; height: 18px; flex: none; color: var(--muted); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sq-status:empty { margin: 0; }
 .sq-fix { margin: 0; color: var(--muted); }
-.sq-fix b { color: var(--ink); }
 .sq-idea { display: grid; gap: 6px; } .sq-idea p { margin: 0; }
 .sq-on { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sq-on .small { color: var(--muted); }
@@ -5871,7 +5875,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:28, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:40, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -7474,7 +7478,7 @@ const SCREENS = {
     </div>`; },
 
   search: () => `<header class="top g">${S.stack.length > 1 ? `<button class="round" data-act="back" aria-label="חזרה">${svg(UI.back)}</button>` : ''}<h1 class="sr">חיפוש יוצרים</h1>
-      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${S.sq ? '' : 'hidden'}>${svg(UI.close)}</button><button type="button" class="mapbtn" data-act="openmap" aria-label="מפת היוצרים">${svg(UI.map)}<span aria-hidden="true">מפה</span></button></form></header>
+      <form class="search sq" data-form="search" role="search">${svg(UI.search)}<input id="sq" name="q" type="search" value="${esc(S.sqd ?? S.sq)}" maxlength="80" aria-label="חיפוש יוצרים ויצירות" aria-describedby="sq-status" aria-controls="sq-results" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sq-clear" data-act="sqclear" aria-label="ניקוי החיפוש" ${(S.sqd ?? S.sq) ? '' : 'hidden'}>${svg(UI.close)}</button><button type="button" class="mapbtn" data-act="openmap" aria-label="מפת היוצרים">${svg(UI.map)}<span aria-hidden="true">מפה</span></button></form></header>
     <div class="stack tight g"><p class="small muted sq-status" id="sq-status" role="status" aria-live="polite">${esc(searchStatus())}</p><div id="sq-results" class="stack tight" style="padding:0">${searchHTML()}</div></div>`,
 
   /* joining as a maker. Whoever came here to sign up sees only this form: no tab bar and no way into the site until it is sent. */
@@ -10550,27 +10554,31 @@ let SQ_EFF = { in: null, key: null, out: null };
 function sqEff() {
   const q = S.sq.trim(), key = sqIndex().key;
   if (SQ_EFF.in === q && SQ_EFF.key === key) return SQ_EFF.out;
-  const fix = q ? sqFix(q) : '';
-  SQ_EFF = { in: q, key, out: { q: fix || q, fix } };
+  SQ_EFF = { in: q, key, out: { q, fix: q ? sqFix(q) : '' } };   /* what was written is what is searched; the guess is only offered */
   return SQ_EFF.out;
 }
 /* up to five things to tap under the box: the word being written completed, or what usually comes next */
 /* what to offer under the box: one word at a time. Each is shown alone; tapping it completes what is written */
 function sqSuggest() {
-  const raw = S.sq.replace(/^\s+/, ''), q = raw.trim(); if (!q) return [];
+  const raw = String(S.sqd ?? S.sq).replace(/^\s+/, ''), q = raw.trim(); if (!q) return [];
   const typed = norm(q), open = !/\s$/.test(raw), ws = q.split(/\s+/);
   const last = norm(ws[ws.length - 1]), head = (open ? ws.slice(0, -1) : ws).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' ');
   const out = [], stems = new Set();
   const push = (word, v) => {
     const k = norm(word), st = sing(k);
-    if (out.length >= 6 || norm(v) === typed || st.some(x => stems.has(x)) || !sqHas(v)) return;
+    if (out.length >= 8 || norm(v) === typed || st.some(x => stems.has(x)) || !sqHas(v)) return;
     st.forEach(x => stems.add(x)); out.push({ t: word, v });
   };
   /* a whole need is offered only to someone who started writing one */
   if (/^(מתנה|משהו)(\s|$)/.test(q)) {
-    SQ_IDEAS.filter(d => { const n = norm(d.p); return n !== typed && n.startsWith(typed); }).sort((a, b) => SQ_TOP.indexOf(b.p) - SQ_TOP.indexOf(a.p)).slice(0, 6).forEach(d => push(d.p, d.p));
+    SQ_IDEAS.filter(d => { const n = norm(d.p); return n !== typed && n.startsWith(typed); }).sort((a, b) => SQ_TOP.indexOf(b.p) - SQ_TOP.indexOf(a.p)).slice(0, 8).forEach(d => push(d.p, d.p));
     return out;
   }
+  /* a whole word that finds something stands first, and what usually follows it comes after */
+  const full = open && last.length > 1 && conceptsOf(last).length > 0 && sqHas(q);
+  if (full) out.push({ t: q, v: q });
+  /* English letters left on by mistake */
+  if (/[a-z]/i.test(q) && !/[א-ת]/.test(q)) { const he = [...q.toLowerCase()].map(c => KB_HE[c] || c).join(''); push(he, he); }
   if (open && last) {
     /* the word being written */
     const { pre, nr } = sqLike(last), seen = new Set(conceptsOf(last));
@@ -10583,12 +10591,12 @@ function sqSuggest() {
       const v = head ? `${head} ${c.d}` : c.d, n = out.length; push(c.d, v); if (out.length > n) cs.forEach(x => seen.add(x));
     });
   }
-  if (!open || (!out.length && sqKnown(last))) {
+  if (!open || full) {
     /* the second half of a pair of words ("קרש" then "חיתוך", "שולחן" then "אוכל") */
     const pairs = [...sqIndex().orig].filter(([k]) => k.startsWith(norm(ws[ws.length - 1]) + '_'));
     pairs.forEach(([, v]) => { const w = v.split(' ').slice(1).join(' '), h = q.split(/\s+/).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' '); push(w, `${h} ${w}`); });
   }
-  if (!open || (!out.length && sqKnown(last))) {
+  if (!open || full) {
     /* after a space: the word that usually comes next, a material, a colour, a style or an occasion */
     const { words, orig } = sqIndex(), terms = parseQuery(q), n = new Map(); if (!terms.length) return out;
     words.forEach(w => { const list = [...w]; if (!terms.every(t => bestHit(t, list) >= STRONG)) return;
@@ -10606,7 +10614,14 @@ function sqSuggest() {
   return out;
 }
 let SQ_SUG = { k: null, l: [] };
-const sqChips = () => { const k = S.sq + '|' + sqIndex().key; if (SQ_SUG.k !== k) SQ_SUG = { k, l: sqSuggest() }; const l = SQ_SUG.l; return l.length ? `<div class="sq-try sq-ac" role="group" aria-label="הצעות להשלמה">${l.map(x => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(x.v)}" aria-label="${esc(x.v)}">${esc(x.t)}</button>`).join('')}</div>` : ''; };
+const sqList = () => { const k = (S.sqd ?? S.sq) + '|' + sqIndex().key; if (SQ_SUG.k !== k) SQ_SUG = { k, l: sqSuggest() }; return SQ_SUG.l; };
+/* the list under the box while writing, as in Google: what was written is plain, what a tap would add is bold.
+   Nothing is written into the box and nothing is searched until the person taps a line or presses search */
+function sqDrop() {
+  const raw = String(S.sqd).trim(), l = sqList(), lines = l.length ? l : [{ v: raw }];
+  const line = v => v.startsWith(raw) ? `${esc(raw)}<b>${esc(v.slice(raw.length))}</b>` : `<b>${esc(v)}</b>`;
+  return `<ul class="sq-drop" aria-label="הצעות לחיפוש">${lines.map(x => `<li><button type="button" data-act="sqtry" data-v="${esc(x.v)}">${svg(UI.search)}<span>${line(x.v)}</span></button></li>`).join('')}</ul>`;
+}
 /* "אפשר לנסות": things people look for. A new mix every time the search opens, the first two close to what this person
    searched for or gave a heart to (read on the phone only) */
 const SQ_POOL = ['ספל קרמיקה', 'קערה לסלט', 'מגש עץ', 'שולחן אוכל', 'קרש חיתוך', 'טבעת', 'שרשרת', 'עגילים', 'צמיד', 'ארנק עור', 'תיק', 'חגורה', 'אגרטל', 'פמוט', 'מנורה', 'מדף', 'צעצוע מעץ', 'ציור לסלון', 'פורטרט', 'מחברת', 'ויטראז', 'כוס קידוש', 'מזוזה', 'חנוכייה', 'סכין', 'שמיכה', 'כרית', 'קופסה', 'פסל', 'מתנה לחתונה', 'חנוכת בית', 'יום הולדת', 'סדנת קרמיקה', 'סדנה', 'כלים מחרס', 'מתנה לאמא', 'מתנה למורה', 'משהו לפרחים', 'משהו לסלון', 'מתנה לאוהבי קפה', 'תכשיט מכסף', 'מתנה לתינוק', 'שעון'];
@@ -10635,9 +10650,10 @@ function sqHome() {
 }
 function searchHTML() {
   const { q, fix } = sqEff(), { terms, list: list0, partial: partial0 } = searchMakers(q), h = t => hl(t, terms), lst0 = searchListings(q);
-  const top = `${fix ? `<p class="small sq-fix">מציג תוצאות ל<b>${esc(fix)}</b></p>` : ''}${sqChips()}`;
+  if (S.sqd != null) return sqDrop();
+  const top = fix ? `<p class="sq-fix">התכוונת ל<button type="button" class="link" data-act="sqtry" data-v="${esc(fix)}">${esc(fix)}</button>?</p>` : '';
   if (realState() === 'loading') return '<p class="muted ldp" role="status">טוענים את היוצרים</p>';
-  if (!terms.length && !S.sqc) return !REAL.list.length ? emptyMakers() : `${q ? sqChips() : ''}${sqHome()}`;
+  if (!terms.length && !S.sqc) return !REAL.list.length ? emptyMakers() : `${top}${sqHome()}`;
   const idea = sqIdea(q), more = idea ? sqIdeaFind(idea) : null;
   const list = (more ? [...new Set([...more.list, ...list0])] : list0).filter(sqFit), partial = partial0.filter(m => !list.includes(m)).filter(sqFit), lst = (more ? [...new Set([...more.lst, ...lst0])] : lst0).filter(sqFitL);
   const things = more && more.things.length ? `<div class="sq-idea"><p class="small muted">רעיונות:</p><div class="sq-try">${more.things.map(t => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>` : '';
@@ -10669,6 +10685,7 @@ function searchHTML() {
     <button type="button" class="btn ghost block" data-act="askfor">לא בדיוק זה? לבקש: ${esc(q)}</button>`;
 }
 function searchStatus() {
+  if (S.sqd != null) return '';
   const q = sqEff().q, { terms, list: l0, partial: p0 } = searchMakers(q); if (!terms.length) return '';
   const d = sqIdea(q), more = d ? sqIdeaFind(d) : null;
   const list = (more ? [...new Set([...more.list, ...l0])] : l0).filter(sqFit), partial = p0.filter(sqFit), m = (more ? [...new Set([...more.lst, ...searchListings(q)])] : searchListings(q)).filter(sqFitL).length; if (!REAL.list.length && !m) return '';
@@ -10678,10 +10695,12 @@ function searchStatus() {
 }
 /* a word tapped from the last searches or the ideas: it is written in the box and searched at once */
 function sqSet(q) {
-  const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = q; sqRemember(q);
+  const i = document.getElementById('sq'); clearTimeout(sqT); S.sqd = null; S.sq = q; sqRemember(q);
   if (i) { i.value = q; const c = document.querySelector('.sq-clear'); if (c) c.hidden = false; }
   runSearch(); window.scrollTo(0, 0);
 }
+/* back into the box: the list is offered again */
+document.addEventListener('click', e => { if (e.target && e.target.id === 'sq' && S.sqd == null && e.target.value.trim()) { S.sqd = e.target.value; runSearch(); } });
 /* a search is kept among the last ones when the person opens something it found */
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#sq-results [data-act]'); if (t && !/^sq/.test(t.dataset.act) && S.sq.trim()) sqRemember(sqEff().q); }, true);
 function runSearch() {
@@ -10924,14 +10943,14 @@ const ACT = {
   join: () => { clearPhotos(); go('join'); },
   seesite: () => { S.stack = [{ s: 'home' }]; HN = 0; BH = 1; replaceH(location.pathname + location.search); render(true); },
   /* search opens fresh (empty, with the keyboard up); coming back to it keeps the words and the results */
-  search: () => { S.sq = ''; S.sqc = ''; S.sqt = null; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
-  sqcraft: v => { S.sqc = v; runSearch(); window.scrollTo(0, 0); const x = document.querySelector('.sq-on .sq-x'); if (x) x.focus({ preventScroll: true }); },
-  sqcoff: () => { S.sqc = ''; runSearch(); const i = document.getElementById('sq'); if (i) i.focus({ preventScroll: true }); },
+  search: () => { S.sq = ''; S.sqd = null; S.sqc = ''; S.sqt = null; if (shopOf('all').st === 'idle') loadShop('all'); go('search', { focus: true }); searchSweep(); },
+  sqcraft: v => { S.sqd = null; S.sqc = v; runSearch(); window.scrollTo(0, 0); const x = document.querySelector('.sq-on .sq-x'); if (x) x.focus({ preventScroll: true }); },
+  sqcoff: () => { S.sqd = null; S.sqc = ''; runSearch(); const i = document.getElementById('sq'); if (i) i.focus({ preventScroll: true }); },
   sqtry: v => sqSet(v),
   sqrecent: v => { const q = sqRecent()[+v]; if (q) sqSet(q); },
   sqforget: v => { const a = sqRecent(); a.splice(+v, 1); sqKeep(a); runSearch(); const b = document.querySelectorAll('.sq-rec .sq-x')[Math.min(+v, a.length - 1)] || document.getElementById('sq'); if (b) b.focus({ preventScroll: true }); },
   sqrclear: () => { sqKeep([]); runSearch(); const i = document.getElementById('sq'); if (i) i.focus({ preventScroll: true }); },
-  sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
+  sqclear: () => { const i = document.getElementById('sq'); clearTimeout(sqT); S.sqd = null; S.sq = ''; if (i) { i.value = ''; i.focus({ preventScroll: true }); } document.querySelector('.sq-clear').hidden = true; runSearch(); },
   joinclear: () => { jdDrop(); clearPhotos(); S.stack = S.stack.map(x => ({ ...x })); render(true); const i = document.getElementById('j-name'); if (i) i.focus(); },
   draftclear: () => { clearTimeout(PD_T); RF.post = []; const f = document.querySelector('#view form[data-form="post"]'); if (f) f.dataset.form = 'sent'; pdDrop(); PICK.ids.clear(); PICK.more = false; PICK.fold = false; PICK.q = ''; PICK.done = ''; S.stack[S.stack.length - 1] = { s: 'post' }; replaceH(); render(true); window.scrollTo(0, 0); },
   askfor: () => { const q = S.sq.trim(); go('post', { title: q.slice(0, 120), hint: craftOf(q) }); },
@@ -11215,7 +11234,7 @@ document.addEventListener('input', e => {
   if (e.target.classList && e.target.classList.contains('fl-in')) { flInput(e.target); return; }
   if (e.target.id === 'rr-mail') { const b = document.getElementById('rr-go'); if (b) b.textContent = e.target.value.trim() ? RR_SEND : RR_QUIET; return; }
   if (e.target.id === 'l-desc') { const c = document.getElementById('l-count'); if (c) c.textContent = `${Array.from(e.target.value).length} מתוך 1500`; return; }
-  if (e.target.id === 'sq') { const c = document.querySelector('.sq-clear'); if (c) c.hidden = !e.target.value; clearTimeout(sqT); const val = e.target.value; sqT = setTimeout(() => { S.sq = val; runSearch(); }, 120); }
+  if (e.target.id === 'sq') { const c = document.querySelector('.sq-clear'); if (c) c.hidden = !e.target.value; clearTimeout(sqT); const val = e.target.value; sqT = setTimeout(() => { if (val.trim()) S.sqd = val; else { S.sqd = null; S.sq = ''; } runSearch(); }, 90); }
 });
 /* joining: ticking "other" shows a text field for the maker's own craft and focus goes into it; unticking hides and clears it */
 function syncOther(box) {
@@ -11247,7 +11266,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, kind = f.dataset.form;
-  if (kind === 'search') { clearTimeout(sqT); S.sq = String(new FormData(f).get('q') || ''); sqRemember(sqEff().q); runSearch(); f.querySelector('input').blur(); return; }
+  if (kind === 'search') { clearTimeout(sqT); S.sqd = null; S.sq = String(new FormData(f).get('q') || ''); sqRemember(sqEff().q); runSearch(); f.querySelector('input').blur(); return; }
   if (kind === 'post') { submitPost(f); return; }
   if (kind === 'chat') { chSend(f); return; }
   if (kind === 'achat') { acSend(f); return; }
@@ -11946,7 +11965,7 @@ function mapCard() {
 }
 Object.assign(SCREENS, { map: mapScreen });
 Object.assign(ACT, {
-  openmap: () => { mapLoad(); go('map'); },
+  openmap: () => { if (S.sqd != null) { clearTimeout(sqT); S.sq = S.sqd; S.sqd = null; } mapLoad(); go('map'); },
   mapretry: () => { MP.st = 'idle'; mapLoad(); render(); },
   mapfsheet: () => openSheet(mapSheet(), 'סינון'),
   mapfcraft: v => { if (v === 'workshops') MP.ws = !MP.ws; else MP.crafts = MP.crafts.includes(v) ? MP.crafts.filter(c => c !== v) : [...MP.crafts, v]; mapFiltered(); },

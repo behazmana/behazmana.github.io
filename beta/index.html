@@ -5871,7 +5871,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:21, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:28, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -10430,6 +10430,13 @@ function sqIndex() {
   Object.entries(CRAFTS).forEach(([k, v]) => { const n = REAL.list.filter(m => mcrafts(m).includes(k)).length; if (n) add(norm(v), v, n + 1); });
   if (REAL.list.some(m => m.workshops)) add(norm('סדנה'), 'סדנה', 3);
   REAL.list.forEach(m => { if (m.city) add(norm(m.city), m.city, 1); add(norm(firstOf(m.name)), firstOf(m.name), 1); });
+  /* every word written about a photo or a work can be completed; what appears more often comes first */
+  const lit = new Map(), shown = new Map();
+  [...REAL.list.flatMap(m => worksOf(m).map(ph => `${capOf(m.id, ph)} ${noteOf(m.id, ph)} ${TAGS.get(ph) || ''}`)), ...shop.map(l => l.title)].forEach(d => {
+    new Set(String(d).split(/[^א-ת׳״'"]+/).filter(Boolean)).forEach(w => { const n = norm(w); if (n.length < 2 || n.includes(' ')) return; lit.set(n, (lit.get(n) || 0) + 1); if (!shown.has(n)) shown.set(n, w); });
+  });
+  lit.forEach((n, w) => { if (w.length >= 3 && !STOPW.has(w) && !cand.has(w) && !(/^(וה|ו|ה)/.test(w) && lit.has(w.replace(/^(וה|ו|ה)/, '')))) cand.set(w, { n: w, d: shown.get(w), c: 0 }); });
+  cand.forEach(c => { c.c = (lit.get(c.n) || 0) + Math.max(0, c.c) * .1; });
   const all = new Set(); docs.forEach(d => toks(d).forEach(w => all.add(w)));
   REAL.list.forEach(m => toks(`${m.name} ${m.city}`).forEach(w => all.add(w)));
   return (SQX = { key, list: REAL.list, cand: [...cand.values()], words, all, orig });
@@ -10547,38 +10554,58 @@ function sqEff() {
   return SQ_EFF.out;
 }
 /* up to five things to tap under the box: the word being written completed, or what usually comes next */
+/* what to offer under the box: one word at a time. Each is shown alone; tapping it completes what is written */
 function sqSuggest() {
   const raw = S.sq.replace(/^\s+/, ''), q = raw.trim(); if (!q) return [];
-  const ws = q.split(/\s+/), last = norm(ws[ws.length - 1]), head = ws.slice(0, -1).join(' '), out = [];
-  const push = v => { if (out.length < 5 && norm(v) !== norm(q) && !out.some(x => norm(x) === norm(v)) && sqHas(v)) out.push(v); };
-  const known = !!last && (sqKnown(last) && (conceptsOf(last).length > 0 || sqIndex().all.has(last)));
-  /* a whole need that starts the way they are writing ("מתנה ל…") */
-  const typed = norm(q);
-  if (typed.length >= 2) SQ_IDEAS.filter(d => { const n = norm(d.p); return n !== typed && (n.startsWith(typed) || n.includes(' ' + typed)); }).sort((a, b) => SQ_TOP.indexOf(b.p) - SQ_TOP.indexOf(a.p)).slice(0, 8).forEach(d => { if (out.length < 4) push(d.p); });
-  const whole = !!sqIdea(q) || !parseQuery(q).length;   /* a whole need: other whole needs are offered, not one more word */
-  if (!whole && !/\s$/.test(raw) && last) {
-    const { pre, nr } = sqLike(last), seen = new Set(conceptsOf(last));
-    [...pre, ...(known || pre.length ? [] : nr)].slice(0, 30).forEach(c => { const cs = conceptsOf(c.n); if (cs.some(x => seen.has(x))) return; cs.forEach(x => seen.add(x)); push(head ? `${head} ${c.d}` : c.d); });
+  const typed = norm(q), open = !/\s$/.test(raw), ws = q.split(/\s+/);
+  const last = norm(ws[ws.length - 1]), head = (open ? ws.slice(0, -1) : ws).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' ');
+  const out = [], stems = new Set();
+  const push = (word, v) => {
+    const k = norm(word), st = sing(k);
+    if (out.length >= 6 || norm(v) === typed || st.some(x => stems.has(x)) || !sqHas(v)) return;
+    st.forEach(x => stems.add(x)); out.push({ t: word, v });
+  };
+  /* a whole need is offered only to someone who started writing one */
+  if (/^(מתנה|משהו)(\s|$)/.test(q)) {
+    SQ_IDEAS.filter(d => { const n = norm(d.p); return n !== typed && n.startsWith(typed); }).sort((a, b) => SQ_TOP.indexOf(b.p) - SQ_TOP.indexOf(a.p)).slice(0, 6).forEach(d => push(d.p, d.p));
+    return out;
   }
-  if (!whole && out.length < 5 && (known || /\s$/.test(raw))) {
-    /* what is often seen together with these words: a material, a colour, a style */
-    const { words, orig } = sqIndex(), terms = parseQuery(q), n = new Map();
+  if (open && last) {
+    /* the word being written */
+    const { pre, nr } = sqLike(last), seen = new Set(conceptsOf(last));
+    const known = sqKnown(last) && (conceptsOf(last).length > 0 || sqIndex().all.has(last));
+    const { cand } = sqIndex();
+    [...pre, ...(known || pre.length ? [] : nr)].filter(c => !c.n.includes(' ')).slice(0, 60).forEach(c0 => {
+      /* the singular is offered rather than the plural ("ספל", not "ספלים") */
+      const c = sing(c0.n).slice(1).map(x => cand.find(o => o.n === x && o.n.startsWith(last) && o.n !== last)).find(Boolean) || c0;
+      const cs = conceptsOf(c.n); if (cs.some(x => seen.has(x))) return;   /* "ספלון" after "ספל" adds nothing */
+      const v = head ? `${head} ${c.d}` : c.d, n = out.length; push(c.d, v); if (out.length > n) cs.forEach(x => seen.add(x));
+    });
+  }
+  if (!open || (!out.length && sqKnown(last))) {
+    /* the second half of a pair of words ("קרש" then "חיתוך", "שולחן" then "אוכל") */
+    const pairs = [...sqIndex().orig].filter(([k]) => k.startsWith(norm(ws[ws.length - 1]) + '_'));
+    pairs.forEach(([, v]) => { const w = v.split(' ').slice(1).join(' '), h = q.split(/\s+/).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' '); push(w, `${h} ${w}`); });
+  }
+  if (!open || (!out.length && sqKnown(last))) {
+    /* after a space: the word that usually comes next, a material, a colour, a style or an occasion */
+    const { words, orig } = sqIndex(), terms = parseQuery(q), n = new Map(); if (!terms.length) return out;
     words.forEach(w => { const list = [...w]; if (!terms.every(t => bestHit(t, list) >= STRONG)) return;
       const seen = new Set(); list.forEach(x => conceptsOf(x).forEach(c => { if (c.type === 'material' || c.type === 'occasion' || (c.type === 'look' && !/^(שימושי|תיקון)/.test(c.words[0]))) seen.add(c); })); seen.forEach(c => n.set(c, (n.get(c) || 0) + 1)); });
-    const noun = q.split(/\s+/)[0], fem = /[הת]$/.test(noun) && !['בית'].includes(noun) || ['כוס', 'אבן'].includes(noun), plural = /(ים|ות)$/.test(noun);
-    [...n].sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([c]) => {
+    const noun = ws[0], fem = /[הת]$/.test(noun) && !['בית'].includes(noun) || ['כוס', 'אבן'].includes(noun), plural = /(ים|ות)$/.test(noun);
+    [...n].sort((a, b) => b[1] - a[1]).slice(0, 12).forEach(([c]) => {
       if (terms.some(t => conceptsOf(t.w).includes(c))) return;
-      const q = S.sq.trim().split(/\s+/).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' ');
-      const w = orig.get(c.words[0]) || c.words[0].replace(/_/g, ' ');
-      if (c.type === 'material') push(`${q} מ${w}`);
-      else if (c.type === 'look') { if (plural) return; const f = fem && c.words[1] && /ה$/.test(c.words[1].replace(/_/g, ' ')) ? orig.get(c.words[1]) || c.words[1] : w; push(`${q} ${f}`); }
-      else push(`${q} ל${w}`);
+      let w = orig.get(c.words[0]) || c.words[0].replace(/_/g, ' ');
+      if (c.type === 'material') w = 'מ' + w;
+      else if (c.type === 'look') { if (plural) return; if (fem && c.words[1] && /ה$/.test(c.words[1])) w = orig.get(c.words[1]) || c.words[1]; }
+      else w = 'ל' + w;
+      push(w, `${q.split(/\s+/).map(x => /[א-ת]{3}$/.test(x) ? sqFinal(x) : x).join(' ')} ${w}`);
     });
   }
   return out;
 }
 let SQ_SUG = { k: null, l: [] };
-const sqChips = () => { const k = S.sq + '|' + sqIndex().key; if (SQ_SUG.k !== k) SQ_SUG = { k, l: sqSuggest() }; const l = SQ_SUG.l; return l.length ? `<div class="sq-try sq-ac" role="group" aria-label="הצעות להשלמה">${l.map(v => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''; };
+const sqChips = () => { const k = S.sq + '|' + sqIndex().key; if (SQ_SUG.k !== k) SQ_SUG = { k, l: sqSuggest() }; const l = SQ_SUG.l; return l.length ? `<div class="sq-try sq-ac" role="group" aria-label="הצעות להשלמה">${l.map(x => `<button type="button" class="chip" data-act="sqtry" data-v="${esc(x.v)}" aria-label="${esc(x.v)}">${esc(x.t)}</button>`).join('')}</div>` : ''; };
 /* "אפשר לנסות": things people look for. A new mix every time the search opens, the first two close to what this person
    searched for or gave a heart to (read on the phone only) */
 const SQ_POOL = ['ספל קרמיקה', 'קערה לסלט', 'מגש עץ', 'שולחן אוכל', 'קרש חיתוך', 'טבעת', 'שרשרת', 'עגילים', 'צמיד', 'ארנק עור', 'תיק', 'חגורה', 'אגרטל', 'פמוט', 'מנורה', 'מדף', 'צעצוע מעץ', 'ציור לסלון', 'פורטרט', 'מחברת', 'ויטראז', 'כוס קידוש', 'מזוזה', 'חנוכייה', 'סכין', 'שמיכה', 'כרית', 'קופסה', 'פסל', 'מתנה לחתונה', 'חנוכת בית', 'יום הולדת', 'סדנת קרמיקה', 'סדנה', 'כלים מחרס', 'מתנה לאמא', 'מתנה למורה', 'משהו לפרחים', 'משהו לסלון', 'מתנה לאוהבי קפה', 'תכשיט מכסף', 'מתנה לתינוק', 'שעון'];

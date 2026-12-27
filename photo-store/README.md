@@ -11,7 +11,7 @@ To turn it on in the beta:
 2. R2: create the bucket `behazmana-photos-beta`, location Eastern Europe (the default was Asia).
 3. Run `supabase/add-photo-store.sql` and then `supabase/add-never-full.sql` on the beta database.
 4. Workers: create `photos-beta`, paste `worker.js`. R2 binding `PHOTOS` = the bucket (nothing else to set).
-5. Put the Worker's address in `BETA_PHOTOS` in `tools/make-beta.py`, run `python tools/make-beta.py --reguard`, push.
+5. Put the Worker's address in the beta part (`//@@beta`) of `src/`: `PHOTOS_URL` in `CONFIG`, and `img-src` / `connect-src` in the Content-Security-Policy. Run `python tools/build.py`, push.
 
 Warnings go to the owner's phone at 70% and 90% of 9 GB and at 50% and 80% of the 100,000 views a day (in the beta notifications are off).
 

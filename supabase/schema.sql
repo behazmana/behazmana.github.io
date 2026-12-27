@@ -1977,7 +1977,8 @@ grant select on public.my_maker to authenticated;
 -- 20. A test maker: a profile that behaves like any other, but only the owner (and the maker themselves) can see it on the site.
 -- =====================================================================
 alter table public.makers add column if not exists is_test boolean not null default false;
-update public.makers set is_test = true where lower(btrim(email)) = 'yoav2242@gmail.com';
+-- To mark a test maker (do not write anyone's email in this file, the repository is public):
+--   update public.makers set is_test = true where lower(btrim(email)) = '<email of the test maker>';
 
 create or replace function public.makers_guard_update() returns trigger
 language plpgsql set search_path = '' as $$

@@ -178,7 +178,17 @@ async function loadReal(cached) {
     const thumbs = cached ? null : loadThumbs();
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
-    const wsp = cached ? Promise.resolve({ data: cached.ws }) : Promise.resolve(q('id,workshop_photos,workshops')).then(r => r.error ? q('id,workshop_photos') : r).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
+    /* the database gives at most 1000 rows in one answer: ask page after page, so that no maker silently disappears */
+    const every = async cols => {
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const r = await q(cols).order('id').range(from, from + 999);
+        if (r.error || !Array.isArray(r.data)) return r;
+        all.push(...r.data);
+        if (r.data.length < 1000) return { data: all, error: null };
+      }
+    };
+    const wsp = cached ? Promise.resolve({ data: cached.ws }) : every('id,workshop_photos,workshops').then(r => r.error ? every('id,workshop_photos') : r).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
 //@@live
     const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
 //@@beta
@@ -188,7 +198,7 @@ async function loadReal(cached) {
     const kept = lsGet(COLS_KEY, x => typeof x === 'string' && ladder.includes(x), null);   /* the columns that worked last time are asked first: a missing column then costs no extra round on every visit */
     if (cached) data = cached.data;
     else for (const extra of kept !== null ? [kept, ...ladder.filter(x => x !== kept)] : ladder) {
-      ({ data, error } = await q(BASE + extra)); used = extra;
+      ({ data, error } = await every(BASE + extra)); used = extra;
       if (!error || /failed to fetch|networkerror|network request failed|load failed/i.test(String(error.message || ''))) break;   /* a missing column is worth another try; no network is not */
     }
     if (!cached && !error && Array.isArray(data)) {

@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+      - name: The pages are what src/ builds
+        run: python3 tools/build.py --check
       - name: Wait for the new version
         run: |
           for i in $(seq 1 60); do

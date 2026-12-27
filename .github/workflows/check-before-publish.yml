@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - name: The pages are what src/ builds
+        run: python3 tools/build.py --check
       - name: Open the site from this branch
         run: |
           mkdir /tmp/check && cp tools/check-site.js /tmp/check/ && cd /tmp/check

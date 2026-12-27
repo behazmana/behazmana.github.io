@@ -1,4 +1,4 @@
-/* בהזמנה, the beta. Runs before every other script of /beta/ (tools/make-beta.py puts it there).
+/* בהזמנה, the beta. Runs before every other script of /beta/ (tools/build.py puts it there).
    The beta works for real, against its OWN database: the Supabase project "behazmana-beta" (__BETA_URL__).
    It holds a copy of the live site's public data only (makers' contacts replaced). Nothing typed here reaches the live site:
      * every request to the live database (__LIVE_URL__) is refused here, before it leaves the page;

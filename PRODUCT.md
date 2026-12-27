@@ -42,7 +42,7 @@ Features that must keep working in every redesign:
 - admin at `#admin`: approve, or reject with a note the owner writes; requests with mailto routing; 200 rows per page
 - the phone's back button follows the in-app trail (History API) and closes sheets first; tab bar hidden while typing
 
-Technical: one static `index.html` with inline CSS/JS, images in `img/`, GSAP from cdnjs (with SRI), a CSP meta tag. User and database text always passes through `esc()`. Motion only under `prefers-reduced-motion: no-preference`. No horizontal scroll at 320px.
+Technical: one static `index.html` with inline CSS/JS, built from `src/` by `tools/build.py`, images in `img/`, GSAP from cdnjs (with SRI), a CSP meta tag. User and database text always passes through `esc()`. Motion only under `prefers-reduced-motion: no-preference`. No horizontal scroll at 320px.
 
 ## Brand Commitments
 

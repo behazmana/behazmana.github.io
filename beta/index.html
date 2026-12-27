@@ -5875,7 +5875,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־26.12 02:40, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־27.12 06:05, נשמר רק בבטא. חזרה לניהול';
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -10516,10 +10516,32 @@ function sqIdeaFind(d) {
     searchListings(w).forEach(l => ls.set(l, (ls.get(l) || 0) + 10 - i));
   });
   const order = m => [...m].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  return { list: order(mk), lst: order(ls), things: d.w.filter(w => searchMakers(w).list.length || searchListings(w).length) };
+  return { list: order(mk), lst: order(ls), things: d.w.filter(w => sqReal(w) && (searchMakers(w).list.length || searchListings(w).length)) };
 }
+/* a suggestion is offered only when what it says is really on the site: the words themselves are written on one work
+   (or one maker's craft, city or name). A related word, or a word only a story mentions, is not enough */
+const sqForms = w => { const a = new Set(sing(w)); a.add(w); const b = w.replace(/^(וה|מה|שה|ו|ה|ב|ל|מ)/, ''); if (b !== w && b.length > 2) sing(b).forEach(x => a.add(x)); return a; };
+let SQ_REAL = null;
+function sqShown() {
+  const x = sqIndex(); if (SQ_REAL && SQ_REAL.x === x) return SQ_REAL.l;
+  const l = [], add = t => { const set = new Set(); toks(t).forEach(w => sqForms(w).forEach(f => set.add(f))); l.push(set); };
+  REAL.list.forEach(m => {
+    const who = `${m.name} ${m.city || ''} ${craftsLine(m)}${m.workshops ? ' סדנה סדנאות' : ''}`;
+    add(`${who} ${m.workshops ? m.workshopInfo || '' : ''}`);
+    worksOf(m).forEach(ph => add(`${who} ${capOf(m.id, ph)} ${noteOf(m.id, ph)} ${TAGS.get(ph) || ''}`));
+  });
+  shopOf('all').list.forEach(o => add(`${o.title} ${o.desc || ''}`));
+  SQ_REAL = { x, l }; return l;
+}
+const sqReal = q => { const ws = toks(q).filter(w => !STOPW.has(w)).map(w => [...sqForms(w)]); return !!ws.length && sqShown().some(set => ws.every(f => f.some(y => set.has(y)))); };
 const SQ_HAS = new Map();
-const sqHas = q => { const k = sqIndex().key + '|' + q; let v = SQ_HAS.get(k); if (v === undefined) { if (SQ_HAS.size > 400) SQ_HAS.clear(); v = searchMakers(q).list.length > 0 || searchListings(q).length > 0 || (d => !!d && sqIdeaFind(d).things.length > 0)(sqIdea(q)); SQ_HAS.set(k, v); } return v; };
+const sqHas = q => {
+  const k = sqIndex().key + '|' + q; let v = SQ_HAS.get(k); if (v !== undefined) return v;
+  if (SQ_HAS.size > 400) SQ_HAS.clear();
+  const d = sqIdea(q);
+  v = d ? sqIdeaFind(d).things.some(sqReal) : sqReal(q) && (searchMakers(q).list.length > 0 || searchListings(q).length > 0);
+  SQ_HAS.set(k, v); return v;
+};
 /* letters that sound alike are the usual slips: ט/ת, כ/ק/ח, א/ע, ס/ש, ב/ו */
 const sqSound = w => w.replace(/ט/g, 'ת').replace(/ק/g, 'כ').replace(/ע/g, 'א').replace(/ש/g, 'ס').replace(/ח/g, 'כ').replace(/ו/g, 'ב');
 /* a word the site or the dictionary knows as written (or with ה/ו/ב/ל before it) */
@@ -10618,7 +10640,7 @@ const sqList = () => { const k = (S.sqd ?? S.sq) + '|' + sqIndex().key; if (SQ_S
 /* the list under the box while writing, as in Google: what was written is plain, what a tap would add is bold.
    Nothing is written into the box and nothing is searched until the person taps a line or presses search */
 function sqDrop() {
-  const raw = String(S.sqd).trim(), l = sqList(), lines = l.length ? l : [{ v: raw }];
+  const raw = String(S.sqd).trim(), lines = sqList(); if (!lines.length) return sqHas(raw) ? '' : '<p class="small muted">אין הצעות. אפשר ללחוץ על חיפוש.</p>';
   const line = v => v.startsWith(raw) ? `${esc(raw)}<b>${esc(v.slice(raw.length))}</b>` : `<b>${esc(v)}</b>`;
   return `<ul class="sq-drop" aria-label="הצעות לחיפוש">${lines.map(x => `<li><button type="button" data-act="sqtry" data-v="${esc(x.v)}">${svg(UI.search)}<span>${line(x.v)}</span></button></li>`).join('')}</ul>`;
 }

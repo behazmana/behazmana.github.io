@@ -1,0 +1,26 @@
+# Before publishing: every push to a branch that is not main opens the files of that branch in a browser (tools/check-site.js --local),
+# for the live page and the beta, and sends a test request (it is stopped in the browser, nothing is saved).
+# Merge into main only when this is green. What is pushed straight to main is checked only after it is on the air (check-site.yml).
+name: check-before-publish
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-before-publish-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Open the site from this branch
+        run: |
+          mkdir /tmp/check && cp tools/check-site.js /tmp/check/ && cd /tmp/check
+          npm init -y >/dev/null && npm install --no-fund --no-audit playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium-headless-shell >/dev/null
+          node check-site.js --local "$GITHUB_WORKSPACE"

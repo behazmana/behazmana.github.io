@@ -1,5 +1,7 @@
 """Builds the beta copy of the site: beta/index.html + beta/manifest.webmanifest, from index.html.
-Run again after every change:   python tools/make-beta.py
+WARNING: new features are written straight into beta/index.html, so a full build from index.html THROWS THEM AWAY.
+A full build therefore refuses to replace an existing beta. To refresh the guard / database of the beta use --reguard.
+Only when the owner wants the beta reset to the live page:   python tools/make-beta.py --replace-beta
 The beta works for real against its OWN database, the Supabase project "behazmana-beta" (BETA_URL below),
 which holds a copy of the live site's public data. tools/beta-guard.js refuses every request to the live database.
   python tools/make-beta.py --reguard   puts the current guard and the beta database into the existing beta/index.html
@@ -26,7 +28,15 @@ def die(why):
     sys.exit('make-beta stopped: ' + why)
 
 
+unknown = [a for a in sys.argv[1:] if a not in ('--reguard', '--replace-beta')]
+if unknown:
+    die('unknown option: ' + ' '.join(unknown))
 REGUARD = '--reguard' in sys.argv
+if not REGUARD and (BETA / 'index.html').exists() and '--replace-beta' not in sys.argv:
+    die('beta/index.html already exists, and a full build would replace it with a copy of the live page.\n'
+        '  Work that exists only in the beta would be lost. Nothing was changed.\n'
+        '  To put the current guard and beta database into the existing beta:  python tools/make-beta.py --reguard\n'
+        '  To really reset the beta to the live page (ask Yoav first):         python tools/make-beta.py --replace-beta')
 html = ((BETA if REGUARD else ROOT) / 'index.html').read_text(encoding='utf-8')
 guard = (ROOT / 'tools' / 'beta-guard.js').read_text(encoding='utf-8')
 

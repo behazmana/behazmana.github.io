@@ -3,7 +3,7 @@ const PAGE = 200;
 /* the approved makers (for routing by craft). craft_other may not exist yet: ask without it then */
 async function approvedRows() {
   let flagged = true;
-  const q = cols => { const x = SB.from('makers').select(cols).eq('status', 'approved'); return (flagged ? x.eq('is_test', false) : x).range(0, 1999); };
+  const q = cols => dbAll(s => { const x = s.from('makers').select(cols).eq('status', 'approved'); return (flagged ? x.eq('is_test', false) : x).order('id'); });
   if ((await q('id')).error) flagged = false;
   let a = await q('id,name,city,craft,crafts,craft_other,story,email,reviews_url,gives_workshops,workshop_info'); if (a.error) a = await q('id,name,city,craft,crafts,craft_other,story,email,reviews_url'); if (a.error) a = await q('id,name,city,craft,crafts,craft_other,story,email'); if (a.error) a = await q('id,name,city,craft,craft_other,story,email'); if (a.error) a = await q('id,name,city,craft,craft_other,email'); if (a.error) a = await q('id,name,city,craft,email'); if (a.error) a = await q('id,craft,email'); return a;
 }
@@ -19,7 +19,7 @@ if (IS_BETA) {
 //@@live
   const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'אתם בבטא. חזרה לניהול';
 //@@beta
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־27.12 06:05, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = `בטא מ־${new Date(document.lastModified).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, נשמר רק בבטא. חזרה לניהול`;
 //@@end
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;

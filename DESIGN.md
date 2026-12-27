@@ -1,6 +1,6 @@
 # Design
 
-*Written from the built site (impeccable `document`), 28.10.2026. Source of truth: the CSS tokens at the top of `index.html`.*
+*Written from the built site (impeccable `document`), 28.10.2026. Source of truth: the CSS tokens at the top of `src/100-base.css`.*
 
 ## The idea
 

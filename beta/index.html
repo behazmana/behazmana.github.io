@@ -5523,16 +5523,7 @@ async function loadReal(cached) {
     const thumbs = cached ? null : loadThumbs();
     /* the view may be missing its newer columns (the database update not applied yet): ask for all, then without contact_email, then without craft_other, then without contact_phone */
     const BASE = 'id,name,city,craft,story,photos,portrait', q = cols => SB.from('public_makers').select(cols);
-    /* the database gives at most 1000 rows in one answer: ask page after page, so that no maker silently disappears */
-    const every = async cols => {
-      const all = [];
-      for (let from = 0; ; from += 1000) {
-        const r = await q(cols).order('id').range(from, from + 999);
-        if (r.error || !Array.isArray(r.data)) return r;
-        all.push(...r.data);
-        if (r.data.length < 1000) return { data: all, error: null };
-      }
-    };
+    const every = cols => dbAll(s => s.from('public_makers').select(cols).order('id'));   /* page after page: past 1000 makers one answer is not all of them */
     const wsp = cached ? Promise.resolve({ data: cached.ws }) : every('id,workshop_photos,workshops').then(r => r.error ? every('id,workshop_photos') : r).catch(() => ({}));   /* asked on its own: until add-workshop-photos.sql is run this one fails and nothing else changes */
     const ladder = [',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address,addr_lat,addr_lon', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info,address', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials,gives_workshops,workshop_info', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme,socials', ',contact_phone,craft_other,contact_email,crafts,reviews_url,theme', ',contact_phone,craft_other,contact_email,crafts,reviews_url', ',contact_phone,craft_other,contact_email,crafts', ',contact_phone,craft_other,contact_email', ',contact_phone,craft_other', ',contact_phone', ''];
     let data = null, error = null, used = '';
@@ -5872,7 +5863,7 @@ const PAGE = 200;
 /* the approved makers (for routing by craft). craft_other may not exist yet: ask without it then */
 async function approvedRows() {
   let flagged = true;
-  const q = cols => { const x = SB.from('makers').select(cols).eq('status', 'approved'); return (flagged ? x.eq('is_test', false) : x).range(0, 1999); };
+  const q = cols => dbAll(s => { const x = s.from('makers').select(cols).eq('status', 'approved'); return (flagged ? x.eq('is_test', false) : x).order('id'); });
   if ((await q('id')).error) flagged = false;
   let a = await q('id,name,city,craft,crafts,craft_other,story,email,reviews_url,gives_workshops,workshop_info'); if (a.error) a = await q('id,name,city,craft,crafts,craft_other,story,email,reviews_url'); if (a.error) a = await q('id,name,city,craft,crafts,craft_other,story,email'); if (a.error) a = await q('id,name,city,craft,craft_other,story,email'); if (a.error) a = await q('id,name,city,craft,craft_other,email'); if (a.error) a = await q('id,name,city,craft,email'); if (a.error) a = await q('id,craft,email'); return a;
 }
@@ -5885,7 +5876,7 @@ function toBeta(kind, v) {
 }
 /* in the beta, the beta bar and the view bar fold into one small blue square on the right, which stays put while scrolling. A tap opens both */
 if (IS_BETA) {
-  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = 'בטא מ־27.12 06:05, נשמר רק בבטא. חזרה לניהול';
+  const a = document.createElement('a'); a.className = 'beta-back'; a.href = '../#admin'; a.textContent = `בטא מ־${new Date(document.lastModified).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, נשמר רק בבטא. חזרה לניהול`;
   const dock = document.createElement('div'); dock.id = 'bdock';
   dock.innerHTML = `<button type="button" class="bdock-btn" aria-expanded="false" aria-controls="bdock-panel" aria-label="לפתוח את פס הבטא והניהול"><span class="bdock-b" aria-hidden="true">β</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="bdock-panel" id="bdock-panel" hidden></div>`;
   const panel = dock.querySelector('.bdock-panel'), btn = dock.querySelector('.bdock-btn');
@@ -10073,7 +10064,7 @@ async function thumbsCheck() {
   TH.st = 'loading';
   const have = await dbAll(x => x.from('photo_thumbs').select('photo,thumb').order('photo'));
   if (have.error) { TH.st = have.gone ? 'gone' : 'failed'; thumbsDraw(); return; }   /* gone: the database update was not run yet */
-  const mk = await dbq(x => x.from('makers').select('photos,portrait').eq('status', 'approved').limit(1000));
+  const mk = await dbAll(x => x.from('makers').select('photos,portrait').eq('status', 'approved').order('id'));
   if (mk.error || !Array.isArray(mk.data)) { TH.st = 'failed'; thumbsDraw(); return; }
   const done = new Map(have.data.map(x => [String(x.photo), String(x.thumb)]));
   /* finished: a newer upload (-3v), a photo whose small copy has the tiny one beside it (-sm), or a photo that is itself already about tiny */

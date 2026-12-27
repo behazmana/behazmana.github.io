@@ -63,7 +63,7 @@ async function thumbsCheck() {
   TH.st = 'loading';
   const have = await dbAll(x => x.from('photo_thumbs').select('photo,thumb').order('photo'));
   if (have.error) { TH.st = have.gone ? 'gone' : 'failed'; thumbsDraw(); return; }   /* gone: the database update was not run yet */
-  const mk = await dbq(x => x.from('makers').select('photos,portrait').eq('status', 'approved').limit(1000));
+  const mk = await dbAll(x => x.from('makers').select('photos,portrait').eq('status', 'approved').order('id'));
   if (mk.error || !Array.isArray(mk.data)) { TH.st = 'failed'; thumbsDraw(); return; }
   const done = new Map(have.data.map(x => [String(x.photo), String(x.thumb)]));
   /* finished: a newer upload (-3v), a photo whose small copy has the tiny one beside it (-sm), or a photo that is itself already about tiny */

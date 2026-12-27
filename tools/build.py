@@ -52,7 +52,22 @@ def build(site, config, guard):
     page = ''.join(out)
     for name, value in config[site].items():
         page = page.replace('{{%s}}' % name, value)
-    return page.replace('{{UP}}', '../' if site == 'beta' else '').replace('{{GUARD}}', guard)
+    page = page.replace('{{UP}}', '../' if site == 'beta' else '')
+    left = set(re.findall(r'\{\{[A-Z_]+\}\}', page)) - {'{{GUARD}}'}
+    if left:
+        die('unknown words in {{ }}: ' + ', '.join(sorted(left)))
+    return page.replace('{{GUARD}}', guard)
+
+
+# the ways out of the beta that its guard cannot catch by itself. The two known ones: leaving a frame, and the admin that is on the live site
+KNOWN_EXITS = ("window.top.location.href = window.location.href", "location.replace('../#admin')")
+EXIT = r"location\.(?:assign|replace)\(|location(?:\.href)?\s*=(?!=)|signInWithOAuth\(|serviceWorker\.register\(|src=\"push\.js\"|<form[^>]*\saction="
+
+
+def beta_exits(page):
+    for known in KNOWN_EXITS:
+        page = page.replace(known, '')
+    return [page[max(0, m.start() - 40):m.end() + 40].replace('\n', ' ') for m in re.finditer(EXIT, page)]
 
 
 def main():
@@ -61,6 +76,8 @@ def main():
     config = json.loads(read(SRC / 'config.json'))
     live_url, beta_url = 'https://' + config['live']['DB'], 'https://' + config['beta']['DB']
     guard = read(ROOT / 'tools' / 'beta-guard.js').replace('__LIVE_URL__', live_url).replace('__BETA_URL__', beta_url)
+    if '</script' in guard.lower():
+        die('the guard would close its own script tag')
     pages = {site: build(site, config, guard) for site in OUT}
     # safety: the beta may reach the live database only inside the guard, and for pictures
     pictures = ' ' + live_url + '/storage/v1/object/public/ ' + live_url + '/storage/v1/render/image/public/'
@@ -68,6 +85,9 @@ def main():
         die('the beta was built without its guard')
     if config['live']['DB'].split('.')[0] in pages['beta'].replace(guard, '').replace(pictures, ''):
         die('the live database address is in the beta')
+    exits = beta_exits(pages['beta'].replace(guard, ''))
+    if exits:
+        die('the beta can leave the page or sign in without its guard. In a //@@beta part use window.__bzBeta.go / .oauth:\n  ' + '\n  '.join(exits))
     if config['beta']['DB'].split('.')[0] in pages['live']:
         die('the beta database address is in the live site')
     stale = [str(p.relative_to(ROOT)) for site, p in OUT.items() if not p.exists() or read(p) != pages[site]]

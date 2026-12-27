@@ -17,8 +17,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - name: The pages are what src/ builds
-        run: python3 tools/build.py --check
       - name: Wait for the new version
         run: |
           for i in $(seq 1 60); do
@@ -37,6 +35,9 @@ jobs:
           npx playwright install --with-deps chromium-headless-shell >/dev/null
           node check-site.js https://behazmana.github.io/ https://behazmana.github.io/beta/ | tee /tmp/result.txt
           exit ${PIPESTATUS[0]}
+      - name: The pages are what src/ builds
+        if: ${{ !cancelled() }}   # after the walk, so that a page someone forgot to build is still opened and checked
+        run: python3 tools/build.py --check
       - name: Open an issue
         if: failure()
         env:

@@ -1,0 +1,105 @@
+/* ----- the clean pass: fewer boxes, the picture does the work -----
+   Icons that only open something are the sign alone (like the back arrow and the share sign); the animation stands on the page without a card round it;
+   the collage has one large picture and even gutters; a maker's name sits under the picture, not over it. ----- */
+.round[data-act="search"], .round[data-act="discshuffle"], .round[data-act="settings"], .round[data-act="rqedit"],
+body.gallery #view .round[data-act="search"], body.gallery #view .round[data-act="discshuffle"], .on-dark .round[data-act="settings"] { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; clip-path: none; color: inherit; }
+.round[data-act="search"] svg, .round[data-act="discshuffle"] svg, .round[data-act="settings"] svg, .round[data-act="rqedit"] svg { width: 24px; height: 24px; stroke-width: 2; }
+.mast-search { inset-inline-end: calc(var(--gl) - 12px); }
+.top .round[data-act="search"]:last-child, .top .round[data-act="settings"]:last-child { margin-inline-end: -12px; }
+.how { background: none; padding: 0; }
+.how .hw-win { background: none; }
+.how:not(.still) .hw-steps b { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.how-cta { gap: 0; margin-top: 18px; }
+.how-cta .authpair { display: flex; justify-content: center; gap: 28px; width: auto; }
+.how-cta .authpair .btn.ghost { width: auto; min-width: 0; background: none; color: var(--ink); clip-path: none; padding: 6px 4px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.hw-grid { gap: 4px; }
+.hw-grid button:nth-child(7) { grid-column: auto; grid-row: auto; }
+.hworks > .btn.btn.paper { align-self: center; width: auto; background: none; color: inherit; clip-path: none; padding: 6px 4px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.stack.g > .mgrid, .stack.g > section > .mgrid { margin-inline: 0; }
+.mgrid { gap: 22px 8px; }
+.mcard { aspect-ratio: auto; overflow: visible; background: none; }
+.mcard .mopen { position: static; display: flex; flex-direction: column; gap: 10px; width: 100%; height: auto; color: var(--ink); }
+.mcard .mpic { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tone); }
+.mcard .mcap { position: static; padding: 0 2px; background: none; text-shadow: none; gap: 3px; }
+.mcard .nm { font-size: var(--fs-2); }
+.mcard .sub { color: var(--muted); font-size: var(--fs-1); min-height: calc(2 * 1.3em); }
+.mcard .wstag { align-self: flex-start; margin: 2px 0 0; font-size: 11.5px; }
+/* ----- dark mode: olive and stone night, from Realtime Colors (text eeefe9, background 131412, secondary 2a2e22, accent d3dfba).
+   Three clearly different steps (page, card, tile) and a thin edge round whatever is tapped or chosen. Screens only, printing stays light ----- */
+/* ----- for browsers that darken every site by force (Brave): they lighten text, never fills. So a copy in TEXT colour lies
+   over what is drawn with an ink fill. Normally it is ink on ink and nothing changes ----- */
+.how .hw-line, .how .hw-bub i, .how .hw-dots i { position: relative; }
+.how .hw-line::after, .how .hw-msg:not(.me) .hw-bub i::after, .how .hw-dots i::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/5px Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 40px; }
+/* what is chosen (a dark fill) gets a thin frame the same way */
+.filters button[aria-pressed="true"], body.gallery #view .filters button[aria-pressed="true"], .pick input:checked + span, .tile input:checked + .face, .mtabs button[aria-selected="true"], .ftiles button[aria-pressed="true"], .fopts button[aria-pressed="true"] { position: relative; }
+.filters button[aria-pressed="true"]::after, body.gallery #view .filters button[aria-pressed="true"]::after, .pick input:checked + span::after, .tile input:checked + .face::after, .mtabs button[aria-selected="true"]::after, .ftiles button[aria-pressed="true"]::after, .fopts button[aria-pressed="true"]::after, .toast::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; color: var(--ink); white-space: pre; font: 40px/1 Arial, sans-serif; text-decoration: line-through; text-decoration-thickness: 300px; pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+/* the logo is painted with text colour and cut to shape: a browser that darkens every site by force (Brave) lightens
+   text but leaves pictures alone, so a picture logo vanished there */
+.blogo { position: relative; --logo-ink: #1c2116; --logo-dash: #1040c3; }
+.blogo::before, .blogo::after { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; position: absolute; inset: 0; overflow: hidden; white-space: pre; font: 100px/1 Arial, sans-serif; letter-spacing: 0; text-decoration: line-through; text-decoration-thickness: 900px; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.blogo::before { color: var(--logo-ink); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo::after { color: var(--logo-dash); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.blogo-primary::before { -webkit-mask-image: url({{UP}}logo/mask-primary-ink.svg); mask-image: url({{UP}}logo/mask-primary-ink.svg); }
+.blogo-primary::after { -webkit-mask-image: url({{UP}}logo/mask-primary-dash.svg); mask-image: url({{UP}}logo/mask-primary-dash.svg); }
+.blogo-word::before { -webkit-mask-image: url({{UP}}logo/mask-word-ink.svg); mask-image: url({{UP}}logo/mask-word-ink.svg); }
+.blogo-word::after { -webkit-mask-image: url({{UP}}logo/mask-word-dash.svg); mask-image: url({{UP}}logo/mask-word-dash.svg); }
+@media screen and (prefers-color-scheme: dark) { .blogo { --logo-ink: #edefe8; --logo-dash: #8aa3ff; } }
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #131412; --paper: #20221d; --tone: #33372c; --tone-press: #42473a; --edge: #50563f;
+    --ink: #eeefe9; --muted: #b9bcae;
+    --olive: #2a2e22; --on-olive: #eeefe9; --olive-soft: #d3dfba;
+    --clay: #8f3d27; --clay-text: #f2ab8f;
+    --stamp: #2f5bdc; --stamp-hover: #3a66e6; --stamp-press: #2549b8; --stamp-text: #a9bdff;
+  }
+  html, body { background: #0b0c0a; }
+  ::placeholder { color: #98a08c; }
+  :focus-visible { outline-color: var(--stamp-text); }
+//@@live
+  .tile .face, .input, .opt, .mrow, .entry, .pickm, .likeref, .refrow .art { box-shadow: inset 0 0 0 1px var(--edge); }
+//@@beta
+  .tile .face, .input, .opt, .mrow, .entry, .pickm, .refrow .art { box-shadow: inset 0 0 0 1px var(--edge); }
+//@@end
+  .tile .face { background: #33372c; }
+  .pickm.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .pickm.best.on { box-shadow: inset 0 0 0 3px var(--stamp-text); }
+  .pickm.best { border-color: var(--stamp-text); }
+  .input[aria-invalid="true"] { outline-color: var(--clay-text); }
+  .hworks { background: var(--paper); color: var(--ink); }
+  .mrow:hover, .entry:hover { background: var(--tone); }
+  .hworks .btn.paper { background: #eeefe9; color: #191c13; }
+}
+/* ---------- waiting: a small pot takes shape on the wheel (a lump, a bowl, a vase, a sprout). It shows only when something takes longer than a blink.
+   .ldp a line that says what is loading, .ldg a photo that has not arrived, .ldb a button that is working. The script at LOADING SIGN puts the last two */
+:root { --ld: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%231c2116%22 fill-opacity=%22.22%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%235f7a3a%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%235f7a3a%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%235b2c19%22%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%23fbfaf6%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220.55%22 transform=%22translate(11.5 0)%22/%3E%3C/svg%3E"); --ld-l: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%23fbfaf6%22 fill-opacity=%22.4%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%23d3dfba%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%23d3dfba%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%23fbfaf6%22%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%235b2c19%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220.55%22 transform=%22translate(11.5 0)%22/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) { :root { --ld: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%231c2116%22 fill-opacity=%22.22%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3CanimateTransform attributeName=%22transform%22 type=%22scale%22 additive=%22sum%22 calcMode=%22spline%22 keyTimes=%220;.54;.68;.84;.92;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%220;0;1;1;0;0%22 dur=%223.2s%22 repeatCount=%22indefinite%22/%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%235f7a3a%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%235f7a3a%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%235b2c19%22%3E%3Canimate attributeName=%22d%22 calcMode=%22spline%22 keyTimes=%220;.08;.28;.36;.58;.86;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%22M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z%22 dur=%223.2s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%23fbfaf6%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220%22%3E%3CanimateTransform attributeName=%22transform%22 type=%22translate%22 values=%2221 0;11 0%22 dur=%22.8s%22 repeatCount=%22indefinite%22/%3E%3Canimate attributeName=%22opacity%22 values=%220;0.55;0%22 dur=%22.8s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3C/svg%3E"); --ld-l: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2227.4%22 rx=%2211.5%22 ry=%222%22 fill=%22%23fbfaf6%22 fill-opacity=%22.4%22/%3E%3Cg transform=%22translate(16 10.500)%22%3E%3Cg%3E%3CanimateTransform attributeName=%22transform%22 type=%22scale%22 additive=%22sum%22 calcMode=%22spline%22 keyTimes=%220;.54;.68;.84;.92;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%220;0;1;1;0;0%22 dur=%223.2s%22 repeatCount=%22indefinite%22/%3E%3Cpath d=%22M0 0V-5%22 stroke=%22%23d3dfba%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 -4.200C-.6 -7.400 -3 -8.400 -5.200 -8C-4.800 -5.400 -2.800 -3.900 0 -4.200ZM0 -5C.4 -8 2.600 -9.500 4.800 -9.300C4.700 -6.600 2.900 -4.700 0 -5Z%22 fill=%22%23d3dfba%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z%22 fill=%22%23fbfaf6%22%3E%3Canimate attributeName=%22d%22 calcMode=%22spline%22 keyTimes=%220;.08;.28;.36;.58;.86;1%22 keySplines=%22.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1;.45 0 .2 1%22 values=%22M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M12 26.4C7.7 26.1 7.4 23.6 7.4 20.2C7.4 18.4 6.2 18.4 6.2 16.6C6.2 15.9 5.8 15.9 5.8 15.2Q16 15.2 26.2 15.2C26.2 15.9 25.8 15.9 25.8 16.6C25.8 18.4 24.6 18.4 24.6 20.2C24.6 23.6 24.3 26.1 20 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M11.6 26.4C8.5 26.1 8.2 23.6 8.2 20.2C8.2 16.3 12.7 16.3 12.7 12.4C12.7 11 11 11 11 9.6Q16 9.6 21 9.6C21 11 19.3 11 19.3 12.4C19.3 16.3 23.8 16.3 23.8 20.2C23.8 23.6 23.5 26.1 20.4 26.4Z;M9.8 26.4C8.3 26.1 8 24.8 8 22.8C8 21.4 9.8 21.4 9.8 20C9.8 18.9 13.8 18.9 13.8 17.9Q16 17.6 18.2 17.9C18.2 18.9 22.2 18.9 22.2 20C22.2 21.4 24 21.4 24 22.8C24 24.8 23.7 26.1 22.2 26.4Z%22 dur=%223.2s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3Cpath d=%22M0 20.6v2.6%22 stroke=%22%235b2c19%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%220%22%3E%3CanimateTransform attributeName=%22transform%22 type=%22translate%22 values=%2221 0;11 0%22 dur=%22.8s%22 repeatCount=%22indefinite%22/%3E%3Canimate attributeName=%22opacity%22 values=%220;0.55;0%22 dur=%22.8s%22 repeatCount=%22indefinite%22/%3E%3C/path%3E%3C/svg%3E"); } }
+.ldp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px; font-size: var(--fs-1); text-align: center; }
+.ldp::before { content: ""; width: 56px; height: 56px; background: var(--ld) center / contain no-repeat; }
+/* a photo: a little under half its shorter side (--lds, from the script). The ceiling, 58px, draws a pot a little under 1 cm on a phone */
+.ldg { background: var(--ld) center / var(--lds, 40px) var(--lds, 40px) no-repeat; }
+.dtile .ldg { background: var(--ld) center / var(--lds, 40px) var(--lds, 40px) no-repeat !important; }
+.ldb::before { content: ""; display: inline-block; vertical-align: middle; flex: none; width: 24px; height: 24px; margin-block: -4px; background: var(--ld) center / contain no-repeat; }
+.ldg.ldl { background-image: var(--ld-l) !important; }
+.btn.ldb::before { width: 32px; height: 32px; margin-block: -8px; }
+:is(.ldp, .ldb).ldl::before { background-image: var(--ld-l); }
+.lcard.sk .art::after { content: ""; position: absolute; inset: 0; background: var(--ld) center / 56px 56px no-repeat; }
+.mapld { position: absolute; inset: 0; justify-content: center; pointer-events: none; }
+.crop-stage .ldp { direction: rtl; }
+@media (prefers-reduced-motion: no-preference) { .ldp { animation: ld-in .2s ease .25s backwards; } .ldp.now { animation: none; } .lcard.sk .art::after { animation: ld-in .2s ease .25s backwards; } @keyframes ld-in { from { opacity: 0; } } }
+</style>
+//@@beta
+<style id="bz-beta-style">
+#bz-beta-say { position: fixed; z-index: 201; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 8px); margin-inline: auto; max-width: 400px; background: #1f2619; color: #ece8de; padding: 10px 14px; font: 14px/1.4 'Miriam Libre', sans-serif; text-align: center; direction: rtl; opacity: 0; pointer-events: none; }
+#bz-beta-say.on { opacity: 1; }
+@media print { #bz-beta-say, .beta-back { display: none !important; } }
+</style>
+<script id="bz-beta-fresh">
+(function () {
+  var seen = '', ask = function () { return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? r.headers.get('last-modified') || '' : ''; }, function () { return ''; }); };
+  var shown = Date.parse(document.lastModified);
+  function look() { if (document.visibilityState !== 'visible') return; ask().then(function (now) { if (!now) return; if (!(seen ? now !== seen : Date.parse(now) - shown > 2000)) { seen = now; return; } if (sessionStorage.getItem('fresh') === now) return; sessionStorage.setItem('fresh', now); location.reload(); }); }
+  document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look);
+})();
+</script>
+//@@end

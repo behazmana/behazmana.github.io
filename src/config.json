@@ -1,0 +1,10 @@
+{
+  "live": {
+    "DB": "ierrrodoriperjrmfbun.supabase.co",
+    "DB_KEY": "sb_publishable_Vdh0fFHScU2-vwiyqXCpPw_tVX00CJG"
+  },
+  "beta": {
+    "DB": "synktaichklzhrwugneo.supabase.co",
+    "DB_KEY": "sb_publishable_i1iIjmrPceFAf-TQL6iAmg_D1KtyKw6"
+  }
+}

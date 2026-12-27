@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+//@@live
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob:; child-src blob:; frame-src blob: https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ierrrodoriperjrmfbun.supabase.co https://tiles.openfreemap.org https://photos.behazmana1.workers.dev; connect-src 'self' https://tiles.openfreemap.org https://cdn.jsdelivr.net https://fonts.googleapis.com https://ierrrodoriperjrmfbun.supabase.co wss://ierrrodoriperjrmfbun.supabase.co https://photos.behazmana1.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+//@@beta
+<meta name="robots" content="noindex, nofollow">
+<script>{{GUARD}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob:; child-src blob:; frame-src blob: https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://synktaichklzhrwugneo.supabase.co https://tiles.openfreemap.org https://ierrrodoriperjrmfbun.supabase.co/storage/v1/object/public/ https://ierrrodoriperjrmfbun.supabase.co/storage/v1/render/image/public/ https://photos-beta.behazmana1.workers.dev https://photos.behazmana1.workers.dev; connect-src 'self' https://dns.google https://tiles.openfreemap.org https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://fonts.googleapis.com https://synktaichklzhrwugneo.supabase.co wss://synktaichklzhrwugneo.supabase.co https://photos-beta.behazmana1.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+//@@end
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>בהזמנה · מה תרצו שיכינו לכם?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות.">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a2e22">
+<meta name="theme-color" content="#d3dfba">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<script>(function () { /* say which one mode is on now: "only light" in day, so the browser does not darken the page on its own; "dark" at night, our own design */
+  var q = window.matchMedia('(prefers-color-scheme: dark)');
+  function say() { var v = q.matches ? 'dark' : 'only light'; var m = document.querySelectorAll('meta[name="color-scheme"], meta[name="supported-color-schemes"]'); for (var i = 0; i < m.length; i++) m[i].content = v; }
+  say(); if (q.addEventListener) q.addEventListener('change', say);
+})();</script>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://behazmana.github.io/">
+<meta property="og:title" content="בהזמנה · מה תרצו שיכינו לכם?">
+<meta property="og:description" content="כתבו מה תרצו שיכינו לכם. בוחרים יוצרים בעץ, בעור, בקרמיקה, בתכשיטים ובמתכת, ושולחים להם ישירות.">
+<meta property="og:image" content="https://behazmana.github.io/img/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{UP}}favicon.svg" type="image/svg+xml">
+//@@live
+<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="admin-apple-touch-icon.png"><link rel="manifest" href="admin.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="ניהול">' : '<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#1c2116'; } })();</script>
+//@@beta
+<script>(function () { /* the admin manifest is added only for the signed-in owner (see ensureAdminManifest); the owner's own device remembers that, so a reload of #admin has it from the start */ var a = false; try { a = location.hash === '#admin'; } catch (e) { } document.write(a ? '<link rel="apple-touch-icon" href="../admin-apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">' : '<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" id="mf"><meta name="apple-mobile-web-app-title" content="בהזמנה בטא">'); window.BZ_ADMIN_MF = a; if (a) { var t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#1c2116'; } })();</script>
+//@@end
+<script>/* the home photo changes on every visit: four photos of professionals at work in turn (the next one each load, a random one the first time).
+   Chosen here, before paint, so that only the chosen photo is preloaded and the page then uses that same download. */
+(function () {
+  var H = [['hero', 'ידיים בכפפות מגלפות חתיכת עץ'], ['clay', 'יד על חימר שמסתובב על הגלגל'], ['ring', 'ידיים עובדות על תכשיט'], ['shop', 'שולחן עבודה של נגר, עם כלים ועץ']], i;
+  try { var n = parseInt(localStorage.getItem('behazmana.hero'), 10); i = isFinite(n) && n >= 0 && n < H.length ? (n + 1) % H.length : Math.floor(Math.random() * H.length); localStorage.setItem('behazmana.hero', String(i)); }
+  catch (e) { i = Math.floor(Math.random() * H.length); }
+  window.HERO = { k: H[i][0], alt: H[i][1] };
+  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '{{UP}}img/h/' + H[i][0] + '-880.jpg';
+  l.setAttribute('imagesrcset', '{{UP}}img/h/' + H[i][0] + '-480.jpg 480w, {{UP}}img/h/' + H[i][0] + '-880.jpg 880w'); l.setAttribute('imagesizes', '(max-width: 440px) 100vw, 440px'); l.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(l);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the database and its photos: the connection is opened now, while the rest of the page is still arriving (one for the data, one for the photos) -->
+<link rel="preconnect" href="https://{{DB}}" crossorigin>
+<link rel="preconnect" href="https://{{DB}}">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Miriam+Libre:wght@400;700&display=swap">
+<script>
+/* ============================ PERSONAL REQUEST PAGES FOR MAKERS ============================
+   Each maker listed here gets one link for their Instagram bio:   https://behazmana.github.io/#/maker/<slug>
+   To add a maker, add ONE record between the [ ] below. Only these fields are written here:
+     slug   the end of the link: small English letters, digits and hyphens only (for example noa-ceramics)
+     id     the maker's id in the database. It is the part after #maker= in the profile link (the share button on the maker's profile)
+     type   'male', 'female' or 'studio'. It sets the Hebrew grammar. Ask the maker, never guess
+     line   OPTIONAL. A short sentence in the maker's own words. Without it, the page shows the beginning of the story in their profile
+   Everything else (name, craft, city, story, work photos, phone, email) is read live from the maker's profile, so a change there
+   shows on the page the next time it is opened. The photos are the first 3 to 6 work photos, in the maker's own order.
+   The page does not open if the maker is not approved and visible on the site, has fewer than 3 work photos, or shows neither phone nor email.
+   This file is public: do NOT write phone numbers, emails or photos here, and add a maker only with their consent.
+
+   The example below is FAKE and stays commented out. Copy the line inside the [ ] and replace every value:
+
+   { slug: 'example-fake-maker', id: '00000000-0000-4000-8000-000000000000', type: 'female', line: 'משפט לדוגמה בלבד, לא של אדם אמיתי' },
+   =========================================================================================== */
+const MAKER_PAGES = [
+];
+</script>

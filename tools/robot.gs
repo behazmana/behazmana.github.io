@@ -340,9 +340,11 @@ function mailOwner_(title, lines) {
 function get_(url, headers) { return UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: headers || {} }); }
 
 /* asks for a real code for this account's own address: Supabase answers 200 only after the mail was accepted */
+/* TEST_MARK reaches the mail template in Supabase as .RedirectTo, and only then the mail says it is an automatic test. The site never sends it, so people's codes look as usual */
+const TEST_MARK = SITE + '?robot-test=1';
 function checkCode_() {
   const p = props_(), ask = function () {
-    return UrlFetchApp.fetch(SB_URL + '/auth/v1/otp', {
+    return UrlFetchApp.fetch(SB_URL + '/auth/v1/otp?redirect_to=' + encodeURIComponent(TEST_MARK), {
       method: 'post', contentType: 'application/json', headers: { apikey: SB_KEY }, muteHttpExceptions: true,
       payload: JSON.stringify({ email: Session.getEffectiveUser().getEmail(), create_user: false })
     });
